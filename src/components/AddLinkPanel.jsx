@@ -1,0 +1,208 @@
+import React, { useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/use-toast";
+import { detectService, servicesByCategory, CATEGORY_LABELS, CATEGORY_ORDER, BADDIE_EXCLUSIVES, findService, SERVICE_CATALOG } from "@/lib/baddieServices";
+import { Search, X, Upload, Loader2, Plus, Sparkles } from "lucide-react";
+
+const STYLES = [
+  { value: "default", label: "Glass" },
+  { value: "solid", label: "Solid" },
+  { value: "outline", label: "Outline" },
+  { value: "pill", label: "Pill" },
+];
+
+export default function AddLinkPanel({ profileId, onAdded, onClose }) {
+  const [mode, setMode] = useState("pick"); // pick | custom
+  const [query, setQuery] = useState("");
+  const [draft, setDraft] = useState({ category: "social", label: "", url: "", icon: "", custom_image: "", button_style: "default", featured: false });
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  const grouped = servicesByCategory();
+  const q = query.toLowerCase();
+  const filtered = Object.fromEntries(
+    Object.entries(grouped).map(([cat, items]) => [cat, items.filter((s) => s.label.toLowerCase().includes(q))]).filter(([, items]) => items.length)
+  );
+
+  const pickService = (s) => {
+    setDraft((d) => ({
+      ...d,
+      category: s.category,
+      label: s.label,
+      icon: s.emoji,
+      url: d.url || (s.urlPrefix ? s.urlPrefix : ""),
+      button_style: s.category === "social" ? "default" : "default",
+    }));
+    setMode("custom");
+  };
+
+  const pickExclusive = (ex) => {
+    setDraft((d) => ({ ...d, category: ex.category, label: ex.label, icon: "", url: "" }));
+    setMode("custom");
+  };
+
+  // Auto-detect on URL change
+  const onUrlChange = (val) => {
+    const detected = detectService(val);
+    setDraft((d) => {
+      // only auto-fill label/icon if user hasn't customized, or current label matches a known service
+      const currentIsKnown = findService(d.icon) || SERVICE_LABELS.has(d.label);
+      return {
+        ...d,
+        url: val,
+        label: detected && (currentIsKnown || !d.label) ? detected.label : d.label,
+        icon: detected && (currentIsKnown || !d.icon) ? detected.emoji : d.icon,
+        category: detected && (currentIsKnown || d.category === "social") ? detected.category : d.category,
+      };
+    });
+  };
+
+  const uploadImage = async (file) => {
+    setUploading(true);
+    try {
+      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
+      setDraft((d) => ({ ...d, custom_image: file_url }));
+    } catch (e) {
+      toast({ title: "Upload failed", variant: "destructive" });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!draft.label || !draft.url) {
+      toast({ title: "Add a label and URL", variant: "destructive" });
+      return;
+    }
+    setSaving(true);
+    try {
+      const created = await base44.entities.BaddieLink.create({
+        profile_id: profileId,
+        category: draft.category,
+        label: draft.label,
+        url: draft.url,
+        icon: draft.icon,
+        custom_image: draft.custom_image,
+        button_style: draft.button_style,
+        featured: draft.featured,
+        enabled: true,
+        order: 0,
+      });
+      onAdded?.(created);
+      onClose?.();
+      toast({ title: "Link added ✨" });
+    } catch (e) {
+      toast({ title: "Failed to add", variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="p-4 rounded-xl bg-white/5 border border-fuchsia-500/30">
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex gap-1 p-1 rounded-lg bg-white/5">
+          <button onClick={() => setMode("pick")} className={`px-3 py-1.5 rounded-md text-xs font-medium ${mode === "pick" ? "bg-fuchsia-500 text-white" : "text-white/50"}`}>Browse</button>
+          <button onClick={() => setMode("custom")} className={`px-3 py-1.5 rounded-md text-xs font-medium ${mode === "custom" ? "bg-fuchsia-500 text-white" : "text-white/50"}`}>Custom link</button>
+        </div>
+        <X className="w-4 h-4 cursor-pointer text-white/40 hover:text-white" onClick={onClose} />
+      </div>
+
+      {mode === "pick" ? (
+        <div>
+          <div className="relative mb-3">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search services…" className="pl-9 bg-white/5 border-white/10" />
+          </div>
+
+          {!query && (
+            <div className="mb-4">
+              <p className="text-[11px] uppercase tracking-widest text-fuchsia-400/70 mb-2 flex items-center gap-1"><Sparkles className="w-3 h-3" /> Baddie quick buttons</p>
+              <div className="flex flex-wrap gap-1.5">
+                {BADDIE_EXCLUSIVES.map((ex) => (
+                  <button key={ex.label} onClick={() => pickExclusive(ex)} className="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs hover:border-fuchsia-400/50 hover:bg-white/10 transition">
+                    {ex.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="max-h-72 overflow-y-auto space-y-4 pr-1">
+            {CATEGORY_ORDER.filter((c) => filtered[c]).map((cat) => (
+              <div key={cat}>
+                <p className="text-[11px] uppercase tracking-widest text-white/30 mb-2">{CATEGORY_LABELS[cat]}</p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                  {filtered[cat].map((s) => (
+                    <button key={s.key} onClick={() => pickService(s)} className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-white/5 border border-white/10 text-xs hover:border-fuchsia-400/50 hover:bg-white/10 transition text-left">
+                      <span className="text-base">{s.emoji}</span>
+                      <span className="truncate">{s.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+            {Object.keys(filtered).length === 0 && <p className="text-center text-white/30 text-sm py-6">No services match "{query}"</p>}
+          </div>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="space-y-3">
+          <div>
+            <Label className="text-xs">URL</Label>
+            <Input value={draft.url} onChange={(e) => onUrlChange(e.target.value)} placeholder="Paste a link — we auto-detect the icon" className="bg-white/5 border-white/10 mt-1.5" autoFocus />
+          </div>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div>
+              <Label className="text-xs">Label</Label>
+              <Input value={draft.label} onChange={(e) => setDraft((d) => ({ ...d, label: e.target.value }))} className="bg-white/5 border-white/10 mt-1.5" />
+            </div>
+            <div>
+              <Label className="text-xs">Category</Label>
+              <select value={draft.category} onChange={(e) => setDraft((d) => ({ ...d, category: e.target.value }))} className="w-full mt-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm">
+                {CATEGORY_ORDER.map((c) => <option key={c} value={c} className="bg-[#1a1a24]">{CATEGORY_LABELS[c]}</option>)}
+              </select>
+            </div>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div>
+              <Label className="text-xs">Icon (emoji)</Label>
+              <Input value={draft.icon} onChange={(e) => setDraft((d) => ({ ...d, icon: e.target.value }))} placeholder="📸" className="bg-white/5 border-white/10 mt-1.5" />
+            </div>
+            <div>
+              <Label className="text-xs">Button style</Label>
+              <select value={draft.button_style} onChange={(e) => setDraft((d) => ({ ...d, button_style: e.target.value }))} className="w-full mt-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm">
+                {STYLES.map((s) => <option key={s.value} value={s.value} className="bg-[#1a1a24]">{s.label}</option>)}
+              </select>
+            </div>
+          </div>
+          <div>
+            <Label className="text-xs">Custom icon image (optional)</Label>
+            <div className="flex items-center gap-3 mt-1.5">
+              <label className="cursor-pointer">
+                <span className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs hover:bg-white/10">
+                  {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />} Upload
+                </span>
+                <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files[0] && uploadImage(e.target.files[0])} />
+              </label>
+              {draft.custom_image && <img src={draft.custom_image} alt="" className="w-8 h-8 rounded-lg object-cover" />}
+            </div>
+          </div>
+          <label className="flex items-center gap-2 text-xs text-white/60 cursor-pointer">
+            <input type="checkbox" checked={draft.featured} onChange={(e) => setDraft((d) => ({ ...d, featured: e.target.checked }))} className="accent-fuchsia-500" />
+            Show as prominent icon row at the top of my profile
+          </label>
+          <Button type="submit" disabled={saving} className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500">
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Plus className="w-4 h-4 mr-1" /> Add link</>}
+          </Button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+// helper set of known service labels for auto-detect logic
+const SERVICE_LABELS = new Set(SERVICE_CATALOG.map((s) => s.label));

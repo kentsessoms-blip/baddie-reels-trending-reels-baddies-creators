@@ -2,28 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { ShieldCheck, Lock, MapPin, Briefcase, Globe, ArrowUpRight } from "lucide-react";
-
-const CATEGORY_LABELS = {
-  social: "Social",
-  contact: "Contact Me",
-  creator: "Creator",
-  beauty: "Beauty & Business",
-  money: "Money",
-  music: "Music & Entertainment",
-  content: "Content",
-  professional: "Professional",
-  profile: "Profile",
-};
-
-const CATEGORY_ICONS = {
-  Instagram: "📸", TikTok: "🎵", Facebook: "👍", Snapchat: "👻", "X": "✕", Threads: "🧵",
-  YouTube: "▶", Pinterest: "📌", LinkedIn: "in", Twitch: "🎮", Discord: "💬",
-  "Call me": "📞", "Text me": "💬", "Email me": "✉", WhatsApp: "🟢", Telegram: "✈", FaceTime: "📹",
-  "Save My Contact": "👤", "Media kit": "📋", Portfolio: "🖼", "Book me": "📅", Collaborations: "🤝",
-  "Brand partnerships": "🏷", Rates: "$", Events: "🎪", "Cash App": "$", Venmo: "💸", PayPal: "🅿",
-  Zelle: "🏦", "Tip me": "💛", "Buy me a gift": "🎁", Wishlist: "🌟", Spotify: "🎧", "Apple Music": "🍎",
-  SoundCloud: "☁", "YouTube Music": "▶", Tickets: "🎫", Resume: "📄", "Schedule a meeting": "📆",
-};
+import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/baddieServices";
 
 export default function BaddieProfile() {
   const { username } = useParams();
@@ -42,7 +21,7 @@ export default function BaddieProfile() {
         const p = found[0];
         setProfile(p);
         if (!p.is_private) setUnlocked(true);
-        const lk = await base44.entities.BaddieLink.filter({ profile_id: p.id }, "order", 100);
+        const lk = await base44.entities.BaddieLink.filter({ profile_id: p.id }, "order", 200);
         setLinks(lk);
       } catch (e) {
         setProfile(false);
@@ -105,21 +84,39 @@ export default function BaddieProfile() {
   }
 
   const enabled = links.filter((l) => l.enabled);
-  const grouped = enabled.reduce((acc, l) => {
+  const featured = enabled.filter((l) => l.featured);
+  const rest = enabled.filter((l) => !l.featured);
+  const grouped = rest.reduce((acc, l) => {
     (acc[l.category] = acc[l.category] || []).push(l);
     return acc;
   }, {});
-  const orderedCats = Object.keys(grouped).sort((a, b) => {
-    const order = ["profile", "social", "contact", "creator", "beauty", "money", "music", "content", "professional"];
-    return order.indexOf(a) - order.indexOf(b);
-  });
+  const orderedCats = CATEGORY_ORDER.filter((c) => grouped[c]);
 
   const bg = profile.background_url;
+  const theme = profile.theme_color || "#ec4899";
+
+  const styleClasses = (style) => {
+    switch (style) {
+      case "solid": return { className: "text-white border-transparent", style: { background: theme } };
+      case "outline": return { className: "bg-transparent border-2", style: { borderColor: theme + "80" } };
+      case "pill": return { className: "rounded-full bg-white/10 border border-white/10", style: {} };
+      default: return { className: "bg-white/10 border border-white/10", style: {} };
+    }
+  };
+
+  const LinkIcon = ({ link }) =>
+    link.custom_image ? (
+      <img src={link.custom_image} alt="" className="w-9 h-9 rounded-xl object-cover shrink-0" />
+    ) : (
+      <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-fuchsia-500/30 to-pink-500/30 grid place-items-center text-lg shrink-0">
+        {link.icon || "🔗"}
+      </span>
+    );
 
   return (
     <div
       className="min-h-screen text-white relative"
-      style={{ background: bg ? undefined : `linear-gradient(180deg, ${profile.theme_color}33, #0b0b12 60%)` }}
+      style={{ background: bg ? undefined : `linear-gradient(180deg, ${theme}33, #0b0b12 60%)` }}
     >
       {bg && (
         <div className="absolute inset-0 -z-10">
@@ -151,6 +148,20 @@ export default function BaddieProfile() {
           </div>
         </div>
 
+        {/* Prominent featured icons */}
+        {featured.length > 0 && (
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            {featured.map((link) => (
+              <a key={link.id} href={link.url} target="_blank" rel="noreferrer" className="group flex flex-col items-center gap-1.5">
+                <span className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur border border-white/10 grid place-items-center text-2xl hover:border-fuchsia-400/60 hover:scale-105 transition">
+                  {link.custom_image ? <img src={link.custom_image} alt="" className="w-full h-full rounded-2xl object-cover" /> : (link.icon || "🔗")}
+                </span>
+                <span className="text-[10px] text-white/50 max-w-[64px] truncate">{link.label}</span>
+              </a>
+            ))}
+          </div>
+        )}
+
         {/* Links */}
         <div className="mt-8 space-y-6">
           {orderedCats.map((cat) => (
@@ -159,21 +170,23 @@ export default function BaddieProfile() {
                 <p className="text-[11px] uppercase tracking-widest text-white/30 mb-2 px-1">{CATEGORY_LABELS[cat]}</p>
               )}
               <div className="space-y-2.5">
-                {grouped[cat].map((link) => (
-                  <a
-                    key={link.id}
-                    href={link.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group flex items-center gap-3 w-full px-4 py-3.5 rounded-2xl bg-white/10 backdrop-blur border border-white/10 hover:border-fuchsia-400/50 hover:bg-white/15 transition"
-                  >
-                    <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-fuchsia-500/30 to-pink-500/30 grid place-items-center text-lg shrink-0">
-                      {CATEGORY_ICONS[link.label] || "🔗"}
-                    </span>
-                    <span className="font-medium text-sm flex-1 text-left">{link.label}</span>
-                    <ArrowUpRight className="w-4 h-4 text-white/30 group-hover:text-fuchsia-400 transition" />
-                  </a>
-                ))}
+                {grouped[cat].map((link) => {
+                  const s = styleClasses(link.button_style);
+                  return (
+                    <a
+                      key={link.id}
+                      href={link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={s.style}
+                      className={`group flex items-center gap-3 w-full px-4 py-3.5 rounded-2xl backdrop-blur hover:border-fuchsia-400/50 transition ${s.className}`}
+                    >
+                      <LinkIcon link={link} />
+                      <span className="font-medium text-sm flex-1 text-left">{link.label}</span>
+                      <ArrowUpRight className="w-4 h-4 text-white/30 group-hover:text-fuchsia-400 transition" />
+                    </a>
+                  );
+                })}
               </div>
             </div>
           ))}

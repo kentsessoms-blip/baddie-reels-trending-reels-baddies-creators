@@ -24,8 +24,7 @@
     },
     "label": {
       "type": "string",
-      "title": "Label",
-      "description": "e.g. Instagram, Cash App, Book me"
+      "title": "Label"
     },
     "url": {
       "type": "string",
@@ -34,8 +33,29 @@
     },
     "icon": {
       "type": "string",
-      "title": "Icon Name",
-      "description": "lucide-react icon name"
+      "title": "Icon",
+      "description": "Emoji or service key"
+    },
+    "custom_image": {
+      "type": "string",
+      "title": "Custom Icon Image URL",
+      "format": "uri"
+    },
+    "button_style": {
+      "type": "string",
+      "title": "Button Style",
+      "enum": [
+        "default",
+        "solid",
+        "outline",
+        "pill"
+      ],
+      "default": "default"
+    },
+    "featured": {
+      "type": "boolean",
+      "title": "Featured (prominent)",
+      "default": false
     },
     "enabled": {
       "type": "boolean",
