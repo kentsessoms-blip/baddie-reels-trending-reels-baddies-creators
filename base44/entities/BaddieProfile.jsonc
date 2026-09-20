@@ -1,0 +1,65 @@
+{
+  "name": "BaddieProfile",
+  "type": "object",
+  "properties": {
+    "username": {
+      "type": "string",
+      "title": "Username",
+      "description": "Unique handle, used in the profile URL"
+    },
+    "display_name": {
+      "type": "string",
+      "title": "Display Name"
+    },
+    "bio": {
+      "type": "string",
+      "title": "Bio"
+    },
+    "photo_url": {
+      "type": "string",
+      "title": "Profile Photo URL",
+      "format": "uri"
+    },
+    "location": {
+      "type": "string",
+      "title": "Location"
+    },
+    "occupation": {
+      "type": "string",
+      "title": "Occupation / Business"
+    },
+    "website": {
+      "type": "string",
+      "title": "Personal Website",
+      "format": "uri"
+    },
+    "theme_color": {
+      "type": "string",
+      "title": "Theme Color",
+      "default": "#ec4899"
+    },
+    "background_url": {
+      "type": "string",
+      "title": "Background Image / Video URL",
+      "format": "uri"
+    },
+    "verified": {
+      "type": "boolean",
+      "title": "Verified Badge",
+      "default": false
+    },
+    "is_private": {
+      "type": "boolean",
+      "title": "Private Profile",
+      "default": false
+    },
+    "profile_password": {
+      "type": "string",
+      "title": "Profile Password (for private profiles)"
+    }
+  },
+  "required": [
+    "username",
+    "display_name"
+  ]
+}

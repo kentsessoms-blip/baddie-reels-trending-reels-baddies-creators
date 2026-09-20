@@ -1,0 +1,57 @@
+{
+  "name": "BaddieLink",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "title": "Profile ID"
+    },
+    "category": {
+      "type": "string",
+      "title": "Category",
+      "enum": [
+        "profile",
+        "social",
+        "contact",
+        "creator",
+        "beauty",
+        "money",
+        "music",
+        "content",
+        "professional"
+      ],
+      "default": "social"
+    },
+    "label": {
+      "type": "string",
+      "title": "Label",
+      "description": "e.g. Instagram, Cash App, Book me"
+    },
+    "url": {
+      "type": "string",
+      "title": "URL / Value",
+      "format": "uri"
+    },
+    "icon": {
+      "type": "string",
+      "title": "Icon Name",
+      "description": "lucide-react icon name"
+    },
+    "enabled": {
+      "type": "boolean",
+      "title": "Enabled",
+      "default": true
+    },
+    "order": {
+      "type": "number",
+      "title": "Order",
+      "default": 0
+    }
+  },
+  "required": [
+    "profile_id",
+    "category",
+    "label",
+    "url"
+  ]
+}
