@@ -7,7 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/use-toast";
 import { Loader2, Upload, Palette, Type, Layout, Sparkles, Image as ImageIcon } from "lucide-react";
 import ProfilePreview from "@/components/ProfilePreview";
-import { PRESETS, GRADIENTS, FONTS, applyPreset, getFontFamily } from "@/lib/profileTheme";
+import { PRESETS, GRADIENTS, FONTS, applyPreset, getFontFamily, parseGradient, composeGradient } from "@/lib/profileTheme";
 
 const BTN_STYLES = [
   { id: "solid", label: "Solid" },
@@ -26,6 +26,14 @@ const ANIMATIONS = [
   { id: "slide-up", label: "Slide up" },
   { id: "zoom", label: "Zoom" },
   { id: "bounce", label: "Bounce" },
+];
+
+const BG_TYPES = [
+  { id: "none", label: "Default" },
+  { id: "color", label: "Solid" },
+  { id: "gradient", label: "Gradient" },
+  { id: "image", label: "Image" },
+  { id: "video", label: "Video" },
 ];
 
 function Section({ icon: Icon, title, children }) {
@@ -61,6 +69,40 @@ export default function ThemeStudio({ profile, onSaved }) {
 
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }));
 
+  const [gStops, setGStops] = useState(() => parseGradient(profile.gradient)?.stops || ["#ec4899", "#8b5cf6"]);
+  const [gAngle, setGAngle] = useState(() => parseGradient(profile.gradient)?.angle ?? 160);
+
+  useEffect(() => {
+    const p = parseGradient(draft.gradient);
+    if (p) {
+      setGStops(p.stops);
+      setGAngle(p.angle);
+    }
+  }, [draft.gradient]);
+
+  const updateStop = (i, val) => {
+    const next = [...gStops];
+    next[i] = val;
+    setGStops(next);
+    set({ gradient: composeGradient(gAngle, next) });
+  };
+  const addStop = () => {
+    if (gStops.length >= 4) return;
+    const next = [...gStops, gStops[gStops.length - 1]];
+    setGStops(next);
+    set({ gradient: composeGradient(gAngle, next) });
+  };
+  const removeStop = (i) => {
+    if (gStops.length <= 2) return;
+    const next = gStops.filter((_, idx) => idx !== i);
+    setGStops(next);
+    set({ gradient: composeGradient(gAngle, next) });
+  };
+  const updateAngle = (val) => {
+    setGAngle(val);
+    set({ gradient: composeGradient(val, gStops) });
+  };
+
   const pickPreset = (key) => set({ ...applyPreset(key), theme_preset: key });
 
   const uploadBg = async (file, isVideo) => {
@@ -85,6 +127,7 @@ export default function ThemeStudio({ profile, onSaved }) {
         theme_color: draft.theme_color,
         background_type: draft.background_type,
         background_url: draft.background_url,
+        background_color: draft.background_color,
         gradient: draft.gradient,
         button_style: draft.button_style,
         font: draft.font,
@@ -133,28 +176,96 @@ export default function ThemeStudio({ profile, onSaved }) {
 
         <Section icon={ImageIcon} title="Background">
           <div className="flex flex-wrap gap-2 mb-3">
-            {["none", "gradient", "image", "video"].map((t) => (
-              <Chip key={t} active={draft.background_type === t} onClick={() => set({ background_type: t })}>
-                {t === "none" ? "Default" : t.charAt(0).toUpperCase() + t.slice(1)}
+            {BG_TYPES.map((t) => (
+              <Chip key={t.id} active={draft.background_type === t.id} onClick={() => set({ background_type: t.id })}>
+                {t.label}
               </Chip>
             ))}
           </div>
-          {draft.background_type === "gradient" && (
-            <div className="grid grid-cols-4 gap-2">
-              {GRADIENTS.map((g) => (
-                <button
-                  key={g}
-                  onClick={() => set({ gradient: g })}
-                  className={`h-10 rounded-lg border ${draft.gradient === g ? "border-fuchsia-500 ring-2 ring-fuchsia-500/40" : "border-white/10"}`}
-                  style={{ background: g }}
-                />
-              ))}
-              <Input
-                value={draft.gradient || ""}
-                onChange={(e) => set({ gradient: e.target.value })}
-                placeholder="custom CSS gradient"
-                className="col-span-4 bg-white/5 border-white/10"
+          {draft.background_type === "color" && (
+            <div className="flex items-center gap-3">
+              <input
+                type="color"
+                value={draft.background_color || "#0b0b12"}
+                onChange={(e) => set({ background_color: e.target.value })}
+                className="w-10 h-10 rounded-lg bg-transparent border border-white/10 cursor-pointer"
               />
+              <Input
+                value={draft.background_color || ""}
+                onChange={(e) => set({ background_color: e.target.value })}
+                placeholder="#0b0b12"
+                className="bg-white/5 border-white/10 max-w-[140px]"
+              />
+            </div>
+          )}
+          {draft.background_type === "gradient" && (
+            <div className="space-y-3">
+              <div>
+                <Label className="text-white/50 text-xs mb-1.5 block">Presets</Label>
+                <div className="grid grid-cols-4 gap-2">
+                  {GRADIENTS.map((g) => (
+                    <button
+                      key={g}
+                      onClick={() => set({ gradient: g })}
+                      className={`h-10 rounded-lg border ${draft.gradient === g ? "border-fuchsia-500 ring-2 ring-fuchsia-500/40" : "border-white/10"}`}
+                      style={{ background: g }}
+                    />
+                  ))}
+                </div>
+              </div>
+              <div className="pt-3 border-t border-white/10">
+                <Label className="text-white/50 text-xs mb-2 block">Custom gradient</Label>
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  {gStops.map((c, i) => (
+                    <div key={i} className="relative">
+                      <input
+                        type="color"
+                        value={c}
+                        onChange={(e) => updateStop(i, e.target.value)}
+                        className="w-10 h-10 rounded-lg bg-transparent border border-white/10 cursor-pointer"
+                      />
+                      {gStops.length > 2 && (
+                        <button
+                          onClick={() => removeStop(i)}
+                          className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  {gStops.length < 4 && (
+                    <button
+                      onClick={addStop}
+                      className="w-10 h-10 rounded-lg border border-dashed border-white/20 text-white/50 hover:border-fuchsia-500/50 hover:text-white text-lg leading-none"
+                    >
+                      +
+                    </button>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-[10px] text-white/40 w-10">Angle</span>
+                  <input
+                    type="range"
+                    min="0"
+                    max="360"
+                    value={gAngle}
+                    onChange={(e) => updateAngle(parseInt(e.target.value, 10))}
+                    className="flex-1 accent-fuchsia-500"
+                  />
+                  <span className="text-xs text-white/50 w-10 text-right">{gAngle}°</span>
+                </div>
+                <div
+                  className="h-8 rounded-lg border border-white/10 mb-2"
+                  style={{ background: draft.gradient }}
+                />
+                <Input
+                  value={draft.gradient || ""}
+                  onChange={(e) => set({ gradient: e.target.value })}
+                  placeholder="or paste CSS"
+                  className="bg-white/5 border-white/10"
+                />
+              </div>
             </div>
           )}
           {(draft.background_type === "image" || draft.background_type === "video") && (

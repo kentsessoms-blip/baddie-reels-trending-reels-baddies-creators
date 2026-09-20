@@ -50,9 +50,15 @@
         "none",
         "image",
         "video",
-        "gradient"
+        "gradient",
+        "color"
       ],
       "default": "none"
+    },
+    "background_color": {
+      "type": "string",
+      "title": "Solid Background Color",
+      "default": "#0b0b12"
     },
     "gradient": {
       "type": "string",

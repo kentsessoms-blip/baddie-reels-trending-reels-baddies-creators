@@ -107,9 +107,31 @@ export const getBackgroundStyle = (profile) => {
   if (t === "gradient" && profile.gradient) {
     return { style: { background: profile.gradient } };
   }
+  if (t === "color") {
+    return { style: { background: profile.background_color || "#0b0b12" } };
+  }
   const theme = profile?.theme_color || "#ec4899";
   return { style: { background: `linear-gradient(180deg, ${theme}33, #0b0b12 60%)` } };
 };
+
+export const parseGradient = (g) => {
+  if (!g || typeof g !== "string" || !g.startsWith("linear-gradient(")) return null;
+  const inner = g.slice("linear-gradient(".length, g.lastIndexOf(")"));
+  const parts = inner.split(",").map((s) => s.trim());
+  let angle = 160;
+  let stops = [];
+  if (parts[0] && parts[0].endsWith("deg")) {
+    angle = parseInt(parts[0], 10) || 160;
+    stops = parts.slice(1);
+  } else {
+    stops = parts;
+  }
+  if (stops.length < 2) return null;
+  return { angle, stops };
+};
+
+export const composeGradient = (angle, stops) =>
+  `linear-gradient(${angle}deg,${stops.join(",")})`;
 
 export const getButtonStyle = (profile, styleOverride) => {
   const style = styleOverride || profile?.button_style || "solid";
