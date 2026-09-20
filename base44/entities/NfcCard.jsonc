@@ -1,0 +1,112 @@
+{
+  "name": "NfcCard",
+  "type": "object",
+  "properties": {
+    "card_code": {
+      "type": "string",
+      "title": "Card Code",
+      "description": "Unique short code used in the /t/:code tap URL"
+    },
+    "owner_id": {
+      "type": "string",
+      "title": "Owner User ID"
+    },
+    "assigned_profile_id": {
+      "type": "string",
+      "title": "Assigned Profile ID"
+    },
+    "assigned_username": {
+      "type": "string",
+      "title": "Assigned Username (denormalized for redirect)"
+    },
+    "nickname": {
+      "type": "string",
+      "title": "Card Nickname"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "pending",
+        "active",
+        "disabled",
+        "lost",
+        "replaced"
+      ],
+      "default": "pending"
+    },
+    "activated_date": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Activated Date"
+    },
+    "deactivated_date": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Deactivated Date"
+    },
+    "source_order_id": {
+      "type": "string",
+      "title": "Source Order ID"
+    },
+    "replaced_by": {
+      "type": "string",
+      "title": "Replaced By Card ID"
+    },
+    "design": {
+      "type": "string",
+      "title": "Card Design"
+    },
+    "tap_count": {
+      "type": "number",
+      "title": "Total Taps",
+      "default": 0
+    },
+    "last_tapped": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Tapped"
+    }
+  },
+  "required": [
+    "card_code",
+    "owner_id",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

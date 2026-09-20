@@ -8,7 +8,8 @@ import { toast } from "@/components/ui/use-toast";
 import ProfileEditor from "@/components/ProfileEditor";
 import LinkManager from "@/components/LinkManager";
 import ThemeStudio from "@/components/ThemeStudio";
-import { User, Link2, ExternalLink, Loader2, LogOut, QrCode, Palette, Crown, Sparkles } from "lucide-react";
+import CardsManager from "@/components/CardsManager";
+import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, Crown, Sparkles } from "lucide-react";
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
@@ -155,7 +156,7 @@ export default function Dashboard() {
             { id: "profile", label: "Profile", icon: User },
             { id: "links", label: "Links", icon: Link2 },
             { id: "theme", label: "Theme", icon: Palette },
-            { id: "card", label: "My Card", icon: QrCode },
+            { id: "card", label: "My Cards", icon: Nfc },
             { id: "pro", label: "Pro", icon: Crown },
           ].map((t) => (
             <button
@@ -198,34 +199,7 @@ export default function Dashboard() {
               )}
             </div>
           )}
-          {tab === "card" && (
-            <div className="space-y-6">
-              <div className="p-6 rounded-2xl bg-gradient-to-br from-fuchsia-600/20 to-purple-700/10 border border-white/10 text-center">
-                <h2 className="font-bold text-lg">Your Baddie.Card URL</h2>
-                <p className="text-white/50 text-sm mt-1">Program your NFC chip to open this link.</p>
-                <div className="mt-4 px-4 py-3 rounded-xl bg-black/40 border border-white/10 font-mono text-sm break-all">
-                  baddie.card/u/{profile.username}
-                </div>
-                <a href={`/u/${profile.username}`} target="_blank" rel="noreferrer">
-                  <Button className="mt-4 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500">Open my profile</Button>
-                </a>
-              </div>
-              <div className="p-6 rounded-2xl bg-white/5 border border-white/10">
-                <h3 className="font-semibold flex items-center gap-2"><QrCode className="w-4 h-4 text-fuchsia-400" /> QR backup</h3>
-                <p className="text-white/40 text-sm mt-1">Scan to open your profile — works even without an NFC tap.</p>
-                <div className="mt-4 grid place-items-center p-4 rounded-xl bg-white">
-                  <img src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(window.location.origin + "/u/" + profile.username)}`} alt="QR" className="w-44 h-44" />
-                </div>
-              </div>
-              <div className="p-6 rounded-2xl bg-white/5 border border-white/10">
-                <h3 className="font-semibold">Order a physical card</h3>
-                <p className="text-white/40 text-sm mt-1">Design your card, pay securely, and we ship it pre-programmed to your URL.</p>
-                <Link to="/order">
-                  <Button className="mt-4 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500">Order my card</Button>
-                </Link>
-              </div>
-            </div>
-          )}
+          {tab === "card" && <CardsManager profile={profile} user={user} />}
         </div>
       </div>
     </div>

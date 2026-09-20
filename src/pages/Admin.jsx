@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/use-toast";
-import { Loader2, Search, Package, Truck, CheckCircle2, ChevronRight, ChevronLeft, ExternalLink, ShieldCheck } from "lucide-react";
+import { Loader2, Search, Package, Truck, CheckCircle2, ChevronRight, ChevronLeft, ExternalLink, ShieldCheck, Nfc } from "lucide-react";
 import { CARD_DESIGNS } from "@/lib/profileTheme";
 
 const STATUSES = [
@@ -68,6 +68,32 @@ export default function Admin() {
       await reload();
     } catch (e) {
       toast({ title: "Update failed", variant: "destructive" });
+    }
+  };
+
+  const createCard = async (o) => {
+    try {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const code = Array.from({ length: 8 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+      await base44.entities.NfcCard.create({
+        card_code: code,
+        owner_id: o.user_id,
+        assigned_profile_id: o.profile_id,
+        assigned_username: o.handle,
+        nickname: "@" + o.handle,
+        status: "pending",
+        source_order_id: o.id,
+        design: o.card_design,
+      });
+      const early = ["new_order", "design", "customer"].includes(o.status);
+      await base44.entities.CardOrder.update(o.id, {
+        nfc_url: window.location.origin + "/t/" + code,
+        status: early ? "nfc_url" : o.status,
+      });
+      await reload();
+      toast({ title: "NFC card created", description: "Code " + code });
+    } catch (e) {
+      toast({ title: "Failed to create card", variant: "destructive" });
     }
   };
 
@@ -243,6 +269,13 @@ export default function Admin() {
                       </td>
                       <td className="px-4 py-3 align-top text-right">
                         <p className="text-xs text-white/60">${(o.amount || 0).toFixed(2)}</p>
+                        {o.nfc_url ? (
+                          <p className="mt-1 font-mono text-[10px] text-fuchsia-400">/t/{o.nfc_url.split("/t/")[1]}</p>
+                        ) : (
+                          <button onClick={() => createCard(o)} className="mt-1 inline-flex items-center gap-1 text-[10px] text-white/50 hover:text-fuchsia-400">
+                            <Nfc className="w-3 h-3" /> Create card
+                          </button>
+                        )}
                       </td>
                     </tr>
                   );

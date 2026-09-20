@@ -14,6 +14,7 @@ import Dashboard from './pages/Dashboard';
 import Order from './pages/Order';
 import OrderSuccess from './pages/OrderSuccess';
 import Admin from './pages/Admin';
+import CardRedirect from './pages/CardRedirect';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
 import ForgotPassword from '@/pages/ForgotPassword';
@@ -48,6 +49,7 @@ const AuthenticatedApp = () => {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/u/:username" element={<BaddieProfile />} />
+      <Route path="/t/:code" element={<CardRedirect />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
