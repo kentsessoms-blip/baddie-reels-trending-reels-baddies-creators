@@ -1,0 +1,155 @@
+// Shared theme system for Baddie.Card profiles + theme studio.
+
+export const FONTS = {
+  system: { label: "System", stack: "ui-sans-serif, system-ui, sans-serif" },
+  poppins: { label: "Poppins", stack: "'Poppins', sans-serif" },
+  playfair: { label: "Playfair Display", stack: "'Playfair Display', serif" },
+  inter: { label: "Inter", stack: "'Inter', sans-serif" },
+  montserrat: { label: "Montserrat", stack: "'Montserrat', sans-serif" },
+  dmserif: { label: "DM Serif", stack: "'DM Serif Display', serif" },
+};
+
+export const GRADIENTS = [
+  "linear-gradient(160deg,#ec4899,#8b5cf6)",
+  "linear-gradient(160deg,#f43f5e,#fb923c)",
+  "linear-gradient(160deg,#0f172a,#22d3ee)",
+  "linear-gradient(160deg,#1a1a1a,#d4af37)",
+  "linear-gradient(160deg,#7c3aed,#ec4899)",
+  "linear-gradient(160deg,#0ea5e9,#6366f1)",
+  "linear-gradient(160deg,#fce7f3,#ddd6fe)",
+  "linear-gradient(160deg,#111827,#374151)",
+];
+
+export const PRESETS = {
+  baddie: {
+    label: "Baddie",
+    desc: "Bold pink-purple, the signature look",
+    theme_color: "#ec4899",
+    background_type: "gradient",
+    gradient: "linear-gradient(160deg,#ec4899,#8b5cf6)",
+    button_style: "solid",
+    font: "poppins",
+    layout_mode: "stack",
+    animation: "fade",
+    dark_mode: true,
+  },
+  minimal: {
+    label: "Minimal",
+    desc: "Clean, understated, monochrome",
+    theme_color: "#111111",
+    background_type: "none",
+    gradient: "",
+    button_style: "outline",
+    font: "inter",
+    layout_mode: "stack",
+    animation: "fade",
+    dark_mode: true,
+  },
+  neon: {
+    label: "Neon",
+    desc: "Electric cyan on deep slate",
+    theme_color: "#22d3ee",
+    background_type: "gradient",
+    gradient: "linear-gradient(160deg,#0f172a,#22d3ee)",
+    button_style: "glass",
+    font: "montserrat",
+    layout_mode: "stack",
+    animation: "zoom",
+    dark_mode: true,
+  },
+  pastel: {
+    label: "Pastel",
+    desc: "Soft, light, airy",
+    theme_color: "#f9a8d4",
+    background_type: "gradient",
+    gradient: "linear-gradient(160deg,#fce7f3,#ddd6fe)",
+    button_style: "pill",
+    font: "poppins",
+    layout_mode: "grid",
+    animation: "slide-up",
+    dark_mode: false,
+  },
+  luxury: {
+    label: "Luxury",
+    desc: "Gold on black, serif elegance",
+    theme_color: "#d4af37",
+    background_type: "gradient",
+    gradient: "linear-gradient(160deg,#1a1a1a,#3f3f1f)",
+    button_style: "solid",
+    font: "dmserif",
+    layout_mode: "stack",
+    animation: "fade",
+    dark_mode: true,
+  },
+};
+
+export const CARD_DESIGNS = [
+  { id: "classic-black", label: "Classic Black", desc: "Matte black, pink logo", bg: "#0b0b12", accent: "#ec4899" },
+  { id: "hot-pink", label: "Hot Pink", desc: "Glossy pink, white logo", bg: "#ec4899", accent: "#ffffff" },
+  { id: "holographic", label: "Holographic", desc: "Iridescent rainbow", bg: "linear-gradient(135deg,#22d3ee,#a78bfa,#f472b6)", accent: "#ffffff" },
+  { id: "minimal-white", label: "Minimal White", desc: "Clean white, black logo", bg: "#f5f5f5", accent: "#111111" },
+  { id: "metallic-gold", label: "Metallic Gold", desc: "Brushed gold, black logo", bg: "linear-gradient(135deg,#d4af37,#f5d97a,#b8860b)", accent: "#1a1a1a" },
+];
+
+export const CARD_PRICE = 3500; // cents
+export const PRO_PRICE = 900; // cents/month
+
+export const getFontFamily = (profile) => FONTS[profile?.font]?.stack || FONTS.system.stack;
+
+export const getBackgroundStyle = (profile) => {
+  const t = profile?.background_type;
+  if (t === "image" && profile.background_url) {
+    return { hasMedia: true, media: profile.background_url, overlay: "bg-black/50 backdrop-blur-sm" };
+  }
+  if (t === "video" && profile.background_url) {
+    return { hasMedia: true, media: profile.background_url, isVideo: true, overlay: "bg-black/55 backdrop-blur-sm" };
+  }
+  if (t === "gradient" && profile.gradient) {
+    return { style: { background: profile.gradient } };
+  }
+  const theme = profile?.theme_color || "#ec4899";
+  return { style: { background: `linear-gradient(180deg, ${theme}33, #0b0b12 60%)` } };
+};
+
+export const getButtonStyle = (profile, styleOverride) => {
+  const style = styleOverride || profile?.button_style || "solid";
+  const theme = profile?.theme_color || "#ec4899";
+  switch (style) {
+    case "solid":
+      return { className: "text-white border-transparent", style: { background: theme } };
+    case "outline":
+      return { className: "bg-transparent border-2", style: { borderColor: theme } };
+    case "pill":
+      return { className: "rounded-full bg-white/10 border border-white/15", style: {} };
+    case "glass":
+      return { className: "bg-white/10 backdrop-blur-md border border-white/20", style: {} };
+    default:
+      return { className: "bg-white/10 border border-white/10", style: {} };
+  }
+};
+
+export const getAnimationClass = (profile) => {
+  switch (profile?.animation) {
+    case "fade": return "bc-fade";
+    case "slide-up": return "bc-slide-up";
+    case "zoom": return "bc-zoom";
+    case "bounce": return "bc-bounce";
+    default: return "";
+  }
+};
+
+export const applyPreset = (presetKey) => {
+  const p = PRESETS[presetKey];
+  if (!p) return {};
+  return {
+    theme_preset: presetKey,
+    theme_color: p.theme_color,
+    background_type: p.background_type,
+    gradient: p.gradient,
+    button_style: p.button_style,
+    font: p.font,
+    layout_mode: p.layout_mode,
+    animation: p.animation,
+    dark_mode: p.dark_mode,
+  };
+};

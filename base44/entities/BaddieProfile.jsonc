@@ -43,6 +43,100 @@
       "title": "Background Image / Video URL",
       "format": "uri"
     },
+    "background_type": {
+      "type": "string",
+      "title": "Background Type",
+      "enum": [
+        "none",
+        "image",
+        "video",
+        "gradient"
+      ],
+      "default": "none"
+    },
+    "gradient": {
+      "type": "string",
+      "title": "Gradient (CSS)",
+      "description": "CSS gradient string, e.g. linear-gradient(135deg,#ec4899,#8b5cf6)"
+    },
+    "button_style": {
+      "type": "string",
+      "title": "Default Button Style",
+      "enum": [
+        "default",
+        "solid",
+        "outline",
+        "pill",
+        "glass"
+      ],
+      "default": "solid"
+    },
+    "font": {
+      "type": "string",
+      "title": "Font Family",
+      "enum": [
+        "system",
+        "poppins",
+        "playfair",
+        "inter",
+        "montserrat",
+        "dmserif"
+      ],
+      "default": "system"
+    },
+    "layout_mode": {
+      "type": "string",
+      "title": "Layout Mode",
+      "enum": [
+        "stack",
+        "grid",
+        "list"
+      ],
+      "default": "stack"
+    },
+    "animation": {
+      "type": "string",
+      "title": "Entrance Animation",
+      "enum": [
+        "none",
+        "fade",
+        "slide-up",
+        "zoom",
+        "bounce"
+      ],
+      "default": "fade"
+    },
+    "theme_preset": {
+      "type": "string",
+      "title": "Theme Preset",
+      "enum": [
+        "baddie",
+        "minimal",
+        "neon",
+        "pastel",
+        "luxury",
+        "custom"
+      ],
+      "default": "baddie"
+    },
+    "dark_mode": {
+      "type": "boolean",
+      "title": "Dark Mode",
+      "default": false
+    },
+    "is_pro": {
+      "type": "boolean",
+      "title": "Pro Subscriber",
+      "default": false
+    },
+    "stripe_customer_id": {
+      "type": "string",
+      "title": "Stripe Customer ID"
+    },
+    "stripe_subscription_id": {
+      "type": "string",
+      "title": "Stripe Subscription ID"
+    },
     "verified": {
       "type": "boolean",
       "title": "Verified Badge",

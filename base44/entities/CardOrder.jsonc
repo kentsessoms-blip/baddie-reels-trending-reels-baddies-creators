@@ -1,0 +1,102 @@
+{
+  "name": "CardOrder",
+  "type": "object",
+  "properties": {
+    "order_number": {
+      "type": "string",
+      "title": "Order Number"
+    },
+    "customer_name": {
+      "type": "string",
+      "title": "Customer Name"
+    },
+    "handle": {
+      "type": "string",
+      "title": "Requested Handle"
+    },
+    "email": {
+      "type": "string",
+      "title": "Email",
+      "format": "email"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "User ID"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "Profile ID"
+    },
+    "card_design": {
+      "type": "string",
+      "title": "Card Design",
+      "enum": [
+        "classic-black",
+        "hot-pink",
+        "holographic",
+        "minimal-white",
+        "metallic-gold"
+      ],
+      "default": "classic-black"
+    },
+    "photo_url": {
+      "type": "string",
+      "title": "Card Photo / Logo URL",
+      "format": "uri"
+    },
+    "status": {
+      "type": "string",
+      "title": "Order Status",
+      "enum": [
+        "new_order",
+        "design",
+        "customer",
+        "nfc_url",
+        "production",
+        "shipped",
+        "activated"
+      ],
+      "default": "new_order"
+    },
+    "nfc_url": {
+      "type": "string",
+      "title": "NFC URL",
+      "format": "uri"
+    },
+    "amount": {
+      "type": "number",
+      "title": "Amount Paid (USD)"
+    },
+    "is_pro": {
+      "type": "boolean",
+      "title": "Includes Pro Subscription",
+      "default": false
+    },
+    "stripe_session_id": {
+      "type": "string",
+      "title": "Stripe Checkout Session ID"
+    },
+    "shipping_name": {
+      "type": "string",
+      "title": "Shipping Name"
+    },
+    "shipping_address": {
+      "type": "string",
+      "title": "Shipping Address"
+    },
+    "tracking_number": {
+      "type": "string",
+      "title": "Tracking Number"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Admin Notes"
+    }
+  },
+  "required": [
+    "customer_name",
+    "handle",
+    "email",
+    "card_design"
+  ]
+}
