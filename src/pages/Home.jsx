@@ -15,10 +15,14 @@ export default function Home() {
   return (
     <div className="bc-home">
       <header className="bc-home-nav">
-        <div className="bc-home-brand">
-          <span className="bc-home-mark">B</span>
-          <span>Baddie<span className="bc-home-pink">.Card</span></span>
-        </div>
+        <Link to="/" className="bc-home-brand" aria-label="Baddie.Cards home">
+          <Image
+            src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/6ab9806d3_baddiecard.png"
+            alt="Baddie.Cards"
+            fittingType="fit"
+            className="bc-home-logo"
+          />
+        </Link>
         <nav className="bc-home-links">
           <Link to="/u/jasmine">Demo</Link>
           <Link to="/dashboard" className="bc-home-dash">Dashboard</Link>
