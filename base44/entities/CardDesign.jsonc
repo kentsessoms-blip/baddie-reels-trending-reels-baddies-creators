@@ -1,0 +1,118 @@
+{
+  "name": "CardDesign",
+  "type": "object",
+  "properties": {
+    "owner_id": {
+      "type": "string",
+      "title": "Owner User ID"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "Profile ID"
+    },
+    "name": {
+      "type": "string",
+      "title": "Design Name"
+    },
+    "template": {
+      "type": "string",
+      "title": "Template"
+    },
+    "card_type": {
+      "type": "string",
+      "title": "Card Type",
+      "enum": [
+        "nfc",
+        "qr"
+      ],
+      "default": "nfc"
+    },
+    "tier": {
+      "type": "string",
+      "title": "Tier"
+    },
+    "card_name": {
+      "type": "string",
+      "title": "Name on Card"
+    },
+    "card_username": {
+      "type": "string",
+      "title": "Username on Card"
+    },
+    "card_title": {
+      "type": "string",
+      "title": "Title / Tagline"
+    },
+    "photo_url": {
+      "type": "string",
+      "title": "Photo / Logo URL",
+      "format": "uri"
+    },
+    "design_data": {
+      "type": "string",
+      "title": "Full Design Data (JSON)",
+      "description": "Serialized design: colors, font, icons, layout, back config"
+    },
+    "is_saved": {
+      "type": "boolean",
+      "title": "Saved",
+      "default": true
+    }
+  },
+  "required": [
+    "owner_id",
+    "template",
+    "card_type",
+    "tier"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

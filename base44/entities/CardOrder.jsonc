@@ -29,15 +29,33 @@
     },
     "card_design": {
       "type": "string",
-      "title": "Card Design",
+      "title": "Card Design / Template"
+    },
+    "tier": {
+      "type": "string",
+      "title": "Pricing Tier",
       "enum": [
-        "classic-black",
-        "hot-pink",
-        "holographic",
-        "minimal-white",
-        "metallic-gold"
+        "qr",
+        "classic-nfc",
+        "custom-nfc",
+        "diamond",
+        "premium-nfc",
+        "metal-nfc"
       ],
-      "default": "classic-black"
+      "default": "classic-nfc"
+    },
+    "card_type": {
+      "type": "string",
+      "title": "Card Type",
+      "enum": [
+        "nfc",
+        "qr"
+      ],
+      "default": "nfc"
+    },
+    "design_id": {
+      "type": "string",
+      "title": "CardDesign ID"
     },
     "photo_url": {
       "type": "string",
@@ -54,13 +72,17 @@
         "nfc_url",
         "production",
         "shipped",
-        "activated"
+        "activated",
+        "received",
+        "delivered",
+        "cancelled",
+        "refunded"
       ],
       "default": "new_order"
     },
     "nfc_url": {
       "type": "string",
-      "title": "NFC URL",
+      "title": "NFC / Redirect URL",
       "format": "uri"
     },
     "amount": {
@@ -88,6 +110,14 @@
       "type": "string",
       "title": "Tracking Number"
     },
+    "fulfillment_order_id": {
+      "type": "string",
+      "title": "Fulfillment Provider Order ID"
+    },
+    "fulfillment_status": {
+      "type": "string",
+      "title": "Fulfillment Status"
+    },
     "notes": {
       "type": "string",
       "title": "Admin Notes"
@@ -101,9 +131,16 @@
   ],
   "rls": {
     "read": {
-      "user_condition": {
-        "role": "admin"
-      }
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     },
     "create": {
       "user_condition": {

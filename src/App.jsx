@@ -11,7 +11,7 @@ import { Navigate } from 'react-router-dom';
 import Home from './pages/Home';
 import BaddieProfile from './pages/BaddieProfile';
 import Dashboard from './pages/Dashboard';
-import Order from './pages/Order';
+import CardStudio from './pages/CardStudio';
 import OrderSuccess from './pages/OrderSuccess';
 import Admin from './pages/Admin';
 import CardRedirect from './pages/CardRedirect';
@@ -56,7 +56,7 @@ const AuthenticatedApp = () => {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/order" element={<Order />} />
+        <Route path="/order" element={<CardStudio />} />
         <Route path="/order/success" element={<OrderSuccess />} />
         <Route path="/admin" element={<Admin />} />
       </Route>

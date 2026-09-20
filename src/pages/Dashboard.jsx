@@ -9,7 +9,8 @@ import ProfileEditor from "@/components/ProfileEditor";
 import LinkManager from "@/components/LinkManager";
 import ThemeStudio from "@/components/ThemeStudio";
 import CardsManager from "@/components/CardsManager";
-import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, Crown, Sparkles } from "lucide-react";
+import OrderTracker from "@/components/OrderTracker";
+import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, Crown, Sparkles, Package } from "lucide-react";
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
@@ -157,6 +158,7 @@ export default function Dashboard() {
             { id: "links", label: "Links", icon: Link2 },
             { id: "theme", label: "Theme", icon: Palette },
             { id: "card", label: "My Cards", icon: Nfc },
+            { id: "orders", label: "Orders", icon: Package },
             { id: "pro", label: "Pro", icon: Crown },
           ].map((t) => (
             <button
@@ -200,6 +202,7 @@ export default function Dashboard() {
             </div>
           )}
           {tab === "card" && <CardsManager profile={profile} user={user} />}
+          {tab === "orders" && <OrderTracker user={user} />}
         </div>
       </div>
     </div>
