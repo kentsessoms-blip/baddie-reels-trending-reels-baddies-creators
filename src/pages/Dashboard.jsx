@@ -7,7 +7,8 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/use-toast";
 import ProfileEditor from "@/components/ProfileEditor";
 import LinkManager from "@/components/LinkManager";
-import { User, Link2, ExternalLink, Loader2, LogOut, QrCode } from "lucide-react";
+import ThemeStudio from "@/components/ThemeStudio";
+import { User, Link2, ExternalLink, Loader2, LogOut, QrCode, Palette, Crown, Sparkles } from "lucide-react";
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
@@ -16,7 +17,34 @@ export default function Dashboard() {
   const [tab, setTab] = useState("profile");
   const [creating, setCreating] = useState(false);
   const [newUsername, setNewUsername] = useState("");
+  const [proUpgrading, setProUpgrading] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get("pro") === "success") {
+      toast({ title: "Welcome to Baddie Pro! ✨" });
+      window.history.replaceState({}, "", "/dashboard");
+    }
+  }, []);
+
+  const upgradeToPro = async () => {
+    setProUpgrading(true);
+    try {
+      const res = await base44.functions.invoke("createCheckoutSession", {
+        mode: "pro",
+        origin: window.location.origin,
+        email: user.email,
+        metadata: { type: "pro_subscription", user_id: user.id },
+      });
+      if (res.data?.url) window.location.href = res.data.url;
+      else toast({ title: res.data?.error || "Upgrade failed", variant: "destructive" });
+    } catch (e) {
+      toast({ title: "Upgrade failed", variant: "destructive" });
+    } finally {
+      setProUpgrading(false);
+    }
+  };
 
   useEffect(() => {
     (async () => {
@@ -126,7 +154,9 @@ export default function Dashboard() {
           {[
             { id: "profile", label: "Profile", icon: User },
             { id: "links", label: "Links", icon: Link2 },
+            { id: "theme", label: "Theme", icon: Palette },
             { id: "card", label: "My Card", icon: QrCode },
+            { id: "pro", label: "Pro", icon: Crown },
           ].map((t) => (
             <button
               key={t.id}
@@ -144,6 +174,30 @@ export default function Dashboard() {
         <div>
           {tab === "profile" && <ProfileEditor profile={profile} onSaved={setProfile} />}
           {tab === "links" && <LinkManager profileId={profile.id} />}
+          {tab === "theme" && <ThemeStudio profile={profile} onSaved={setProfile} />}
+          {tab === "pro" && (
+            <div className="space-y-5">
+              {profile.is_pro ? (
+                <div className="p-6 rounded-2xl bg-gradient-to-br from-fuchsia-600/20 to-amber-500/10 border border-fuchsia-500/30">
+                  <div className="flex items-center gap-2"><Crown className="w-5 h-5 text-amber-400" /><h2 className="font-bold text-lg">You're a Baddie Pro</h2></div>
+                  <p className="text-white/50 text-sm mt-2">Premium themes, analytics, and custom domain are unlocked.</p>
+                </div>
+              ) : (
+                <div className="p-6 rounded-2xl bg-gradient-to-br from-fuchsia-600/20 to-purple-700/10 border border-white/10">
+                  <div className="flex items-center gap-2"><Sparkles className="w-5 h-5 text-fuchsia-400" /><h2 className="font-bold text-lg">Upgrade to Baddie Pro</h2></div>
+                  <p className="text-white/50 text-sm mt-2">$9/month — unlock premium themes (Neon, Luxury), profile analytics, and a custom domain.</p>
+                  <ul className="mt-4 space-y-2 text-sm text-white/70">
+                    <li>• Premium theme presets & animations</li>
+                    <li>• Profile view & link tap analytics</li>
+                    <li>• Custom domain support</li>
+                  </ul>
+                  <Button onClick={upgradeToPro} disabled={proUpgrading} className="mt-5 rounded-full bg-gradient-to-r from-fuchsia-500 to-amber-500">
+                    {proUpgrading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Upgrade for $9/mo</>}
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
           {tab === "card" && (
             <div className="space-y-6">
               <div className="p-6 rounded-2xl bg-gradient-to-br from-fuchsia-600/20 to-purple-700/10 border border-white/10 text-center">
@@ -165,8 +219,10 @@ export default function Dashboard() {
               </div>
               <div className="p-6 rounded-2xl bg-white/5 border border-white/10">
                 <h3 className="font-semibold">Order a physical card</h3>
-                <p className="text-white/40 text-sm mt-1">Coming soon — design your card, pay, and we ship it pre-programmed to your URL.</p>
-                <Button disabled variant="outline" className="mt-4 rounded-full bg-transparent border-white/15 text-white/60">Order soon</Button>
+                <p className="text-white/40 text-sm mt-1">Design your card, pay securely, and we ship it pre-programmed to your URL.</p>
+                <Link to="/order">
+                  <Button className="mt-4 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500">Order my card</Button>
+                </Link>
               </div>
             </div>
           )}

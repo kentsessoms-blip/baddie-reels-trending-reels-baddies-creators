@@ -55,6 +55,11 @@ export default function Home() {
               Build your profile <ArrowRight className="w-4 h-4 ml-1" />
             </Button>
           </Link>
+          <Link to="/order">
+            <Button size="lg" variant="outline" className="rounded-full bg-transparent border-white/20 text-white hover:bg-white/10 px-8 h-12 text-base">
+              Order your card
+            </Button>
+          </Link>
           {demo && (
             <Link to={`/u/${demo.username}`}>
               <Button size="lg" variant="outline" className="rounded-full bg-transparent border-white/20 text-white hover:bg-white/10 px-8 h-12 text-base">
