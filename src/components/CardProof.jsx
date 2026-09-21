@@ -21,7 +21,7 @@ export default function CardProof({ design, templateSpec, showGuides = false }) 
   const isMetal = templateSpec?.engravingOnly === true;
 
   const username = d.card_username || "yourname";
-  const tapUrl = isNfc ? `https://baddie.cards/t/BAD•••••` : `https://baddie.cards/u/${username}`;
+  const tapUrl = `https://baddie.cards/t/BAD•••••`;
   const icons = (d.icons || []).map((k) => findService(k)).filter(Boolean);
 
   // Card proportions from template spec (CR80: 85.6:54)
@@ -299,7 +299,7 @@ function BackFace({ d, accent, text, isNfc, isMetal, tapUrl, icons, username, ca
         <img src={qrSrc(140)} alt="QR" className="w-full h-full" />
       </div>
       <p className="font-mono opacity-70" style={{ color: text, fontSize: 9 * scale }}>
-        baddie.cards/u/{username}
+        baddie.cards/t/•••••
       </p>
       {d.back?.showSocials && icons.length > 0 && (
         <div className="flex flex-wrap justify-center gap-1.5 mt-1">

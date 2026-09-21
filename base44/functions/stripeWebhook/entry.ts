@@ -24,25 +24,21 @@ export default async function(req: Request): Promise<Response> {
         let nfc_url = '';
         let card_code = '';
 
-        if (md.card_type !== 'qr') {
-          // NFC card: assign a permanent unique redirect code + NfcCard record.
-          // The physical chip encodes baddie.cards/t/{code} — never the customer's socials.
-          card_code = genCardCode('BAD', 5);
-          const existing = await base44.asServiceRole.entities.NfcCard.filter({ card_code });
-          if (existing.length) card_code = genCardCode('BAD', 5);
-          await base44.asServiceRole.entities.NfcCard.create({
-            card_code,
-            owner_id: md.user_id || '',
-            assigned_profile_id: md.profile_id || '',
-            assigned_username: md.handle || '',
-            status: 'pending',
-            design: md.template || '',
-            source_order_id: order_number,
-          });
-          nfc_url = `${md.origin || ''}/t/${card_code}`;
-        } else {
-          nfc_url = `${md.origin || ''}/u/${md.handle || ''}`;
-        }
+        // Both QR and NFC cards get a permanent unique redirect code + card record.
+        // The physical chip (NFC) or printed QR encodes baddie.cards/t/{code} — never the customer's socials.
+        card_code = genCardCode('BAD', 5);
+        const existing = await base44.asServiceRole.entities.NfcCard.filter({ card_code });
+        if (existing.length) card_code = genCardCode('BAD', 5);
+        await base44.asServiceRole.entities.NfcCard.create({
+          card_code,
+          owner_id: md.user_id || '',
+          assigned_profile_id: md.profile_id || '',
+          assigned_username: md.handle || '',
+          status: 'pending',
+          design: md.template || '',
+          source_order_id: order_number,
+        });
+        nfc_url = `${md.origin || ''}/t/${card_code}`;
 
         // Pull the saved design data and proof approval to send to the factory.
         let design_data = '';

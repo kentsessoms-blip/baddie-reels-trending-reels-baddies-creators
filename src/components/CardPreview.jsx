@@ -16,9 +16,7 @@ export default function CardPreview({ design }) {
   const isNfc = (d.card_type || tier.card_type) === "nfc";
 
   const username = d.card_username || "yourname";
-  const tapUrl = isNfc
-    ? `${window.location.origin}/t/BAD•••••`
-    : `${window.location.origin}/u/${username}`;
+  const tapUrl = `${window.location.origin}/t/BAD•••••`;
 
   const icons = (d.icons || []).map((k) => findService(k)).filter(Boolean);
 
@@ -132,7 +130,7 @@ function BackFace({ d, accent, text, isNfc, tapUrl, icons, username }) {
         />
       </div>
       <p className="text-[9px] font-mono opacity-70" style={{ color: text }}>
-        baddie.cards/u/{username}
+        baddie.cards/t/•••••
       </p>
       {d.back?.showSocials && icons.length > 0 && (
         <div className="flex flex-wrap justify-center gap-1.5 mt-1">

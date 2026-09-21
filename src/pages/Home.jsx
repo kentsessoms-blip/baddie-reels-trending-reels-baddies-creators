@@ -86,7 +86,7 @@ export default function Home() {
         <CardGallery />
 
         <section className="bc-final" id="pricing">
-          <div><h2>READY TO BE SEEN?</h2><p>Join thousands of baddies who are already connecting, growing, and leveling up.</p></div>
+          <div><h2>READY TO BE SEEN?</h2><p>Create your page and start connecting.</p></div>
           <Link to="/order" className="bc-btn-primary">Get Your Baddie Card →</Link>
           <Image src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/271e5d574_generated_image.png" alt="Baddie Cards" fittingType="fit" className="bc-final-cards" />
         </section>
