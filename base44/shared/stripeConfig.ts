@@ -16,29 +16,12 @@ export const SUBSCRIPTION_PLANS = {
   vip_yearly: { sku: "vip_yearly", plan: "vip", interval: "year", amount: 19190, name: "Baddie VIP — Yearly" },
 };
 
-export const CARD_DESIGN_PRICES = {
-  "midnight-baddie": 1999, "hot-pink": 1999, "diamond-baddie": 2999,
-  "pink-marble": 3499, "boss-baddie": 3499, "creator-baddie": 1999,
-  "neon-signature": 2499, "black-glam": 2499, "leopard-luxe": 2999,
-  "gold-noir": 3499, "hot-pink-chrome": 3499, "custom-photo": 2499,
-  "business-logo": 1999,
-};
-
-export const CARD_TIER_PRICES = {
-  qr: 1499,
-  "classic-nfc": 1999,
-  "custom-nfc": 2499,
-  diamond: 2999,
-  "premium-nfc": 3499,
-};
-
-export const CARD_TIER_LABELS = {
-  qr: "Baddie QR Card",
-  "classic-nfc": "Baddie Classic NFC",
-  "custom-nfc": "Baddie Custom NFC",
-  diamond: "Baddie Diamond NFC",
-  "premium-nfc": "Baddie Premium NFC",
-};
+// The single physical product. Price is NOT hardcoded here — it is admin-configured
+// via the BADDIE_TAP_CARD_PRICE_CENTS secret and read server-side at checkout.
+// Checkout is blocked until that secret is set to a verified landed cost.
+export const BADDIE_TAP_CARD_SKU = "card_baddie_tap";
+export const BADDIE_TAP_CARD_TIER = "baddie-tap";
+export const BADDIE_TAP_CARD_TEMPLATE = "baddie-tap-card";
 
 export const PLAN_LABELS = {
   free: "Free",
@@ -49,14 +32,6 @@ export const PLAN_LABELS = {
 
 export function getSubscriptionPlan(sku) {
   return SUBSCRIPTION_PLANS[sku] || null;
-}
-
-export function getCardTierPrice(tier) {
-  return CARD_TIER_PRICES[tier] || null;
-}
-
-export function getCardDesignPrice(template) {
-  return CARD_DESIGN_PRICES[template] || null;
 }
 
 export function getPlanFromSku(sku) {

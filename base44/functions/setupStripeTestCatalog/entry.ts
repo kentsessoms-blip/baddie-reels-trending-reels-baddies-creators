@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import Stripe from 'npm:stripe@14.25.0';
 import { secrets } from 'base44:runtime';
-import { SUBSCRIPTION_PLANS, CARD_DESIGN_PRICES } from '../../shared/stripeConfig.ts';
+import { SUBSCRIPTION_PLANS, BADDIE_TAP_CARD_SKU } from '../../shared/stripeConfig.ts';
 
 async function productFor(stripe, catalogKey, name) {
   const products = await stripe.products.search({ query: `metadata['baddie_catalog']:'${catalogKey}'` });
@@ -29,18 +29,17 @@ export default async function(req: Request): Promise<Response> {
     const basic = await productFor(stripe, 'basic', 'Baddie Basic');
     const pro = await productFor(stripe, 'pro', 'Baddie Pro');
     const vip = await productFor(stripe, 'vip', 'Baddie VIP');
-    const cards = await productFor(stripe, 'cards', 'Baddie Physical PVC Card');
+    const cards = await productFor(stripe, 'cards', 'Baddie Tap Card');
     const products = { basic: basic.id, pro: pro.id, vip: vip.id, cards: cards.id };
     const prices = {};
     for (const plan of Object.values(SUBSCRIPTION_PLANS)) {
       const price = await priceFor(stripe, products[plan.plan], plan.sku, plan.amount, plan.interval);
       prices[plan.sku] = price.id;
     }
-    for (const [design, amount] of Object.entries(CARD_DESIGN_PRICES)) {
-      const sku = `card_${design}`;
-      const price = await priceFor(stripe, cards.id, sku, amount, null);
-      prices[sku] = price.id;
-    }
+    const cardPriceCents = Number(secrets.get('BADDIE_TAP_CARD_PRICE_CENTS') || 0);
+    if (!cardPriceCents || cardPriceCents < 100) return Response.json({ error: 'Set BADDIE_TAP_CARD_PRICE_CENTS (in cents) before initializing the card catalog.' }, { status: 409 });
+    const cardPrice = await priceFor(stripe, cards.id, BADDIE_TAP_CARD_SKU, cardPriceCents, null);
+    prices[BADDIE_TAP_CARD_SKU] = cardPrice.id;
     return Response.json({ testMode: true, products, prices });
   } catch (error) {
     console.error('Stripe catalog setup failed', { message: error.message });

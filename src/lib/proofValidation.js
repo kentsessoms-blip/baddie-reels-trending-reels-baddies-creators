@@ -1,7 +1,7 @@
 // Proof quality validation and design hashing for the Review & Approve flow.
 // Warnings are issues the customer should review; blockers prevent approval.
 
-import { getTemplateSpec, isMetalTier } from "./supplierTemplates";
+import { getTemplateSpec } from "./supplierTemplates";
 
 // Deterministic hash of the design's print-relevant fields.
 // If any field changes, the hash changes, invalidating a prior approval.
@@ -147,22 +147,6 @@ export function validateProof(design, tierId, imgDimensions) {
       type: "background",
       msg: "No background color set — the card may print with an unexpected base color.",
     });
-  }
-
-  // 6. Metal-specific checks (future use — no current metal tiers)
-  if (isMetalTier(tierId)) {
-    if (d.photo_url) {
-      blockers.push({
-        type: "metal_graphics",
-        msg: "Metal Tap Tag cards are engraving-only — color photos and graphics cannot be printed. Remove the photo or choose a different material.",
-      });
-    }
-    if (d.colors?.accent && !d.colors?.accent.startsWith("#") === false && hexLuminance(d.colors.accent) > 0.5) {
-      warnings.push({
-        type: "metal_graphics",
-        msg: "Metal cards use engraved (monochrome) output — colors will not appear as shown.",
-      });
-    }
   }
 
   return { warnings, blockers, hasPhoto: !!d.photo_url };

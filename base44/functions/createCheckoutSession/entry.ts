@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import Stripe from 'npm:stripe@14.25.0';
 import { secrets } from 'base44:runtime';
-import { getSubscriptionPlan, getCardDesignPrice, CARD_TIER_LABELS, designVersion } from '../../shared/stripeConfig.ts';
+import { getSubscriptionPlan, BADDIE_TAP_CARD_SKU, designVersion } from '../../shared/stripeConfig.ts';
 import { genCardCode } from '../../shared/fulfillmentProvider.ts';
 
 async function getOrCreateCustomer(stripe, profile, user) {
@@ -66,9 +66,10 @@ export default async function(req: Request): Promise<Response> {
     try { designData = JSON.parse(design.design_data || '{}'); } catch (error) { return Response.json({ error: 'Invalid design data' }, { status: 400 }); }
     const exactVersion = designVersion(designData);
     if (design.approval_status !== 'approved' || !design.approved_version || design.approved_version !== exactVersion) return Response.json({ error: 'Review and approve this exact design version before checkout' }, { status: 409 });
-    const amount = getCardDesignPrice(design.template);
-    if (!amount) return Response.json({ error: 'Unsupported card design SKU' }, { status: 400 });
-    const cardPriceId = await verifiedPrice(stripe, `card_${design.template}`, amount);
+    const priceCents = Number(secrets.get('BADDIE_TAP_CARD_PRICE_CENTS') || 0);
+    if (!priceCents || priceCents < 100) return Response.json({ error: 'Card pricing is not yet configured. Please check back soon.' }, { status: 503 });
+    const cardPriceId = await verifiedPrice(stripe, BADDIE_TAP_CARD_SKU, priceCents);
+    const amount = priceCents;
 
     let cardCode = '';
     for (let i = 0; i < 8; i++) {

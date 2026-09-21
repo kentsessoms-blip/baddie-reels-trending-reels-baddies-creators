@@ -53,11 +53,7 @@ export async function getOrderStatus(providerOrderId) {
 // Tier → Printags model mapping. Validated at runtime against GET /models.
 // NO metal mapping — Printags does not sell metal cards.
 const TIER_MODEL_MAP: Record<string, string> = {
-  'qr': 'pvccard_white',
-  'classic-nfc': 'ntag424_pvccard_white',
-  'custom-nfc': 'ntag424_pvccard_white',
-  'diamond': 'ntag424_pvccard_white',
-  'premium-nfc': 'ntag424_pvccard_white',
+  'baddie-tap': 'ntag424_pvccard_white',
 };
 
 export function getTierModelId(tier: string): string {
