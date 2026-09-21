@@ -58,7 +58,9 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <div className="bc-home-glow-card"></div>
+            <div className="bc-home-glow-card">
+              <img src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/09f946f2b_baddiecard.png" alt="" className="bc-home-glow-card-logo" />
+            </div>
           </div>
         </section>
 

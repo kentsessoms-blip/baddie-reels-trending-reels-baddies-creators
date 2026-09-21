@@ -146,6 +146,7 @@
 .bc-home-phone-links div { padding: 11px 5px; border: 1px solid #ffffff18; border-radius: 12px; background: #ffffff12; color: #eee; font-size: 12px; font-weight: 700; box-shadow: inset 0 1px #ffffff16; }
 .bc-home-glow-card { position: absolute; width: 108px; height: 66px; right: 22px; bottom: 70px; border-radius: 8px; background: linear-gradient(135deg, #ff2d9b, #b14bff); transform: rotate(-12deg); box-shadow: 0 0 12px #ff2d9b, 0 0 40px #ff2d9b99; animation: bc-home-pulse 1.8s ease-in-out infinite; }
 .bc-home-glow-card::after { content: ""; position: absolute; inset: 14px; border: 1px solid #ffffff99; border-radius: 4px; }
+.bc-home-glow-card-logo { position: absolute; inset: 0; margin: auto; width: 62%; height: 52%; object-fit: contain; opacity: .55; mix-blend-mode: screen; z-index: 2; }
 
 .bc-home-features { position: relative; z-index: 1; padding: 55px 24px 65px; background: #111121; border-top: 1px solid #ffffff12; }
 @media (min-width: 900px) { .bc-home-features { padding: 55px 38px 65px; } }
