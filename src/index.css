@@ -110,7 +110,7 @@
 
 .bc-home-nav { height: 78px; position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid #ffffff16; background: #10101dcc; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); animation: bc-home-rise .7s ease-out both; }
 .bc-home-brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -1px; }
-.bc-home-logo { display: block; width: 52px; height: 52px; border-radius: 50%; }
+.bc-home-logo { display: block; width: 72px; height: 72px; border-radius: 50%; }
 .bc-home-logo img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
 .bc-home-mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: linear-gradient(135deg, #ff2d9b, #b14bff); box-shadow: 0 0 22px #ff2d9b88; font-size: 20px; }
 .bc-home-pink { color: #ff2d9b; }
