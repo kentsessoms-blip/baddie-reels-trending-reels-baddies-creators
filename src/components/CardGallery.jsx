@@ -63,7 +63,7 @@ function GalleryCard({ template, price, priceLoading }) {
         </div>
         {template.printNote && <p className="bc-gallery-card-note">{template.printNote}</p>}
         <div className="bc-gallery-card-price">
-          {priceLoading ? <Loader2 className="w-4 h-4 animate-spin text-white/40" /> : price ? <><span className="text-lg">${(price / 100).toFixed(2)}</span> <span>one-time</span></> : <span className="text-sm text-white/50">Pricing coming soon</span>}
+          {priceLoading ? <Loader2 className="w-4 h-4 animate-spin text-white/60" /> : price ? <><span className="text-lg">${(price / 100).toFixed(2)}</span> <span>one-time</span></> : <span className="text-sm text-white/75">Pricing coming soon</span>}
         </div>
         <Link to={`/order?template=${template.id}`} className="bc-gallery-card-btn">Customize</Link>
       </div>

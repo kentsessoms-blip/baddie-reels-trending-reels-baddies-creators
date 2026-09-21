@@ -36,7 +36,7 @@ export default function CardProof({ design, templateSpec, showGuides = false }) 
         </div>
         <div className="flex items-center gap-1 p-1 rounded-full bg-white/5 border border-white/10">
           <button onClick={() => setZoom(Math.max(1, zoom - 1))} className="p-1.5 rounded-full text-white/50 hover:text-white hover:bg-white/10"><ZoomOut className="w-4 h-4" /></button>
-          <span className="text-xs text-white/50 w-8 text-center">{zoom}×</span>
+          <span className="text-xs text-white/75 w-8 text-center">{zoom}×</span>
           <button onClick={() => setZoom(Math.min(3, zoom + 1))} className="p-1.5 rounded-full text-white/50 hover:text-white hover:bg-white/10"><ZoomIn className="w-4 h-4" /></button>
         </div>
       </div>
@@ -51,11 +51,11 @@ export default function CardProof({ design, templateSpec, showGuides = false }) 
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] text-white/50">
+      <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] text-white/75">
         {templateSpec && (<><span className="px-2 py-1 rounded-full bg-white/5 border border-white/10">{templateSpec.material}</span><span className="px-2 py-1 rounded-full bg-white/5 border border-white/10 capitalize">{templateSpec.finish} finish</span><span className="px-2 py-1 rounded-full bg-white/5 border border-white/10">{templateSpec.width}×{templateSpec.height}mm</span></>)}
         <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-fuchsia-500/10 border border-fuchsia-500/30 text-fuchsia-300"><Nfc className="w-3 h-3" /> NFC chip + printed QR</span>
       </div>
-      <p className="text-[11px] text-white/40 font-mono break-all text-center max-w-[400px]">NFC + QR encodes: {tapUrl}</p>
+      <p className="text-[11px] text-white/70 font-mono break-all text-center max-w-[400px]">NFC + QR encodes: {tapUrl}</p>
     </div>
   );
 }

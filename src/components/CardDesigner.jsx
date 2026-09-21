@@ -44,7 +44,7 @@ export default function CardDesigner({ value, onChange }) {
         <h3 className="flex items-center gap-2 text-sm font-semibold text-white/80 mb-1">
           <User className="w-4 h-4 text-fuchsia-400" /> Choose your artwork
         </h3>
-        <p className="text-[11px] text-white/40 mb-3">
+        <p className="text-xs text-white/65 mb-3 leading-relaxed">
           All eight are the same PVC NFC card — artwork and color only. Same price, chip, and QR.
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">

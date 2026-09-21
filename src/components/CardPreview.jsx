@@ -31,7 +31,7 @@ export default function CardPreview({ design }) {
           {side === "front" ? <FrontFace d={d} accent={accent} text={text} username={username} /> : <BackFace accent={accent} text={text} tapUrl={tapUrl} username={username} />}
         </div>
       </div>
-      <p className="text-[11px] text-white/40 font-mono break-all text-center max-w-[280px]">NFC + QR encodes: {tapUrl}</p>
+      <p className="text-[11px] text-white/70 font-mono break-all text-center max-w-[280px]">NFC + QR encodes: {tapUrl}</p>
     </div>
   );
 }

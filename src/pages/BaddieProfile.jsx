@@ -40,7 +40,7 @@ export default function BaddieProfile() {
 
   if (loading) {
     return (
-      <div className="min-h-screen grid place-items-center bg-[#0b0b12] text-white">
+      <div className="min-h-screen grid place-items-center bg-[#14141c] text-white">
         <div className="w-8 h-8 border-2 border-fuchsia-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -48,7 +48,7 @@ export default function BaddieProfile() {
 
   if (profile === false) {
     return (
-      <div className="min-h-screen grid place-items-center bg-[#0b0b12] text-white text-center px-6">
+      <div className="min-h-screen grid place-items-center bg-[#14141c] text-white text-center px-6">
         <div>
           <div className="text-6xl mb-4">🥲</div>
           <h1 className="text-2xl font-bold">No Baddie here yet</h1>
@@ -63,7 +63,7 @@ export default function BaddieProfile() {
   const isOwner = viewer?.id === profile.created_by_id;
 
   if (visibility === "paused" && !isOwner) {
-    return <div className="min-h-screen grid place-items-center bg-[#0b0b12] text-white text-center px-6"><div><div className="text-5xl mb-4">⏸</div><h1 className="text-2xl font-bold">Profile paused</h1><p className="text-white/50 mt-2">This Baddie Page is temporarily unavailable.</p><Link to="/" className="inline-block mt-6 text-sm text-fuchsia-400">Back home</Link></div></div>;
+    return <div className="min-h-screen grid place-items-center bg-[#14141c] text-white text-center px-6"><div><div className="text-5xl mb-4">⏸</div><h1 className="text-2xl font-bold">Profile paused</h1><p className="text-white/50 mt-2">This Baddie Page is temporarily unavailable.</p><Link to="/" className="inline-block mt-6 text-sm text-fuchsia-400">Back home</Link></div></div>;
   }
 
   // Private gate
@@ -126,22 +126,22 @@ export default function BaddieProfile() {
   const theme = profile.theme_color || "#ec4899";
   const dark = profile.dark_mode !== false;
   const textClass = dark ? "text-white" : "text-neutral-900";
-  const subClass = dark ? "text-white/50" : "text-neutral-500";
-  const metaClass = dark ? "text-white/50" : "text-neutral-500";
-  const catClass = dark ? "text-white/30" : "text-neutral-400";
+  const subClass = dark ? "text-white/75" : "text-neutral-600";
+  const metaClass = dark ? "text-white/70" : "text-neutral-600";
+  const catClass = dark ? "text-white/65" : "text-neutral-500";
 
   let pageStyle = bg.style;
   if (!profile.background_type || profile.background_type === "none") {
     pageStyle = dark
-      ? { background: `linear-gradient(180deg, ${theme}33, #0b0b12 60%)` }
+      ? { background: `linear-gradient(180deg, ${theme}26, #14141c 60%)` }
       : { background: `linear-gradient(180deg, ${theme}22, #ffffff 60%)` };
   }
 
   const LinkIcon = ({ link }) =>
     link.custom_image ? (
-      <img src={link.custom_image} alt="" className="w-9 h-9 rounded-xl object-cover shrink-0" />
+      <img src={link.custom_image} alt="" className="w-10 h-10 rounded-xl object-cover shrink-0" />
     ) : (
-      <span className="w-9 h-9 rounded-xl grid place-items-center text-lg shrink-0" style={{ background: `${theme}22` }}>
+      <span className="w-10 h-10 rounded-xl grid place-items-center text-xl shrink-0" style={{ background: `${theme}26` }}>
         {link.icon || "🔗"}
       </span>
     );
@@ -162,24 +162,24 @@ export default function BaddieProfile() {
         </div>
       )}
 
-      <div className={`max-w-md mx-auto px-5 py-10 ${anim}`}>
+      <div className={`max-w-md mx-auto px-5 py-12 ${anim}`}>
         {/* Header */}
         <div className="flex flex-col items-center text-center">
           <div className="w-24 h-24 rounded-full overflow-hidden ring-4 grid place-items-center text-3xl font-bold" style={{ background: `linear-gradient(135deg, ${theme}, ${theme}aa)`, boxShadow: dark ? "0 0 0 4px rgba(255,255,255,0.1)" : "0 0 0 4px rgba(0,0,0,0.06)" }}>
             {profile.photo_url ? <img src={profile.photo_url} alt={profile.display_name} className="w-full h-full object-cover" /> : profile.display_name?.[0]?.toUpperCase()}
           </div>
-          <h1 className="mt-4 text-2xl font-bold flex items-center gap-1.5">
+          <h1 className="mt-4 text-3xl font-bold flex items-center gap-1.5">
             {profile.display_name}
-            {profile.verified && <ShieldCheck className="w-5 h-5" style={{ color: theme }} />}
+            {profile.verified && <ShieldCheck className="w-6 h-6" style={{ color: theme }} />}
           </h1>
-          <p className={subClass + " text-sm"}>@{profile.username}</p>
-          {profile.bio && <p className={`mt-3 text-sm max-w-xs ${dark ? "text-white/70" : "text-neutral-600"}`}>{profile.bio}</p>}
-          <div className={`mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs ${metaClass}`}>
-            {profile.location && <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {profile.location}</span>}
-            {profile.occupation && <span className="flex items-center gap-1"><Briefcase className="w-3 h-3" /> {profile.occupation}</span>}
+          <p className={subClass + " text-base"}>@{profile.username}</p>
+          {profile.bio && <p className={`mt-3 text-base max-w-xs leading-relaxed ${dark ? "text-white/80" : "text-neutral-700"}`}>{profile.bio}</p>}
+          <div className={`mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm ${metaClass}`}>
+            {profile.location && <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4" /> {profile.location}</span>}
+            {profile.occupation && <span className="flex items-center gap-1.5"><Briefcase className="w-4 h-4" /> {profile.occupation}</span>}
             {profile.website && (
-              <a href={profile.website} target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:opacity-70" style={{ color: theme }}>
-                <Globe className="w-3 h-3" /> Website
+              <a href={profile.website} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:opacity-80 focus:outline-none focus-visible:underline" style={{ color: theme }}>
+                <Globe className="w-4 h-4" /> Website
               </a>
             )}
           </div>
@@ -190,21 +190,21 @@ export default function BaddieProfile() {
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             {featured.map((link) => (
               <a key={link.id} href={link.url} target="_blank" rel="noreferrer" className="group flex flex-col items-center gap-1.5">
-                <span className="w-14 h-14 rounded-2xl grid place-items-center text-2xl transition hover:scale-105" style={{ background: dark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.05)", border: `1px solid ${theme}40` }}>
+                <span className="w-14 h-14 rounded-2xl grid place-items-center text-2xl transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400" style={{ background: dark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.05)", border: `1px solid ${theme}55` }}>
                   {link.custom_image ? <img src={link.custom_image} alt="" className="w-full h-full rounded-2xl object-cover" /> : (link.icon || "🔗")}
                 </span>
-                <span className={`text-[10px] max-w-[64px] truncate ${subClass}`}>{link.label}</span>
+                <span className={`text-sm max-w-[80px] truncate ${subClass}`}>{link.label}</span>
               </a>
             ))}
           </div>
         )}
 
         {/* Links */}
-        <div className="mt-8 space-y-6">
+        <div className="mt-10 space-y-7">
           {orderedCats.map((cat) => (
             <div key={cat}>
               {cat !== "profile" && (
-                <p className={`text-[11px] uppercase tracking-widest mb-2 px-1 ${catClass}`}>{CATEGORY_LABELS[cat]}</p>
+                <p className={`text-xs uppercase tracking-widest mb-3 px-1 ${catClass}`}>{CATEGORY_LABELS[cat]}</p>
               )}
               <div className={linkListClass}>
                 {grouped[cat].map((link) => {
@@ -218,11 +218,11 @@ export default function BaddieProfile() {
                       target="_blank"
                       rel="noreferrer"
                       style={s.style}
-                      className={`group flex items-center gap-3 w-full px-4 py-3.5 backdrop-blur transition hover:opacity-90 ${isList ? "rounded-none" : "rounded-2xl"} ${s.className}`}
+                      className={`group flex items-center gap-3 w-full px-4 py-4 backdrop-blur transition focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent hover:brightness-110 ${isList ? "rounded-none" : "rounded-2xl"} ${s.className}`}
                     >
                       <LinkIcon link={link} />
-                      <span className="font-medium text-sm flex-1 text-left">{link.label}</span>
-                      <ArrowUpRight className="w-4 h-4 opacity-40 group-hover:opacity-90 transition" />
+                      <span className="font-semibold text-base flex-1 text-left">{link.label}</span>
+                      <ArrowUpRight className="w-5 h-5 opacity-60 group-hover:opacity-100 transition" />
                     </a>
                   );
                 })}
@@ -230,12 +230,12 @@ export default function BaddieProfile() {
             </div>
           ))}
           {enabled.length === 0 && (
-            <p className={`text-center text-sm py-10 ${subClass}`}>No links yet.</p>
+            <p className={`text-center text-base py-10 ${subClass}`}>No links yet.</p>
           )}
         </div>
 
         <div className="mt-10 text-center">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-xs hover:opacity-70" style={{ color: dark ? "rgba(255,255,255,0.3)" : "rgba(0,0,0,0.3)" }}>
+          <Link to="/" className="inline-flex items-center gap-1.5 text-sm hover:opacity-80 focus:outline-none focus-visible:underline" style={{ color: dark ? "rgba(255,255,255,0.65)" : "rgba(0,0,0,0.55)" }}>
             <span className="font-bold">Baddie.Card</span> · get yours
           </Link>
         </div>

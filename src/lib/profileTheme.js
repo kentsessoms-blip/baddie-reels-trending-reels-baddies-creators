@@ -142,11 +142,11 @@ export const getButtonStyle = (profile, styleOverride) => {
     case "outline":
       return { className: "bg-transparent border-2", style: { borderColor: theme } };
     case "pill":
-      return { className: "rounded-full bg-white/10 border border-white/15", style: {} };
+      return { className: "rounded-full bg-white/10 border border-white/25", style: {} };
     case "glass":
-      return { className: "bg-white/10 backdrop-blur-md border border-white/20", style: {} };
+      return { className: "bg-white/10 backdrop-blur-md border border-white/25", style: {} };
     default:
-      return { className: "bg-white/10 border border-white/10", style: {} };
+      return { className: "bg-white/10 border border-white/20", style: {} };
   }
 };
 

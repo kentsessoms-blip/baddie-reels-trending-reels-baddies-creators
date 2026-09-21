@@ -232,17 +232,17 @@
 .bc-gallery-card-flip:hover { background: #f65bb520; border-color: #f65bb540; color: #f65bb5; }
 .bc-gallery-card-info { padding: 0 18px 18px; }
 .bc-gallery-card-info h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #fff; }
-.bc-gallery-card-info > p { margin: 0 0 10px; font-size: 11px; color: #999; line-height: 1.4; }
+.bc-gallery-card-info > p { margin: 0 0 10px; font-size: 12px; color: #c4c4c8; line-height: 1.45; }
 .bc-gallery-card-badges { display: flex; gap: 8px; margin-bottom: 8px; }
 .bc-gallery-card-badge { display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 999px; font-size: 9px; font-weight: 600; }
 .bc-gallery-card-badge.nfc { background: #f65bb520; color: #f65bb5; border: 1px solid #f65bb540; }
 .bc-gallery-card-badge.qr { background: #22d3ee20; color: #22d3ee; border: 1px solid #22d3ee40; }
-.bc-gallery-card-note { font-size: 9px; color: #777; margin: 0 0 8px; line-height: 1.3; font-style: italic; }
+.bc-gallery-card-note { font-size: 10px; color: #9a9a9e; margin: 0 0 8px; line-height: 1.35; font-style: italic; }
 .bc-gallery-card-price { font-size: 20px; font-weight: 900; color: #f65bb5; margin-bottom: 10px; }
-.bc-gallery-card-price span { font-size: 10px; font-weight: 500; color: #888; }
+.bc-gallery-card-price span { font-size: 11px; font-weight: 500; color: #b8b8bc; }
 .bc-gallery-card-btn { display: block; text-align: center; padding: 10px; border-radius: 10px; background: #f65bb5; color: #111; font-size: 12px; font-weight: 700; text-decoration: none; transition: .2s; }
 .bc-gallery-card-btn:hover { background: #ff83ca; box-shadow: 0 0 16px #f65bb555; }
-.bc-gallery-foot { text-align: center; margin-top: 28px; font-size: 10px; color: #666; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.5; }
+.bc-gallery-foot { text-align: center; margin-top: 28px; font-size: 12px; color: #a8a8ac; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.6; }
 
 /* Mini card preview */
 .bc-mini-card { width: 180px; height: 113px; border-radius: 12px; overflow: hidden; position: relative; box-shadow: 0 6px 16px #000; }

@@ -227,7 +227,7 @@ export default function CardStudio() {
   };
 
   if (loading || !design) {
-    return <div className="min-h-screen grid place-items-center bg-[#0b0b12] text-white"><Loader2 className="w-8 h-8 animate-spin text-fuchsia-400" /></div>;
+    return <div className="min-h-screen grid place-items-center bg-[#14141c] text-white"><Loader2 className="w-8 h-8 animate-spin text-fuchsia-400" /></div>;
   }
 
   const total = catalogPrice;
@@ -235,8 +235,8 @@ export default function CardStudio() {
   const paymentCancelled = new URLSearchParams(window.location.search).get("payment") === "cancel";
 
   return (
-    <div className="min-h-screen bg-[#0b0b12] text-white">
-      <header className="border-b border-white/5 sticky top-0 z-20 bg-[#0b0b12]/80 backdrop-blur">
+    <div className="min-h-screen bg-[#14141c] text-white">
+      <header className="border-b border-white/5 sticky top-0 z-20 bg-[#14141c]/80 backdrop-blur">
         <div className="max-w-6xl mx-auto px-5 py-3 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
             <img src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/09f946f2b_baddiecard.png" alt="Baddie.Cards" className="h-9 w-auto rounded-full" />
@@ -251,7 +251,7 @@ export default function CardStudio() {
           {STEPS.map((s, i) => (
             <div key={s} className="flex items-center gap-2">
               <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border ${
-                i === step ? "bg-fuchsia-500/20 border-fuchsia-500/50 text-white" : i < step ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300" : "bg-white/5 border-white/10 text-white/40"
+                i === step ? "bg-fuchsia-500/20 border-fuchsia-500/50 text-white" : i < step ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300" : "bg-white/5 border-white/10 text-white/65"
               }`}>
                 <span className="w-5 h-5 rounded-full grid place-items-center text-[10px]">{i < step ? <Check className="w-3 h-3" /> : i + 1}</span>
                 {s}
@@ -268,7 +268,7 @@ export default function CardStudio() {
           {step === 0 && (
             <>
               <h1 className="text-2xl font-bold mb-1">Design your card</h1>
-              <p className="text-white/50 text-sm mb-5">Make it yours — what you see is what we make.</p>
+              <p className="text-white/75 text-sm mb-5">Make it yours — what you see is what we make.</p>
               <CardDesigner value={design} onChange={setDesign} />
               <Button onClick={nextFromDesign} disabled={savingDesign || !design.card_username} className="w-full mt-5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 h-12">
                 {savingDesign ? <Loader2 className="w-5 h-5 animate-spin" /> : <>Continue <ArrowRight className="w-4 h-4 ml-1" /></>}
@@ -279,10 +279,10 @@ export default function CardStudio() {
           {step === 1 && (
             <>
               <h1 className="text-2xl font-bold mb-1">Your Baddie Page</h1>
-              <p className="text-white/50 text-sm mb-5">This is where your card sends people. Add your links.</p>
+              <p className="text-white/75 text-sm mb-5">This is where your card sends people. Add your links.</p>
 
               <div className="p-4 rounded-2xl bg-gradient-to-br from-fuchsia-600/20 to-purple-700/10 border border-white/10 mb-4">
-                <p className="text-xs text-white/50">Your page</p>
+                <p className="text-xs text-white/75">Your page</p>
                 <p className="font-mono text-fuchsia-300 text-sm break-all">baddie.cards/{design.card_username || "yourname"}</p>
                 {profile && (
                   <a href={`/${profile.username}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-cyan-300 mt-2 hover:underline">
@@ -298,11 +298,11 @@ export default function CardStudio() {
                     <div key={l.id} className="flex items-center gap-2.5 p-3 rounded-xl bg-white/5 border border-white/10">
                       <span className="text-base">{l.icon || svc?.emoji || "🔗"}</span>
                       <span className="text-sm flex-1 truncate">{l.label}</span>
-                      <span className="text-[11px] text-white/30 truncate max-w-[160px]">{l.url}</span>
+                      <span className="text-[11px] text-white/60 truncate max-w-[160px]">{l.url}</span>
                     </div>
                   );
                 })}
-                {links.length === 0 && <p className="text-white/40 text-sm text-center py-4">No links yet — add your socials.</p>}
+                {links.length === 0 && <p className="text-white/65 text-sm text-center py-4">No links yet — add your socials.</p>}
               </div>
 
               {showAddLink ? (
@@ -329,7 +329,7 @@ export default function CardStudio() {
           {step === 2 && (
             <>
               <h1 className="text-2xl font-bold mb-1">Review & Approve</h1>
-              <p className="text-white/50 text-sm mb-5">This is exactly what we'll make. Review every detail before you pay.</p>
+              <p className="text-white/75 text-sm mb-5">This is exactly what we'll make. Review every detail before you pay.</p>
               <ProofReview
                 design={design}
                 isApproved={isApproved}
@@ -345,12 +345,12 @@ export default function CardStudio() {
           {step === 3 && (
             <>
               <h1 className="text-2xl font-bold mb-1">Checkout</h1>
-              <p className="text-white/50 text-sm mb-5">Pay securely for this one-time card purchase. Subscriptions are managed separately.</p>
+              <p className="text-white/75 text-sm mb-5">Pay securely for this one-time card purchase. Subscriptions are managed separately.</p>
               {paymentCancelled && <div className="mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm">Checkout was canceled. No payment was confirmed.</div>}
 
               <div className="space-y-4">
                 <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-                  <p className="text-xs uppercase tracking-widest text-white/40">Shipping (US only — more countries soon)</p>
+                  <p className="text-xs uppercase tracking-widest text-white/65">Shipping (US only — more countries soon)</p>
                   <div>
                     <Label className="text-xs text-white/60">Full name</Label>
                     <Input value={shipping.name} onChange={(e) => setShipping({ ...shipping, name: e.target.value })} placeholder="Jane Doe" className="bg-white/5 border-white/10 mt-1" />
@@ -398,7 +398,7 @@ export default function CardStudio() {
                     {checkingOut ? <Loader2 className="w-5 h-5 animate-spin" /> : priceReady ? <><CreditCard className="w-4 h-4 mr-1" /> Pay ${(total / 100).toFixed(2)}</> : "Pricing coming soon"}
                   </Button>
                 </div>
-                <p className="text-[11px] text-white/30 text-center">Your NFC chip is programmed to baddie.cards/t/yourcode — change your profile anytime, no reprogramming.</p>
+                <p className="text-[11px] text-white/60 text-center">Your NFC chip is programmed to baddie.cards/t/yourcode — change your profile anytime, no reprogramming.</p>
               </div>
             </>
           )}
@@ -406,7 +406,7 @@ export default function CardStudio() {
 
         {/* Right: sticky live preview */}
         <div className="order-1 lg:order-2 lg:sticky lg:top-24 h-fit">
-          <p className="text-xs uppercase tracking-widest text-white/30 mb-3 text-center">Live preview</p>
+          <p className="text-xs uppercase tracking-widest text-white/60 mb-3 text-center">Live preview</p>
           <CardPreview design={design} />
           <div className="mt-6 p-4 rounded-2xl bg-white/5 border border-white/10 text-sm text-white/60 space-y-2">
             <p className="flex items-center gap-2"><Check className="w-4 h-4 text-fuchsia-400" /> NFC chip + printed QR pre-programmed to your URL</p>
