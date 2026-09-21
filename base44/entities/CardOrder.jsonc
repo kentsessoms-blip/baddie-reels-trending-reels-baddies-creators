@@ -79,6 +79,21 @@
       ],
       "default": "new_order"
     },
+    "order_flow_status": {
+      "type": "string",
+      "title": "Order Flow Status",
+      "enum": [
+        "eligible",
+        "customize",
+        "review",
+        "shipping",
+        "submitted",
+        "production",
+        "shipped",
+        "delivered",
+        "exception"
+      ]
+    },
     "nfc_url": {
       "type": "string",
       "title": "NFC / Redirect URL",
@@ -117,6 +132,27 @@
       "type": "boolean",
       "title": "Includes Pro Subscription",
       "default": false
+    },
+    "included_benefit": {
+      "type": "boolean",
+      "title": "Included Card Benefit",
+      "default": false
+    },
+    "prepaid_term_months": {
+      "type": "number",
+      "title": "Prepaid Term (Months)"
+    },
+    "eligibility_evidence": {
+      "type": "string",
+      "title": "Eligibility Evidence (JSON)"
+    },
+    "payment_evidence": {
+      "type": "string",
+      "title": "Payment Evidence (JSON)"
+    },
+    "benefit_subscription_id": {
+      "type": "string",
+      "title": "Subscription ID for Benefit Claim"
     },
     "stripe_session_id": {
       "type": "string",
@@ -170,6 +206,15 @@
     "carrier": {
       "type": "string",
       "title": "Carrier"
+    },
+    "tracking_entered_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Tracking Entered At"
+    },
+    "tracking_entered_by": {
+      "type": "string",
+      "title": "Tracking Entered By (Admin User ID)"
     },
     "fulfillment_order_id": {
       "type": "string",
@@ -245,6 +290,20 @@
     "fulfillment_errors": {
       "type": "string",
       "title": "Fulfillment Errors (JSON array)"
+    },
+    "exception_detail": {
+      "type": "string",
+      "title": "Exception Detail"
+    },
+    "retry_count": {
+      "type": "number",
+      "title": "Retry Count",
+      "default": 0
+    },
+    "last_retry_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Retry At"
     },
     "processed_webhook_event_ids": {
       "type": "array",

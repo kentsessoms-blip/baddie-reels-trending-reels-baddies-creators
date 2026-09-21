@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/use-toast";
 import { Loader2, Search, Package, Truck, CheckCircle2, ChevronRight, ChevronLeft, ExternalLink, ShieldCheck, Nfc, Eye } from "lucide-react";
 import AdminProofViewer from "@/components/AdminProofViewer";
+import FulfillmentQueue from "@/components/FulfillmentQueue";
 import { CARD_DESIGNS } from "@/lib/profileTheme";
 
 const STATUSES = [
@@ -30,6 +31,7 @@ export default function Admin() {
   const [editing, setEditing] = useState(null);
   const [editForm, setEditForm] = useState({});
   const [proofOrder, setProofOrder] = useState(null);
+  const [view, setView] = useState("orders");
 
   useEffect(() => {
     (async () => {
@@ -163,6 +165,12 @@ export default function Admin() {
       </header>
 
       <div className="max-w-7xl mx-auto px-5 py-6">
+        <div className="flex gap-2 mb-6">
+          <button onClick={() => setView("orders")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "orders" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>All Orders</button>
+          <button onClick={() => setView("fulfillment")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "fulfillment" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Fulfillment Queue</button>
+        </div>
+        {view === "fulfillment" && <FulfillmentQueue orders={orders} onReload={reload} />}
+        {view === "orders" && <>
         {/* Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 mb-6">
           {counts.map((s) => (
@@ -292,6 +300,7 @@ export default function Admin() {
             </table>
           </div>
         </div>
+        </>}
       </div>
 
       {proofOrder && (

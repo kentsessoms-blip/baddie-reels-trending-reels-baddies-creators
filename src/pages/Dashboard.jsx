@@ -12,6 +12,7 @@ import CardsManager from "@/components/CardsManager";
 import OrderTracker from "@/components/OrderTracker";
 import BillingPanel from "@/components/BillingPanel";
 import MemberActions from "@/components/MemberActions";
+import CardBenefitPanel from "@/components/CardBenefitPanel";
 import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package } from "lucide-react";
 
 export default function Dashboard() {
@@ -164,7 +165,7 @@ export default function Dashboard() {
           {tab === "links" && <LinkManager profileId={profile.id} />}
           {tab === "theme" && <ThemeStudio profile={profile} onSaved={setProfile} />}
           {tab === "pro" && <BillingPanel profile={profile} />}
-          {tab === "card" && <CardsManager profile={profile} user={user} />}
+          {tab === "card" && <><CardBenefitPanel profile={profile} user={user} /><CardsManager profile={profile} user={user} /></>}
           {tab === "orders" && <OrderTracker user={user} />}
         </div>
       </div>
