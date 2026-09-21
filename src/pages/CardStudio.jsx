@@ -277,9 +277,9 @@ export default function CardStudio() {
 
               <div className="p-4 rounded-2xl bg-gradient-to-br from-fuchsia-600/20 to-purple-700/10 border border-white/10 mb-4">
                 <p className="text-xs text-white/50">Your page</p>
-                <p className="font-mono text-fuchsia-300 text-sm break-all">baddie.cards/u/{design.card_username || "yourname"}</p>
+                <p className="font-mono text-fuchsia-300 text-sm break-all">baddie.cards/{design.card_username || "yourname"}</p>
                 {profile && (
-                  <a href={`/u/${profile.username}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-cyan-300 mt-2 hover:underline">
+                  <a href={`/${profile.username}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-cyan-300 mt-2 hover:underline">
                     <ExternalLink className="w-3 h-3" /> Open my page
                   </a>
                 )}

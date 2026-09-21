@@ -119,7 +119,7 @@ export default function CardDesigner({ value, onChange }) {
           <div>
             <Label className="text-xs text-white/60">Username</Label>
             <div className="flex items-center mt-1">
-              <span className="px-3 py-2 rounded-l-lg bg-white/5 border border-r-0 border-white/10 text-white/40 text-xs">baddie.cards/u/</span>
+              <span className="px-3 py-2 rounded-l-lg bg-white/5 border border-r-0 border-white/10 text-white/40 text-xs">baddie.cards/</span>
               <Input value={d.card_username || ""} onChange={(e) => set({ card_username: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "") })} placeholder="jasmine" className="rounded-l-none bg-white/5 border-white/10" />
             </div>
           </div>

@@ -108,7 +108,7 @@ function FrontFace({ d, accent, text, isNfc, username }) {
         ) : (
           <div className="w-9 h-9 rounded bg-white/90 p-0.5">
             <img
-              src={`https://api.qrserver.com/v1/create-qr-code/?size=64x64&data=${encodeURIComponent("https://baddie.cards/u/" + username)}`}
+              src={`https://api.qrserver.com/v1/create-qr-code/?size=64x64&data=${encodeURIComponent("https://baddie.cards/" + username)}`}
               alt="QR"
               className="w-full h-full"
             />
