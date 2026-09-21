@@ -156,10 +156,10 @@ export default function CardsManager({ profile, user }) {
     <div className="space-y-6">
       {/* Profile URL + QR */}
       <div className="p-6 rounded-2xl bg-gradient-to-br from-fuchsia-600/20 to-purple-700/10 border border-white/10 text-center">
-        <h2 className="font-bold text-lg">Your Baddie.Card URL</h2>
-        <p className="text-white/50 text-sm mt-1">Program your NFC chip to open this link.</p>
+        <h2 className="font-bold text-lg">Your BaddieTap URL</h2>
+        <p className="text-white/70 text-sm mt-1">Program your NFC chip to open this link.</p>
         <div className="mt-4 px-4 py-3 rounded-xl bg-black/40 border border-white/10 font-mono text-sm break-all">
-          baddie.card/{profile?.username}
+          baddietap.com/{profile?.username}
         </div>
         <a href={`/${profile?.username}`} target="_blank" rel="noreferrer">
           <Button className="mt-4 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500">Open my profile</Button>

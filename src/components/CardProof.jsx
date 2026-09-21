@@ -15,7 +15,7 @@ export default function CardProof({ design, templateSpec, showGuides = false }) 
   const bg = d.colors?.background || tpl.bg;
   const fontStack = FONT_STACKS[d.font] || FONT_STACKS[tpl.font] || FONT_STACKS.system;
   const username = d.card_username || "yourname";
-  const tapUrl = `https://baddie.cards/t/BAD•••••••`;
+  const tapUrl = `https://baddietap.com/t/BAD•••••••`;
 
   const aspectRatio = templateSpec ? templateSpec.width / templateSpec.height : 85.6 / 54;
   const baseWidth = 440;
@@ -96,7 +96,7 @@ function BackFace({ accent, text, tapUrl, username, cardWidth, qrSrc }) {
       <div className="rounded-lg bg-white p-2" style={{ width: 96 * scale, height: 96 * scale }}>
         <img src={qrSrc(160)} alt="QR" className="w-full h-full" />
       </div>
-      <p className="font-mono opacity-80" style={{ color: text, fontSize: 9 * scale }}>baddie.cards/t/{username === "yourname" ? "•••••" : ""}</p>
+      <p className="font-mono opacity-80" style={{ color: text, fontSize: 9 * scale }}>baddietap.com/t/{username === "yourname" ? "•••••" : ""}</p>
       <div className="flex items-center gap-1"><Nfc className="w-3 h-3" style={{ color: accent }} /><span className="font-bold opacity-70" style={{ color: accent, fontSize: 8 * scale }}>NFC CHIP</span></div>
       <span className="absolute bottom-3 font-bold tracking-widest opacity-50" style={{ color: text, fontSize: 8 * scale }}>BADDIE.CARDS</span>
     </div>

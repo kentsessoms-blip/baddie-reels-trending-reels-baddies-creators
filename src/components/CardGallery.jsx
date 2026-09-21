@@ -43,7 +43,7 @@ export default function CardGallery() {
 function GalleryCard({ template, price, priceLoading }) {
   const [side, setSide] = useState("front");
   const fontStack = FONT_STACKS[template.font] || FONT_STACKS.system;
-  const tapUrl = "https://baddie.cards/t/BAD•••••";
+  const tapUrl = "https://baddietap.com/t/BAD•••••";
   const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=16&data=${encodeURIComponent(tapUrl)}`;
 
   return (
@@ -89,7 +89,7 @@ function MiniCard({ template, side, fontStack, qrSrc }) {
       ) : (
         <div className="bc-mini-card-back">
           <div className="bc-mini-card-qr"><img src={qrSrc} alt="QR" /></div>
-          <div className="bc-mini-card-url">baddie.cards/t/•••••</div>
+          <div className="bc-mini-card-url">baddietap.com/t/•••••</div>
           <div className="bc-mini-card-chip" style={{ borderColor: `${template.accent}80` }}><span style={{ color: template.accent }}>NFC CHIP</span></div>
           <div className="bc-mini-card-tag">TAP ♥ SCAN</div>
         </div>

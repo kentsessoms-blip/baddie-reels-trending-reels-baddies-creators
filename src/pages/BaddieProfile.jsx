@@ -236,7 +236,7 @@ export default function BaddieProfile() {
 
         <div className="mt-10 text-center">
           <Link to="/" className="inline-flex items-center gap-1.5 text-sm hover:opacity-80 focus:outline-none focus-visible:underline" style={{ color: dark ? "rgba(255,255,255,0.65)" : "rgba(0,0,0,0.55)" }}>
-            <span className="font-bold">Baddie.Card</span> · get yours
+            <span className="font-bold">BaddieTap</span> · get yours
           </Link>
         </div>
       </div>

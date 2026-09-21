@@ -29,22 +29,22 @@ export default function CardRedirect() {
 
   if (error) {
     return (
-      <div className="min-h-screen grid place-items-center bg-[#0b0b12] text-white text-center px-6">
+      <div className="min-h-screen grid place-items-center bg-[#14141c] text-white text-center px-6">
         <div>
           <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-pink-500 grid place-items-center font-black text-2xl mx-auto">B</div>
           <h1 className="mt-4 text-xl font-bold">This card isn't active yet</h1>
-          <p className="text-white/50 mt-2 text-sm max-w-xs">The Baddie card you tapped hasn't been activated. If it's yours, activate it from your dashboard.</p>
-          <a href="/" className="inline-block mt-6 text-sm text-fuchsia-400 hover:underline">Go to baddie.cards</a>
+          <p className="text-white/75 mt-2 text-sm max-w-xs">The BaddieTap card you tapped hasn't been activated. If it's yours, activate it from your dashboard.</p>
+          <a href="/" className="inline-block mt-6 text-sm text-fuchsia-400 hover:underline">Go to baddietap.com</a>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen grid place-items-center bg-[#0b0b12] text-white">
+    <div className="min-h-screen grid place-items-center bg-[#14141c] text-white">
       <div className="text-center">
         <Loader2 className="w-8 h-8 animate-spin text-fuchsia-400 mx-auto" />
-        <p className="text-white/40 text-sm mt-3">Opening Baddie profile…</p>
+        <p className="text-white/70 text-sm mt-3">Opening BaddieTap profile…</p>
       </div>
     </div>
   );

@@ -15,7 +15,7 @@ export default function MemberActions({ profile, user }) {
   const [googleSetup, setGoogleSetup] = useState(null);
 
   const username = profile?.username || "";
-  const canonicalUrl = `https://baddie.cards/${username}`;
+  const canonicalUrl = `https://baddietap.com/${username}`;
   const isEntitled = profile && ENTITLED_PLANS.includes(profile.subscription_plan) &&
     (!profile.subscription_status || ACTIVE_STATUSES.includes(profile.subscription_status));
 
@@ -72,7 +72,7 @@ export default function MemberActions({ profile, user }) {
 
   const sharePage = async () => {
     if (navigator.share) {
-      try { await navigator.share({ title: profile.display_name || "My Baddie Card", url: canonicalUrl }); }
+      try { await navigator.share({ title: profile.display_name || "My BaddieTap profile", url: canonicalUrl }); }
       catch { /* cancelled */ }
     } else {
       navigator.clipboard.writeText(canonicalUrl);
