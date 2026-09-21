@@ -4,17 +4,16 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/use-toast";
 import CardDesigner from "@/components/CardDesigner";
 import CardPreview from "@/components/CardPreview";
 import AddLinkPanel from "@/components/AddLinkPanel";
-import { defaultDesignData, getTier, getTemplate, PRO_PRICE } from "@/lib/cardCatalog";
+import { defaultDesignData, getTier, getTemplate } from "@/lib/cardCatalog";
 import ProofReview from "@/components/ProofReview";
 import { designHash, buildProductionAssets } from "@/lib/proofValidation";
 import { getModelId, getTemplateSpec } from "@/lib/supplierTemplates";
 import { findService } from "@/lib/baddieServices";
-import { Loader2, CreditCard, Check, ArrowLeft, ArrowRight, Sparkles, Plus, ExternalLink } from "lucide-react";
+import { Loader2, CreditCard, Check, ArrowLeft, ArrowRight, Plus, ExternalLink } from "lucide-react";
 
 const STEPS = ["Design", "Your Baddie Page", "Review & Approve", "Checkout"];
 
@@ -33,7 +32,6 @@ export default function CardStudio() {
   const [links, setLinks] = useState([]);
   const [showAddLink, setShowAddLink] = useState(false);
   const [shipping, setShipping] = useState({ name: "", phone: "", addressLine1: "", addressLine2: "", city: "", postcode: "", countryCode: "US" });
-  const [addPro, setAddPro] = useState(false);
   const [checkingOut, setCheckingOut] = useState(false);
 
   useEffect(() => {
@@ -200,43 +198,15 @@ export default function CardStudio() {
     }
     setCheckingOut(true);
     try {
-      const p = await ensureProfile();
-      if (!designId) await saveDesign();
-      const tier = getTier(design.tier);
+      await ensureProfile();
+      const saved = !designId ? await saveDesign() : null;
+      const checkoutDesignId = designId || saved?.id;
       const origin = window.location.origin;
-      const metadata = {
-        type: "card_order",
-        customer_name: design.card_name || user.full_name || "",
-        handle: p.username,
-        email: user.email,
-        user_id: user.id,
-        profile_id: p.id,
-        card_design: design.template,
-        tier: design.tier,
-        card_type: design.card_type,
-        template: design.template,
-        design_id: designId || "",
-        photo_url: design.photo_url || "",
-        shipping_name: shipping.name,
-        shipping_phone: shipping.phone || "",
-        shipping_address_line1: shipping.addressLine1,
-        shipping_address_line2: shipping.addressLine2 || "",
-        shipping_city: shipping.city,
-        shipping_postcode: shipping.postcode,
-        shipping_country_code: shipping.countryCode,
-        shipping_address: `${shipping.addressLine1}${shipping.addressLine2 ? ", " + shipping.addressLine2 : ""}, ${shipping.city}, ${shipping.postcode} ${shipping.countryCode}`,
-        is_pro: addPro ? "true" : "false",
-        approved_version: approvedVersion || "",
-        supplier_model_id: getModelId(design.tier) || "",
-        origin,
-      };
       const res = await base44.functions.invoke("createCheckoutSession", {
         mode: "card",
         origin,
-        email: user.email,
-        tier: design.tier,
-        addPro,
-        metadata,
+        design_id: checkoutDesignId,
+        shipping,
       });
       if (res.data?.url) {
         window.location.href = res.data.url;
@@ -255,7 +225,8 @@ export default function CardStudio() {
   }
 
   const tier = getTier(design.tier);
-  const total = tier.price + (addPro ? PRO_PRICE : 0);
+  const total = tier.price;
+  const paymentCancelled = new URLSearchParams(window.location.search).get("payment") === "cancel";
 
   return (
     <div className="min-h-screen bg-[#0b0b12] text-white">
@@ -368,7 +339,8 @@ export default function CardStudio() {
           {step === 3 && (
             <>
               <h1 className="text-2xl font-bold mb-1">Checkout</h1>
-              <p className="text-white/50 text-sm mb-5">Pay securely — we'll manufacture and ship your card.</p>
+              <p className="text-white/50 text-sm mb-5">Pay securely for this one-time card purchase. Subscriptions are managed separately.</p>
+              {paymentCancelled && <div className="mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm">Checkout was canceled. No payment was confirmed.</div>}
 
               <div className="space-y-4">
                 <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
@@ -407,23 +379,9 @@ export default function CardStudio() {
                   </div>
                 </div>
 
-                <div className={`p-4 rounded-2xl border transition ${addPro ? "border-fuchsia-500/50 bg-fuchsia-500/10" : "border-white/10 bg-white/5"}`}>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <Sparkles className="w-5 h-5 text-fuchsia-400" />
-                      <div>
-                        <p className="font-semibold text-sm">Add Baddie Pro — $9/mo</p>
-                        <p className="text-white/50 text-xs">Premium themes, analytics, custom domain</p>
-                      </div>
-                    </div>
-                    <Switch checked={addPro} onCheckedChange={setAddPro} />
-                  </div>
-                </div>
-
                 <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2 text-sm">
                   <div className="flex justify-between"><span className="text-white/60">{tier.label}</span><span>${(tier.price / 100).toFixed(2)}</span></div>
-                  {addPro && <div className="flex justify-between"><span className="text-white/60">Baddie Pro (monthly)</span><span>${(PRO_PRICE / 100).toFixed(2)}</span></div>}
-                  <div className="flex justify-between font-bold pt-2 border-t border-white/10"><span>Total today</span><span className="text-fuchsia-300">${(total / 100).toFixed(2)}</span></div>
+                  <div className="flex justify-between font-bold pt-2 border-t border-white/10"><span>One-time total</span><span className="text-fuchsia-300">${(total / 100).toFixed(2)}</span></div>
                 </div>
 
                 <div className="flex gap-2">

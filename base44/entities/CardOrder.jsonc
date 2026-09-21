@@ -92,6 +92,27 @@
       "type": "number",
       "title": "Amount Paid (USD)"
     },
+    "currency": {
+      "type": "string",
+      "title": "Currency",
+      "default": "usd"
+    },
+    "payment_status": {
+      "type": "string",
+      "title": "Payment Status",
+      "enum": [
+        "pending",
+        "paid",
+        "failed",
+        "expired",
+        "refunded"
+      ],
+      "default": "pending"
+    },
+    "payment_failure_reason": {
+      "type": "string",
+      "title": "Payment Failure Reason"
+    },
     "is_pro": {
       "type": "boolean",
       "title": "Includes Pro Subscription",
@@ -100,6 +121,14 @@
     "stripe_session_id": {
       "type": "string",
       "title": "Stripe Checkout Session ID"
+    },
+    "stripe_customer_id": {
+      "type": "string",
+      "title": "Stripe Customer ID"
+    },
+    "stripe_payment_intent_id": {
+      "type": "string",
+      "title": "Stripe Payment Intent ID"
     },
     "shipping_name": {
       "type": "string",

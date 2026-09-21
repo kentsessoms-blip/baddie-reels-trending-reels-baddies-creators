@@ -10,7 +10,8 @@ import LinkManager from "@/components/LinkManager";
 import ThemeStudio from "@/components/ThemeStudio";
 import CardsManager from "@/components/CardsManager";
 import OrderTracker from "@/components/OrderTracker";
-import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, Crown, Sparkles, Package } from "lucide-react";
+import BillingPanel from "@/components/BillingPanel";
+import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package } from "lucide-react";
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
@@ -19,34 +20,15 @@ export default function Dashboard() {
   const [tab, setTab] = useState("profile");
   const [creating, setCreating] = useState(false);
   const [newUsername, setNewUsername] = useState("");
-  const [proUpgrading, setProUpgrading] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
-    if (p.get("pro") === "success") {
-      toast({ title: "Welcome to Baddie Pro! ✨" });
-      window.history.replaceState({}, "", "/dashboard");
-    }
+    if (p.get("billing") === "success") toast({ title: "Checkout completed", description: "Your plan updates after Stripe verifies payment." });
+    if (p.get("billing") === "cancel") toast({ title: "Checkout canceled", description: "No plan change was made." });
+    if (p.get("billing") === "failed") toast({ title: "Payment failed", description: "Update your payment method in Billing.", variant: "destructive" });
+    if (p.has("billing")) window.history.replaceState({}, "", "/dashboard");
   }, []);
-
-  const upgradeToPro = async () => {
-    setProUpgrading(true);
-    try {
-      const res = await base44.functions.invoke("createCheckoutSession", {
-        mode: "pro",
-        origin: window.location.origin,
-        email: user.email,
-        metadata: { type: "pro_subscription", user_id: user.id },
-      });
-      if (res.data?.url) window.location.href = res.data.url;
-      else toast({ title: res.data?.error || "Upgrade failed", variant: "destructive" });
-    } catch (e) {
-      toast({ title: "Upgrade failed", variant: "destructive" });
-    } finally {
-      setProUpgrading(false);
-    }
-  };
 
   useEffect(() => {
     (async () => {
@@ -160,7 +142,7 @@ export default function Dashboard() {
             { id: "theme", label: "Theme", icon: Palette },
             { id: "card", label: "My Cards", icon: Nfc },
             { id: "orders", label: "Orders", icon: Package },
-            { id: "pro", label: "Pro", icon: Crown },
+            { id: "pro", label: "Billing", icon: CreditCard },
           ].map((t) => (
             <button
               key={t.id}
@@ -179,29 +161,7 @@ export default function Dashboard() {
           {tab === "profile" && <ProfileEditor profile={profile} onSaved={setProfile} />}
           {tab === "links" && <LinkManager profileId={profile.id} />}
           {tab === "theme" && <ThemeStudio profile={profile} onSaved={setProfile} />}
-          {tab === "pro" && (
-            <div className="space-y-5">
-              {profile.is_pro ? (
-                <div className="p-6 rounded-2xl bg-gradient-to-br from-fuchsia-600/20 to-amber-500/10 border border-fuchsia-500/30">
-                  <div className="flex items-center gap-2"><Crown className="w-5 h-5 text-amber-400" /><h2 className="font-bold text-lg">You're a Baddie Pro</h2></div>
-                  <p className="text-white/50 text-sm mt-2">Premium themes, analytics, and custom domain are unlocked.</p>
-                </div>
-              ) : (
-                <div className="p-6 rounded-2xl bg-gradient-to-br from-fuchsia-600/20 to-purple-700/10 border border-white/10">
-                  <div className="flex items-center gap-2"><Sparkles className="w-5 h-5 text-fuchsia-400" /><h2 className="font-bold text-lg">Upgrade to Baddie Pro</h2></div>
-                  <p className="text-white/50 text-sm mt-2">$9/month — unlock premium themes (Neon, Luxury), profile analytics, and a custom domain.</p>
-                  <ul className="mt-4 space-y-2 text-sm text-white/70">
-                    <li>• Premium theme presets & animations</li>
-                    <li>• Profile view & link tap analytics</li>
-                    <li>• Custom domain support</li>
-                  </ul>
-                  <Button onClick={upgradeToPro} disabled={proUpgrading} className="mt-5 rounded-full bg-gradient-to-r from-fuchsia-500 to-amber-500">
-                    {proUpgrading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Upgrade for $9/mo</>}
-                  </Button>
-                </div>
-              )}
-            </div>
-          )}
+          {tab === "pro" && <BillingPanel profile={profile} />}
           {tab === "card" && <CardsManager profile={profile} user={user} />}
           {tab === "orders" && <OrderTracker user={user} />}
         </div>

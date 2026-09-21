@@ -18,6 +18,9 @@ export function genCardCode(prefix = "BAD", len = 5) {
 
 export async function submitOrder(order) {
   const base = secrets.get("FULFILLMENT_PROVIDER_URL");
+  const environment = secrets.get("FULFILLMENT_ENVIRONMENT");
+  if (order?.environment !== "sandbox") throw new Error("Only sandbox fulfillment is enabled");
+  if (base && environment !== "sandbox") throw new Error("External fulfillment requires FULFILLMENT_ENVIRONMENT=sandbox");
   if (!base) {
     // Mock factory: accept the order and return a provider reference.
     return {

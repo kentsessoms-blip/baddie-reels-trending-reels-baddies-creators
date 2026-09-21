@@ -52,9 +52,7 @@ export function buildProductionAssets(design, templateSpec, cardCode) {
   const d = design || {};
   const isNfc = (d.card_type || "nfc") === "nfc";
   const username = d.card_username || "yourname";
-  const tapUrl = isNfc && cardCode
-    ? `https://baddie.cards/t/${cardCode}`
-    : `https://baddie.cards/u/${username}`;
+  const tapUrl = `https://baddie.cards/t/${cardCode || "BAD•••••••"}`;
 
   return {
     front: JSON.stringify({

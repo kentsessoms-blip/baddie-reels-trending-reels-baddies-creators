@@ -18,10 +18,11 @@
     "status": {
       "type": "string",
       "enum": [
+        "processing",
         "processed",
         "failed"
       ],
-      "default": "processed"
+      "default": "processing"
     },
     "detail": {
       "type": "string",

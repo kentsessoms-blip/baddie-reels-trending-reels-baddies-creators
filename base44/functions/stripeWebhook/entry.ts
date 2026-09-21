@@ -1,144 +1,141 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import Stripe from 'npm:stripe@14.25.0';
 import { secrets } from 'base44:runtime';
-import { submitOrder, genCardCode, getTierModelId } from '../../shared/fulfillmentProvider.ts';
+import { submitOrder } from '../../shared/fulfillmentProvider.ts';
+import { getPlanFromSubscription } from '../../shared/stripeConfig.ts';
+
+async function findProfileByCustomer(base44, customerId) {
+  if (!customerId) return null;
+  const profiles = await base44.asServiceRole.entities.BaddieProfile.filter({ stripe_customer_id: String(customerId) });
+  return profiles[0] || null;
+}
+
+async function updateSubscriptionProfile(base44, stripe, subscription) {
+  let profile = await findProfileByCustomer(base44, subscription.customer);
+  if (!profile && subscription.metadata?.user_id) {
+    const profiles = await base44.asServiceRole.entities.BaddieProfile.filter({ created_by_id: subscription.metadata.user_id });
+    profile = profiles[0] || null;
+  }
+  if (!profile) return;
+  const info = getPlanFromSubscription(subscription);
+  const active = ['active', 'trialing'].includes(subscription.status);
+  await base44.asServiceRole.entities.BaddieProfile.update(profile.id, {
+    stripe_customer_id: String(subscription.customer), stripe_subscription_id: subscription.id,
+    subscription_plan: active ? info.plan : 'free', subscription_interval: info.interval === 'year' ? 'yearly' : 'monthly',
+    subscription_status: subscription.status === 'canceled' ? 'canceled' : subscription.status,
+    is_pro: active && ['pro', 'vip'].includes(info.plan),
+  });
+}
+
+function injectCardUrl(json, url) {
+  try {
+    const value = JSON.parse(json || '{}');
+    value.qr_url = url;
+    value.nfc_url = url;
+    return JSON.stringify(value);
+  } catch (error) { return json || ''; }
+}
+
+async function submitIfReady(base44, order) {
+  if (order.payment_status !== 'paid' || order.fulfillment_order_id || order.fulfillment_state === 'submitted') return;
+  const design = await base44.asServiceRole.entities.CardDesign.get(order.design_id);
+  const shippingValid = !!(order.shipping_name && order.shipping_address_line1 && order.shipping_city && order.shipping_postcode && order.shipping_country_code === 'US');
+  const approvalValid = !!(design && design.approval_status === 'approved' && design.approved_version === order.approved_version);
+  const mappingValid = !!(order.card_code && order.nfc_url === `https://baddie.cards/t/${order.card_code}`);
+  if (!shippingValid || !approvalValid || !mappingValid) {
+    await base44.asServiceRole.entities.CardOrder.update(order.id, { fulfillment_state: 'manual_review', fulfillment_status: 'blocked_by_validation' });
+    return;
+  }
+  const attempts = Number(order.fulfillment_attempts || 0) + 1;
+  await base44.asServiceRole.entities.CardOrder.update(order.id, { fulfillment_attempts: attempts, fulfillment_state: 'fulfillment_pending', fulfillment_environment: 'sandbox' });
+  try {
+    const result = await submitOrder({
+      order_number: order.order_number, customer_name: order.customer_name, email: order.email,
+      shipping_name: order.shipping_name, shipping_phone: order.shipping_phone,
+      shipping_address_line1: order.shipping_address_line1, shipping_address_line2: order.shipping_address_line2,
+      shipping_city: order.shipping_city, shipping_postcode: order.shipping_postcode, shipping_country_code: order.shipping_country_code,
+      card_type: order.card_type, tier: order.tier, template: order.card_design, design_data: design.design_data,
+      production_assets_front: order.production_assets_front,
+      production_assets_back: injectCardUrl(order.production_assets_back, order.nfc_url),
+      approved_version: order.approved_version, nfc_url: order.nfc_url, card_code: order.card_code, quantity: 1, environment: 'sandbox',
+    });
+    await base44.asServiceRole.entities.CardOrder.update(order.id, { fulfillment_order_id: result.provider_order_id, fulfillment_status: result.status, fulfillment_state: 'submitted', status: 'received', production_assets_back: injectCardUrl(order.production_assets_back, order.nfc_url) });
+  } catch (error) {
+    console.error('Sandbox fulfillment submission failed', { orderId: order.id, attempt: attempts, message: error.message });
+    await base44.asServiceRole.entities.CardOrder.update(order.id, { fulfillment_state: 'fulfillment_failed', fulfillment_status: 'submission_failed', fulfillment_errors: JSON.stringify([{ at: new Date().toISOString(), message: error.message }]) });
+    throw error;
+  }
+}
+
+async function processEvent(base44, stripe, event) {
+  const object = event.data.object;
+  if (event.type === 'checkout.session.completed') {
+    if (object.metadata?.type === 'card_order') {
+      const order = await base44.asServiceRole.entities.CardOrder.get(object.metadata.order_id);
+      if (!order || order.stripe_session_id !== object.id) return;
+      const expected = Math.round(Number(order.amount) * 100);
+      const paid = object.payment_status === 'paid' && object.amount_total === expected && object.currency === 'usd';
+      await base44.asServiceRole.entities.CardOrder.update(order.id, {
+        payment_status: paid ? 'paid' : 'failed', currency: object.currency || 'usd', stripe_customer_id: String(object.customer || ''),
+        stripe_payment_intent_id: String(object.payment_intent || ''), fulfillment_state: paid ? 'paid' : 'blocked',
+        payment_failure_reason: paid ? '' : 'Payment verification mismatch',
+      });
+      if (paid) await submitIfReady(base44, { ...order, payment_status: 'paid', stripe_customer_id: String(object.customer || ''), stripe_payment_intent_id: String(object.payment_intent || ''), fulfillment_state: 'paid' });
+    } else if (object.metadata?.type === 'subscription' && object.subscription) {
+      const subscription = await stripe.subscriptions.retrieve(String(object.subscription));
+      await updateSubscriptionProfile(base44, stripe, subscription);
+    }
+    return;
+  }
+  if (event.type === 'checkout.session.expired') {
+    if (object.metadata?.order_id) {
+      const orders = await base44.asServiceRole.entities.CardOrder.filter({ stripe_session_id: object.id });
+      if (orders[0] && orders[0].payment_status === 'pending') await base44.asServiceRole.entities.CardOrder.update(orders[0].id, { payment_status: 'expired', status: 'cancelled', fulfillment_state: 'cancelled' });
+    }
+    return;
+  }
+  if (event.type === 'customer.subscription.updated') return updateSubscriptionProfile(base44, stripe, object);
+  if (event.type === 'customer.subscription.deleted') {
+    const profile = await findProfileByCustomer(base44, object.customer);
+    if (profile) await base44.asServiceRole.entities.BaddieProfile.update(profile.id, { subscription_plan: 'free', subscription_status: 'canceled', is_pro: false, stripe_subscription_id: object.id });
+    return;
+  }
+  if (event.type === 'invoice.paid' || event.type === 'invoice.payment_failed') {
+    const profile = await findProfileByCustomer(base44, object.customer);
+    if (profile) await base44.asServiceRole.entities.BaddieProfile.update(profile.id, { subscription_status: event.type === 'invoice.paid' ? 'active' : 'past_due' });
+    return;
+  }
+  if (event.type === 'charge.refunded') {
+    const orders = await base44.asServiceRole.entities.CardOrder.filter({ stripe_payment_intent_id: String(object.payment_intent || '') });
+    if (orders[0]) await base44.asServiceRole.entities.CardOrder.update(orders[0].id, { payment_status: 'refunded', status: 'refunded', fulfillment_state: orders[0].fulfillment_order_id ? orders[0].fulfillment_state : 'cancelled' });
+    return;
+  }
+  if (event.type === 'payment_intent.payment_failed') {
+    const orders = await base44.asServiceRole.entities.CardOrder.filter({ stripe_payment_intent_id: object.id });
+    if (orders[0] && orders[0].payment_status !== 'paid') await base44.asServiceRole.entities.CardOrder.update(orders[0].id, { payment_status: 'failed', payment_failure_reason: object.last_payment_error?.message || 'Payment failed', fulfillment_state: 'blocked' });
+  }
+}
 
 export default async function(req: Request): Promise<Response> {
+  const base44 = createClientFromRequest(req);
+  let marker = null;
   try {
-    const sig = req.headers.get('stripe-signature');
-    const raw = await req.text();
+    const signature = req.headers.get('stripe-signature');
+    const rawBody = await req.text();
     const key = secrets.get('STRIPE_SECRET_KEY');
-    const whSecret = secrets.get('STRIPE_WEBHOOK_SECRET');
-    if (!key || !whSecret) return Response.json({ error: 'not configured' }, { status: 500 });
-
+    const webhookSecret = secrets.get('STRIPE_WEBHOOK_SECRET');
+    if (!key || !key.startsWith('sk_test_') || !webhookSecret || !signature) return Response.json({ error: 'Stripe Test Mode webhook not configured' }, { status: 503 });
     const stripe = new Stripe(key);
-    const event = await stripe.webhooks.constructEventAsync(raw, sig, whSecret);
-    const base44 = createClientFromRequest(req);
-
-    if (event.type === 'checkout.session.completed') {
-      const s = event.data.object;
-      const md = s.metadata || {};
-
-      if (md.type === 'card_order') {
-        const order_number = 'BC-' + Date.now().toString(36).toUpperCase();
-        let nfc_url = '';
-        let card_code = '';
-
-        // Both QR and NFC cards get a permanent unique redirect code + card record.
-        // The physical chip (NFC) or printed QR encodes baddie.cards/t/{code} — never the customer's socials.
-        card_code = genCardCode('BAD', 5);
-        const existing = await base44.asServiceRole.entities.NfcCard.filter({ card_code });
-        if (existing.length) card_code = genCardCode('BAD', 5);
-        await base44.asServiceRole.entities.NfcCard.create({
-          card_code,
-          owner_id: md.user_id || '',
-          assigned_profile_id: md.profile_id || '',
-          assigned_username: md.handle || '',
-          status: 'pending',
-          design: md.template || '',
-          source_order_id: order_number,
-        });
-        nfc_url = `${md.origin || ''}/t/${card_code}`;
-
-        // Pull the saved design data and proof approval to send to the factory.
-        let design_data = '';
-        let approved_version = '';
-        let approved_at = '';
-        let production_assets_front = '';
-        let production_assets_back = '';
-        let supplier_model_id = '';
-        let approval_status = '';
-        if (md.design_id) {
-          try {
-            const design = await base44.asServiceRole.entities.CardDesign.get(md.design_id);
-            design_data = design?.design_data || '';
-            approved_version = design?.approved_version || '';
-            approved_at = design?.approved_at || '';
-            production_assets_front = design?.production_assets_front || '';
-            production_assets_back = design?.production_assets_back || '';
-            supplier_model_id = design?.supplier_model_id || '';
-            approval_status = design?.approval_status || '';
-          } catch (e) {}
-        }
-
-        // Submit the manufacturing order to the (swappable) fulfillment provider.
-        let provider_order_id = '';
-        let fulfillment_status = 'received';
-        try {
-          const result = await submitOrder({
-            order_number,
-            customer_name: md.customer_name || '',
-            email: s.customer_email || md.email || '',
-            shipping_name: md.shipping_name || '',
-            shipping_address: md.shipping_address || '',
-            card_type: md.card_type || 'nfc',
-            tier: md.tier || '',
-            template: md.template || '',
-            design_data,
-            nfc_url,
-            quantity: 1,
-          });
-          provider_order_id = result.provider_order_id;
-          fulfillment_status = result.status;
-        } catch (e) {
-          fulfillment_status = 'fulfillment_failed';
-        }
-
-        await base44.asServiceRole.entities.CardOrder.create({
-          order_number,
-          customer_name: md.customer_name || '',
-          handle: md.handle || '',
-          email: s.customer_email || md.email || '',
-          user_id: md.user_id || '',
-          profile_id: md.profile_id || '',
-          card_design: md.template || md.card_design || 'midnight-baddie',
-          tier: md.tier || 'classic-nfc',
-          card_type: md.card_type || 'nfc',
-          design_id: md.design_id || '',
-          photo_url: md.photo_url || undefined,
-          status: 'received',
-          nfc_url,
-          amount: (s.amount_total || 0) / 100,
-          is_pro: md.is_pro === 'true',
-          stripe_session_id: s.id,
-          shipping_name: md.shipping_name || '',
-          shipping_address: md.shipping_address || '',
-          fulfillment_order_id: provider_order_id,
-          fulfillment_status,
-          fulfillment_state: approval_status === 'approved' ? 'paid' : 'manual_review',
-          printags_model_id: supplier_model_id || getTierModelId(md.tier || ''),
-          approval_status,
-          approved_version,
-          approved_at,
-          production_assets_front,
-          production_assets_back,
-        });
-
-        // If Pro was added in the same checkout, activate the subscription on the profile.
-        if (md.is_pro === 'true') {
-          const profiles = await base44.asServiceRole.entities.BaddieProfile.filter({ created_by_id: md.user_id });
-          if (profiles[0]) {
-            await base44.asServiceRole.entities.BaddieProfile.update(profiles[0].id, {
-              is_pro: true,
-              stripe_customer_id: s.customer || undefined,
-              stripe_subscription_id: s.subscription || undefined,
-            });
-          }
-        }
-      } else if (md.type === 'pro_subscription') {
-        const profiles = await base44.asServiceRole.entities.BaddieProfile.filter({ created_by_id: md.user_id });
-        if (profiles[0]) {
-          await base44.asServiceRole.entities.BaddieProfile.update(profiles[0].id, {
-            is_pro: true,
-            stripe_customer_id: s.customer || undefined,
-            stripe_subscription_id: s.subscription || undefined,
-          });
-        }
-      }
-    }
-
+    const event = await stripe.webhooks.constructEventAsync(rawBody, signature, webhookSecret);
+    const existing = await base44.asServiceRole.entities.WebhookEvent.filter({ event_id: event.id });
+    if (existing.some((item) => item.status === 'processed' || item.status === 'processing')) return Response.json({ received: true, duplicate: true });
+    marker = existing[0] || await base44.asServiceRole.entities.WebhookEvent.create({ event_id: event.id, event_type: event.type, status: 'processing' });
+    await processEvent(base44, stripe, event);
+    await base44.asServiceRole.entities.WebhookEvent.update(marker.id, { status: 'processed', processed_at: new Date().toISOString(), detail: '' });
     return Response.json({ received: true });
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 400 });
+    console.error('Stripe webhook failed', { message: error.message });
+    if (marker?.id) await base44.asServiceRole.entities.WebhookEvent.update(marker.id, { status: 'failed', processed_at: new Date().toISOString(), detail: String(error.message || 'Processing failed').slice(0, 500) });
+    return Response.json({ error: 'Webhook processing failed' }, { status: 400 });
   }
 }
