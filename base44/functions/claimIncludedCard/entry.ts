@@ -40,7 +40,7 @@ export default async function(req: Request): Promise<Response> {
       email: user.email,
       user_id: user.id,
       profile_id: profile.id,
-      card_design: "baddie-tap-card",
+      card_design: "signature-baddie",
       tier: "baddie-tap",
       card_type: "nfc",
       status: "new_order",

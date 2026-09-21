@@ -8,7 +8,7 @@ import { toast } from "@/components/ui/use-toast";
 import CardDesigner from "@/components/CardDesigner";
 import CardPreview from "@/components/CardPreview";
 import AddLinkPanel from "@/components/AddLinkPanel";
-import { defaultDesignData, getTier, getTemplate } from "@/lib/cardCatalog";
+import { defaultDesignData, getTier, getTemplate, CARD_TEMPLATES } from "@/lib/cardCatalog";
 import ProofReview from "@/components/ProofReview";
 import { designHash, buildProductionAssets } from "@/lib/proofValidation";
 import { getModelId, getTemplateSpec } from "@/lib/supplierTemplates";
@@ -33,14 +33,14 @@ export default function CardStudio() {
   const [showAddLink, setShowAddLink] = useState(false);
   const [shipping, setShipping] = useState({ name: "", phone: "", addressLine1: "", addressLine2: "", city: "", postcode: "", countryCode: "US" });
   const [checkingOut, setCheckingOut] = useState(false);
+  const [catalogPrice, setCatalogPrice] = useState(null);
 
   useEffect(() => {
     (async () => {
       const urlParams = new URLSearchParams(window.location.search);
       const tplParam = urlParams.get("template");
-      const tierParam = urlParams.get("tier");
-      const initialTpl = tplParam && getTemplate(tplParam) ? tplParam : "midnight-baddie";
-      const initialTier = tierParam && getTier(tierParam) ? tierParam : "classic-nfc";
+      const initialTpl = tplParam && getTemplate(tplParam) ? tplParam : CARD_TEMPLATES[0].id;
+      const initialTier = "baddie-tap";
       try {
         const me = await base44.auth.me();
         setUser(me);
@@ -68,6 +68,12 @@ export default function CardStudio() {
         setLoading(false);
       }
     })();
+  }, []);
+
+  useEffect(() => {
+    base44.functions.invoke("getCardCatalog", {})
+      .then((res) => setCatalogPrice(res.data?.price_cents ?? null))
+      .catch(() => setCatalogPrice(null));
   }, []);
 
   const loadLinks = async (profileId) => {
@@ -224,8 +230,8 @@ export default function CardStudio() {
     return <div className="min-h-screen grid place-items-center bg-[#0b0b12] text-white"><Loader2 className="w-8 h-8 animate-spin text-fuchsia-400" /></div>;
   }
 
-  const tier = getTier(design.tier);
-  const total = tier.price;
+  const total = catalogPrice;
+  const priceReady = !!total;
   const paymentCancelled = new URLSearchParams(window.location.search).get("payment") === "cancel";
 
   return (
@@ -380,16 +386,16 @@ export default function CardStudio() {
                 </div>
 
                 <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2 text-sm">
-                  <div className="flex justify-between"><span className="text-white/60">{tier.label}</span><span>${(tier.price / 100).toFixed(2)}</span></div>
-                  <div className="flex justify-between font-bold pt-2 border-t border-white/10"><span>One-time total</span><span className="text-fuchsia-300">${(total / 100).toFixed(2)}</span></div>
+                  <div className="flex justify-between"><span className="text-white/60">Baddie Tap Card</span><span>{priceReady ? `$${(total / 100).toFixed(2)}` : "—"}</span></div>
+                  <div className="flex justify-between font-bold pt-2 border-t border-white/10"><span>One-time total</span><span className="text-fuchsia-300">{priceReady ? `$${(total / 100).toFixed(2)}` : "Pricing coming soon"}</span></div>
                 </div>
 
                 <div className="flex gap-2">
                   <Button variant="outline" onClick={() => setStep(2)} className="rounded-xl bg-transparent border-white/15 text-white hover:bg-white/10">
                     <ArrowLeft className="w-4 h-4 mr-1" /> Back
                   </Button>
-                  <Button onClick={checkout} disabled={checkingOut} className="flex-1 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 h-12">
-                    {checkingOut ? <Loader2 className="w-5 h-5 animate-spin" /> : <><CreditCard className="w-4 h-4 mr-1" /> Pay ${(total / 100).toFixed(2)}</>}
+                  <Button onClick={checkout} disabled={checkingOut || !priceReady} className="flex-1 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 h-12 disabled:opacity-40">
+                    {checkingOut ? <Loader2 className="w-5 h-5 animate-spin" /> : priceReady ? <><CreditCard className="w-4 h-4 mr-1" /> Pay ${(total / 100).toFixed(2)}</> : "Pricing coming soon"}
                   </Button>
                 </div>
                 <p className="text-[11px] text-white/30 text-center">Your NFC chip is programmed to baddie.cards/t/yourcode — change your profile anytime, no reprogramming.</p>
@@ -403,7 +409,7 @@ export default function CardStudio() {
           <p className="text-xs uppercase tracking-widest text-white/30 mb-3 text-center">Live preview</p>
           <CardPreview design={design} />
           <div className="mt-6 p-4 rounded-2xl bg-white/5 border border-white/10 text-sm text-white/60 space-y-2">
-            <p className="flex items-center gap-2"><Check className="w-4 h-4 text-fuchsia-400" /> {tier.card_type === "nfc" ? "NFC chip pre-programmed to your URL" : "Printed QR code to your URL"}</p>
+            <p className="flex items-center gap-2"><Check className="w-4 h-4 text-fuchsia-400" /> NFC chip + printed QR pre-programmed to your URL</p>
             <p className="flex items-center gap-2"><Check className="w-4 h-4 text-fuchsia-400" /> Change anything later — no reprogramming</p>
             <p className="flex items-center gap-2"><Check className="w-4 h-4 text-fuchsia-400" /> Free shipping in the US</p>
           </div>

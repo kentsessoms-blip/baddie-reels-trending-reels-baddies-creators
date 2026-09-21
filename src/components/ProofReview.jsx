@@ -12,7 +12,7 @@ export default function ProofReview({ design, isApproved, onApprove, onSaveDraft
   const [imgDimensions, setImgDimensions] = useState(null);
   const [imgChecking, setImgChecking] = useState(false);
 
-  const tierId = design?.tier || "classic-nfc";
+  const tierId = design?.tier || "baddie-tap";
   const spec = getTemplateSpec(tierId);
 
   // Check uploaded image resolution

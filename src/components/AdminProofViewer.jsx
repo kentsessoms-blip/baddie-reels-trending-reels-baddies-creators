@@ -27,7 +27,7 @@ export default function AdminProofViewer({ order, onClose }) {
     })();
   }, [order?.design_id]);
 
-  const tierId = design?.tier || order?.tier || "classic-nfc";
+  const tierId = design?.tier || order?.tier || "baddie-tap";
   const spec = getTemplateSpec(tierId);
   const modelId = order?.printags_model_id || getModelId(tierId);
 

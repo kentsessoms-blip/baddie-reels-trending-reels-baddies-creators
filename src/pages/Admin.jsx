@@ -10,7 +10,7 @@ import { Loader2, Search, Package, Truck, CheckCircle2, ChevronRight, ChevronLef
 import AdminProofViewer from "@/components/AdminProofViewer";
 import FulfillmentQueue from "@/components/FulfillmentQueue";
 import DigitalTapAdmin from "@/components/DigitalTapAdmin";
-import { CARD_DESIGNS } from "@/lib/profileTheme";
+import { getTemplate } from "@/lib/cardCatalog";
 
 const STATUSES = [
   { id: "new_order", label: "New Order", color: "bg-sky-500/20 text-sky-300 border-sky-500/30" },
@@ -216,7 +216,7 @@ export default function Admin() {
               <tbody className="divide-y divide-white/5">
                 {filtered.map((o) => {
                   const st = statusMap[o.status] || STATUSES[0];
-                  const design = CARD_DESIGNS.find((d) => d.id === o.card_design);
+                  const design = getTemplate(o.card_design);
                   return (
                     <tr key={o.id} className="hover:bg-white/[0.02]">
                       <td className="px-4 py-3 align-top">
