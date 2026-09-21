@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/use-toast";
-import { Loader2, Search, Package, Truck, CheckCircle2, ChevronRight, ChevronLeft, ExternalLink, ShieldCheck, Nfc } from "lucide-react";
+import { Loader2, Search, Package, Truck, CheckCircle2, ChevronRight, ChevronLeft, ExternalLink, ShieldCheck, Nfc, Eye } from "lucide-react";
+import AdminProofViewer from "@/components/AdminProofViewer";
 import { CARD_DESIGNS } from "@/lib/profileTheme";
 
 const STATUSES = [
@@ -28,6 +29,7 @@ export default function Admin() {
   const [filter, setFilter] = useState("all");
   const [editing, setEditing] = useState(null);
   const [editForm, setEditForm] = useState({});
+  const [proofOrder, setProofOrder] = useState(null);
 
   useEffect(() => {
     (async () => {
@@ -276,6 +278,9 @@ export default function Admin() {
                             <Nfc className="w-3 h-3" /> Create card
                           </button>
                         )}
+                        <button onClick={() => setProofOrder(o)} className="mt-1 inline-flex items-center gap-1 text-[10px] text-white/50 hover:text-fuchsia-400">
+                          <Eye className="w-3 h-3" /> View proof
+                        </button>
                       </td>
                     </tr>
                   );
@@ -288,6 +293,10 @@ export default function Admin() {
           </div>
         </div>
       </div>
+
+      {proofOrder && (
+        <AdminProofViewer order={proofOrder} onClose={() => setProofOrder(null)} />
+      )}
     </div>
   );
 }

@@ -244,6 +244,33 @@
       },
       "default": []
     },
+    "approval_status": {
+      "type": "string",
+      "title": "Proof Approval Status",
+      "enum": [
+        "draft",
+        "approved",
+        "rejected"
+      ],
+      "default": "draft"
+    },
+    "approved_version": {
+      "type": "string",
+      "title": "Approved Design Version Hash"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Proof Approved At"
+    },
+    "production_assets_front": {
+      "type": "string",
+      "title": "Front Production Assets (JSON)"
+    },
+    "production_assets_back": {
+      "type": "string",
+      "title": "Back Production Assets (JSON)"
+    },
     "notes": {
       "type": "string",
       "title": "Admin Notes"

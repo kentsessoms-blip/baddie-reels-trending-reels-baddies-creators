@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import Stripe from 'npm:stripe@14.25.0';
 import { secrets } from 'base44:runtime';
-import { submitOrder, genCardCode } from '../../shared/fulfillmentProvider.ts';
+import { submitOrder, genCardCode, getTierModelId } from '../../shared/fulfillmentProvider.ts';
 
 export default async function(req: Request): Promise<Response> {
   try {
@@ -44,12 +44,24 @@ export default async function(req: Request): Promise<Response> {
           nfc_url = `${md.origin || ''}/u/${md.handle || ''}`;
         }
 
-        // Pull the saved design data to send to the factory.
+        // Pull the saved design data and proof approval to send to the factory.
         let design_data = '';
+        let approved_version = '';
+        let approved_at = '';
+        let production_assets_front = '';
+        let production_assets_back = '';
+        let supplier_model_id = '';
+        let approval_status = '';
         if (md.design_id) {
           try {
             const design = await base44.asServiceRole.entities.CardDesign.get(md.design_id);
             design_data = design?.design_data || '';
+            approved_version = design?.approved_version || '';
+            approved_at = design?.approved_at || '';
+            production_assets_front = design?.production_assets_front || '';
+            production_assets_back = design?.production_assets_back || '';
+            supplier_model_id = design?.supplier_model_id || '';
+            approval_status = design?.approval_status || '';
           } catch (e) {}
         }
 
@@ -97,6 +109,13 @@ export default async function(req: Request): Promise<Response> {
           shipping_address: md.shipping_address || '',
           fulfillment_order_id: provider_order_id,
           fulfillment_status,
+          fulfillment_state: approval_status === 'approved' ? 'paid' : 'manual_review',
+          printags_model_id: supplier_model_id || getTierModelId(md.tier || ''),
+          approval_status,
+          approved_version,
+          approved_at,
+          production_assets_front,
+          production_assets_back,
         });
 
         // If Pro was added in the same checkout, activate the subscription on the profile.

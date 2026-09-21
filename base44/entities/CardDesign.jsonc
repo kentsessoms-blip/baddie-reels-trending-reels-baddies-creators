@@ -57,6 +57,37 @@
       "type": "boolean",
       "title": "Saved",
       "default": true
+    },
+    "approval_status": {
+      "type": "string",
+      "title": "Approval Status",
+      "enum": [
+        "draft",
+        "approved",
+        "rejected"
+      ],
+      "default": "draft"
+    },
+    "approved_version": {
+      "type": "string",
+      "title": "Approved Design Version Hash"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Approved At"
+    },
+    "production_assets_front": {
+      "type": "string",
+      "title": "Front Production Assets (JSON)"
+    },
+    "production_assets_back": {
+      "type": "string",
+      "title": "Back Production Assets (JSON)"
+    },
+    "supplier_model_id": {
+      "type": "string",
+      "title": "Supplier Model ID"
     }
   },
   "required": [

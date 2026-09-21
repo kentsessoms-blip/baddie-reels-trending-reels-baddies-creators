@@ -10,10 +10,13 @@ import CardDesigner from "@/components/CardDesigner";
 import CardPreview from "@/components/CardPreview";
 import AddLinkPanel from "@/components/AddLinkPanel";
 import { defaultDesignData, getTier, PRO_PRICE } from "@/lib/cardCatalog";
+import ProofReview from "@/components/ProofReview";
+import { designHash, buildProductionAssets } from "@/lib/proofValidation";
+import { getModelId, getTemplateSpec } from "@/lib/supplierTemplates";
 import { findService } from "@/lib/baddieServices";
 import { Loader2, CreditCard, Check, ArrowLeft, ArrowRight, Sparkles, Plus, ExternalLink } from "lucide-react";
 
-const STEPS = ["Design", "Your Baddie Page", "Checkout"];
+const STEPS = ["Design", "Your Baddie Page", "Review & Approve", "Checkout"];
 
 export default function CardStudio() {
   const navigate = useNavigate();
@@ -24,6 +27,9 @@ export default function CardStudio() {
   const [design, setDesign] = useState(null);
   const [designId, setDesignId] = useState(null);
   const [savingDesign, setSavingDesign] = useState(false);
+  const [approvedVersion, setApprovedVersion] = useState(null);
+  const currentHash = design ? designHash(design) : null;
+  const isApproved = !!(approvedVersion && currentHash && approvedVersion === currentHash);
   const [links, setLinks] = useState([]);
   const [showAddLink, setShowAddLink] = useState(false);
   const [shipping, setShipping] = useState({ name: "", phone: "", addressLine1: "", addressLine2: "", city: "", postcode: "", countryCode: "US" });
@@ -38,8 +44,19 @@ export default function CardStudio() {
         const found = await base44.entities.BaddieProfile.filter({ created_by_id: me.id });
         if (found[0]) {
           setProfile(found[0]);
-          setDesign(defaultDesignData("midnight-baddie", "classic-nfc", found[0]));
           loadLinks(found[0].id);
+          try {
+            const designs = await base44.entities.CardDesign.filter({ owner_id: me.id, profile_id: found[0].id }, "-updated_date", 1);
+            if (designs[0] && designs[0].design_data) {
+              setDesign(JSON.parse(designs[0].design_data));
+              setDesignId(designs[0].id);
+              if (designs[0].approved_version) setApprovedVersion(designs[0].approved_version);
+            } else {
+              setDesign(defaultDesignData("midnight-baddie", "classic-nfc", found[0]));
+            }
+          } catch (e) {
+            setDesign(defaultDesignData("midnight-baddie", "classic-nfc", found[0]));
+          }
         } else {
           setDesign(defaultDesignData("midnight-baddie", "classic-nfc"));
         }
@@ -114,6 +131,47 @@ export default function CardStudio() {
     }
   };
 
+  const handleApprove = async () => {
+    setSavingDesign(true);
+    try {
+      const p = await ensureProfile();
+      const spec = getTemplateSpec(design.tier);
+      const assets = buildProductionAssets(design, spec, null);
+      const hash = designHash(design);
+      const payload = {
+        owner_id: user.id,
+        profile_id: p.id,
+        name: design.card_name || "My Baddie Card",
+        template: design.template,
+        card_type: design.card_type,
+        tier: design.tier,
+        card_name: design.card_name || "",
+        card_username: design.card_username || p.username,
+        card_title: design.card_title || "",
+        photo_url: design.photo_url || "",
+        design_data: JSON.stringify(design),
+        approval_status: "approved",
+        approved_version: hash,
+        approved_at: new Date().toISOString(),
+        production_assets_front: assets.front,
+        production_assets_back: assets.back,
+        supplier_model_id: getModelId(design.tier) || "",
+      };
+      if (designId) {
+        await base44.entities.CardDesign.update(designId, payload);
+      } else {
+        const saved = await base44.entities.CardDesign.create(payload);
+        setDesignId(saved.id);
+      }
+      setApprovedVersion(hash);
+      toast({ title: "Design approved!", description: "You can continue to checkout." });
+    } catch (e) {
+      toast({ title: e.message || "Approval failed", variant: "destructive" });
+    } finally {
+      setSavingDesign(false);
+    }
+  };
+
   const nextFromDesign = async () => {
     try {
       await saveDesign();
@@ -127,6 +185,10 @@ export default function CardStudio() {
   };
 
   const checkout = async () => {
+    if (!isApproved) {
+      toast({ title: "Please review and approve your design first", variant: "destructive" });
+      return;
+    }
     if (!shipping.name || !shipping.addressLine1 || !shipping.city || !shipping.postcode || !shipping.countryCode) {
       toast({ title: "Add your full shipping address", variant: "destructive" });
       return;
@@ -159,6 +221,8 @@ export default function CardStudio() {
         shipping_country_code: shipping.countryCode,
         shipping_address: `${shipping.addressLine1}${shipping.addressLine2 ? ", " + shipping.addressLine2 : ""}, ${shipping.city}, ${shipping.postcode} ${shipping.countryCode}`,
         is_pro: addPro ? "true" : "false",
+        approved_version: approvedVersion || "",
+        supplier_model_id: getModelId(design.tier) || "",
         origin,
       };
       const res = await base44.functions.invoke("createCheckoutSession", {
@@ -274,13 +338,29 @@ export default function CardStudio() {
                   <ArrowLeft className="w-4 h-4 mr-1" /> Back
                 </Button>
                 <Button onClick={() => setStep(2)} className="flex-1 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500">
-                  Continue to checkout <ArrowRight className="w-4 h-4 ml-1" />
+                  Continue to review <ArrowRight className="w-4 h-4 ml-1" />
                 </Button>
               </div>
             </>
           )}
 
           {step === 2 && (
+            <>
+              <h1 className="text-2xl font-bold mb-1">Review & Approve</h1>
+              <p className="text-white/50 text-sm mb-5">This is exactly what we'll make. Review every detail before you pay.</p>
+              <ProofReview
+                design={design}
+                isApproved={isApproved}
+                onApprove={handleApprove}
+                onSaveDraft={saveDesign}
+                onEditDesign={() => setStep(0)}
+                onContinue={() => setStep(3)}
+                saving={savingDesign}
+              />
+            </>
+          )}
+
+          {step === 3 && (
             <>
               <h1 className="text-2xl font-bold mb-1">Checkout</h1>
               <p className="text-white/50 text-sm mb-5">Pay securely — we'll manufacture and ship your card.</p>
@@ -342,7 +422,7 @@ export default function CardStudio() {
                 </div>
 
                 <div className="flex gap-2">
-                  <Button variant="outline" onClick={() => setStep(1)} className="rounded-xl bg-transparent border-white/15 text-white hover:bg-white/10">
+                  <Button variant="outline" onClick={() => setStep(2)} className="rounded-xl bg-transparent border-white/15 text-white hover:bg-white/10">
                     <ArrowLeft className="w-4 h-4 mr-1" /> Back
                   </Button>
                   <Button onClick={checkout} disabled={checkingOut} className="flex-1 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 h-12">
