@@ -1,0 +1,136 @@
+{
+  "name": "WalletPass",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "description": "Scoping identifier for the Baddie.Cards organization"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Owner User ID"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "Profile ID"
+    },
+    "provider": {
+      "type": "string",
+      "title": "Wallet Provider",
+      "enum": [
+        "apple",
+        "google"
+      ]
+    },
+    "provider_class_id": {
+      "type": "string",
+      "title": "Provider Class ID (Google Wallet)"
+    },
+    "pass_type_identifier": {
+      "type": "string",
+      "title": "Pass Type Identifier (Apple Wallet)"
+    },
+    "provider_object_id": {
+      "type": "string",
+      "title": "Provider Object ID / Serial Number"
+    },
+    "status": {
+      "type": "string",
+      "title": "Pass Status",
+      "enum": [
+        "active",
+        "stale",
+        "revoked",
+        "error"
+      ],
+      "default": "active"
+    },
+    "canonical_profile_url": {
+      "type": "string",
+      "title": "Canonical Profile URL",
+      "format": "uri"
+    },
+    "profile_version": {
+      "type": "string",
+      "title": "Profile Version Hash"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Generated At"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+    },
+    "revoked_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Revoked At"
+    },
+    "last_error": {
+      "type": "string",
+      "title": "Last Error"
+    },
+    "audit": {
+      "type": "array",
+      "title": "Audit History",
+      "items": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "default": []
+    }
+  },
+  "required": [
+    "user_id",
+    "profile_id",
+    "provider"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "data.user_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
