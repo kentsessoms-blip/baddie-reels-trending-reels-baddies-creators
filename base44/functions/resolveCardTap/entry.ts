@@ -7,6 +7,7 @@ export default async function(req: Request): Promise<Response> {
     const body = await req.json().catch(() => ({}));
     const code = (body?.code || "").trim();
     const referrer = body?.referrer || "";
+    const source = body?.source === "qr" ? "qr" : "nfc";
     if (!code) return Response.json({ error: "missing_code" }, { status: 400 });
 
     const cards = await base44.asServiceRole.entities.NfcCard.filter({ card_code: code });
@@ -30,7 +31,7 @@ export default async function(req: Request): Promise<Response> {
         profile_id: card.assigned_profile_id || "",
         owner_id: card.owner_id || "",
         referrer,
-        source: "nfc"
+        source
       }),
       base44.asServiceRole.entities.NfcCard.update(card.id, {
         tap_count: (card.tap_count || 0) + 1,

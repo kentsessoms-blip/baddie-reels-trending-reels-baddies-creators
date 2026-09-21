@@ -10,8 +10,10 @@ export default function CardRedirect() {
   useEffect(() => {
     (async () => {
       try {
+        const source = new URLSearchParams(window.location.search).get("source") === "qr" ? "qr" : "nfc";
         const res = await base44.functions.invoke("resolveCardTap", {
           code,
+          source,
           referrer: document.referrer || "",
         });
         if (res.data?.profile_url) {

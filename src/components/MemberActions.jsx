@@ -3,15 +3,13 @@ import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
-import ShowQRModal from "@/components/ShowQRModal";
-import { Apple, Smartphone, QrCode, Share2, Nfc, RefreshCw, Loader2, Lock, Settings } from "lucide-react";
+import { Apple, Smartphone, Share2, Nfc, RefreshCw, Loader2, Lock, Settings } from "lucide-react";
 
 const ENTITLED_PLANS = ["basic", "pro", "vip"];
 const ACTIVE_STATUSES = ["active", "trialing"];
 
 export default function MemberActions({ profile, user }) {
   const [busy, setBusy] = useState("");
-  const [showQR, setShowQR] = useState(false);
   const [passes, setPasses] = useState([]);
   const [appleSetup, setAppleSetup] = useState(null);
   const [googleSetup, setGoogleSetup] = useState(null);
@@ -100,7 +98,7 @@ export default function MemberActions({ profile, user }) {
             </Button>
           )}
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <Button onClick={appleWallet} disabled={!!busy} className="rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 h-auto py-3 flex-col gap-1">
             {busy === "apple" ? <Loader2 className="w-5 h-5 animate-spin" /> : appleSetup ? <Settings className="w-5 h-5" /> : <Apple className="w-5 h-5" />}
             <span className="text-xs">{appleSetup ? "Setup Required" : "Apple Wallet"}</span>
@@ -108,10 +106,6 @@ export default function MemberActions({ profile, user }) {
           <Button onClick={googleWallet} disabled={!!busy} className="rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 h-auto py-3 flex-col gap-1">
             {busy === "google" ? <Loader2 className="w-5 h-5 animate-spin" /> : googleSetup ? <Settings className="w-5 h-5" /> : <Smartphone className="w-5 h-5" />}
             <span className="text-xs">{googleSetup ? "Setup Required" : "Google Wallet"}</span>
-          </Button>
-          <Button onClick={() => setShowQR(true)} variant="outline" className="rounded-xl bg-transparent border-white/15 text-white hover:bg-white/10 h-auto py-3 flex-col gap-1">
-            <QrCode className="w-5 h-5" />
-            <span className="text-xs">Show My QR</span>
           </Button>
           <Button onClick={sharePage} variant="outline" className="rounded-xl bg-transparent border-white/15 text-white hover:bg-white/10 h-auto py-3 flex-col gap-1">
             <Share2 className="w-5 h-5" />
@@ -131,7 +125,6 @@ export default function MemberActions({ profile, user }) {
           </div>
         )}
       </div>
-      <ShowQRModal open={showQR} onClose={() => setShowQR(false)} username={username} displayName={profile.display_name} />
     </>
   );
 }
