@@ -9,7 +9,7 @@ import { toast } from "@/components/ui/use-toast";
 import CardDesigner from "@/components/CardDesigner";
 import CardPreview from "@/components/CardPreview";
 import AddLinkPanel from "@/components/AddLinkPanel";
-import { defaultDesignData, getTier, PRO_PRICE } from "@/lib/cardCatalog";
+import { defaultDesignData, getTier, getTemplate, PRO_PRICE } from "@/lib/cardCatalog";
 import ProofReview from "@/components/ProofReview";
 import { designHash, buildProductionAssets } from "@/lib/proofValidation";
 import { getModelId, getTemplateSpec } from "@/lib/supplierTemplates";
@@ -38,6 +38,11 @@ export default function CardStudio() {
 
   useEffect(() => {
     (async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const tplParam = urlParams.get("template");
+      const tierParam = urlParams.get("tier");
+      const initialTpl = tplParam && getTemplate(tplParam) ? tplParam : "midnight-baddie";
+      const initialTier = tierParam && getTier(tierParam) ? tierParam : "classic-nfc";
       try {
         const me = await base44.auth.me();
         setUser(me);
@@ -52,13 +57,13 @@ export default function CardStudio() {
               setDesignId(designs[0].id);
               if (designs[0].approved_version) setApprovedVersion(designs[0].approved_version);
             } else {
-              setDesign(defaultDesignData("midnight-baddie", "classic-nfc", found[0]));
+              setDesign(defaultDesignData(initialTpl, initialTier, found[0]));
             }
           } catch (e) {
-            setDesign(defaultDesignData("midnight-baddie", "classic-nfc", found[0]));
+            setDesign(defaultDesignData(initialTpl, initialTier, found[0]));
           }
         } else {
-          setDesign(defaultDesignData("midnight-baddie", "classic-nfc"));
+          setDesign(defaultDesignData(initialTpl, initialTier));
         }
       } catch (e) {
       } finally {

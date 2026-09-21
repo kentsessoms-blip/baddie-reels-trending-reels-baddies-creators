@@ -213,3 +213,55 @@
   .bc-highlights article { min-height: 105px; }
   .bc-vibe-grid { grid-template-columns: 1fr 1fr; }
 }
+
+/* ===== Card Gallery ===== */
+.bc-gallery { padding: 50px 36px 60px; background: #030303; border-bottom: 1px solid #ffffff1c; }
+.bc-gallery-header { text-align: center; margin-bottom: 28px; }
+.bc-gallery-header h2 { margin: 0; font-size: clamp(28px, 4vw, 42px); font-weight: 900; letter-spacing: -1px; }
+.bc-gallery-header h2 span { color: #f65bb5; }
+.bc-gallery-header > p { color: #aaa; font-size: 12px; margin: 10px 0 0; }
+.bc-gallery-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 30px; }
+.bc-gallery-filters button { padding: 8px 18px; border-radius: 999px; border: 1px solid #ffffff20; background: transparent; color: #ccc; font-size: 11px; font-weight: 600; cursor: pointer; transition: .2s; }
+.bc-gallery-filters button:hover { border-color: #f65bb5; color: #f65bb5; }
+.bc-gallery-filters button.active { background: #f65bb5; color: #111; border-color: #f65bb5; }
+.bc-gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 1100px; margin: 0 auto; }
+.bc-gallery-card { background: #0c0c0c; border: 1px solid #ffffff10; border-radius: 16px; overflow: hidden; transition: .2s; }
+.bc-gallery-card:hover { border-color: #f65bb540; transform: translateY(-3px); }
+.bc-gallery-card-preview { padding: 24px 20px 16px; display: flex; justify-content: center; position: relative; background: radial-gradient(circle at 50% 40%, #ffffff08, transparent 60%); }
+.bc-gallery-card-flip { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: #ffffff10; border: 1px solid #ffffff20; color: #ddd; font-size: 9px; font-weight: 600; cursor: pointer; transition: .2s; }
+.bc-gallery-card-flip:hover { background: #f65bb520; border-color: #f65bb540; color: #f65bb5; }
+.bc-gallery-card-info { padding: 0 18px 18px; }
+.bc-gallery-card-info h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #fff; }
+.bc-gallery-card-info > p { margin: 0 0 10px; font-size: 11px; color: #999; line-height: 1.4; }
+.bc-gallery-card-badges { display: flex; gap: 8px; margin-bottom: 8px; }
+.bc-gallery-card-badge { display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 999px; font-size: 9px; font-weight: 600; }
+.bc-gallery-card-badge.nfc { background: #f65bb520; color: #f65bb5; border: 1px solid #f65bb540; }
+.bc-gallery-card-badge.qr { background: #22d3ee20; color: #22d3ee; border: 1px solid #22d3ee40; }
+.bc-gallery-card-note { font-size: 9px; color: #777; margin: 0 0 8px; line-height: 1.3; font-style: italic; }
+.bc-gallery-card-price { font-size: 20px; font-weight: 900; color: #f65bb5; margin-bottom: 10px; }
+.bc-gallery-card-price span { font-size: 10px; font-weight: 500; color: #888; }
+.bc-gallery-card-btn { display: block; text-align: center; padding: 10px; border-radius: 10px; background: #f65bb5; color: #111; font-size: 12px; font-weight: 700; text-decoration: none; transition: .2s; }
+.bc-gallery-card-btn:hover { background: #ff83ca; box-shadow: 0 0 16px #f65bb555; }
+.bc-gallery-foot { text-align: center; margin-top: 28px; font-size: 10px; color: #666; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.5; }
+
+/* Mini card preview */
+.bc-mini-card { width: 180px; height: 113px; border-radius: 12px; overflow: hidden; position: relative; box-shadow: 0 6px 16px #000; }
+.bc-mini-card-front { position: absolute; inset: 0; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+.bc-mini-card-avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 4px; }
+.bc-mini-card-name { font-size: 10px; font-weight: 700; text-align: center; }
+.bc-mini-card-user { font-size: 7px; opacity: 0.7; text-align: center; }
+.bc-mini-card-foot { display: flex; justify-content: space-between; align-items: end; font-size: 6px; font-weight: 700; letter-spacing: 1px; opacity: 0.6; }
+.bc-mini-card-back { position: absolute; inset: 0; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.bc-mini-card-qr { width: 44px; height: 44px; background: #fff; border-radius: 4px; padding: 2px; }
+.bc-mini-card-qr img { width: 100%; height: 100%; }
+.bc-mini-card-url { font-size: 6px; font-family: monospace; opacity: 0.6; }
+.bc-mini-card-chip { margin-top: 2px; padding: 1px 6px; border-radius: 3px; border: 1px solid; font-size: 6px; font-weight: 700; }
+.bc-mini-card-tag { position: absolute; bottom: 6px; font-size: 6px; font-weight: 700; letter-spacing: 1px; opacity: 0.4; }
+
+@media (max-width: 820px) {
+  .bc-gallery { padding: 40px 20px; }
+  .bc-gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+}
+@media (max-width: 520px) {
+  .bc-gallery-grid { grid-template-columns: 1fr; }
+}

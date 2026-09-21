@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/image";
 import { Zap, QrCode, Smartphone, Diamond, Link2, Users, BarChart3, Crown, ImageIcon, ShoppingBag, Sparkles } from "lucide-react";
+import CardGallery from "@/components/CardGallery";
 
 export default function Home() {
   const [demo, setDemo] = useState(null);
@@ -64,7 +65,7 @@ export default function Home() {
           <Image src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/271e5d574_generated_image.png" alt="Black and pink Baddie Cards" fittingType="fit" className="bc-how-cards" />
         </section>
 
-        <section className="bc-vibe" id="cards">
+        <section className="bc-vibe" id="page">
           <div className="bc-vibe-phone"><div className="bc-mini-phone">
             <div className="bc-mini-avatar">J</div><strong>jasmine <span>✓</span></strong><small>Pretty Girls Connect ♡</small>
             {['Instagram', 'TikTok', 'OnlyFans', 'Snapchat', 'YouTube', 'Shop My Favorites'].map((label) => <div className="bc-mini-link" key={label}>{label}</div>)}
@@ -81,6 +82,8 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <CardGallery />
 
         <section className="bc-final" id="pricing">
           <div><h2>READY TO BE SEEN?</h2><p>Join thousands of baddies who are already connecting, growing, and leveling up.</p></div>
