@@ -187,8 +187,7 @@ export default function CardStudio() {
       <header className="border-b border-white/5 sticky top-0 z-20 bg-[#0b0b12]/80 backdrop-blur">
         <div className="max-w-6xl mx-auto px-5 py-3 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-fuchsia-500 to-pink-500 grid place-items-center font-black">B</div>
-            <span className="font-semibold">Baddie<span className="text-fuchsia-400">.Cards</span></span>
+            <img src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/09f946f2b_baddiecard.png" alt="Baddie.Cards" className="h-9 w-auto rounded-full" />
           </Link>
           <Link to="/dashboard" className="text-sm text-white/60 hover:text-white">← Dashboard</Link>
         </div>

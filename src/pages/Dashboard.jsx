@@ -103,7 +103,7 @@ export default function Dashboard() {
       <div className="min-h-screen bg-[#0b0b12] text-white grid place-items-center px-6">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-pink-500 grid place-items-center font-black text-2xl mx-auto">B</div>
+            <img src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/09f946f2b_baddiecard.png" alt="Baddie.Cards" className="h-20 w-auto rounded-full mx-auto" />
             <h1 className="mt-4 text-2xl font-bold">Claim your Baddie handle</h1>
             <p className="text-white/50 text-sm mt-2">Pick your username — this becomes your Baddie.Card URL.</p>
           </div>
@@ -136,8 +136,7 @@ export default function Dashboard() {
       <header className="border-b border-white/5 sticky top-0 z-20 bg-[#0b0b12]/80 backdrop-blur">
         <div className="max-w-5xl mx-auto px-5 py-3 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-fuchsia-500 to-pink-500 grid place-items-center font-black">B</div>
-            <span className="font-semibold">Baddie<span className="text-fuchsia-400">.Card</span></span>
+            <img src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/09f946f2b_baddiecard.png" alt="Baddie.Cards" className="h-9 w-auto rounded-full" />
           </Link>
           <div className="flex items-center gap-2">
             <a href={`/u/${profile.username}`} target="_blank" rel="noreferrer">

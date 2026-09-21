@@ -17,7 +17,7 @@ export default function Home() {
       <header className="bc-home-nav">
         <Link to="/" className="bc-home-brand" aria-label="Baddie.Cards home">
           <Image
-            src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/6ab9806d3_baddiecard.png"
+            src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/09f946f2b_baddiecard.png"
             alt="Baddie.Cards"
             fittingType="fit"
             className="bc-home-logo"
