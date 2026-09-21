@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/use-toast";
 import { Upload, Loader2 } from "lucide-react";
+import ProfilePrivacyControls from "@/components/ProfilePrivacyControls";
 
 export default function ProfileEditor({ profile, onSaved }) {
   const [form, setForm] = useState(profile);
@@ -42,10 +43,16 @@ export default function ProfileEditor({ profile, onSaved }) {
         website: form.website,
         theme_color: form.theme_color,
         background_url: form.background_url,
-        is_private: form.is_private,
+        visibility: form.visibility || (form.is_private ? "private" : "public"),
+        approved_emails: form.approved_emails || [],
+        is_private: (form.visibility || "public") === "private",
         profile_password: form.profile_password,
         verified: form.verified,
       });
+      await base44.entities.BaddieLink.updateMany(
+        { profile_id: profile.id },
+        { $set: { profile_visibility: form.visibility || "public", approved_emails: form.approved_emails || [] } }
+      );
       toast({ title: "Profile saved" });
       onSaved?.(updated);
     } catch (e) {
@@ -114,20 +121,7 @@ export default function ProfileEditor({ profile, onSaved }) {
         <Input value={form.background_url || ""} onChange={(e) => set("background_url", e.target.value)} placeholder="https://... (optional)" className="bg-white/5 border-white/10 mt-1.5" />
       </div>
 
-      <div className="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/10">
-        <div>
-          <p className="font-medium text-sm">Private profile</p>
-          <p className="text-xs text-white/40">Require a password to view</p>
-        </div>
-        <Switch checked={!!form.is_private} onCheckedChange={(v) => set("is_private", v)} />
-      </div>
-
-      {form.is_private && (
-        <div>
-          <Label>Profile Password</Label>
-          <Input value={form.profile_password || ""} onChange={(e) => set("profile_password", e.target.value)} className="bg-white/5 border-white/10 mt-1.5" />
-        </div>
-      )}
+      <ProfilePrivacyControls form={{ ...form, visibility: form.visibility || (form.is_private ? "private" : "public") }} set={set} />
 
       <div className="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/10">
         <div>

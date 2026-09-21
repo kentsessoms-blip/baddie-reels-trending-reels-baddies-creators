@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/use-toast";
-import { Plus, Trash2, ChevronUp, ChevronDown, Pencil, Loader2, Star } from "lucide-react";
+import { Plus, Trash2, ChevronUp, ChevronDown, Pencil, Loader2, Star, LockKeyhole } from "lucide-react";
 import AddLinkPanel from "@/components/AddLinkPanel";
 import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/baddieServices";
 
@@ -137,8 +137,10 @@ export default function LinkManager({ profileId }) {
                         <p className="font-medium text-sm truncate flex items-center gap-1.5">
                           {link.label}
                           {link.featured && <Star className="w-3 h-3 text-fuchsia-400 fill-fuchsia-400" />}
+                          {link.access_level && link.access_level !== "public" && <LockKeyhole className="w-3 h-3 text-amber-300" />}
                         </p>
                         <p className="text-xs text-white/40 truncate">{link.url}</p>
+                        <select value={link.access_level || "public"} onChange={(e) => saveEdit(link, "access_level", e.target.value)} className="mt-1 bg-transparent text-[11px] text-white/50"><option value="public">Public</option><option value="password">Password</option><option value="subscriber">Subscribers only</option></select>
                       </>
                     )}
                   </div>

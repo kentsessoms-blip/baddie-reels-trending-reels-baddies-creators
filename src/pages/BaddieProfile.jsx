@@ -13,6 +13,7 @@ export default function BaddieProfile() {
   const [unlocked, setUnlocked] = useState(false);
   const [pwInput, setPwInput] = useState("");
   const [pwError, setPwError] = useState("");
+  const [viewer, setViewer] = useState(null);
 
   useEffect(() => {
     (async () => {
@@ -21,7 +22,12 @@ export default function BaddieProfile() {
         if (!found.length) { setProfile(false); return; }
         const p = found[0];
         setProfile(p);
-        if (!p.is_private) setUnlocked(true);
+        const currentViewer = await base44.auth.me().catch(() => null);
+        setViewer(currentViewer);
+        const visibility = p.visibility || (p.is_private ? "private" : "public");
+        const isOwner = currentViewer?.id === p.created_by_id;
+        const isApproved = (p.approved_emails || []).includes(currentViewer?.email?.toLowerCase());
+        if (visibility === "public" || isOwner || isApproved) setUnlocked(true);
         const lk = await base44.entities.BaddieLink.filter({ profile_id: p.id }, "order", 200);
         setLinks(lk);
       } catch (e) {
@@ -53,8 +59,15 @@ export default function BaddieProfile() {
     );
   }
 
+  const visibility = profile.visibility || (profile.is_private ? "private" : "public");
+  const isOwner = viewer?.id === profile.created_by_id;
+
+  if (visibility === "paused" && !isOwner) {
+    return <div className="min-h-screen grid place-items-center bg-[#0b0b12] text-white text-center px-6"><div><div className="text-5xl mb-4">⏸</div><h1 className="text-2xl font-bold">Profile paused</h1><p className="text-white/50 mt-2">This Baddie Page is temporarily unavailable.</p><Link to="/" className="inline-block mt-6 text-sm text-fuchsia-400">Back home</Link></div></div>;
+  }
+
   // Private gate
-  if (profile.is_private && !unlocked) {
+  if (visibility === "private" && !unlocked) {
     return (
       <div className="min-h-screen grid place-items-center text-white px-6" style={{ background: `linear-gradient(180deg, ${profile.theme_color}22, #0b0b12)` }}>
         <div className="w-full max-w-sm text-center">
@@ -64,8 +77,9 @@ export default function BaddieProfile() {
           <h1 className="mt-4 text-xl font-bold flex items-center justify-center gap-1.5">
             {profile.display_name} <Lock className="w-4 h-4 text-white/40" />
           </h1>
-          <p className="text-white/50 text-sm mt-1">This profile is private. Enter the password to view.</p>
-          <form
+          <p className="text-white/50 text-sm mt-1">This profile is private. Sign in with an approved email{profile.profile_password ? " or enter the password" : ""}.</p>
+          {!viewer && <button onClick={() => base44.auth.redirectToLogin(window.location.href)} className="mt-5 w-full py-3 rounded-xl border border-white/15 font-semibold">Sign in to request access</button>}
+          {profile.profile_password && <form
             className="mt-6 space-y-3"
             onSubmit={(e) => { e.preventDefault(); if (pwInput === profile.profile_password) { setUnlocked(true); setPwError(""); } else { setPwError("Wrong password"); } }}
           >
@@ -78,11 +92,24 @@ export default function BaddieProfile() {
             />
             {pwError && <p className="text-red-400 text-sm">{pwError}</p>}
             <button type="submit" className="w-full py-3 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 font-semibold">Unlock</button>
-          </form>
+          </form>}
         </div>
       </div>
     );
   }
+
+  const openProtectedLink = (e, link) => {
+    if (!link.access_level || link.access_level === "public") return;
+    e.preventDefault();
+    if (link.access_level === "subscriber") {
+      if ((link.subscriber_emails || []).includes(viewer?.email?.toLowerCase())) window.open(link.url, "_blank", "noopener,noreferrer");
+      else alert("This link is for approved subscribers only.");
+      return;
+    }
+    const entered = window.prompt("Enter the password for this VIP link");
+    if (entered === link.access_password) window.open(link.url, "_blank", "noopener,noreferrer");
+    else if (entered !== null) alert("Incorrect password.");
+  };
 
   const enabled = links.filter((l) => l.enabled);
   const featured = enabled.filter((l) => l.featured);
@@ -186,7 +213,8 @@ export default function BaddieProfile() {
                   return (
                     <a
                       key={link.id}
-                      href={link.url}
+                      href={link.access_level && link.access_level !== "public" ? "#" : link.url}
+                      onClick={(e) => openProtectedLink(e, link)}
                       target="_blank"
                       rel="noreferrer"
                       style={s.style}

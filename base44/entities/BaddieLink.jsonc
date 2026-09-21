@@ -6,6 +6,25 @@
       "type": "string",
       "title": "Profile ID"
     },
+    "profile_visibility": {
+      "type": "string",
+      "title": "Parent Profile Visibility",
+      "enum": [
+        "public",
+        "private",
+        "paused"
+      ],
+      "default": "public"
+    },
+    "approved_emails": {
+      "type": "array",
+      "title": "Approved Profile Viewers",
+      "items": {
+        "type": "string",
+        "format": "email"
+      },
+      "default": []
+    },
     "category": {
       "type": "string",
       "title": "Category",
@@ -62,6 +81,29 @@
       "title": "Enabled",
       "default": true
     },
+    "access_level": {
+      "type": "string",
+      "title": "Link Access",
+      "enum": [
+        "public",
+        "password",
+        "subscriber"
+      ],
+      "default": "public"
+    },
+    "access_password": {
+      "type": "string",
+      "title": "Link Password"
+    },
+    "subscriber_emails": {
+      "type": "array",
+      "title": "Subscriber Emails",
+      "items": {
+        "type": "string",
+        "format": "email"
+      },
+      "default": []
+    },
     "order": {
       "type": "number",
       "title": "Order",
@@ -73,5 +115,52 @@
     "category",
     "label",
     "url"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.profile_visibility": "public"
+        },
+        {
+          "data.approved_emails": "{{user.email}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
 }

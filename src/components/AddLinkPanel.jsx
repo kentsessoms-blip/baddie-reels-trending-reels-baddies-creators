@@ -17,7 +17,7 @@ const STYLES = [
 export default function AddLinkPanel({ profileId, onAdded, onClose }) {
   const [mode, setMode] = useState("pick"); // pick | custom
   const [query, setQuery] = useState("");
-  const [draft, setDraft] = useState({ category: "social", label: "", url: "", icon: "", custom_image: "", button_style: "default", featured: false });
+  const [draft, setDraft] = useState({ category: "social", label: "", url: "", icon: "", custom_image: "", button_style: "default", featured: false, access_level: "public", access_password: "", subscriber_emails: [] });
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -80,8 +80,11 @@ export default function AddLinkPanel({ profileId, onAdded, onClose }) {
     }
     setSaving(true);
     try {
+      const profile = await base44.entities.BaddieProfile.get(profileId);
       const created = await base44.entities.BaddieLink.create({
         profile_id: profileId,
+        profile_visibility: profile.visibility || (profile.is_private ? "private" : "public"),
+        approved_emails: profile.approved_emails || [],
         category: draft.category,
         label: draft.label,
         url: draft.url,
@@ -90,6 +93,9 @@ export default function AddLinkPanel({ profileId, onAdded, onClose }) {
         button_style: draft.button_style,
         featured: draft.featured,
         enabled: true,
+        access_level: draft.access_level,
+        access_password: draft.access_password,
+        subscriber_emails: draft.subscriber_emails,
         order: 0,
       });
       onAdded?.(created);
@@ -191,10 +197,12 @@ export default function AddLinkPanel({ profileId, onAdded, onClose }) {
               {draft.custom_image && <img src={draft.custom_image} alt="" className="w-8 h-8 rounded-lg object-cover" />}
             </div>
           </div>
-          <label className="flex items-center gap-2 text-xs text-white/60 cursor-pointer">
-            <input type="checkbox" checked={draft.featured} onChange={(e) => setDraft((d) => ({ ...d, featured: e.target.checked }))} className="accent-fuchsia-500" />
-            Show as prominent icon row at the top of my profile
-          </label>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div><Label className="text-xs">Access</Label><select value={draft.access_level} onChange={(e) => setDraft((d) => ({ ...d, access_level: e.target.value }))} className="w-full mt-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm"><option value="public" className="bg-[#1a1a24]">Public</option><option value="password" className="bg-[#1a1a24]">Password</option><option value="subscriber" className="bg-[#1a1a24]">Subscribers only</option></select></div>
+            {draft.access_level === "password" && <div><Label className="text-xs">Password</Label><Input value={draft.access_password} onChange={(e) => setDraft((d) => ({ ...d, access_password: e.target.value }))} className="bg-white/5 border-white/10 mt-1.5" /></div>}
+          </div>
+          {draft.access_level === "subscriber" && <div><Label className="text-xs">Subscriber emails</Label><Input value={draft.subscriber_emails.join(", ")} onChange={(e) => setDraft((d) => ({ ...d, subscriber_emails: e.target.value.split(",").map((v) => v.trim().toLowerCase()).filter(Boolean) }))} placeholder="subscriber@example.com" className="bg-white/5 border-white/10 mt-1.5" /></div>}
+          <label className="flex items-center gap-2 text-xs text-white/60 cursor-pointer"><input type="checkbox" checked={draft.featured} onChange={(e) => setDraft((d) => ({ ...d, featured: e.target.checked }))} className="accent-fuchsia-500" />Show as prominent icon row at the top of my profile</label>
           <Button type="submit" disabled={saving} className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Plus className="w-4 h-4 mr-1" /> Add link</>}
           </Button>

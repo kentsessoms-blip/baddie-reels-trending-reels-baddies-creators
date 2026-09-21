@@ -63,7 +63,7 @@
     "gradient": {
       "type": "string",
       "title": "Gradient (CSS)",
-      "description": "CSS gradient string, e.g. linear-gradient(135deg,#ec4899,#8b5cf6)"
+      "description": "CSS gradient string"
     },
     "button_style": {
       "type": "string",
@@ -148,18 +148,84 @@
       "title": "Verified Badge",
       "default": false
     },
+    "visibility": {
+      "type": "string",
+      "title": "Profile Visibility",
+      "enum": [
+        "public",
+        "private",
+        "paused"
+      ],
+      "default": "public"
+    },
+    "approved_emails": {
+      "type": "array",
+      "title": "Approved Viewer Emails",
+      "items": {
+        "type": "string",
+        "format": "email"
+      },
+      "default": []
+    },
     "is_private": {
       "type": "boolean",
-      "title": "Private Profile",
+      "title": "Legacy Private Profile",
       "default": false
     },
     "profile_password": {
       "type": "string",
-      "title": "Profile Password (for private profiles)"
+      "title": "Optional Private Profile Password"
     }
   },
   "required": [
     "username",
     "display_name"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.visibility": "public"
+        },
+        {
+          "data.approved_emails": "{{user.email}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
 }
