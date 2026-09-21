@@ -9,7 +9,6 @@ const TIER_PRICES = {
   'custom-nfc': 2499,
   diamond: 2999,
   'premium-nfc': 3499,
-  'metal-nfc': 4999,
 };
 const TIER_LABELS = {
   qr: 'Baddie QR Card',
@@ -17,7 +16,6 @@ const TIER_LABELS = {
   'custom-nfc': 'Baddie Custom NFC',
   diamond: 'Baddie Diamond NFC',
   'premium-nfc': 'Baddie Premium NFC',
-  'metal-nfc': 'Baddie Metal NFC',
 };
 const PRO_PRICE = 900;
 

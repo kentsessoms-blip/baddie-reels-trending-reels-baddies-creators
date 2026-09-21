@@ -16,7 +16,6 @@ export const CARD_TIERS = [
   { id: "custom-nfc", label: "Custom NFC", card_type: "nfc", price: 2499, desc: "Your design + NFC chip", badge: "NFC" },
   { id: "diamond", label: "Diamond / Holographic", card_type: "nfc", price: 2999, desc: "Holographic finish + NFC", badge: "HOLO" },
   { id: "premium-nfc", label: "Premium NFC", card_type: "nfc", price: 3499, desc: "Premium finish + NFC", badge: "PREMIUM" },
-  { id: "metal-nfc", label: "Metal NFC", card_type: "nfc", price: 4999, desc: "Brushed metal + NFC", badge: "METAL" },
 ];
 
 export const PRO_PRICE = 900; // cents/month

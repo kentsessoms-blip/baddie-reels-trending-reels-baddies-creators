@@ -26,7 +26,7 @@ export default function CardStudio() {
   const [savingDesign, setSavingDesign] = useState(false);
   const [links, setLinks] = useState([]);
   const [showAddLink, setShowAddLink] = useState(false);
-  const [shipping, setShipping] = useState({ name: "", address: "" });
+  const [shipping, setShipping] = useState({ name: "", phone: "", addressLine1: "", addressLine2: "", city: "", postcode: "", countryCode: "US" });
   const [addPro, setAddPro] = useState(false);
   const [checkingOut, setCheckingOut] = useState(false);
 
@@ -127,8 +127,8 @@ export default function CardStudio() {
   };
 
   const checkout = async () => {
-    if (!shipping.name || !shipping.address) {
-      toast({ title: "Add your shipping details", variant: "destructive" });
+    if (!shipping.name || !shipping.addressLine1 || !shipping.city || !shipping.postcode || !shipping.countryCode) {
+      toast({ title: "Add your full shipping address", variant: "destructive" });
       return;
     }
     setCheckingOut(true);
@@ -151,7 +151,13 @@ export default function CardStudio() {
         design_id: designId || "",
         photo_url: design.photo_url || "",
         shipping_name: shipping.name,
-        shipping_address: shipping.address,
+        shipping_phone: shipping.phone || "",
+        shipping_address_line1: shipping.addressLine1,
+        shipping_address_line2: shipping.addressLine2 || "",
+        shipping_city: shipping.city,
+        shipping_postcode: shipping.postcode,
+        shipping_country_code: shipping.countryCode,
+        shipping_address: `${shipping.addressLine1}${shipping.addressLine2 ? ", " + shipping.addressLine2 : ""}, ${shipping.city}, ${shipping.postcode} ${shipping.countryCode}`,
         is_pro: addPro ? "true" : "false",
         origin,
       };
@@ -281,14 +287,38 @@ export default function CardStudio() {
 
               <div className="space-y-4">
                 <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-                  <p className="text-xs uppercase tracking-widest text-white/40">Shipping</p>
+                  <p className="text-xs uppercase tracking-widest text-white/40">Shipping (US only — more countries soon)</p>
                   <div>
                     <Label className="text-xs text-white/60">Full name</Label>
                     <Input value={shipping.name} onChange={(e) => setShipping({ ...shipping, name: e.target.value })} placeholder="Jane Doe" className="bg-white/5 border-white/10 mt-1" />
                   </div>
                   <div>
-                    <Label className="text-xs text-white/60">Address</Label>
-                    <Input value={shipping.address} onChange={(e) => setShipping({ ...shipping, address: e.target.value })} placeholder="123 Main St, Los Angeles, CA 90001" className="bg-white/5 border-white/10 mt-1" />
+                    <Label className="text-xs text-white/60">Phone</Label>
+                    <Input value={shipping.phone} onChange={(e) => setShipping({ ...shipping, phone: e.target.value })} placeholder="+1 555 123 4567" className="bg-white/5 border-white/10 mt-1" />
+                  </div>
+                  <div>
+                    <Label className="text-xs text-white/60">Address line 1</Label>
+                    <Input value={shipping.addressLine1} onChange={(e) => setShipping({ ...shipping, addressLine1: e.target.value })} placeholder="123 Main St" className="bg-white/5 border-white/10 mt-1" />
+                  </div>
+                  <div>
+                    <Label className="text-xs text-white/60">Address line 2 (optional)</Label>
+                    <Input value={shipping.addressLine2} onChange={(e) => setShipping({ ...shipping, addressLine2: e.target.value })} placeholder="Apt 4B" className="bg-white/5 border-white/10 mt-1" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label className="text-xs text-white/60">City</Label>
+                      <Input value={shipping.city} onChange={(e) => setShipping({ ...shipping, city: e.target.value })} placeholder="Los Angeles" className="bg-white/5 border-white/10 mt-1" />
+                    </div>
+                    <div>
+                      <Label className="text-xs text-white/60">Postcode</Label>
+                      <Input value={shipping.postcode} onChange={(e) => setShipping({ ...shipping, postcode: e.target.value })} placeholder="90001" className="bg-white/5 border-white/10 mt-1" />
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-xs text-white/60">Country</Label>
+                    <select value={shipping.countryCode} onChange={(e) => setShipping({ ...shipping, countryCode: e.target.value })} className="w-full mt-1 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm">
+                      <option value="US" className="bg-[#1a1a24]">United States</option>
+                    </select>
                   </div>
                 </div>
 

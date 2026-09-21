@@ -39,8 +39,7 @@
         "classic-nfc",
         "custom-nfc",
         "diamond",
-        "premium-nfc",
-        "metal-nfc"
+        "premium-nfc"
       ],
       "default": "classic-nfc"
     },
@@ -85,6 +84,10 @@
       "title": "NFC / Redirect URL",
       "format": "uri"
     },
+    "card_code": {
+      "type": "string",
+      "title": "Unique Card Code (for /t/{code})"
+    },
     "amount": {
       "type": "number",
       "title": "Amount Paid (USD)"
@@ -102,13 +105,42 @@
       "type": "string",
       "title": "Shipping Name"
     },
+    "shipping_phone": {
+      "type": "string",
+      "title": "Shipping Phone"
+    },
     "shipping_address": {
       "type": "string",
-      "title": "Shipping Address"
+      "title": "Shipping Address (legacy free-text)"
+    },
+    "shipping_address_line1": {
+      "type": "string",
+      "title": "Shipping Address Line 1"
+    },
+    "shipping_address_line2": {
+      "type": "string",
+      "title": "Shipping Address Line 2"
+    },
+    "shipping_city": {
+      "type": "string",
+      "title": "Shipping City"
+    },
+    "shipping_postcode": {
+      "type": "string",
+      "title": "Shipping Postcode"
+    },
+    "shipping_country_code": {
+      "type": "string",
+      "title": "Shipping Country Code (ISO 2-letter)",
+      "default": "US"
     },
     "tracking_number": {
       "type": "string",
       "title": "Tracking Number"
+    },
+    "carrier": {
+      "type": "string",
+      "title": "Carrier"
     },
     "fulfillment_order_id": {
       "type": "string",
@@ -117,6 +149,100 @@
     "fulfillment_status": {
       "type": "string",
       "title": "Fulfillment Status"
+    },
+    "fulfillment_state": {
+      "type": "string",
+      "title": "Fulfillment State Machine",
+      "enum": [
+        "paid",
+        "fulfillment_pending",
+        "supplier_validation",
+        "submitted",
+        "printing",
+        "encoding",
+        "quality_check",
+        "shipped",
+        "delivered",
+        "manual_review",
+        "blocked",
+        "cancelled",
+        "fulfillment_failed"
+      ],
+      "default": "paid"
+    },
+    "fulfillment_environment": {
+      "type": "string",
+      "title": "Fulfillment Environment",
+      "enum": [
+        "sandbox",
+        "production"
+      ],
+      "default": "sandbox"
+    },
+    "printags_order_id": {
+      "type": "string",
+      "title": "Printags Order ID"
+    },
+    "printags_reference": {
+      "type": "string",
+      "title": "Printags Order Reference"
+    },
+    "printags_model_id": {
+      "type": "string",
+      "title": "Printags Model ID"
+    },
+    "artwork_file_id": {
+      "type": "string",
+      "title": "Printags Artwork File ID"
+    },
+    "supplier_quote": {
+      "type": "string",
+      "title": "Supplier Quote (JSON)"
+    },
+    "supplier_total": {
+      "type": "number",
+      "title": "Supplier Total Cost (USD)"
+    },
+    "production_approved": {
+      "type": "boolean",
+      "title": "Production Approved",
+      "default": false
+    },
+    "fulfillment_attempts": {
+      "type": "number",
+      "title": "Fulfillment Attempts",
+      "default": 0
+    },
+    "fulfillment_errors": {
+      "type": "string",
+      "title": "Fulfillment Errors (JSON array)"
+    },
+    "processed_webhook_event_ids": {
+      "type": "array",
+      "title": "Processed Webhook Event IDs",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "fulfillment_audit": {
+      "type": "array",
+      "title": "Fulfillment Audit History",
+      "items": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "default": []
     },
     "notes": {
       "type": "string",
