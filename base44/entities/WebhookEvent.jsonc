@@ -1,0 +1,57 @@
+{
+  "name": "WebhookEvent",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "title": "Stripe Event ID"
+    },
+    "event_type": {
+      "type": "string",
+      "title": "Event Type"
+    },
+    "processed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Processed At"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "processed",
+        "failed"
+      ],
+      "default": "processed"
+    },
+    "detail": {
+      "type": "string",
+      "title": "Detail / Error Message"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

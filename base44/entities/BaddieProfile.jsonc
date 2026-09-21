@@ -135,6 +135,36 @@
       "title": "Pro Subscriber",
       "default": false
     },
+    "subscription_plan": {
+      "type": "string",
+      "title": "Subscription Plan",
+      "enum": [
+        "free",
+        "basic",
+        "pro",
+        "vip"
+      ],
+      "default": "free"
+    },
+    "subscription_interval": {
+      "type": "string",
+      "title": "Subscription Interval",
+      "enum": [
+        "monthly",
+        "yearly"
+      ]
+    },
+    "subscription_status": {
+      "type": "string",
+      "title": "Stripe Subscription Status",
+      "enum": [
+        "active",
+        "past_due",
+        "canceled",
+        "trialing",
+        "incomplete"
+      ]
+    },
     "stripe_customer_id": {
       "type": "string",
       "title": "Stripe Customer ID"
