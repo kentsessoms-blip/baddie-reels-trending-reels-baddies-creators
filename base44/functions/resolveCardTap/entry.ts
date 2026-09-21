@@ -38,7 +38,7 @@ export default async function(req: Request): Promise<Response> {
       })
     ]));
 
-    return Response.json({ username, profile_url: "/u/" + username });
+    return Response.json({ username, profile_url: "/" + username });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

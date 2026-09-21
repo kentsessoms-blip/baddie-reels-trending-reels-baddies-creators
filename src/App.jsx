@@ -48,7 +48,7 @@ const AuthenticatedApp = () => {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/u/:username" element={<BaddieProfile />} />
+      <Route path="/:username" element={<BaddieProfile />} />
       <Route path="/t/:code" element={<CardRedirect />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />

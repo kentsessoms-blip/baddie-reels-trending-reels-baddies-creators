@@ -24,7 +24,7 @@ export default function Home() {
           />
         </Link>
         <nav className="bc-home-links">
-          <Link to="/u/jasmine">Demo</Link>
+          <Link to="/jasmine">Demo</Link>
           <Link to="/dashboard" className="bc-home-dash">Dashboard</Link>
         </nav>
       </header>
@@ -39,7 +39,7 @@ export default function Home() {
               <Link to="/dashboard" className="bc-home-action bc-home-primary">Build your profile <b>→</b></Link>
               <Link to="/order" className="bc-home-action bc-home-secondary">Order your card</Link>
               {demo && (
-                <Link to={`/u/${demo.username}`} className="bc-home-action bc-home-secondary">See a live demo</Link>
+                <Link to={`/${demo.username}`} className="bc-home-action bc-home-secondary">See a live demo</Link>
               )}
             </div>
           </div>

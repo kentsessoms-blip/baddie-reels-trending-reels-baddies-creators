@@ -67,6 +67,11 @@ export default function Dashboard() {
     e.preventDefault();
     const username = newUsername.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
     if (!username) return;
+    const RESERVED = ["login","register","dashboard","order","admin","t","u","api","functions","forgotpassword","resetpassword","settings","account","help","support","about","terms","privacy","search"];
+    if (RESERVED.includes(username)) {
+      toast({ title: "That username is reserved — try another", variant: "destructive" });
+      return;
+    }
     setCreating(true);
     try {
       const existing = await base44.entities.BaddieProfile.filter({ username });
@@ -109,17 +114,14 @@ export default function Dashboard() {
           </div>
           <form onSubmit={createProfile} className="space-y-4">
             <div>
-              <Label>baddie.card/u/</Label>
-              <div className="flex items-center mt-1.5">
-                <span className="px-3 py-2 rounded-l-lg bg-white/5 border border-r-0 border-white/10 text-white/40 text-sm">u/</span>
-                <Input
-                  value={newUsername}
-                  onChange={(e) => setNewUsername(e.target.value)}
-                  placeholder="yourname"
-                  className="rounded-l-none bg-white/5 border-white/10"
-                  autoFocus
-                />
-              </div>
+              <Label>baddie.card/</Label>
+              <Input
+                value={newUsername}
+                onChange={(e) => setNewUsername(e.target.value)}
+                placeholder="yourname"
+                className="bg-white/5 border-white/10 mt-1.5"
+                autoFocus
+              />
             </div>
             <Button type="submit" disabled={creating} className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500">
               {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create my profile"}
@@ -139,7 +141,7 @@ export default function Dashboard() {
             <img src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/09f946f2b_baddiecard.png" alt="Baddie.Cards" className="h-9 w-auto rounded-full" />
           </Link>
           <div className="flex items-center gap-2">
-            <a href={`/u/${profile.username}`} target="_blank" rel="noreferrer">
+            <a href={`/${profile.username}`} target="_blank" rel="noreferrer">
               <Button variant="outline" size="sm" className="rounded-full bg-transparent border-white/15 text-white hover:bg-white/10">
                 <ExternalLink className="w-3.5 h-3.5 mr-1" /> View
               </Button>

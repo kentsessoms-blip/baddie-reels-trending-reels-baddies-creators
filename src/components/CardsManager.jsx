@@ -159,9 +159,9 @@ export default function CardsManager({ profile, user }) {
         <h2 className="font-bold text-lg">Your Baddie.Card URL</h2>
         <p className="text-white/50 text-sm mt-1">Program your NFC chip to open this link.</p>
         <div className="mt-4 px-4 py-3 rounded-xl bg-black/40 border border-white/10 font-mono text-sm break-all">
-          baddie.card/u/{profile?.username}
+          baddie.card/{profile?.username}
         </div>
-        <a href={`/u/${profile?.username}`} target="_blank" rel="noreferrer">
+        <a href={`/${profile?.username}`} target="_blank" rel="noreferrer">
           <Button className="mt-4 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500">Open my profile</Button>
         </a>
       </div>
