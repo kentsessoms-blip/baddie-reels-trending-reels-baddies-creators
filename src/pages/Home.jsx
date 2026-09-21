@@ -1,18 +1,15 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/image";
-import {
-  Zap, QrCode, Smartphone, Diamond, Link as LinkIcon,
-  Users, BarChart3, Palette, Image as ImageIcon, ShoppingBag, Sparkles
-} from "lucide-react";
+import { Zap, QrCode, Smartphone, Diamond, Link2, Users, BarChart3, Crown, ImageIcon, ShoppingBag, Sparkles } from "lucide-react";
 
 export default function Home() {
   const [demo, setDemo] = useState(null);
 
   useEffect(() => {
     base44.entities.BaddieProfile.filter({ username: "jasmine" })
-      .then((r) => r[0] && setDemo(r[0]))
+      .then((profiles) => profiles[0] && setDemo(profiles[0]))
       .catch(() => {});
   }, []);
 
@@ -20,184 +17,84 @@ export default function Home() {
     <div className="bc-home">
       <header className="bc-home-nav">
         <Link to="/" className="bc-home-brand" aria-label="Baddie.Cards home">
-          <Image
-            src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/09f946f2b_baddiecard.png"
-            alt="Baddie.Cards"
-            fittingType="fit"
-            className="bc-home-logo"
-          />
+          <Image src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/09f946f2b_baddiecard.png" alt="Baddie.Cards" fittingType="fit" className="bc-home-logo" />
         </Link>
-        <nav className="bc-home-menu">
-          <a href="#how">How It Works</a>
-          <a href="#cards">Cards</a>
-          <a href="#pricing">Pricing</a>
-          {demo && <Link to={`/${demo.username}`}>Examples</Link>}
-          <a href="#faq">FAQ</a>
+        <nav className="bc-home-menu" aria-label="Main navigation">
+          <a className="active" href="#top">Home</a><a href="#how">How It Works</a><a href="#cards">Cards</a><a href="#pricing">Pricing</a>
+          {demo && <Link to={`/${demo.username}`}>Examples</Link>}<a href="#faq">FAQ</a>
         </nav>
         <Link to="/order" className="bc-home-cta">Get Your Card</Link>
       </header>
 
-      <main>
-        {/* HERO */}
+      <main id="top">
         <section className="bc-hero">
+          <Image src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/8b4a09cac_generated_image.png" alt="Woman holding a Baddie Card beside her digital profile" fittingType="fill" focalPointX={0.65} className="bc-hero-photo" />
+          <div className="bc-hero-shade" />
           <div className="bc-hero-copy">
-            <div className="bc-hero-eyebrow">TAP • CONNECT • BE SEEN</div>
-            <h1 className="bc-hero-h1">MORE THAN A CARD.<br /><span>IT'S YOU.</span></h1>
-            <p className="bc-hero-sub">One tap. All your links. A baddie page that shows the real you.</p>
+            <p className="bc-hero-eyebrow">TAP • CONNECT • BE SEEN</p>
+            <h1 className="bc-hero-h1">MORE THAN<br />A CARD.<br /><span>IT’S YOU.</span></h1>
+            <p className="bc-hero-sub">One tap. All your links. A Baddie page that shows the real you.</p>
             <div className="bc-hero-actions">
               <Link to="/order" className="bc-btn-primary">Get Your Card →</Link>
               {demo && <Link to={`/${demo.username}`} className="bc-btn-outline">See Examples</Link>}
             </div>
             <div className="bc-hero-feats">
-              <div className="bc-hero-feat"><Zap size={20} /> <span>NFC Enabled</span></div>
-              <div className="bc-hero-feat"><QrCode size={20} /> <span>QR Ready</span></div>
-              <div className="bc-hero-feat"><Smartphone size={20} /> <span>Works on Any Phone</span></div>
+              <span><Zap size={17} /> NFC Enabled</span><span><QrCode size={17} /> QR Ready</span><span><Smartphone size={17} /> Works on Any Phone</span>
             </div>
           </div>
-          <div className="bc-hero-visual">
-            <Image
-              src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/dcecc9b06_generated_image.png"
-              alt="A baddie holding her Baddie card"
-              fittingType="fill"
-              className="bc-hero-photo"
-            />
-            <div className="bc-hero-phone">
-              <div className="bc-hero-screen">
-                <div className="bc-hero-avatar">J</div>
-                <div className="bc-hero-name">jasmine <span className="bc-hero-verify">✓</span></div>
-                <div className="bc-hero-handle">@jasmine</div>
-                <div className="bc-hero-links">
-                  <div>Instagram</div>
-                  <div>TikTok</div>
-                  <div>OnlyFans</div>
-                  <div>Cash App</div>
-                  <div>Spotify</div>
-                </div>
-              </div>
-            </div>
-            <div className="bc-hero-script">Your Links.<br />Your Rules.</div>
-          </div>
+          <p className="bc-hero-script">Your Links.<br />Your Rules.</p>
         </section>
 
-        {/* FEATURE HIGHLIGHTS */}
-        <section className="bc-highlights">
-          <div className="bc-hl">
-            <Diamond className="bc-hl-icon" size={28} />
-            <h3>STAND OUT</h3>
-            <p>Make a lasting impression</p>
-          </div>
-          <div className="bc-hl">
-            <LinkIcon className="bc-hl-icon" size={28} />
-            <h3>ALL YOUR LINKS</h3>
-            <p>Socials, content, shop & more</p>
-          </div>
-          <div className="bc-hl">
-            <Users className="bc-hl-icon" size={28} />
-            <h3>GROW YOUR AUDIENCE</h3>
-            <p>Turn interactions into followers</p>
-          </div>
-          <div className="bc-hl">
-            <BarChart3 className="bc-hl-icon" size={28} />
-            <h3>FOR CREATORS</h3>
-            <p>Models, influencers, brands & more</p>
-          </div>
+        <section className="bc-highlights" aria-label="Benefits">
+          <article><Diamond size={29} /><h3>STAND OUT</h3><p>Make a lasting impression</p></article>
+          <article><Link2 size={29} /><h3>ALL YOUR LINKS</h3><p>Socials, content, shop & more</p></article>
+          <article><Users size={29} /><h3>GROW YOUR AUDIENCE</h3><p>Turn interactions into followers</p></article>
+          <article><BarChart3 size={29} /><h3>FOR CREATORS</h3><p>Models, influencers, brands & more</p></article>
         </section>
 
-        {/* HOW IT WORKS */}
         <section className="bc-how" id="how">
-          <div className="bc-how-head">
-            <div className="bc-section-eyebrow">HOW IT WORKS</div>
-            <h2 className="bc-section-h2">SIMPLE. FAST. <span>BADDIE.</span></h2>
-          </div>
-          <div className="bc-how-grid">
-            <div className="bc-how-step">
-              <div className="bc-how-num">1</div>
-              <h3>Get Your Card</h3>
-              <p>Order an NFC + QR card that links to your personal baddie page.</p>
-            </div>
-            <div className="bc-how-step">
-              <div className="bc-how-num">2</div>
-              <h3>Create Your Page</h3>
-              <p>Add your links, photos, socials, and style it your way.</p>
-            </div>
-            <div className="bc-how-step">
-              <div className="bc-how-num">3</div>
-              <h3>Tap & Connect</h3>
-              <p>Share it anywhere — one tap opens your whole world.</p>
+          <div className="bc-how-copy">
+            <p className="bc-section-kicker">HOW IT WORKS</p><h2>SIMPLE. FAST. <span>BADDIE.</span></h2>
+            <div className="bc-how-grid">
+              <article><b>1</b><div><h3>Get Your Card</h3><p>Order an NFC + QR card with your unique link.</p></div></article>
+              <article><b>2</b><div><h3>Create Your Page</h3><p>Add your links, photos, customize your style.</p></div></article>
+              <article><b>3</b><div><h3>Tap & Connect</h3><p>Share it anywhere. New followers, more opportunities.</p></div></article>
             </div>
           </div>
-          <Image
-            src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/271e5d574_generated_image.png"
-            alt="Baddie cards"
-            fittingType="fit"
-            className="bc-how-cards"
-          />
+          <Image src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/271e5d574_generated_image.png" alt="Black and pink Baddie Cards" fittingType="fit" className="bc-how-cards" />
         </section>
 
-        {/* VIBE */}
-        <section className="bc-vibe">
-          <div className="bc-vibe-copy">
-            <h2 className="bc-section-h2">IT'S MORE THAN A LINK.<br /><span>IT'S A WHOLE VIBE.</span></h2>
-            <p>Your Baddie Page is a personalized, mobile-friendly page that brings your whole world together in one tap.</p>
-          </div>
-          <div className="bc-vibe-grid">
-            <div className="bc-vibe-card"><Palette className="bc-vibe-icon" size={26} /><span>Customizable Themes</span></div>
-            <div className="bc-vibe-card"><ImageIcon className="bc-vibe-icon" size={26} /><span>Add Photos & Videos</span></div>
-            <div className="bc-vibe-card"><ShoppingBag className="bc-vibe-icon" size={26} /><span>Link Your Store</span></div>
-            <div className="bc-vibe-card"><Sparkles className="bc-vibe-icon" size={26} /><span>Built for You</span></div>
-          </div>
-          <div className="bc-vibe-phone">
-            <div className="bc-vibe-screen">
-              <div className="bc-vibe-grid-photo">
-                <div /><div /><div /><div />
-              </div>
-              <div className="bc-vibe-links">
-                <div>Instagram</div>
-                <div>TikTok</div>
-                <div>Shop</div>
-                <div>Book Me</div>
-              </div>
+        <section className="bc-vibe" id="cards">
+          <div className="bc-vibe-phone"><div className="bc-mini-phone">
+            <div className="bc-mini-avatar">J</div><strong>jasmine <span>✓</span></strong><small>Pretty Girls Connect ♡</small>
+            {['Instagram', 'TikTok', 'OnlyFans', 'Snapchat', 'YouTube', 'Shop My Favorites'].map((label) => <div className="bc-mini-link" key={label}>{label}</div>)}
+            <em>Baddie.Cards</em>
+          </div></div>
+          <div className="bc-vibe-content">
+            <p className="bc-section-kicker">IT’S MORE THAN A LINK.</p><h2>IT’S A WHOLE <span>VIBE.</span></h2>
+            <p className="bc-vibe-lead">Your Baddie Page is a personalized, mobile-friendly page that puts everything about you in one place.</p>
+            <div className="bc-vibe-grid">
+              <article><Crown size={27} /><h3>Customizable Themes</h3><p>Make it match your style</p></article>
+              <article><ImageIcon size={27} /><h3>Add Photos & Videos</h3><p>Show off your vibe</p></article>
+              <article><ShoppingBag size={27} /><h3>Link Your Store</h3><p>Sell your content or products</p></article>
+              <article><Sparkles size={27} /><h3>Built for You</h3><p>Creators, models, entrepreneurs & more</p></article>
             </div>
           </div>
         </section>
 
-        {/* FINAL CTA */}
-        <section className="bc-final">
-          <div className="bc-final-card">
-            <img src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/c9b064e82_baddiecard.png" alt="" className="bc-final-card-logo" />
-          </div>
-          <div className="bc-final-copy">
-            <h2>READY TO BE SEEN?</h2>
-            <p>Get your Baddie Card and build a page that's unmistakably you.</p>
-            <Link to="/order" className="bc-btn-primary bc-btn-lg">Get Your Baddie Card →</Link>
-          </div>
-          <div className="bc-social-proof">
-            <div className="bc-social-label">AS SEEN ON</div>
-            <div className="bc-social-icons">
-              <span>TikTok</span><span>Instagram</span><span>YouTube</span><span>OnlyFans</span><span>Snapchat</span><span>X</span><span>Pinterest</span>
-            </div>
-          </div>
+        <section className="bc-final" id="pricing">
+          <div><h2>READY TO BE SEEN?</h2><p>Join thousands of baddies who are already connecting, growing, and leveling up.</p></div>
+          <Link to="/order" className="bc-btn-primary">Get Your Baddie Card →</Link>
+          <Image src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/271e5d574_generated_image.png" alt="Baddie Cards" fittingType="fit" className="bc-final-cards" />
         </section>
+
+        <section className="bc-social-proof"><p>AS SEEN ON</p><div><span>TikTok</span><span>Instagram</span><span>YouTube</span><span>OnlyFans</span><span>Snapchat</span><span>𝕏</span><span>Pinterest</span></div></section>
       </main>
 
-      <footer className="bc-foot">
-        <div className="bc-foot-top">
-          <Image
-            src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/09f946f2b_baddiecard.png"
-            alt="Baddie.Cards"
-            fittingType="fit"
-            className="bc-foot-logo"
-          />
-          <nav className="bc-foot-links">
-            <a href="#how">How It Works</a>
-            <a href="#cards">Cards</a>
-            <a href="#pricing">Pricing</a>
-            {demo && <Link to={`/${demo.username}`}>Examples</Link>}
-            <a href="#faq">FAQ</a>
-            <Link to="/dashboard">Dashboard</Link>
-          </nav>
-        </div>
-        <div className="bc-foot-bottom">Tap • Connect • Be Seen</div>
+      <footer className="bc-foot" id="faq">
+        <Image src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/09f946f2b_baddiecard.png" alt="Baddie.Cards" fittingType="fit" className="bc-foot-logo" />
+        <nav><a href="#top">Home</a><a href="#how">How It Works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><Link to="/dashboard">Contact</Link></nav>
+        <p>Tap ♡ Connect ♡ Be Seen</p>
       </footer>
     </div>
   );
