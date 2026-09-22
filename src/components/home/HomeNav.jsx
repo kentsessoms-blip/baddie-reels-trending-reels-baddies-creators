@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-const links = [["Features", "#features"], ["Cards", "#cards"], ["Pricing", "#pricing"], ["Gallery", "#gallery"], ["FAQ", "#faq"]];
+const links = [["How It Works", "#features"], ["Profile", "#profile"], ["Products", "#cards"], ["Gallery", "#gallery"]];
 
 export default function HomeNav() {
   return <header className="bt-nav">

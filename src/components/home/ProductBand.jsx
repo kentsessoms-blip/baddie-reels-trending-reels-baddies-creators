@@ -1,7 +1,13 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Image } from "@/components/ui/image";
+import { Smartphone, CreditCard, KeyRound } from "lucide-react";
+
+const products = [[Smartphone,"Digital BaddieTap","Your free, editable profile and personal BaddieTap URL."],[CreditCard,"BaddieTap Card","A custom NFC card connected to your live profile."],[KeyRound,"BaddieTap Keychain","A pocket-ready NFC keychain connected to the same profile."]];
 
 export default function ProductBand() {
-  return <section className="bt-products" id="cards"><div className="bt-products-copy"><h2>TAKE YOUR<br /><span>BADDIETAP</span><br />EVERYWHERE</h2><p>Your physical NFC card and digital profile stay connected through one permanent tap link.</p><Link to="/order" className="bt-outline bt-large">Shop Baddie Tap Cards</Link></div><Image src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/d537fa2f2_generated_image.png" alt="Glossy black BaddieTap NFC card" fittingType="fill" focalPointX={0.68} className="bt-product-art" /></section>;
+  return <section className="bt-products" id="cards">
+    <div className="bt-section-title"><p className="bt-kicker">ONE IDENTITY. EVERYWHERE.</p><h2>CHOOSE HOW YOU <span>TAP.</span></h2><p>Change your links later without replacing your card or keychain.</p></div>
+    <div className="bt-product-grid">{products.map(([Icon,title,text]) => <article key={title}><Icon /><h3>{title}</h3><p>{text}</p></article>)}</div>
+    <div className="bt-product-actions"><Link to="/register" className="bt-pill bt-large">Create Free Profile</Link><Link to="/order" className="bt-outline bt-large">Shop Baddie Tap</Link></div>
+  </section>;
 }
