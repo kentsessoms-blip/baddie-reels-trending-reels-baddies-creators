@@ -98,16 +98,25 @@ export default function BaddieProfile() {
     );
   }
 
+  const trackLinkClick = (link) => base44.entities.LinkClick.create({
+    profile_id: profile.id,
+    owner_id: profile.created_by_id,
+    link_id: link.id,
+    link_label: link.label,
+    link_url: link.url,
+    referrer: document.referrer || "direct",
+  }).catch(() => {});
+
   const openProtectedLink = (e, link) => {
-    if (!link.access_level || link.access_level === "public") return;
+    if (!link.access_level || link.access_level === "public") { trackLinkClick(link); return; }
     e.preventDefault();
     if (link.access_level === "subscriber") {
-      if ((link.subscriber_emails || []).includes(viewer?.email?.toLowerCase())) window.open(link.url, "_blank", "noopener,noreferrer");
+      if ((link.subscriber_emails || []).includes(viewer?.email?.toLowerCase())) { trackLinkClick(link); window.open(link.url, "_blank", "noopener,noreferrer"); }
       else alert("This link is for approved subscribers only.");
       return;
     }
     const entered = window.prompt("Enter the password for this VIP link");
-    if (entered === link.access_password) window.open(link.url, "_blank", "noopener,noreferrer");
+    if (entered === link.access_password) { trackLinkClick(link); window.open(link.url, "_blank", "noopener,noreferrer"); }
     else if (entered !== null) alert("Incorrect password.");
   };
 
@@ -189,7 +198,7 @@ export default function BaddieProfile() {
         {featured.length > 0 && (
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             {featured.map((link) => (
-              <a key={link.id} href={link.url} target="_blank" rel="noreferrer" className="group flex flex-col items-center gap-1.5">
+              <a key={link.id} href={link.access_level && link.access_level !== "public" ? "#" : link.url} onClick={(e) => openProtectedLink(e, link)} target="_blank" rel="noreferrer" className="group flex flex-col items-center gap-1.5">
                 <span className="w-14 h-14 rounded-2xl grid place-items-center text-2xl transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400" style={{ background: dark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.05)", border: `1px solid ${theme}55` }}>
                   {link.custom_image ? <img src={link.custom_image} alt="" className="w-full h-full rounded-2xl object-cover" /> : (link.icon || "🔗")}
                 </span>

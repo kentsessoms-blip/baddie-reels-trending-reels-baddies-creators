@@ -14,7 +14,8 @@ import BillingPanel from "@/components/BillingPanel";
 import MemberActions from "@/components/MemberActions";
 import CardBenefitPanel from "@/components/CardBenefitPanel";
 import DigitalTapPanel from "@/components/DigitalTapPanel";
-import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package } from "lucide-react";
+import AnalyticsDashboard from "@/components/analytics/AnalyticsDashboard";
+import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3 } from "lucide-react";
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
@@ -142,6 +143,7 @@ export default function Dashboard() {
           {[
             { id: "profile", label: "Profile", icon: User },
             { id: "links", label: "Links", icon: Link2 },
+            { id: "analytics", label: "Analytics", icon: BarChart3 },
             { id: "theme", label: "Theme", icon: Palette },
             { id: "card", label: "My Cards", icon: Nfc },
             { id: "orders", label: "Orders", icon: Package },
@@ -165,6 +167,7 @@ export default function Dashboard() {
           <DigitalTapPanel profile={profile} onUpgrade={() => setTab("pro")} />
           {tab === "profile" && <ProfileEditor profile={profile} onSaved={setProfile} />}
           {tab === "links" && <LinkManager profileId={profile.id} />}
+          {tab === "analytics" && <AnalyticsDashboard profile={profile} />}
           {tab === "theme" && <ThemeStudio profile={profile} onSaved={setProfile} />}
           {tab === "pro" && <BillingPanel profile={profile} />}
           {tab === "card" && <><CardBenefitPanel profile={profile} user={user} /><CardsManager profile={profile} user={user} /></>}

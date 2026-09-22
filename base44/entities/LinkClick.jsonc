@@ -1,0 +1,61 @@
+{
+  "name": "LinkClick",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "title": "Profile ID"
+    },
+    "owner_id": {
+      "type": "string",
+      "title": "Profile Owner User ID"
+    },
+    "link_id": {
+      "type": "string",
+      "title": "Link ID"
+    },
+    "link_label": {
+      "type": "string",
+      "title": "Link Label"
+    },
+    "link_url": {
+      "type": "string",
+      "title": "Link URL"
+    },
+    "referrer": {
+      "type": "string",
+      "title": "Referrer"
+    }
+  },
+  "required": [
+    "profile_id",
+    "owner_id",
+    "link_id",
+    "link_label"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
