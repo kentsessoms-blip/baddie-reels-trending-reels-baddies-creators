@@ -9,12 +9,12 @@ export default function LandingHero() {
     <Image src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/b1b25cd02_landingbaddietap.png" alt="Four BaddieTap creators holding their profiles" fittingType="fill" focalPointX={0.62} focalPointY={0.48} className="bt-hero-art" />
     <div className="bt-hero-overlay" />
     <div className="bt-hero-copy">
-      <p className="bt-brand-line">BaddieTap™</p><p className="bt-kicker">TAP. CONNECT. FOLLOW.</p>
+      <p className="bt-brand-line">👑 BADDIE TAP</p><p className="bt-kicker">TAP. CONNECT. FOLLOW.</p>
       <h1>Wanna Tap This<br /><span>Baddie?</span> 💗</h1>
-      <p className="bt-hero-lead">One tap. One profile. All your links.</p>
-      <p>Put your social media, contact info, content, business, and more into one BaddieTap profile. Share it with your phone, NFC card, keychain, or QR code.</p>
+      <p className="bt-hero-lead">One Tap. One Profile. All Your Links.</p>
+      <p>Turn your social media, contact info, content, business, and everything about you into one BaddieTap profile.</p>
       <div className="bt-actions"><Link to="/register" className="bt-pill bt-large bt-primary-cta">Create Free Profile</Link><Link to="/order" className="bt-outline bt-large">Shop Baddie Tap</Link></div>
-      <p className="bt-no-app"><strong>No app required</strong><span>Tap → Profile Opens → Connect</span></p>
+      <p className="bt-no-app"><strong>No app required.</strong><span>Just tap and connect.</span></p>
     </div>
     <div className="bt-socials" aria-label="Supported platforms">{platforms.map((platform) => <span key={platform}>{platform}</span>)}</div>
   </section>;
