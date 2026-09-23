@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
-import { Apple, Smartphone, Share2, Nfc, RefreshCw, Loader2, Lock, Settings } from "lucide-react";
+import { Apple, Smartphone, Share2, Nfc, RefreshCw, Loader2, Lock, Settings, QrCode } from "lucide-react";
+import ShowQRModal from "@/components/ShowQRModal";
 
 const ENTITLED_PLANS = ["basic", "pro", "vip"];
 const ACTIVE_STATUSES = ["active", "trialing"];
@@ -13,6 +14,7 @@ export default function MemberActions({ profile, user }) {
   const [passes, setPasses] = useState([]);
   const [appleSetup, setAppleSetup] = useState(null);
   const [googleSetup, setGoogleSetup] = useState(null);
+  const [showQr, setShowQr] = useState(false);
 
   const username = profile?.username || "";
   const canonicalUrl = `https://baddie.id/${username}`;
@@ -84,6 +86,18 @@ export default function MemberActions({ profile, user }) {
 
   return (
     <>
+      <div className="p-5 rounded-2xl bg-gradient-to-br from-fuchsia-600/15 to-pink-500/10 border border-fuchsia-500/25">
+        <h2 className="text-lg font-bold">Share my profile</h2>
+        <p className="text-xs text-white/50 mt-0.5 break-all">{canonicalUrl}</p>
+        <div className="grid grid-cols-2 gap-3 mt-4">
+          <Button onClick={sharePage} className="h-12 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500">
+            <Share2 className="w-4 h-4 mr-2" /> Share
+          </Button>
+          <Button onClick={() => setShowQr(true)} variant="outline" className="h-12 rounded-xl bg-transparent border-white/15 text-white hover:bg-white/10">
+            <QrCode className="w-4 h-4 mr-2" /> QR code
+          </Button>
+        </div>
+      </div>
       <div className="p-5 rounded-2xl bg-gradient-to-br from-fuchsia-600/10 to-purple-700/5 border border-white/10">
         <div className="flex items-center justify-between mb-4">
           <div>
@@ -98,7 +112,7 @@ export default function MemberActions({ profile, user }) {
             </Button>
           )}
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-3 gap-2.5">
           <Button onClick={appleWallet} disabled={!!busy} className="rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 h-auto py-3 flex-col gap-1">
             {busy === "apple" ? <Loader2 className="w-5 h-5 animate-spin" /> : appleSetup ? <Settings className="w-5 h-5" /> : <Apple className="w-5 h-5" />}
             <span className="text-xs">{appleSetup ? "Setup Required" : "Apple Wallet"}</span>
@@ -106,10 +120,6 @@ export default function MemberActions({ profile, user }) {
           <Button onClick={googleWallet} disabled={!!busy} className="rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 h-auto py-3 flex-col gap-1">
             {busy === "google" ? <Loader2 className="w-5 h-5 animate-spin" /> : googleSetup ? <Settings className="w-5 h-5" /> : <Smartphone className="w-5 h-5" />}
             <span className="text-xs">{googleSetup ? "Setup Required" : "Google Wallet"}</span>
-          </Button>
-          <Button onClick={sharePage} variant="outline" className="rounded-xl bg-transparent border-white/15 text-white hover:bg-white/10 h-auto py-3 flex-col gap-1">
-            <Share2 className="w-5 h-5" />
-            <span className="text-xs">Share Page</span>
           </Button>
           <Link to="/order" className="contents">
             <Button variant="outline" className="rounded-xl bg-transparent border-white/15 text-white hover:bg-white/10 h-auto py-3 flex-col gap-1 w-full">
@@ -125,6 +135,7 @@ export default function MemberActions({ profile, user }) {
           </div>
         )}
       </div>
+      <ShowQRModal open={showQr} onClose={() => setShowQr(false)} username={username} displayName={profile?.display_name} />
     </>
   );
 }

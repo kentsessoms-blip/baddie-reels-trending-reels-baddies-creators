@@ -15,20 +15,28 @@ export default async function(req: Request): Promise<Response> {
     if (!card) return Response.json({ error: "not_found" }, { status: 404 });
     if (card.status !== "active") return Response.json({ error: "inactive", status: card.status }, { status: 403 });
 
-    let username = card.assigned_username;
-    if (!username && card.assigned_profile_id) {
+    // Resolve the owner's CURRENT profile by the stable profile id stored on
+    // the card (not the stale username), so renaming the handle never strands
+    // an already-issued card. Fall back to a username lookup for legacy cards.
+    let profile = null;
+    if (card.assigned_profile_id) {
+      try { profile = await base44.asServiceRole.entities.BaddieProfile.get(card.assigned_profile_id); } catch (e) {}
+    }
+    if (!profile && card.assigned_username) {
       try {
-        const profile = await base44.asServiceRole.entities.BaddieProfile.get(card.assigned_profile_id);
-        username = profile?.username;
+        const found = await base44.asServiceRole.entities.BaddieProfile.filter({ username: card.assigned_username });
+        profile = found[0];
       } catch (e) {}
     }
-    if (!username) return Response.json({ error: "no_profile" }, { status: 404 });
+    if (!profile) return Response.json({ error: "no_profile" }, { status: 404 });
 
-    // Record the tap + bump counters after the response is sent.
-    waitUntil(Promise.all([
+    // Respect visibility: never disclose a private or paused profile from a tap.
+    const visibility = profile.visibility || (profile.is_private ? "private" : "public");
+
+    const recordTap = () => waitUntil(Promise.all([
       base44.asServiceRole.entities.CardTap.create({
         card_id: card.id,
-        profile_id: card.assigned_profile_id || "",
+        profile_id: profile.id,
         owner_id: card.owner_id || "",
         referrer,
         source
@@ -39,7 +47,13 @@ export default async function(req: Request): Promise<Response> {
       })
     ]));
 
-    return Response.json({ username, profile_url: "https://baddie.id/" + username });
+    if (visibility !== "public") {
+      recordTap();
+      return Response.json({ error: "profile_unavailable" }, { status: 403 });
+    }
+
+    recordTap();
+    return Response.json({ username: profile.username, profile_url: "https://baddie.id/" + profile.username });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
