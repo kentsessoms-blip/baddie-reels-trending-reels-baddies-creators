@@ -4,7 +4,7 @@ import { ExternalLink } from "lucide-react";
 export default function TopLinks({ rows }) {
   const max = Math.max(...rows.map((row) => row.clicks), 1);
   return <section className="rounded-2xl border border-white/10 bg-white/5 p-6">
-    <div className="mb-5"><h3 className="font-bold text-lg">Top-performing links</h3><p className="text-sm text-white/50 mt-1">See what gets the most attention and optimize your page order.</p></div>
+    <div className="mb-5"><h3 className="font-bold text-lg">Link clicks</h3><p className="text-sm text-white/50 mt-1">Your links ranked by total clicks.</p></div>
     {!rows.length ? <p className="py-10 text-center text-white/45">Add links to start measuring attention.</p> : <div className="space-y-4">
       {rows.map((row, index) => <div key={row.id}>
         <div className="flex items-center gap-3 text-sm">

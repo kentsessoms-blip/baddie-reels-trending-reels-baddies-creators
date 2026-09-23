@@ -28,6 +28,13 @@ export default function BaddieProfile() {
         const isOwner = currentViewer?.id === p.created_by_id;
         const isApproved = (p.approved_emails || []).includes(currentViewer?.email?.toLowerCase());
         if (visibility === "public" || isOwner || isApproved) setUnlocked(true);
+        if (visibility === "public" && !isOwner) {
+          base44.entities.ProfileVisit.create({
+            profile_id: p.id,
+            owner_id: p.created_by_id,
+            referrer: document.referrer || "direct",
+          }).catch(() => {});
+        }
         const lk = await base44.entities.BaddieLink.filter({ profile_id: p.id }, "order", 200);
         setLinks(lk);
       } catch (e) {

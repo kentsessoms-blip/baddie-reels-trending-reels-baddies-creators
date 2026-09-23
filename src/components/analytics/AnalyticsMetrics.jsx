@@ -1,9 +1,9 @@
 import React from "react";
-import { MousePointerClick, Nfc, TrendingUp } from "lucide-react";
+import { MousePointerClick, Eye, TrendingUp } from "lucide-react";
 
-export default function AnalyticsMetrics({ taps, clicks, topLink }) {
+export default function AnalyticsMetrics({ visits, clicks, topLink }) {
   const metrics = [
-    { label: "Profile taps", value: taps, icon: Nfc },
+    { label: "Profile visits", value: visits, icon: Eye },
     { label: "Link clicks", value: clicks, icon: MousePointerClick },
     { label: "Top link", value: topLink || "—", icon: TrendingUp },
   ];
