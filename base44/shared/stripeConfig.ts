@@ -10,8 +10,8 @@
 export const SUBSCRIPTION_PLANS = {
   basic_monthly: { sku: "basic_monthly", plan: "basic", interval: "month", amount: 500, name: "Baddie Basic — Monthly" },
   basic_yearly: { sku: "basic_yearly", plan: "basic", interval: "year", amount: 4800, name: "Baddie Basic — Yearly" },
-  pro_monthly: { sku: "pro_monthly", plan: "pro", interval: "month", amount: 999, name: "Baddie Pro — Monthly" },
-  pro_yearly: { sku: "pro_yearly", plan: "pro", interval: "year", amount: 9590, name: "Baddie Pro — Yearly" },
+  pro_monthly: { sku: "pro_monthly", plan: "pro", interval: "month", amount: 900, name: "Baddie Pro — Monthly" },
+  pro_yearly: { sku: "pro_yearly", plan: "pro", interval: "year", amount: 8640, name: "Baddie Pro — Yearly" },
   vip_monthly: { sku: "vip_monthly", plan: "vip", interval: "month", amount: 1999, name: "Baddie VIP — Monthly" },
   vip_yearly: { sku: "vip_yearly", plan: "vip", interval: "year", amount: 19190, name: "Baddie VIP — Yearly" },
 };

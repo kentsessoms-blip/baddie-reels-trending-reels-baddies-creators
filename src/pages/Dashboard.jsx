@@ -54,7 +54,7 @@ export default function Dashboard() {
     e.preventDefault();
     const username = newUsername.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
     if (!username) return;
-    const RESERVED = ["login","register","dashboard","order","admin","t","u","api","functions","forgotpassword","resetpassword","settings","account","help","support","about","terms","privacy","search"];
+    const RESERVED = ["login","register","dashboard","order","admin","t","u","api","functions","forgotpassword","resetpassword","settings","account","help","support","about","terms","privacy","search","pricing"];
     if (RESERVED.includes(username)) {
       toast({ title: "That username is reserved — try another", variant: "destructive" });
       return;
