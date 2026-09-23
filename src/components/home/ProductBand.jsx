@@ -19,7 +19,7 @@ export default function ProductBand() {
   }, []);
 
   return <section className="bt-products" id="cards">
-    <div className="bt-section-title"><p className="bt-kicker">PROFILE FREE. CARDS OPTIONAL.</p><h2>EVERYTHING YOU NEED TO <span>BE FOUND.</span></h2></div>
+    <div className="bt-section-title"><p className="bt-kicker">PROFILE FREE. CARDS OPTIONAL.</p><h2>EVERYTHING YOU NEED TO <span>BE FOUND.</span></h2><Link to="/pricing" className="bt-outline mt-4 inline-flex">See plans & pricing</Link></div>
     <div className="bt-product-grid">
       <article>
         <Smartphone />

@@ -47,7 +47,6 @@ export default function ProfileEditor({ profile, onSaved }) {
         approved_emails: form.approved_emails || [],
         is_private: (form.visibility || "public") === "private",
         profile_password: form.profile_password,
-        verified: form.verified,
       });
       await base44.entities.BaddieLink.updateMany(
         { profile_id: profile.id },
@@ -122,14 +121,6 @@ export default function ProfileEditor({ profile, onSaved }) {
       </div>
 
       <ProfilePrivacyControls form={{ ...form, visibility: form.visibility || (form.is_private ? "private" : "public") }} set={set} />
-
-      <div className="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/10">
-        <div>
-          <p className="font-medium text-sm">Verified badge</p>
-          <p className="text-xs text-white/40">Show the checkmark (admin-granted)</p>
-        </div>
-        <Switch checked={!!form.verified} onCheckedChange={(v) => set("verified", v)} />
-      </div>
 
       <Button type="submit" disabled={saving} className="w-full bg-gradient-to-r from-fuchsia-500 to-pink-500 hover:from-fuchsia-400 hover:to-pink-400 rounded-xl">
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save profile"}

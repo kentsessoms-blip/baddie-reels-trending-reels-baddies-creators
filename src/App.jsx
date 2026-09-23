@@ -9,6 +9,7 @@ import ScrollToTop from './components/ScrollToTop';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { Navigate } from 'react-router-dom';
 import Home from './pages/Home';
+import Pricing from './pages/Pricing';
 import BaddieProfile from './pages/BaddieProfile';
 import Dashboard from './pages/Dashboard';
 import CardStudio from './pages/CardStudio';
@@ -48,6 +49,7 @@ const AuthenticatedApp = () => {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/pricing" element={<Pricing />} />
       <Route path="/:username" element={<BaddieProfile />} />
       <Route path="/t/:code" element={<CardRedirect />} />
       <Route path="/login" element={<Login />} />

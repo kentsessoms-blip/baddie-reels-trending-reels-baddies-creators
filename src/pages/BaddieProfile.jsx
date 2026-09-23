@@ -1,5 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
+import PageNotFound from "@/lib/PageNotFound";
+
+// Reserved pathnames that must never resolve to a username profile.
+// These render a real 404 instead of "the profile @pricing doesn't exist".
+const RESERVED_USERNAMES = new Set([
+  "pricing", "dashboard", "admin", "login", "register", "forgot-password",
+  "reset-password", "order", "t", "api", "settings", "account", "billing",
+  "cards", "analytics", "help", "support", "about", "terms", "privacy",
+  "contact", "blog", "search", "oauthconsent",
+]);
 import { base44 } from "@/api/base44Client";
 import { ShieldCheck, Lock, MapPin, Briefcase, Globe, ArrowUpRight } from "lucide-react";
 import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/baddieServices";
@@ -67,6 +77,11 @@ export default function BaddieProfile() {
         <div className="w-8 h-8 border-2 border-fuchsia-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
+  }
+
+  // Reserved pathnames (e.g. /pricing) must not be treated as usernames.
+  if (RESERVED_USERNAMES.has((username || "").toLowerCase())) {
+    return <PageNotFound />;
   }
 
   if (profile === false) {
