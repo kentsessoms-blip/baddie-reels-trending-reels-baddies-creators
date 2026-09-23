@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,8 +23,6 @@ export default function Dashboard() {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState("profile");
-  const [creating, setCreating] = useState(false);
-  const [newUsername, setNewUsername] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -50,31 +48,6 @@ export default function Dashboard() {
     })();
   }, []);
 
-  const createProfile = async (e) => {
-    e.preventDefault();
-    const username = newUsername.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
-    if (!username) return;
-    const RESERVED = ["login","register","dashboard","order","admin","t","u","api","functions","forgotpassword","resetpassword","settings","account","help","support","about","terms","privacy","search","pricing"];
-    if (RESERVED.includes(username)) {
-      toast({ title: "That username is reserved — try another", variant: "destructive" });
-      return;
-    }
-    setCreating(true);
-    try {
-      const res = await base44.functions.invoke("createProfile", { username, display_name: user.full_name || username });
-      if (res.data?.profile) {
-        setProfile(res.data.profile);
-        toast({ title: "Profile created!" });
-      } else {
-        toast({ title: res.data?.error || "Failed to create profile", variant: "destructive" });
-      }
-    } catch (e) {
-      toast({ title: e?.response?.data?.error || e?.message || "Failed to create profile", variant: "destructive" });
-    } finally {
-      setCreating(false);
-    }
-  };
-
   const logout = async () => {
     await base44.auth.logout();
   };
@@ -83,35 +56,7 @@ export default function Dashboard() {
     return <div className="min-h-screen grid place-items-center bg-[#0b0b12] text-white"><Loader2 className="w-8 h-8 animate-spin text-fuchsia-400" /></div>;
   }
 
-  // No profile yet — onboarding
-  if (!profile) {
-    return (
-      <div className="min-h-screen bg-[#0b0b12] text-white grid place-items-center px-6">
-        <div className="w-full max-w-md">
-          <div className="text-center mb-8">
-            <img src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/09f946f2b_baddiecard.png" alt="Baddie.Cards" className="h-20 w-auto rounded-full mx-auto" />
-            <h1 className="mt-4 text-2xl font-bold">Claim your Baddie handle</h1>
-            <p className="text-white/50 text-sm mt-2">Pick your username — this becomes your BaddieTap URL.</p>
-          </div>
-          <form onSubmit={createProfile} className="space-y-4">
-            <div>
-              <Label>baddie.id/</Label>
-              <Input
-                value={newUsername}
-                onChange={(e) => setNewUsername(e.target.value)}
-                placeholder="yourname"
-                className="bg-white/5 border-white/10 mt-1.5"
-                autoFocus
-              />
-            </div>
-            <Button type="submit" disabled={creating} className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500">
-              {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create my profile"}
-            </Button>
-          </form>
-        </div>
-      </div>
-    );
-  }
+  if (!profile) return <Navigate to="/onboarding" replace />;
 
   return (
     <div className="min-h-screen bg-[#0b0b12] text-white">

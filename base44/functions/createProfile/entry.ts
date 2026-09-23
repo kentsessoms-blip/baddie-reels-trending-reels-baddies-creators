@@ -26,6 +26,15 @@ export default async function(req: Request): Promise<Response> {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const body = await req.json();
+    const dateOfBirth = String(user?.data?.date_of_birth || user?.date_of_birth || "");
+    const birthDate = new Date(`${dateOfBirth}T00:00:00`);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDifference = today.getMonth() - birthDate.getMonth();
+    if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birthDate.getDate())) age -= 1;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || Number.isNaN(birthDate.getTime()) || age < 18) {
+      return Response.json({ error: "You must be at least 18 years old to create a profile" }, { status: 403 });
+    }
     const username = String(body?.username || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
     if (username.length < 2) return Response.json({ error: "Username must be at least 2 characters" }, { status: 400 });
     if (username.length > 30) return Response.json({ error: "Username is too long" }, { status: 400 });
@@ -46,11 +55,10 @@ export default async function(req: Request): Promise<Response> {
       display_name: String(body?.display_name || user.full_name || username).slice(0, 80),
       bio: sanitizeBio(body?.bio),
       theme_color: "#ec4899",
-      visibility: "public",
+      visibility: "paused",
       organization_id: DEFAULT_ORG,
       verified: false,
       subscription_plan: "free",
-      date_of_birth: /^\d{4}-\d{2}-\d{2}$/.test(String(body?.date_of_birth || "")) ? body.date_of_birth : undefined,
     });
     return Response.json({ profile: created });
   } catch (error) {
