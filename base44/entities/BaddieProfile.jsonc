@@ -21,6 +21,11 @@
       "title": "Profile Photo URL",
       "format": "uri"
     },
+    "cover_url": {
+      "type": "string",
+      "title": "Cover Banner Photo URL",
+      "format": "uri"
+    },
     "location": {
       "type": "string",
       "title": "Location"
@@ -122,6 +127,7 @@
         "neon",
         "pastel",
         "luxury",
+        "card",
         "custom"
       ],
       "default": "baddie"

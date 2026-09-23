@@ -36,6 +36,18 @@ export default function ProfileEditor({ profile, onSaved }) {
     }
   };
 
+  const uploadCover = async (file) => {
+    setUploading(true);
+    try {
+      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
+      set("cover_url", file_url);
+    } catch (e) {
+      toast({ title: "Upload failed", variant: "destructive" });
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const save = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -46,6 +58,7 @@ export default function ProfileEditor({ profile, onSaved }) {
           display_name: form.display_name,
           bio: form.bio,
           photo_url: form.photo_url,
+          cover_url: form.cover_url,
           location: form.location,
           occupation: form.occupation,
           website: form.website,
@@ -83,6 +96,22 @@ export default function ProfileEditor({ profile, onSaved }) {
           </span>
           <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files[0] && uploadPhoto(e.target.files[0])} />
         </label>
+      </div>
+
+      <div>
+        <Label>Cover Banner</Label>
+        <div className="mt-1.5 flex items-center gap-3">
+          <div className="h-16 w-full max-w-[220px] rounded-xl overflow-hidden bg-white/5 border border-white/10 grid place-items-center">
+            {form.cover_url ? <img src={form.cover_url} alt="" className="w-full h-full object-cover" /> : <span className="text-xs text-white/30">No banner</span>}
+          </div>
+          <label className="cursor-pointer">
+            <span className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs hover:bg-white/10 transition">
+              {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />} Upload
+            </span>
+            <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files[0] && uploadCover(e.target.files[0])} />
+          </label>
+          {form.cover_url && <button type="button" onClick={() => set("cover_url", "")} className="text-xs text-white/40 hover:text-white/70">Remove</button>}
+        </div>
       </div>
 
       <div className="grid sm:grid-cols-2 gap-4">

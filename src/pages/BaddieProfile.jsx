@@ -14,7 +14,8 @@ import { base44 } from "@/api/base44Client";
 import { ShieldCheck, Lock, MapPin, Briefcase, Globe, ArrowUpRight, ExternalLink, Share2, Check, Copy } from "lucide-react";
 import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/baddieServices";
 import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass } from "@/lib/profileTheme";
-import VisitorContactForm from "@/components/VisitorContactForm";
+import { ServiceBadge } from "@/lib/serviceIcons.jsx";
+import ExchangeContact from "@/components/ExchangeContact";
 
 const isValidPublicUrl = (u) => {
   if (!u) return false;
@@ -219,9 +220,7 @@ export default function BaddieProfile() {
     link.custom_image ? (
       <img src={link.custom_image} alt="" className="w-10 h-10 rounded-xl object-cover shrink-0" />
     ) : (
-      <span className="w-10 h-10 rounded-xl grid place-items-center text-xl shrink-0" style={{ background: `${theme}26` }}>
-        {link.icon || "🔗"}
-      </span>
+      <ServiceBadge link={link} size={40} />
     );
 
   const linkListClass =
@@ -240,13 +239,25 @@ export default function BaddieProfile() {
         </div>
       )}
 
-      <div className={`max-w-md mx-auto px-5 py-12 ${anim}`}>
+      <div className={`max-w-md mx-auto px-5 pb-12 ${anim}`}>
+        {/* Cover banner + overlapping avatar */}
+        {profile.cover_url ? (
+          <div className="relative -mx-5 h-36 sm:h-44 overflow-hidden">
+            <img src={profile.cover_url} alt="" className="w-full h-full object-cover" />
+            <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, transparent 40%, ${dark ? "#0b0b12" : "#ffffff"} 100%)` }} />
+          </div>
+        ) : (
+          <div className="relative -mx-5 h-28 overflow-hidden" style={{ background: `linear-gradient(135deg, ${theme}, ${theme}77)` }}>
+            <div className="absolute inset-0 opacity-30" style={{ background: "radial-gradient(circle at 30% 20%, #fff8, transparent 50%)" }} />
+          </div>
+        )}
+
         {/* Header */}
-        <div className="flex flex-col items-center text-center">
+        <div className="flex flex-col items-center text-center -mt-12">
           <div className="w-24 h-24 rounded-full overflow-hidden ring-4 grid place-items-center text-3xl font-bold" style={{ background: `linear-gradient(135deg, ${theme}, ${theme}aa)`, boxShadow: dark ? "0 0 0 4px rgba(255,255,255,0.1)" : "0 0 0 4px rgba(0,0,0,0.06)" }}>
             {profile.photo_url ? <img src={profile.photo_url} alt={profile.display_name} className="w-full h-full object-cover" /> : profile.display_name?.[0]?.toUpperCase()}
           </div>
-          <h1 className="mt-4 text-3xl font-bold flex items-center gap-1.5">
+          <h1 className="mt-3 text-3xl font-bold flex items-center gap-1.5">
             {profile.display_name}
             {profile.verified && <ShieldCheck className="w-6 h-6" style={{ color: theme }} />}
           </h1>
@@ -268,6 +279,9 @@ export default function BaddieProfile() {
                 <Globe className="w-4 h-4" /> Website
               </a>
             )}
+          </div>
+          <div className="mt-5 w-full">
+            <ExchangeContact profile={profile} links={enabled} dark={dark} theme={theme} />
           </div>
         </div>
 
@@ -319,8 +333,6 @@ export default function BaddieProfile() {
             <p className={`text-center text-base py-10 ${subClass}`}>No links yet.</p>
           )}
         </div>
-
-        <VisitorContactForm profile={profile} dark={dark} theme={theme} />
 
         {testimonials.length > 0 && <section className="mt-10">
           <p className={`mb-3 text-xs uppercase tracking-widest ${catClass}`}>Kind words</p>

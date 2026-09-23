@@ -81,6 +81,18 @@ export const PRESETS = {
     animation: "fade",
     dark_mode: true,
   },
+  card: {
+    label: "Card",
+    desc: "Colorful glassy rows, banner-first",
+    theme_color: "#ec4899",
+    background_type: "gradient",
+    gradient: "linear-gradient(160deg,#ec4899,#8b5cf6)",
+    button_style: "glass",
+    font: "poppins",
+    layout_mode: "stack",
+    animation: "slide-up",
+    dark_mode: true,
+  },
 };
 
 export const CARD_DESIGNS = [

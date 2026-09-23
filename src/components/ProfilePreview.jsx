@@ -1,6 +1,7 @@
 import React from "react";
 import { ShieldCheck } from "lucide-react";
 import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass } from "@/lib/profileTheme";
+import { ServiceBadge } from "@/lib/serviceIcons.jsx";
 
 // A compact, live preview of a Baddie profile used inside the theme studio.
 export default function ProfilePreview({ profile }) {
@@ -11,10 +12,10 @@ export default function ProfilePreview({ profile }) {
   const isLight = !profile.dark_mode;
 
   const sample = [
-    { label: "Instagram", icon: "📸" },
-    { label: "TikTok", icon: "🎵" },
-    { label: "Book me", icon: "📅" },
-    { label: "Cash App", icon: "💸" },
+    { label: "Instagram", url: "https://instagram.com/baddietap" },
+    { label: "TikTok", url: "https://tiktok.com/@baddietap" },
+    { label: "Email", url: "mailto:hi@baddietap.com" },
+    { label: "Cash App", url: "https://cash.app/$baddietap" },
   ];
 
   return (
@@ -33,15 +34,23 @@ export default function ProfilePreview({ profile }) {
         </div>
       )}
 
-      <div className={`px-5 py-8 ${anim}`}>
-        <div className="flex flex-col items-center text-center">
+      <div className={anim}>
+        {profile.cover_url ? (
+          <div className="relative h-24 overflow-hidden">
+            <img src={profile.cover_url} alt="" className="w-full h-full object-cover" />
+            <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, transparent 40%, ${isLight ? "#ffffff" : "#0b0b12"} 100%)` }} />
+          </div>
+        ) : (
+          <div className="relative h-16 overflow-hidden" style={{ background: `linear-gradient(135deg, ${theme}, ${theme}77)` }} />
+        )}
+        <div className="px-5 pb-6 -mt-10 flex flex-col items-center text-center">
           <div
             className="w-20 h-20 rounded-full overflow-hidden grid place-items-center text-2xl font-bold ring-4"
             style={{ background: `linear-gradient(135deg, ${theme}, ${theme}aa)`, ringColor: isLight ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.1)" }}
           >
             {profile.photo_url ? <img src={profile.photo_url} alt="" className="w-full h-full object-cover" /> : (profile.display_name?.[0]?.toUpperCase() || "B")}
           </div>
-          <h1 className="mt-3 text-xl font-bold flex items-center gap-1.5">
+          <h1 className="mt-2 text-xl font-bold flex items-center gap-1.5">
             {profile.display_name || "Your name"}
             {profile.verified && <ShieldCheck className="w-4 h-4" style={{ color: theme }} />}
           </h1>
@@ -49,7 +58,7 @@ export default function ProfilePreview({ profile }) {
           {profile.bio && <p className="mt-2 opacity-70 text-xs max-w-[220px]">{profile.bio}</p>}
         </div>
 
-        <div className={`mt-6 ${profile.layout_mode === "grid" ? "grid grid-cols-2 gap-2.5" : "space-y-2.5"}`}>
+        <div className={`px-5 pb-6 ${profile.layout_mode === "grid" ? "grid grid-cols-2 gap-2.5" : "space-y-2.5"}`}>
           {sample.map((l, i) => {
             const s = getButtonStyle(profile);
             return (
@@ -58,7 +67,7 @@ export default function ProfilePreview({ profile }) {
                 style={s.style}
                 className={`flex items-center gap-2.5 px-3.5 py-3 rounded-2xl border ${s.className} ${profile.layout_mode === "list" ? "rounded-none border-x-0" : ""}`}
               >
-                <span className="text-base">{l.icon}</span>
+                <ServiceBadge link={l} size={28} />
                 <span className="font-medium text-sm flex-1 text-left">{l.label}</span>
               </div>
             );

@@ -10,7 +10,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 //   can never self-verify or touch billing/identity fields.
 const BIO_MAX = 2000;
 const EDITABLE = new Set([
-  "display_name", "bio", "photo_url", "location", "occupation", "website",
+  "display_name", "bio", "photo_url", "cover_url", "location", "occupation", "website",
   "theme_color", "background_url", "background_type", "background_color", "gradient",
   "button_style", "font", "layout_mode", "animation", "theme_preset", "dark_mode",
   "visibility", "approved_emails", "is_private", "profile_password",

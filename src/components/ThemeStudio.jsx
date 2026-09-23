@@ -119,6 +119,20 @@ export default function ThemeStudio({ profile, onSaved }) {
     }
   };
 
+  const uploadCover = async (file) => {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
+      set({ cover_url: file_url });
+      toast({ title: "Cover banner uploaded" });
+    } catch (e) {
+      toast({ title: "Upload failed", variant: "destructive" });
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const save = async () => {
     setSaving(true);
     try {
@@ -127,6 +141,7 @@ export default function ThemeStudio({ profile, onSaved }) {
         fields: {
           theme_preset: draft.theme_preset || "custom",
           theme_color: draft.theme_color,
+          cover_url: draft.cover_url,
           background_type: draft.background_type,
           background_url: draft.background_url,
           background_color: draft.background_color,
@@ -174,6 +189,23 @@ export default function ThemeStudio({ profile, onSaved }) {
                 </button>
               );
             })}
+          </div>
+        </Section>
+
+        <Section icon={ImageIcon} title="Cover banner">
+          <div className="space-y-2">
+            <div className="h-20 rounded-xl overflow-hidden bg-white/5 border border-white/10 grid place-items-center">
+              {draft.cover_url ? <img src={draft.cover_url} alt="" className="w-full h-full object-cover" /> : <span className="text-xs text-white/30">No cover banner — a themed gradient shows by default</span>}
+            </div>
+            <label className="flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-dashed border-white/15 cursor-pointer hover:border-fuchsia-500/50 transition">
+              <span className="text-sm text-white/60 flex items-center gap-2">
+                {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />} Upload cover
+              </span>
+              <input type="file" accept="image/*" className="hidden" onChange={(e) => uploadCover(e.target.files[0])} />
+            </label>
+            {draft.cover_url && (
+              <button onClick={() => set({ cover_url: "" })} className="text-xs text-white/40 hover:text-white/70">Remove cover banner</button>
+            )}
           </div>
         </Section>
 
