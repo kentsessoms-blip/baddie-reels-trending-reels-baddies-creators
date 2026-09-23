@@ -4,8 +4,8 @@ const audiences = ["Creators", "Models", "Stylists", "Influencers", "Entrepreneu
 
 export default function AudienceBand() {
   return <section className="bt-audience">
-    <p className="bt-kicker">GOOD CONNECTIONS. BETTER VIBES. 💗</p>
+    <p className="bt-kicker">GOOD CONNECTIONS. BETTER VIBES.</p>
     <div>{audiences.map((item) => <span key={item}>{item}</span>)}</div>
-    <h2>Pretty People Make <span>Powerful Connections.</span></h2>
+    <h2>Pretty people make <span>powerful connections.</span></h2>
   </section>;
 }

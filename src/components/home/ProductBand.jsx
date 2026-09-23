@@ -1,13 +1,49 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Smartphone, CreditCard, KeyRound, QrCode } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import { Smartphone, CreditCard, KeyRound, Loader2 } from "lucide-react";
 
-const products = [[Smartphone,"Phone","Share your profile directly from your phone."],[CreditCard,"NFC Card","Tap your custom BaddieTap card against someone’s phone."],[KeyRound,"NFC Keychain","Put BaddieTap on your keys, purse, or bag."],[QrCode,"QR Code","Let anyone scan your profile when tapping isn’t convenient."]];
-
+// Public products/pricing section. Card price is fetched from the server
+// (admin-configured via BADDIE_TAP_CARD_PRICE_CENTS). While unset, the card
+// shows "Coming soon" and no checkout CTA is offered. The keyring has no SKU
+// yet, so it is shown as "Coming soon" honestly. The digital profile is free.
 export default function ProductBand() {
+  const [cardPrice, setCardPrice] = useState(null);
+  const [priceLoading, setPriceLoading] = useState(true);
+
+  useEffect(() => {
+    base44.functions.invoke("getCardCatalog", {})
+      .then((res) => setCardPrice(res.data?.price_cents ?? null))
+      .catch(() => setCardPrice(null))
+      .finally(() => setPriceLoading(false));
+  }, []);
+
   return <section className="bt-products" id="cards">
-    <div className="bt-section-title"><p className="bt-kicker">TAKE YOUR BADDIE TAP EVERYWHERE</p><h2>ONE PROFILE POWERS <span>EVERYTHING.</span></h2></div>
-    <div className="bt-product-grid">{products.map(([Icon,title,text]) => <article key={title}><Icon /><h3>{title}</h3><p>{text}</p></article>)}</div>
-    <div className="bt-product-actions"><Link to="/order" className="bt-pill bt-large">Shop Baddie Tap</Link></div>
+    <div className="bt-section-title"><p className="bt-kicker">PROFILE FREE. CARDS OPTIONAL.</p><h2>EVERYTHING YOU NEED TO <span>BE FOUND.</span></h2></div>
+    <div className="bt-product-grid">
+      <article>
+        <Smartphone />
+        <h3>Digital Profile</h3>
+        <p>One shareable link for your socials, contact, content, and business. Free, forever.</p>
+        <div className="bt-product-price">Free</div>
+        <Link to="/register" className="bt-pill">Create your profile</Link>
+      </article>
+      <article>
+        <CreditCard />
+        <h3>Baddie Tap NFC Card</h3>
+        <p>Black PVC NFC card with printed QR + chip. Tap to open your profile instantly.</p>
+        <div className={`bt-product-price${!priceLoading && !cardPrice ? " is-soon" : ""}`}>
+          {priceLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : cardPrice ? `$${(cardPrice / 100).toFixed(2)}` : "Coming soon"}
+        </div>
+        {cardPrice ? <Link to="/order" className="bt-pill">Customize</Link> : <span className="bt-product-soon">Pricing to be announced</span>}
+      </article>
+      <article>
+        <KeyRound />
+        <h3>NFC Keyring</h3>
+        <p>Custom epoxy keyring with NFC. Carry BaddieTap on your keys, purse, or bag.</p>
+        <div className="bt-product-price is-soon">Coming soon</div>
+        <span className="bt-product-soon">Pricing to be announced</span>
+      </article>
+    </div>
   </section>;
 }

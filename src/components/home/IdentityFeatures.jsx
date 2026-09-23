@@ -5,7 +5,7 @@ const benefits = [[Link2,"All your links in one place"],[Palette,"Custom profile
 
 export default function IdentityFeatures() {
   return <section className="bt-identity" id="identity">
-    <div className="bt-section-title"><p className="bt-kicker">MORE THAN A LINK.</p><h2>IT’S YOUR <span>BADDIE IDENTITY.</span> 👑</h2></div>
+    <div className="bt-section-title"><p className="bt-kicker">MORE THAN A LINK.</p><h2>IT'S YOUR <span>BADDIE IDENTITY.</span></h2></div>
     <div className="bt-identity-grid">{benefits.map(([Icon,label]) => <div key={label}><Icon /><span>{label}</span></div>)}</div>
   </section>;
 }
