@@ -45,7 +45,7 @@ export default function ProfilePreview({ profile }) {
             {profile.display_name || "Your name"}
             {profile.verified && <ShieldCheck className="w-4 h-4" style={{ color: theme }} />}
           </h1>
-          <p className="opacity-50 text-xs">@{profile.username || "handle"}</p>
+          <p className="opacity-50 text-xs">baddie.id/{profile.username || "handle"}</p>
           {profile.bio && <p className="mt-2 opacity-70 text-xs max-w-[220px]">{profile.bio}</p>}
         </div>
 

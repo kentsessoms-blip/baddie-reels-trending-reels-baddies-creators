@@ -70,6 +70,7 @@ export default function Dashboard() {
         username,
         display_name: user.full_name || username,
         theme_color: "#ec4899",
+        visibility: "public",
       });
       setProfile(created);
       toast({ title: "Profile created!" });
@@ -96,11 +97,11 @@ export default function Dashboard() {
           <div className="text-center mb-8">
             <img src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/09f946f2b_baddiecard.png" alt="Baddie.Cards" className="h-20 w-auto rounded-full mx-auto" />
             <h1 className="mt-4 text-2xl font-bold">Claim your Baddie handle</h1>
-            <p className="text-white/50 text-sm mt-2">Pick your username — this becomes your Baddie.Card URL.</p>
+            <p className="text-white/50 text-sm mt-2">Pick your username — this becomes your BaddieTap URL.</p>
           </div>
           <form onSubmit={createProfile} className="space-y-4">
             <div>
-              <Label>baddie.card/</Label>
+              <Label>baddie.id/</Label>
               <Input
                 value={newUsername}
                 onChange={(e) => setNewUsername(e.target.value)}

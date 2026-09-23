@@ -159,7 +159,7 @@ export default function CardsManager({ profile, user }) {
         <h2 className="font-bold text-lg">Your BaddieTap URL</h2>
         <p className="text-white/70 text-sm mt-1">Program your NFC chip to open this link.</p>
         <div className="mt-4 px-4 py-3 rounded-xl bg-black/40 border border-white/10 font-mono text-sm break-all">
-          baddietap.com/{profile?.username}
+          baddie.id/{profile?.username}
         </div>
         <a href={`/${profile?.username}`} target="_blank" rel="noreferrer">
           <Button className="mt-4 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500">Open my profile</Button>

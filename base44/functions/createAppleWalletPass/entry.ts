@@ -115,7 +115,7 @@ export default async function(req: Request): Promise<Response> {
         message: canonicalUrl,
         format: "PKBarcodeFormatQR",
         messageEncoding: "iso-8859-1",
-        altText: `baddie.cards/${username}`
+        altText: `baddie.id/${username}`
       },
       generic: {
         primaryFields: [{ key: "name", label: "Baddie", value: profile.display_name }],

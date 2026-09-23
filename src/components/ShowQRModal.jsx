@@ -6,7 +6,7 @@ import { toast } from "@/components/ui/use-toast";
 
 export default function ShowQRModal({ open, onClose, username, displayName }) {
   const [copied, setCopied] = useState(false);
-  const canonicalUrl = `https://baddie.cards/${username}`;
+  const canonicalUrl = `https://baddie.id/${username}`;
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=10&data=${encodeURIComponent(canonicalUrl)}`;
 
   const download = async () => {

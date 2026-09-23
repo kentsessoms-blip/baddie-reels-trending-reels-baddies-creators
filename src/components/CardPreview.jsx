@@ -15,7 +15,7 @@ export default function CardPreview({ design }) {
   const bg = d.colors?.background || tpl.bg;
   const fontStack = FONT_STACKS[d.font] || FONT_STACKS[tpl.font] || FONT_STACKS.system;
   const username = d.card_username || "yourname";
-  const tapUrl = `https://baddietap.com/t/BAD•••••`;
+  const tapUrl = `https://baddie.id/t/BAD•••••`;
 
   const cardStyle = { background: bg, color: text, fontFamily: fontStack };
 
@@ -70,7 +70,7 @@ function BackFace({ accent, text, tapUrl, username }) {
       <div className="rounded-lg bg-white p-2" style={{ width: 88, height: 88 }}>
         <img src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=16&data=${encodeURIComponent(tapUrl)}`} alt="QR" className="w-full h-full" />
       </div>
-      <p className="text-[9px] font-mono opacity-80" style={{ color: text }}>baddietap.com/t/{username === "yourname" ? "•••••" : ""}</p>
+      <p className="text-[9px] font-mono opacity-80" style={{ color: text }}>baddie.id/t/{username === "yourname" ? "•••••" : ""}</p>
       <div className="flex items-center gap-1"><Nfc className="w-3 h-3" style={{ color: accent }} /><span className="text-[8px] font-bold opacity-70" style={{ color: accent }}>NFC CHIP</span></div>
       <span className="absolute bottom-2 text-[8px] font-bold tracking-widest opacity-50" style={{ color: text }}>BADDIE.CARDS</span>
     </div>

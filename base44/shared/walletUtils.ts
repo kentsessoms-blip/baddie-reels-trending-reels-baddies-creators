@@ -1,7 +1,7 @@
 // Shared wallet utilities — server-side only.
 // Used by createAppleWalletPass, createGoogleWalletPass, and refreshWalletPass.
 
-export const ALLOWED_HOSTS = ["baddie.cards"];
+export const ALLOWED_HOSTS = ["baddie.id", "baddie.cards"];
 export const RATE_LIMIT_SECONDS = 30;
 export const ENTITLED_PLANS = ["basic", "pro", "vip"];
 export const ACTIVE_STATUSES = ["active", "trialing"];
@@ -14,7 +14,7 @@ export function sanitizeUsername(raw: string): string | null {
 }
 
 export function canonicalProfileUrl(username: string): string {
-  return `https://baddie.cards/${username}`;
+  return `https://baddie.id/${username}`;
 }
 
 export function checkEntitlement(profile: any): { entitled: boolean; reason?: string; plan?: string } {
