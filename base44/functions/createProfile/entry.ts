@@ -49,6 +49,8 @@ export default async function(req: Request): Promise<Response> {
       visibility: "public",
       organization_id: DEFAULT_ORG,
       verified: false,
+      subscription_plan: "free",
+      date_of_birth: /^\d{4}-\d{2}-\d{2}$/.test(String(body?.date_of_birth || "")) ? body.date_of_birth : undefined,
     });
     return Response.json({ profile: created });
   } catch (error) {

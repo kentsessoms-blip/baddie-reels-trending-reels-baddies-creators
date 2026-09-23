@@ -20,6 +20,7 @@ import Login from '@/pages/Login';
 import Register from '@/pages/Register';
 import ForgotPassword from '@/pages/ForgotPassword';
 import ResetPassword from '@/pages/ResetPassword';
+import Onboarding from './pages/Onboarding';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -61,6 +62,7 @@ const AuthenticatedApp = () => {
         <Route path="/order" element={<CardStudio />} />
         <Route path="/order/success" element={<OrderSuccess />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/onboarding" element={<Onboarding />} />
       </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>

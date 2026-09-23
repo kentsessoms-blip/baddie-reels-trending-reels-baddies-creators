@@ -11,6 +11,11 @@
       "type": "string",
       "title": "Display Name"
     },
+    "date_of_birth": {
+      "type": "string",
+      "format": "date",
+      "title": "Date of Birth"
+    },
     "bio": {
       "type": "string",
       "title": "Bio",
