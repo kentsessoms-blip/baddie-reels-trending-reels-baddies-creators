@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Loader2 } from "lucide-react";
 import AnalyticsMetrics from "@/components/analytics/AnalyticsMetrics";
+import PerformanceChart from "@/components/analytics/PerformanceChart";
 import TopLinks from "@/components/analytics/TopLinks";
 
 export default function AnalyticsDashboard({ profile }) {
@@ -25,6 +26,7 @@ export default function AnalyticsDashboard({ profile }) {
   return <div className="space-y-5">
     <div><h2 className="text-2xl font-black">Profile analytics</h2><p className="text-white/55 mt-1">See profile visits and which links get the most clicks.</p></div>
     <AnalyticsMetrics visits={data.visits.length} clicks={data.clicks.length} topLink={rows.find((row) => row.clicks > 0)?.label} />
+    <PerformanceChart visits={data.visits} clicks={data.clicks} links={data.links} />
     <TopLinks rows={rows} />
   </div>;
 }
