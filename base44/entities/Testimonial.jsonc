@@ -1,0 +1,86 @@
+{
+  "name": "Testimonial",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "title": "Profile ID"
+    },
+    "owner_id": {
+      "type": "string",
+      "title": "Profile Owner User ID"
+    },
+    "quote": {
+      "type": "string",
+      "title": "Review"
+    },
+    "name": {
+      "type": "string",
+      "title": "Reviewer Name"
+    },
+    "role": {
+      "type": "string",
+      "title": "Reviewer Role"
+    },
+    "pinned": {
+      "type": "boolean",
+      "title": "Show on Profile",
+      "default": true
+    },
+    "order": {
+      "type": "number",
+      "title": "Display Order",
+      "default": 0
+    }
+  },
+  "required": [
+    "profile_id",
+    "owner_id",
+    "quote",
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.pinned": true
+        },
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "data.owner_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

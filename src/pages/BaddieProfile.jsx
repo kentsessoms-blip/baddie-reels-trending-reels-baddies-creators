@@ -9,6 +9,7 @@ export default function BaddieProfile() {
   const { username } = useParams();
   const [profile, setProfile] = useState(null);
   const [links, setLinks] = useState([]);
+  const [testimonials, setTestimonials] = useState([]);
   const [loading, setLoading] = useState(true);
   const [unlocked, setUnlocked] = useState(false);
   const [pwInput, setPwInput] = useState("");
@@ -35,8 +36,12 @@ export default function BaddieProfile() {
             referrer: document.referrer || "direct",
           }).catch(() => {});
         }
-        const lk = await base44.entities.BaddieLink.filter({ profile_id: p.id }, "order", 200);
+        const [lk, reviews] = await Promise.all([
+          base44.entities.BaddieLink.filter({ profile_id: p.id }, "order", 200),
+          base44.entities.Testimonial.filter({ profile_id: p.id, pinned: true }, "order", 50),
+        ]);
         setLinks(lk);
+        setTestimonials(reviews);
       } catch (e) {
         setProfile(false);
       } finally {
@@ -260,6 +265,14 @@ export default function BaddieProfile() {
             <p className={`text-center text-base py-10 ${subClass}`}>No links yet.</p>
           )}
         </div>
+
+        {testimonials.length > 0 && <section className="mt-10">
+          <p className={`mb-3 text-xs uppercase tracking-widest ${catClass}`}>Kind words</p>
+          <div className="space-y-3">{testimonials.map((review) => <figure key={review.id} className={`rounded-2xl p-5 text-left ${dark ? "bg-white/10" : "bg-black/5"}`}>
+            <blockquote className="text-sm leading-relaxed">“{review.quote}”</blockquote>
+            <figcaption className={`mt-3 text-sm font-semibold ${subClass}`}>— {review.name}{review.role && `, ${review.role}`}</figcaption>
+          </figure>)}</div>
+        </section>}
 
         <div className="mt-10 text-center">
           <Link to="/" className="inline-flex items-center gap-1.5 text-sm hover:opacity-80 focus:outline-none focus-visible:underline" style={{ color: dark ? "rgba(255,255,255,0.65)" : "rgba(0,0,0,0.55)" }}>

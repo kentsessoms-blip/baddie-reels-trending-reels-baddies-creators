@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/use-toast";
 import ProfileEditor from "@/components/ProfileEditor";
+import TestimonialManager from "@/components/TestimonialManager";
 import LinkManager from "@/components/LinkManager";
 import ThemeStudio from "@/components/ThemeStudio";
 import CardsManager from "@/components/CardsManager";
@@ -166,7 +167,7 @@ export default function Dashboard() {
         <div className="space-y-6">
           <MemberActions profile={profile} user={user} />
           <DigitalTapPanel profile={profile} onUpgrade={() => setTab("pro")} />
-          {tab === "profile" && <ProfileEditor profile={profile} onSaved={setProfile} />}
+          {tab === "profile" && <><ProfileEditor profile={profile} onSaved={setProfile} /><TestimonialManager profile={profile} user={user} /></>}
           {tab === "links" && <LinkManager profileId={profile.id} />}
           {tab === "analytics" && <AnalyticsDashboard profile={profile} />}
           {tab === "theme" && <ThemeStudio profile={profile} onSaved={setProfile} />}
