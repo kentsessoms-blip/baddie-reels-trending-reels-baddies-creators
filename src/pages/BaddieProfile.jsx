@@ -11,7 +11,7 @@ const RESERVED_USERNAMES = new Set([
   "contact", "blog", "search", "oauthconsent",
 ]);
 import { base44 } from "@/api/base44Client";
-import { ShieldCheck, Lock, MapPin, Briefcase, Globe, ArrowUpRight, ExternalLink, Share2, Check } from "lucide-react";
+import { ShieldCheck, Lock, MapPin, Briefcase, Globe, ArrowUpRight, ExternalLink, Share2, Check, Copy } from "lucide-react";
 import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/baddieServices";
 import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass } from "@/lib/profileTheme";
 
@@ -143,6 +143,12 @@ export default function BaddieProfile() {
     );
   }
 
+  const copyProfileUrl = async () => {
+    await navigator.clipboard.writeText(window.location.href);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   const shareProfile = async () => {
     const url = window.location.href;
     const shareData = { title: profile.display_name, text: `Check out ${profile.display_name}'s BaddieTap profile`, url };
@@ -150,9 +156,7 @@ export default function BaddieProfile() {
       await navigator.share(shareData);
       return;
     }
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    await copyProfileUrl();
   };
 
   const trackLinkClick = (link) => base44.entities.LinkClick.create({
@@ -240,9 +244,14 @@ export default function BaddieProfile() {
           </h1>
           <p className={subClass + " text-base"}>@{profile.username}</p>
           {profile.bio && <p className={`mt-3 text-base max-w-xs leading-relaxed ${dark ? "text-white/80" : "text-neutral-700"}`}>{profile.bio}</p>}
-          <button onClick={shareProfile} className={`mt-4 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 ${dark ? "border-white/15 bg-white/10" : "border-black/10 bg-white/70"}`}>
-            {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}{copied ? "Link copied" : "Share profile"}
-          </button>
+          <div className="mt-4 flex items-center gap-2">
+            <button onClick={copyProfileUrl} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 ${dark ? "border-white/15 bg-white/10" : "border-black/10 bg-white/70"}`}>
+              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied ? "Copied" : "Copy URL"}
+            </button>
+            <button onClick={shareProfile} aria-label="Share profile" className={`inline-flex items-center justify-center rounded-full border p-2.5 transition hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 ${dark ? "border-white/15 bg-white/10" : "border-black/10 bg-white/70"}`}>
+              <Share2 className="h-4 w-4" />
+            </button>
+          </div>
           <div className={`mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm ${metaClass}`}>
             {profile.location && <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4" /> {profile.location}</span>}
             {profile.occupation && <span className="flex items-center gap-1.5"><Briefcase className="w-4 h-4" /> {profile.occupation}</span>}
