@@ -1,0 +1,40 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "entity",
+      "events": [
+        "create"
+      ],
+      "entity_name": "CardTap"
+    }
+  },
+  "description": "Emails the NFC card owner whenever a card tap is recorded.",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "nfc_tap_email_notification",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "send_tap_email": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sendNfcTapNotification",
+            "args": {
+              "card_tap_id": "${ .trigger.entity_id }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Send tap email",
+            "description": "Notify the card owner"
+          }
+        }
+      }
+    ]
+  },
+  "name": "NFC Tap Email Notification"
+}
