@@ -1,209 +1,25 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { UserPlus, Mail, Lock, Loader2 } from "lucide-react";
+import { UserPlus, Mail, Lock, Loader2, UserRound, CalendarDays } from "lucide-react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import AuthLayout from "@/components/AuthLayout";
 import { toast } from "@/components/ui/use-toast";
-import { safeReturnTo } from "@/lib/authReturnTo";
+
+const isAdult = (date) => { const dob = new Date(`${date}T00:00:00`); const today = new Date(); let age = today.getFullYear() - dob.getFullYear(); const month = today.getMonth() - dob.getMonth(); if (month < 0 || (month === 0 && today.getDate() < dob.getDate())) age--; return age >= 18; };
 
 export default function Register() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [showOtp, setShowOtp] = useState(false);
-  const [otpCode, setOtpCode] = useState("");
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-    if (password !== confirmPassword) {
-      setError("Passwords do not match");
-      return;
-    }
-    setLoading(true);
-    try {
-      await base44.auth.register({ email, password });
-      setShowOtp(true);
-    } catch (err) {
-      setError(err.message || "Registration failed");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleVerify = async () => {
-    setError("");
-    setLoading(true);
-    try {
-      const result = await base44.auth.verifyOtp({ email, otpCode });
-      if (result?.access_token) {
-        base44.auth.setToken(result.access_token);
-      }
-      window.location.href = safeReturnTo();
-    } catch (err) {
-      setError(err.message || "Invalid verification code");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleResend = async () => {
-    setError("");
-    try {
-      await base44.auth.resendOtp(email);
-      toast({
-        title: "Code sent",
-        description: "Check your email for the new code.",
-      });
-    } catch (err) {
-      setError(err.message || "Failed to resend code");
-    }
-  };
-
-  if (showOtp) {
-    return (
-      <AuthLayout
-        icon={Mail}
-        title="Verify your email"
-        subtitle={`We sent a code to ${email}`}
-      >
-        {error && (
-          <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
-            {error}
-          </div>
-        )}
-        <div className="flex justify-center mb-6">
-          <InputOTP
-            maxLength={6}
-            value={otpCode}
-            onChange={setOtpCode}
-            autoFocus
-            autoComplete="one-time-code"
-          >
-            <InputOTPGroup>
-              <InputOTPSlot index={0} />
-              <InputOTPSlot index={1} />
-              <InputOTPSlot index={2} />
-              <InputOTPSlot index={3} />
-              <InputOTPSlot index={4} />
-              <InputOTPSlot index={5} />
-            </InputOTPGroup>
-          </InputOTP>
-        </div>
-        <Button
-          className="w-full h-12 font-medium"
-          onClick={handleVerify}
-          disabled={loading || otpCode.length < 6}
-        >
-          {loading ? (
-            <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Verifying...
-            </>
-          ) : (
-            "Verify"
-          )}
-        </Button>
-        <p className="text-center text-sm text-muted-foreground mt-4">
-          Didn't receive the code?{" "}
-          <button onClick={handleResend} className="text-primary font-medium hover:underline">
-            Resend
-          </button>
-        </p>
-      </AuthLayout>
-    );
-  }
-
-  return (
-    <AuthLayout
-      icon={UserPlus}
-      title="Create your account"
-      subtitle="Sign up to get started"
-      footer={
-        <>
-          Already have an account?{" "}
-          <Link
-            to={"/login" + (safeReturnTo() !== "/" ? "?returnTo=" + encodeURIComponent(safeReturnTo()) : "")}
-            className="text-primary font-medium hover:underline"
-          >
-            Log in
-          </Link>
-        </>
-      }
-    >
-      {error && (
-        <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
-          {error}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
-          <div className="relative">
-            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
-            <Input
-              id="email"
-              type="email"
-              autoComplete="email"
-              autoFocus
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="pl-10 h-12"
-              required
-            />
-          </div>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="password">Password</Label>
-          <div className="relative">
-            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
-            <Input
-              id="password"
-              type="password"
-              autoComplete="new-password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="pl-10 h-12"
-              required
-            />
-          </div>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="confirm">Confirm Password</Label>
-          <div className="relative">
-            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
-            <Input
-              id="confirm"
-              type="password"
-              autoComplete="new-password"
-              placeholder="••••••••"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="pl-10 h-12"
-              required
-            />
-          </div>
-        </div>
-        <Button type="submit" className="w-full h-12 font-medium" disabled={loading}>
-          {loading ? (
-            <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Creating account...
-            </>
-          ) : (
-            "Create account"
-          )}
-        </Button>
-      </form>
-    </AuthLayout>
-  );
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "", confirmPassword: "", dob: "", agreed: false });
+  const [error, setError] = useState(""); const [loading, setLoading] = useState(false); const [showOtp, setShowOtp] = useState(false); const [otpCode, setOtpCode] = useState("");
+  const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
+  useEffect(() => { (async () => { try { const me = await base44.auth.me(); if (!me) return; const profiles = await base44.entities.BaddieProfile.filter({ created_by_id: me.id }); navigate(profiles[0] ? "/dashboard" : "/onboarding", { replace: true }); } catch {} })(); }, [navigate]);
+  const handleSubmit = async (e) => { e.preventDefault(); setError(""); if (form.password !== form.confirmPassword) return setError("Passwords do not match."); if (!isAdult(form.dob)) return setError("You must be at least 18 years old to join BaddieTap."); if (!form.agreed) return setError("Please agree to the Terms and Privacy Policy."); setLoading(true); try { await base44.auth.register({ email: form.email, password: form.password }); setShowOtp(true); } catch (err) { setError(err.message || "Registration failed"); } finally { setLoading(false); } };
+  const handleVerify = async () => { setError(""); setLoading(true); try { const result = await base44.auth.verifyOtp({ email: form.email, otpCode }); if (result?.access_token) base44.auth.setToken(result.access_token); await base44.auth.updateMe({ first_name: form.firstName.trim(), last_name: form.lastName.trim(), date_of_birth: form.dob }); window.location.href = "/onboarding"; } catch (err) { setError(err.message || "Invalid verification code"); } finally { setLoading(false); } };
+  const resend = async () => { try { await base44.auth.resendOtp(form.email); toast({ title: "Code sent", description: "Check your email for the new code." }); } catch (err) { setError(err.message || "Failed to resend code"); } };
+  if (showOtp) return <AuthLayout icon={Mail} title="Verify your email" subtitle={`We sent a code to ${form.email}`}><div className="space-y-5">{error && <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}<div className="flex justify-center"><InputOTP maxLength={6} value={otpCode} onChange={setOtpCode} autoFocus autoComplete="one-time-code"><InputOTPGroup>{[0,1,2,3,4,5].map((index) => <InputOTPSlot key={index} index={index} />)}</InputOTPGroup></InputOTP></div><Button className="h-12 w-full" onClick={handleVerify} disabled={loading || otpCode.length < 6}>{loading ? <><Loader2 className="mr-2 animate-spin" />Verifying...</> : "Verify and continue"}</Button><p className="text-center text-sm text-muted-foreground">Didn’t get it? <button onClick={resend} className="font-medium text-primary hover:underline">Resend</button></p></div></AuthLayout>;
+  return <AuthLayout icon={UserPlus} title="Create your BaddieTap" subtitle="Start free. Build your profile in minutes." footer={<>Already have an account? <Link to="/login" className="font-medium text-primary hover:underline">Log in</Link></>}><form onSubmit={handleSubmit} className="space-y-4">{error && <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}<div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="first">First name</Label><Input id="first" value={form.firstName} onChange={(e) => set("firstName", e.target.value)} autoComplete="given-name" required /></div><div className="space-y-2"><Label htmlFor="last">Last name</Label><Input id="last" value={form.lastName} onChange={(e) => set("lastName", e.target.value)} autoComplete="family-name" required /></div></div><div className="space-y-2"><Label htmlFor="email">Email</Label><div className="relative"><Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input id="email" type="email" value={form.email} onChange={(e) => set("email", e.target.value)} className="h-12 pl-10" autoComplete="email" required /></div></div><div className="space-y-2"><Label htmlFor="dob">Date of birth</Label><div className="relative"><CalendarDays className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input id="dob" type="date" max={new Date().toISOString().split("T")[0]} value={form.dob} onChange={(e) => set("dob", e.target.value)} className="h-12 pl-10" required /></div></div><div className="space-y-2"><Label htmlFor="password">Password</Label><div className="relative"><Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input id="password" type="password" value={form.password} onChange={(e) => set("password", e.target.value)} className="h-12 pl-10" autoComplete="new-password" required /></div></div><div className="space-y-2"><Label htmlFor="confirm">Confirm password</Label><Input id="confirm" type="password" value={form.confirmPassword} onChange={(e) => set("confirmPassword", e.target.value)} className="h-12" autoComplete="new-password" required /></div><label className="flex cursor-pointer items-start gap-3 text-xs leading-5 text-muted-foreground"><input type="checkbox" checked={form.agreed} onChange={(e) => set("agreed", e.target.checked)} className="mt-1" />I agree to the Terms of Service and Privacy Policy.</label><Button type="submit" className="h-12 w-full" disabled={loading}>{loading ? <><Loader2 className="mr-2 animate-spin" />Creating account...</> : <><UserRound className="mr-2 h-4 w-4" />Create free account</>}</Button></form></AuthLayout>;
 }
