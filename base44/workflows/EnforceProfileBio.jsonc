@@ -1,0 +1,40 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "entity",
+      "events": [
+        "create"
+      ],
+      "entity_name": "BaddieProfile"
+    }
+  },
+  "name": "Enforce Profile Bio",
+  "description": "On every BaddieProfile create, clamp bio to 2000 chars and reset verified to false so direct API creates cannot evade the bio limit or self-verify.",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "enforce_profile_bio",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "clamp": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "clampProfileBio",
+            "args": {
+              "profile_id": "${ .trigger.entity_id }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Clamp bio & reset verified",
+            "description": "Server-side enforcement on create"
+          }
+        }
+      }
+    ]
+  }
+}

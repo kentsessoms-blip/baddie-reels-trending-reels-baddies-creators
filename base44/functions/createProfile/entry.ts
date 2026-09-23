@@ -36,14 +36,18 @@ export default async function(req: Request): Promise<Response> {
     const mine = await base44.asServiceRole.entities.BaddieProfile.filter({ created_by_id: user.id });
     if (mine.length) return Response.json({ error: "You already have a profile" }, { status: 409 });
 
-    const created = await base44.asServiceRole.entities.BaddieProfile.create({
+    // User-scoped create so the platform stamps created_by_id = caller (required
+    // for the owner to read their own profile via RLS). asServiceRole.create
+    // would stamp the service account and break onboarding. Bio is clamped here;
+    // the EnforceProfileBio workflow also clamps on every create as a backstop
+    // against direct API creates.
+    const created = await base44.entities.BaddieProfile.create({
       username,
       display_name: String(body?.display_name || user.full_name || username).slice(0, 80),
       bio: sanitizeBio(body?.bio),
       theme_color: "#ec4899",
       visibility: "public",
       organization_id: DEFAULT_ORG,
-      created_by_id: user.id,
       verified: false,
     });
     return Response.json({ profile: created });
