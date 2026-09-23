@@ -181,7 +181,7 @@ export default function BaddieProfile() {
             {profile.display_name}
             {profile.verified && <ShieldCheck className="w-6 h-6" style={{ color: theme }} />}
           </h1>
-          <p className={subClass + " text-base"}>@{profile.username}</p>
+          <p className={subClass + " text-base"}>baddie.id/{profile.username}</p>
           {profile.bio && <p className={`mt-3 text-base max-w-xs leading-relaxed ${dark ? "text-white/80" : "text-neutral-700"}`}>{profile.bio}</p>}
           <div className={`mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm ${metaClass}`}>
             {profile.location && <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4" /> {profile.location}</span>}
