@@ -34,7 +34,7 @@ export default function CardGallery() {
 
       <p className="bc-gallery-foot">
         All eight styles are printed artwork on the same PVC NFC card — not different materials or premium products.
-        {price == null && !priceLoading && " Pricing is coming soon — join the waitlist and we'll notify you."}
+        {price == null && !priceLoading && " Pricing is coming soon."}
       </p>
     </section>
   );
@@ -65,7 +65,7 @@ function GalleryCard({ template, price, priceLoading }) {
         <div className="bc-gallery-card-price">
           {priceLoading ? <Loader2 className="w-4 h-4 animate-spin text-white/60" /> : price ? <><span className="text-lg">${(price / 100).toFixed(2)}</span> <span>one-time</span></> : <span className="text-sm text-white/75">Pricing coming soon</span>}
         </div>
-        <Link to={`/order?template=${template.id}`} className="bc-gallery-card-btn">Customize</Link>
+        {price ? <Link to={`/order?template=${template.id}`} className="bc-gallery-card-btn">Customize this card</Link> : <span className="bc-gallery-card-btn is-disabled">Pricing to be announced</span>}
       </div>
     </div>
   );
