@@ -14,6 +14,7 @@ import { base44 } from "@/api/base44Client";
 import { ShieldCheck, Lock, MapPin, Briefcase, Globe, ArrowUpRight, ExternalLink, Share2, Check, Copy } from "lucide-react";
 import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/baddieServices";
 import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass } from "@/lib/profileTheme";
+import VisitorContactForm from "@/components/VisitorContactForm";
 
 const isValidPublicUrl = (u) => {
   if (!u) return false;
@@ -311,6 +312,8 @@ export default function BaddieProfile() {
             <p className={`text-center text-base py-10 ${subClass}`}>No links yet.</p>
           )}
         </div>
+
+        <VisitorContactForm profile={profile} dark={dark} theme={theme} />
 
         {testimonials.length > 0 && <section className="mt-10">
           <p className={`mb-3 text-xs uppercase tracking-widest ${catClass}`}>Kind words</p>

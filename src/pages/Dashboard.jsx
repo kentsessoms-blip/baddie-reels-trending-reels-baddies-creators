@@ -16,7 +16,8 @@ import MemberActions from "@/components/MemberActions";
 import CardBenefitPanel from "@/components/CardBenefitPanel";
 import NfcToolsHub from "@/components/NfcToolsHub";
 import AnalyticsDashboard from "@/components/analytics/AnalyticsDashboard";
-import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode } from "lucide-react";
+import ContactLeadsPanel from "@/components/ContactLeadsPanel";
+import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact } from "lucide-react";
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
@@ -84,6 +85,7 @@ export default function Dashboard() {
             { id: "profile", label: "Profile", icon: User },
             { id: "links", label: "Links", icon: Link2 },
             { id: "analytics", label: "Analytics", icon: BarChart3 },
+            { id: "contacts", label: "Contacts", icon: Contact },
             { id: "tools", label: "NFC + QR Tools", icon: QrCode },
             { id: "theme", label: "Theme", icon: Palette },
             { id: "card", label: "My Cards", icon: Nfc },
@@ -109,6 +111,7 @@ export default function Dashboard() {
           {tab === "tools" && <NfcToolsHub profile={profile} onUpgrade={() => setTab("pro")} />}
           {tab === "links" && <LinkManager profileId={profile.id} />}
           {tab === "analytics" && <AnalyticsDashboard profile={profile} />}
+          {tab === "contacts" && <ContactLeadsPanel profile={profile} />}
           {tab === "theme" && <ThemeStudio profile={profile} onSaved={setProfile} />}
           {tab === "pro" && <BillingPanel profile={profile} />}
           {tab === "card" && <><CardBenefitPanel profile={profile} user={user} /><CardsManager profile={profile} user={user} /></>}
