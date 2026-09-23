@@ -61,22 +61,15 @@ export default function Dashboard() {
     }
     setCreating(true);
     try {
-      const existing = await base44.entities.BaddieProfile.filter({ username });
-      if (existing.length) {
-        toast({ title: "That username is taken", variant: "destructive" });
-        setCreating(false);
-        return;
+      const res = await base44.functions.invoke("createProfile", { username, display_name: user.full_name || username });
+      if (res.data?.profile) {
+        setProfile(res.data.profile);
+        toast({ title: "Profile created!" });
+      } else {
+        toast({ title: res.data?.error || "Failed to create profile", variant: "destructive" });
       }
-      const created = await base44.entities.BaddieProfile.create({
-        username,
-        display_name: user.full_name || username,
-        theme_color: "#ec4899",
-        visibility: "public",
-      });
-      setProfile(created);
-      toast({ title: "Profile created!" });
     } catch (e) {
-      toast({ title: "Failed to create profile", variant: "destructive" });
+      toast({ title: e?.response?.data?.error || e?.message || "Failed to create profile", variant: "destructive" });
     } finally {
       setCreating(false);
     }

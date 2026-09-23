@@ -122,20 +122,23 @@ export default function ThemeStudio({ profile, onSaved }) {
   const save = async () => {
     setSaving(true);
     try {
-      const updated = await base44.entities.BaddieProfile.update(draft.id, {
-        theme_preset: draft.theme_preset || "custom",
-        theme_color: draft.theme_color,
-        background_type: draft.background_type,
-        background_url: draft.background_url,
-        background_color: draft.background_color,
-        gradient: draft.gradient,
-        button_style: draft.button_style,
-        font: draft.font,
-        layout_mode: draft.layout_mode,
-        animation: draft.animation,
-        dark_mode: draft.dark_mode,
+      const res = await base44.functions.invoke("saveProfile", {
+        profileId: draft.id,
+        fields: {
+          theme_preset: draft.theme_preset || "custom",
+          theme_color: draft.theme_color,
+          background_type: draft.background_type,
+          background_url: draft.background_url,
+          background_color: draft.background_color,
+          gradient: draft.gradient,
+          button_style: draft.button_style,
+          font: draft.font,
+          layout_mode: draft.layout_mode,
+          animation: draft.animation,
+          dark_mode: draft.dark_mode,
+        },
       });
-      onSaved(updated);
+      onSaved(res.data?.profile);
       toast({ title: "Theme saved — looking 🔥" });
     } catch (e) {
       toast({ title: "Failed to save theme", variant: "destructive" });

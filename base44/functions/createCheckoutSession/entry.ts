@@ -41,7 +41,7 @@ export default async function(req: Request): Promise<Response> {
     const profiles = await base44.entities.BaddieProfile.filter({ created_by_id: user.id });
     const profile = profiles[0] || null;
     const customer = await getOrCreateCustomer(stripe, profile, user);
-    if (profile && profile.stripe_customer_id !== customer.id) await base44.entities.BaddieProfile.update(profile.id, { stripe_customer_id: customer.id });
+    if (profile && profile.stripe_customer_id !== customer.id) await base44.asServiceRole.entities.BaddieProfile.update(profile.id, { stripe_customer_id: customer.id });
 
     if (body.mode === 'subscription') {
       const plan = getSubscriptionPlan(body.sku);

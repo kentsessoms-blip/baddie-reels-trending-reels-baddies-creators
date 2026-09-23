@@ -40,20 +40,24 @@ export default function ProfileEditor({ profile, onSaved }) {
     e.preventDefault();
     setSaving(true);
     try {
-      const updated = await base44.entities.BaddieProfile.update(profile.id, {
-        display_name: form.display_name,
-        bio: (form.bio || "").slice(0, BIO_MAX_LENGTH),
-        photo_url: form.photo_url,
-        location: form.location,
-        occupation: form.occupation,
-        website: form.website,
-        theme_color: form.theme_color,
-        background_url: form.background_url,
-        visibility: form.visibility || (form.is_private ? "private" : "public"),
-        approved_emails: form.approved_emails || [],
-        is_private: (form.visibility || "public") === "private",
-        profile_password: form.profile_password,
+      const res = await base44.functions.invoke("saveProfile", {
+        profileId: profile.id,
+        fields: {
+          display_name: form.display_name,
+          bio: form.bio,
+          photo_url: form.photo_url,
+          location: form.location,
+          occupation: form.occupation,
+          website: form.website,
+          theme_color: form.theme_color,
+          background_url: form.background_url,
+          visibility: form.visibility || (form.is_private ? "private" : "public"),
+          approved_emails: form.approved_emails || [],
+          is_private: (form.visibility || "public") === "private",
+          profile_password: form.profile_password,
+        },
       });
+      const updated = res.data?.profile;
       await base44.entities.BaddieLink.updateMany(
         { profile_id: profile.id },
         { $set: { profile_visibility: form.visibility || "public", approved_emails: form.approved_emails || [] } }
