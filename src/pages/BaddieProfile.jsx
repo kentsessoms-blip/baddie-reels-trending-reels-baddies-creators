@@ -11,9 +11,15 @@ const RESERVED_USERNAMES = new Set([
   "contact", "blog", "search", "oauthconsent",
 ]);
 import { base44 } from "@/api/base44Client";
-import { ShieldCheck, Lock, MapPin, Briefcase, Globe, ArrowUpRight } from "lucide-react";
+import { ShieldCheck, Lock, MapPin, Briefcase, Globe, ArrowUpRight, ExternalLink } from "lucide-react";
 import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/baddieServices";
 import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass } from "@/lib/profileTheme";
+
+const isValidPublicUrl = (u) => {
+  if (!u) return false;
+  try { const url = new URL(u); return ["http:", "https:", "mailto:"].includes(url.protocol); }
+  catch { return false; }
+};
 
 export default function BaddieProfile() {
   const { username } = useParams();
@@ -51,7 +57,7 @@ export default function BaddieProfile() {
           base44.entities.Testimonial.filter({ profile_id: p.id, pinned: true }, "order", 50),
         ]);
         setLinks(lk);
-        setTestimonials(reviews);
+        setTestimonials(reviews.filter((r) => r.status !== "draft"));
       } catch (e) {
         setProfile(false);
       } finally {
@@ -283,10 +289,19 @@ export default function BaddieProfile() {
 
         {testimonials.length > 0 && <section className="mt-10">
           <p className={`mb-3 text-xs uppercase tracking-widest ${catClass}`}>Kind words</p>
-          <div className="space-y-3">{testimonials.map((review) => <figure key={review.id} className={`rounded-2xl p-5 text-left ${dark ? "bg-white/10" : "bg-black/5"}`}>
-            <blockquote className="text-sm leading-relaxed">“{review.quote}”</blockquote>
-            <figcaption className={`mt-3 text-sm font-semibold ${subClass}`}>— {review.name}{review.role && `, ${review.role}`}</figcaption>
-          </figure>)}</div>
+          <div className="space-y-3">{testimonials.map((review) => {
+            const srcOk = review.source_url && isValidPublicUrl(review.source_url);
+            const dateStr = review.review_date ? new Date(review.review_date).toLocaleDateString(undefined, { year: "numeric", month: "short" }) : "";
+            return (
+              <figure key={review.id} className={`rounded-2xl p-5 text-left ${dark ? "bg-white/10" : "bg-black/5"}`}>
+                <blockquote className="text-sm leading-relaxed">&ldquo;{review.quote}&rdquo;</blockquote>
+                <figcaption className={`mt-3 text-sm font-semibold ${subClass}`}>
+                  — {review.name}{review.role && <span className="font-normal">, {review.role}</span>}{dateStr && <span className="font-normal opacity-60"> · {dateStr}</span>}
+                </figcaption>
+                {srcOk && <a href={review.source_url} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 inline-flex items-center gap-1 text-xs hover:underline" style={{ color: theme }}>{review.source_label || "View source"} <ExternalLink className="w-3 h-3" /></a>}
+              </figure>
+            );
+          })}</div>
         </section>}
 
         <div className="mt-10 text-center">

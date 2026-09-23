@@ -12,20 +12,48 @@
     },
     "quote": {
       "type": "string",
-      "title": "Review"
+      "title": "Review",
+      "maxLength": 600
     },
     "name": {
       "type": "string",
-      "title": "Reviewer Name"
+      "title": "Reviewer Name",
+      "maxLength": 80
     },
     "role": {
       "type": "string",
-      "title": "Reviewer Role"
+      "title": "Reviewer Role / Company",
+      "maxLength": 120
+    },
+    "source_url": {
+      "type": "string",
+      "title": "Source Link (URL)",
+      "format": "uri",
+      "maxLength": 500
+    },
+    "source_label": {
+      "type": "string",
+      "title": "Source Label",
+      "maxLength": 80
+    },
+    "review_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Review Date"
     },
     "pinned": {
       "type": "boolean",
-      "title": "Show on Profile",
-      "default": true
+      "title": "Pinned to Profile",
+      "default": false
+    },
+    "status": {
+      "type": "string",
+      "title": "Publication State",
+      "enum": [
+        "draft",
+        "published"
+      ],
+      "default": "draft"
     },
     "order": {
       "type": "number",
@@ -43,7 +71,23 @@
     "read": {
       "$or": [
         {
-          "data.pinned": true
+          "$and": [
+            {
+              "data.pinned": true
+            },
+            {
+              "$or": [
+                {
+                  "data.status": "published"
+                },
+                {
+                  "data.status": {
+                    "$exists": false
+                  }
+                }
+              ]
+            }
+          ]
         },
         {
           "data.owner_id": "{{user.id}}"
