@@ -79,6 +79,13 @@ export default function BaddieProfile() {
     og.setAttribute("content", canonical);
   }, [profile, unlocked]);
 
+  useEffect(() => {
+    if (!profile || profile === false) return;
+    const defaultTitle = document.title;
+    document.title = profile.display_name ? `@${profile.username} · ${profile.display_name}` : `@${profile.username}`;
+    return () => { document.title = defaultTitle; };
+  }, [profile]);
+
   if (loading) {
     return (
       <div className="min-h-screen grid place-items-center bg-[#14141c] text-white">
