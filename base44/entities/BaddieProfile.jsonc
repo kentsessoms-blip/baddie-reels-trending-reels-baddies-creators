@@ -13,7 +13,8 @@
     },
     "bio": {
       "type": "string",
-      "title": "Bio"
+      "title": "Bio",
+      "maxLength": 2000
     },
     "photo_url": {
       "type": "string",

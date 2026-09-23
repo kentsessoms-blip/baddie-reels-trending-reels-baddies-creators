@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/use-toast";
-import { Loader2, Search, Package, Truck, CheckCircle2, ChevronRight, ChevronLeft, ExternalLink, ShieldCheck, Nfc, Eye } from "lucide-react";
+import { Loader2, Search, Package, Truck, CheckCircle2, ChevronRight, ChevronLeft, ExternalLink, ShieldCheck, Nfc, Eye, Users } from "lucide-react";
 import AdminProofViewer from "@/components/AdminProofViewer";
 import FulfillmentQueue from "@/components/FulfillmentQueue";
 import DigitalTapAdmin from "@/components/DigitalTapAdmin";
@@ -33,6 +33,7 @@ export default function Admin() {
   const [editForm, setEditForm] = useState({});
   const [proofOrder, setProofOrder] = useState(null);
   const [view, setView] = useState("orders");
+  const [memberCount, setMemberCount] = useState(null);
 
   useEffect(() => {
     (async () => {
@@ -45,6 +46,9 @@ export default function Admin() {
         }
         const list = await base44.entities.CardOrder.list("-created_date", 200);
         setOrders(list);
+        base44.functions.invoke("getMemberCount", {})
+          .then((res) => setMemberCount(res.data?.available ? res.data.total : "Unavailable"))
+          .catch(() => setMemberCount("Unavailable"));
       } catch (e) {}
       setLoading(false);
     })();
@@ -174,6 +178,13 @@ export default function Admin() {
         {view === "fulfillment" && <FulfillmentQueue orders={orders} onReload={reload} />}
         {view === "digital-tap" && <DigitalTapAdmin />}
         {view === "orders" && <>
+        <div className="mb-6 p-4 rounded-xl border border-white/10 bg-white/5 flex items-center gap-3">
+          <Users className="w-5 h-5 text-fuchsia-400 shrink-0" />
+          <div>
+            <p className="text-2xl font-black leading-none">{memberCount === null ? <Loader2 className="w-5 h-5 animate-spin text-white/40" /> : memberCount === "Unavailable" ? <span className="text-base font-semibold text-white/50">Unavailable</span> : memberCount}</p>
+            <p className="text-[10px] uppercase tracking-wider text-white/50 mt-1">Total registered members</p>
+          </div>
+        </div>
         {/* Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 mb-6">
           {counts.map((s) => (

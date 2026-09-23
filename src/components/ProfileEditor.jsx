@@ -9,6 +9,12 @@ import { toast } from "@/components/ui/use-toast";
 import { Upload, Loader2 } from "lucide-react";
 import ProfilePrivacyControls from "@/components/ProfilePrivacyControls";
 
+// Hard technical limit for the free-tier bio. Applies to all members equally —
+// no paid-tier gating, no edit-count restriction, no shorter free-tier limit.
+// Enforced client-side (textarea maxLength + counter) and server-side
+// (BaddieProfile.bio schema maxLength) to protect storage and rendering.
+const BIO_MAX_LENGTH = 2000;
+
 export default function ProfileEditor({ profile, onSaved }) {
   const [form, setForm] = useState(profile);
   const [saving, setSaving] = useState(false);
@@ -36,7 +42,7 @@ export default function ProfileEditor({ profile, onSaved }) {
     try {
       const updated = await base44.entities.BaddieProfile.update(profile.id, {
         display_name: form.display_name,
-        bio: form.bio,
+        bio: (form.bio || "").slice(0, BIO_MAX_LENGTH),
         photo_url: form.photo_url,
         location: form.location,
         occupation: form.occupation,
@@ -88,7 +94,8 @@ export default function ProfileEditor({ profile, onSaved }) {
 
       <div>
         <Label>Bio</Label>
-        <Textarea value={form.bio || ""} onChange={(e) => set("bio", e.target.value)} rows={2} className="bg-white/5 border-white/10 mt-1.5" />
+        <Textarea value={form.bio || ""} onChange={(e) => set("bio", e.target.value)} rows={3} maxLength={BIO_MAX_LENGTH} className="bg-white/5 border-white/10 mt-1.5" />
+        <p className="text-[11px] text-white/40 mt-1">{(form.bio || "").length}/{BIO_MAX_LENGTH} characters</p>
       </div>
 
       <div className="grid sm:grid-cols-2 gap-4">
