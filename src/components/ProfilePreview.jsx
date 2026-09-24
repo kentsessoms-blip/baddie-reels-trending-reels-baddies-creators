@@ -68,7 +68,7 @@ export default function ProfilePreview({ profile }) {
               <div
                 key={i}
                 style={s.style}
-                className={`flex items-center gap-2.5 px-3.5 py-3 rounded-2xl border ${s.className} ${profile.layout_mode === "list" ? "rounded-none border-x-0" : ""}`}
+                className={`flex items-center gap-2.5 px-3.5 py-3 rounded-2xl border transition-all duration-200 hover:-translate-y-1 hover:shadow-lg cursor-pointer ${s.className} ${profile.layout_mode === "list" ? "rounded-none border-x-0" : ""}`}
               >
                 <ServiceBadge link={l} size={28} />
                 <span className="font-medium text-sm flex-1 text-left">{l.label}</span>

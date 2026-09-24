@@ -5,8 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/use-toast";
-import { Loader2, Upload, Palette, Type, Layout, Sparkles, Image as ImageIcon, SlidersHorizontal } from "lucide-react";
+import { Loader2, Upload, Palette, Type, Layout, Sparkles, Image as ImageIcon, SlidersHorizontal, ImagePlus } from "lucide-react";
 import ProfilePreview from "@/components/ProfilePreview";
+import LinkThumbnails from "@/components/LinkThumbnails";
 import { PRESETS, GRADIENTS, FONTS, applyPreset, getFontFamily, parseGradient, composeGradient, contrastRatio, hasGoodContrast } from "@/lib/profileTheme";
 import { AlertTriangle } from "lucide-react";
 
@@ -299,6 +300,11 @@ export default function ThemeStudio({ profile, onSaved }) {
             </div>
           </Section>
         )}
+
+        <Section icon={ImagePlus} title="Link thumbnails">
+          <p className="text-xs text-white/40 mb-3">Upload a custom thumbnail for any link. Falls back to the service icon when none is set.</p>
+          <LinkThumbnails profileId={profile.id} />
+        </Section>
 
         <Section icon={ImageIcon} title="Cover banner">
           <div className="space-y-2">

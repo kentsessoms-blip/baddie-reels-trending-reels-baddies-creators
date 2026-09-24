@@ -374,7 +374,7 @@ export default function BaddieProfile() {
                       target="_blank"
                       rel="noreferrer"
                       style={s.style}
-                      className={`group flex items-center gap-3 w-full px-4 py-3.5 backdrop-blur transition focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent hover:-translate-y-0.5 ${isList ? "rounded-none" : "rounded-2xl"} ${isSolid ? s.className : `${cardBase} ${s.className}`}`}
+                      className={`group flex items-center gap-3 w-full px-4 py-3.5 backdrop-blur transition-all duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${isList ? "rounded-none" : "rounded-2xl"} ${isSolid ? s.className : `${cardBase} ${s.className}`}`}
                     >
                       <LinkIcon link={link} />
                       <span className="font-semibold text-[15px] flex-1 text-left">{link.label}</span>
