@@ -86,7 +86,7 @@ export default function BaddieProfile() {
   useEffect(() => {
     if (!profile || profile === false) return;
     const defaultTitle = document.title;
-    document.title = profile.display_name ? `@${profile.username} · ${profile.display_name}` : `@${profile.username}`;
+    document.title = `Baddie.id @${profile.username}`;
     return () => { document.title = defaultTitle; };
   }, [profile]);
 
