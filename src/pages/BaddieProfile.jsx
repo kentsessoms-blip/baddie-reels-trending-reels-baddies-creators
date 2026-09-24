@@ -86,7 +86,20 @@ export default function BaddieProfile() {
   useEffect(() => {
     if (!profile || profile === false) return;
     const defaultTitle = document.title;
-    document.title = `Baddie.id @${profile.username}`;
+    const profileTitle = `${profile.display_name || profile.username} | Baddie.id @${profile.username}`;
+    const setMeta = (selector, attributes) => {
+      let tag = document.querySelector(selector);
+      if (!tag) {
+        tag = document.createElement("meta");
+        Object.entries(attributes).forEach(([key, value]) => tag.setAttribute(key, value));
+        document.head.appendChild(tag);
+      }
+      tag.setAttribute("content", profileTitle);
+    };
+
+    document.title = profileTitle;
+    setMeta("meta[property='og:title']", { property: "og:title" });
+    setMeta("meta[name='twitter:title']", { name: "twitter:title" });
     return () => { document.title = defaultTitle; };
   }, [profile]);
 
