@@ -17,6 +17,8 @@ async function updateSubscriptionProfile(base44, stripe, subscription) {
     profile = profiles[0] || null;
   }
   if (!profile) return;
+  // Never let a Stripe event overwrite an admin-granted (comped) membership.
+  if (profile.membership_comped) return;
   const info = getPlanFromSubscription(subscription);
   const active = ['active', 'trialing'].includes(subscription.status);
   await base44.asServiceRole.entities.BaddieProfile.update(profile.id, {

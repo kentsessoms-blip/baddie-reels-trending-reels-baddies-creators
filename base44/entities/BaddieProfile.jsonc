@@ -172,6 +172,12 @@
         "incomplete"
       ]
     },
+    "membership_comped": {
+      "type": "boolean",
+      "title": "Admin-Comped Membership",
+      "description": "True when an admin granted this membership for free; Stripe webhook updates are ignored while true",
+      "default": false
+    },
     "stripe_customer_id": {
       "type": "string",
       "title": "Stripe Customer ID"
