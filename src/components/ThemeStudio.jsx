@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/use-toast";
-import { Loader2, Upload, Palette, Type, Layout, Sparkles, Image as ImageIcon, SlidersHorizontal, ImagePlus } from "lucide-react";
+import { Loader2, Upload, Palette, Type, Layout, Sparkles, Image as ImageIcon, SlidersHorizontal, ImagePlus, Circle, Layers } from "lucide-react";
 import ProfilePreview from "@/components/ProfilePreview";
 import LinkThumbnails from "@/components/LinkThumbnails";
 import { PRESETS, GRADIENTS, FONTS, applyPreset, getFontFamily, parseGradient, composeGradient, contrastRatio, hasGoodContrast } from "@/lib/profileTheme";
@@ -36,6 +36,21 @@ const BG_TYPES = [
   { id: "gradient", label: "Gradient" },
   { id: "image", label: "Image" },
   { id: "video", label: "Video" },
+];
+
+const AVATAR_BORDERS = [
+  { id: "none", label: "None" },
+  { id: "solid", label: "Solid" },
+  { id: "gradient", label: "Gradient" },
+  { id: "glow", label: "Glow" },
+];
+
+const COVER_OVERLAYS = [
+  { id: "none", label: "None" },
+  { id: "fade", label: "Fade" },
+  { id: "tint", label: "Tint" },
+  { id: "vignette", label: "Vignette" },
+  { id: "blur", label: "Blur" },
 ];
 
 function Section({ icon: Icon, title, children }) {
@@ -154,6 +169,11 @@ export default function ThemeStudio({ profile, onSaved }) {
           button_text_color: draft.button_text_color,
           button_radius: draft.button_radius,
           button_border: draft.button_border,
+          avatar_border: draft.avatar_border,
+          avatar_border_color: draft.avatar_border_color,
+          cover_overlay: draft.cover_overlay,
+          cover_overlay_color: draft.cover_overlay_color,
+          cover_overlay_strength: draft.cover_overlay_strength,
           link_spacing: draft.link_spacing,
           font: draft.font,
           layout_mode: draft.layout_mode,
@@ -319,6 +339,78 @@ export default function ThemeStudio({ profile, onSaved }) {
             </label>
             {draft.cover_url && (
               <button onClick={() => set({ cover_url: "" })} className="text-xs text-white/40 hover:text-white/70">Remove cover banner</button>
+            )}
+          </div>
+        </Section>
+
+        <Section icon={Layers} title="Cover overlay">
+          <div className="space-y-3">
+            <div className="flex flex-wrap gap-2">
+              {COVER_OVERLAYS.map((o) => (
+                <Chip key={o.id} active={draft.cover_overlay === o.id} onClick={() => set({ cover_overlay: o.id })}>
+                  {o.label}
+                </Chip>
+              ))}
+            </div>
+            {draft.cover_overlay === "tint" && (
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={draft.cover_overlay_color || draft.theme_color || "#ec4899"}
+                  onChange={(e) => set({ cover_overlay_color: e.target.value })}
+                  className="w-10 h-10 rounded-lg bg-transparent border border-white/10 cursor-pointer"
+                />
+                <Input
+                  value={draft.cover_overlay_color || ""}
+                  onChange={(e) => set({ cover_overlay_color: e.target.value })}
+                  placeholder="Defaults to accent"
+                  className="bg-white/5 border-white/10 max-w-[140px]"
+                />
+              </div>
+            )}
+            {draft.cover_overlay && draft.cover_overlay !== "none" && (
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <Label className="text-white/50 text-xs">Strength</Label>
+                  <span className="text-xs text-white/50">{draft.cover_overlay_strength ?? 55}%</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={draft.cover_overlay_strength ?? 55}
+                  onChange={(e) => set({ cover_overlay_strength: parseInt(e.target.value, 10) })}
+                  className="w-full accent-fuchsia-500"
+                />
+              </div>
+            )}
+          </div>
+        </Section>
+
+        <Section icon={Circle} title="Avatar border">
+          <div className="space-y-3">
+            <div className="flex flex-wrap gap-2">
+              {AVATAR_BORDERS.map((b) => (
+                <Chip key={b.id} active={draft.avatar_border === b.id} onClick={() => set({ avatar_border: b.id })}>
+                  {b.label}
+                </Chip>
+              ))}
+            </div>
+            {draft.avatar_border && draft.avatar_border !== "none" && (
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={draft.avatar_border_color || draft.theme_color || "#ec4899"}
+                  onChange={(e) => set({ avatar_border_color: e.target.value })}
+                  className="w-10 h-10 rounded-lg bg-transparent border border-white/10 cursor-pointer"
+                />
+                <Input
+                  value={draft.avatar_border_color || ""}
+                  onChange={(e) => set({ avatar_border_color: e.target.value })}
+                  placeholder="Defaults to accent"
+                  className="bg-white/5 border-white/10 max-w-[140px]"
+                />
+              </div>
             )}
           </div>
         </Section>

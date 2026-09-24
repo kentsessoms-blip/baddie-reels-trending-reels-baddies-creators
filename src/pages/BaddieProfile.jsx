@@ -13,7 +13,7 @@ const RESERVED_USERNAMES = new Set([
 import { base44 } from "@/api/base44Client";
 import { ShieldCheck, Lock, MapPin, Briefcase, Globe, ArrowUpRight, ExternalLink, Share2, QrCode, Check, Download, UserPlus } from "lucide-react";
 import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/baddieServices";
-import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass } from "@/lib/profileTheme";
+import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass, getAvatarBorderStyle, getCoverOverlayStyle } from "@/lib/profileTheme";
 import { ServiceBadge } from "@/lib/serviceIcons.jsx";
 import { downloadVCard } from "@/lib/vcard";
 import VisitorContactForm from "@/components/VisitorContactForm";
@@ -264,12 +264,12 @@ export default function BaddieProfile() {
         {profile.cover_url ? (
           <div className="relative -mx-5 h-36 sm:h-44 overflow-hidden">
             <img src={profile.cover_url} alt="" className="w-full h-full object-cover" />
-            <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${dark ? "rgba(7,7,11,0.35)" : "rgba(255,255,255,0.2)"} 0%, ${dark ? "#07070b" : "#ffffff"} 100%)` }} />
+            <div className="absolute inset-0" style={getCoverOverlayStyle(profile, dark)} />
           </div>
         ) : (
           <div className="relative -mx-5 h-32 overflow-hidden" style={{ background: `linear-gradient(135deg, ${theme}, ${theme}66)` }}>
             <div className="absolute inset-0 opacity-40" style={{ background: "radial-gradient(circle at 25% 15%, #ffffff66, transparent 55%)" }} />
-            <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, transparent 50%, ${dark ? "#07070b" : "#ffffff"} 100%)` }} />
+            <div className="absolute inset-0" style={getCoverOverlayStyle(profile, dark)} />
           </div>
         )}
 
@@ -279,7 +279,7 @@ export default function BaddieProfile() {
             className="w-24 h-24 rounded-full overflow-hidden grid place-items-center text-3xl font-bold"
             style={{
               background: `linear-gradient(135deg, ${theme}, ${theme}aa)`,
-              boxShadow: dark ? "0 8px 30px rgba(0,0,0,0.45), 0 0 0 4px rgba(255,255,255,0.06)" : "0 8px 24px rgba(0,0,0,0.12), 0 0 0 4px rgba(255,255,255,0.85)",
+              boxShadow: [dark ? "0 8px 30px rgba(0,0,0,0.45)" : "0 8px 24px rgba(0,0,0,0.12)", getAvatarBorderStyle(profile).ring].filter(Boolean).join(", "),
             }}
           >
             {profile.photo_url ? <img src={profile.photo_url} alt={profile.display_name} className="w-full h-full object-cover" /> : profile.display_name?.[0]?.toUpperCase()}

@@ -234,6 +234,46 @@ export const getButtonStyle = (profile, styleOverride) => {
   return base;
 };
 
+export const getAvatarBorderStyle = (profile) => {
+  const style = profile?.avatar_border || "solid";
+  const theme = profile?.theme_color || "#ec4899";
+  const color = profile?.avatar_border_color || theme;
+  const rgb = hexToRgb(color) || { r: 236, g: 72, b: 153 };
+  switch (style) {
+    case "none":
+      return { ring: "" };
+    case "gradient":
+      return { ring: `0 0 0 4px ${theme}, 0 0 0 7px rgba(${rgb.r},${rgb.g},${rgb.b},0.35)` };
+    case "glow":
+      return { ring: `0 0 0 3px ${color}, 0 0 20px 5px rgba(${rgb.r},${rgb.g},${rgb.b},0.55)` };
+    case "solid":
+    default:
+      return { ring: `0 0 0 4px ${color}` };
+  }
+};
+
+export const getCoverOverlayStyle = (profile, dark) => {
+  const style = profile?.cover_overlay || "fade";
+  const theme = profile?.theme_color || "#ec4899";
+  const color = profile?.cover_overlay_color || theme;
+  const strength = profile?.cover_overlay_strength != null ? Number(profile.cover_overlay_strength) / 100 : 0.55;
+  const base = dark ? "7,7,11" : "255,255,255";
+  const rgb = hexToRgb(color) || { r: 236, g: 72, b: 153 };
+  switch (style) {
+    case "none":
+      return { background: "none" };
+    case "tint":
+      return { background: `linear-gradient(180deg, rgba(${rgb.r},${rgb.g},${rgb.b},0), rgba(${rgb.r},${rgb.g},${rgb.b},${strength}))` };
+    case "vignette":
+      return { background: `radial-gradient(circle at 50% 40%, transparent 35%, rgba(0,0,0,${strength}) 100%)` };
+    case "blur":
+      return { background: `linear-gradient(180deg, rgba(${base},0), rgba(${base},${strength}))`, backdropFilter: "blur(5px)" };
+    case "fade":
+    default:
+      return { background: `linear-gradient(180deg, rgba(${base},${dark ? 0.35 : 0.2}) 0%, rgb(${base}) 100%)` };
+  }
+};
+
 export const getAnimationClass = (profile) => {
   switch (profile?.animation) {
     case "fade": return "bc-fade";
@@ -262,5 +302,10 @@ export const applyPreset = (presetKey) => {
     layout_mode: p.layout_mode,
     animation: p.animation,
     dark_mode: p.dark_mode,
+    avatar_border: p.avatar_border || "solid",
+    avatar_border_color: p.avatar_border_color || "",
+    cover_overlay: p.cover_overlay || "fade",
+    cover_overlay_color: p.cover_overlay_color || "",
+    cover_overlay_strength: p.cover_overlay_strength ?? 55,
   };
 };

@@ -107,6 +107,44 @@
       ],
       "default": "none"
     },
+    "avatar_border": {
+      "type": "string",
+      "title": "Avatar Border Style",
+      "enum": [
+        "none",
+        "solid",
+        "gradient",
+        "glow"
+      ],
+      "default": "solid"
+    },
+    "avatar_border_color": {
+      "type": "string",
+      "title": "Custom Avatar Border Color"
+    },
+    "cover_overlay": {
+      "type": "string",
+      "title": "Cover Banner Overlay",
+      "enum": [
+        "none",
+        "fade",
+        "tint",
+        "vignette",
+        "blur"
+      ],
+      "default": "fade"
+    },
+    "cover_overlay_color": {
+      "type": "string",
+      "title": "Custom Cover Overlay Tint Color"
+    },
+    "cover_overlay_strength": {
+      "type": "number",
+      "title": "Cover Overlay Strength (%)",
+      "default": 55,
+      "minimum": 0,
+      "maximum": 100
+    },
     "link_spacing": {
       "type": "number",
       "title": "Link Vertical Spacing (px)",

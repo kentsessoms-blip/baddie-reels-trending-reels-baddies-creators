@@ -1,6 +1,6 @@
 import React from "react";
 import { ShieldCheck } from "lucide-react";
-import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass } from "@/lib/profileTheme";
+import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass, getAvatarBorderStyle, getCoverOverlayStyle } from "@/lib/profileTheme";
 import { ServiceBadge } from "@/lib/serviceIcons.jsx";
 
 // A compact, live preview of a Baddie profile used inside the theme studio.
@@ -38,15 +38,17 @@ export default function ProfilePreview({ profile }) {
         {profile.cover_url ? (
           <div className="relative h-24 overflow-hidden">
             <img src={profile.cover_url} alt="" className="w-full h-full object-cover" />
-            <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, transparent 40%, ${isLight ? "#ffffff" : "#0b0b12"} 100%)` }} />
+            <div className="absolute inset-0" style={getCoverOverlayStyle(profile, !isLight)} />
           </div>
         ) : (
-          <div className="relative h-16 overflow-hidden" style={{ background: `linear-gradient(135deg, ${theme}, ${theme}77)` }} />
+          <div className="relative h-16 overflow-hidden" style={{ background: `linear-gradient(135deg, ${theme}, ${theme}77)` }}>
+            <div className="absolute inset-0" style={getCoverOverlayStyle(profile, !isLight)} />
+          </div>
         )}
         <div className="px-5 pb-6 -mt-10 flex flex-col items-center text-center">
           <div
-            className="w-20 h-20 rounded-full overflow-hidden grid place-items-center text-2xl font-bold ring-4"
-            style={{ background: `linear-gradient(135deg, ${theme}, ${theme}aa)`, ringColor: isLight ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.1)" }}
+            className="w-20 h-20 rounded-full overflow-hidden grid place-items-center text-2xl font-bold"
+            style={{ background: `linear-gradient(135deg, ${theme}, ${theme}aa)`, boxShadow: [isLight ? "0 6px 18px rgba(0,0,0,0.12)" : "0 8px 24px rgba(0,0,0,0.45)", getAvatarBorderStyle(profile).ring].filter(Boolean).join(", ") }}
           >
             {profile.photo_url ? <img src={profile.photo_url} alt="" className="w-full h-full object-cover" /> : (profile.display_name?.[0]?.toUpperCase() || "B")}
           </div>
