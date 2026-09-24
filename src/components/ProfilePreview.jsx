@@ -24,11 +24,11 @@ export default function ProfilePreview({ profile }) {
       style={{ ...bg.style, fontFamily: font, minHeight: 480 }}
     >
       {bg.hasMedia && (
-        <div className="absolute inset-0 -z-10">
+        <div className="absolute inset-0 -z-10" style={{ background: isLight ? "#ffffff" : "#07070b" }}>
           {bg.isVideo ? (
-            <video src={bg.media} autoPlay muted loop playsInline className="w-full h-full object-cover" />
+            <video src={bg.media} autoPlay muted loop playsInline className="w-full h-full object-cover" onError={(e) => { e.target.style.display = "none"; }} />
           ) : (
-            <img src={bg.media} alt="" className="w-full h-full object-cover" />
+            <img src={bg.media} alt="" className="w-full h-full object-cover" onError={(e) => { e.target.style.display = "none"; }} />
           )}
           <div className={`absolute inset-0 ${bg.overlay}`} />
         </div>

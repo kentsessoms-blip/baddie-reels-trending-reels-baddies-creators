@@ -7,7 +7,8 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/use-toast";
 import { Loader2, Upload, Palette, Type, Layout, Sparkles, Image as ImageIcon, SlidersHorizontal } from "lucide-react";
 import ProfilePreview from "@/components/ProfilePreview";
-import { PRESETS, GRADIENTS, FONTS, applyPreset, getFontFamily, parseGradient, composeGradient } from "@/lib/profileTheme";
+import { PRESETS, GRADIENTS, FONTS, applyPreset, getFontFamily, parseGradient, composeGradient, contrastRatio, hasGoodContrast } from "@/lib/profileTheme";
+import { AlertTriangle } from "lucide-react";
 
 const BTN_STYLES = [
   { id: "solid", label: "Solid" },
@@ -280,6 +281,21 @@ export default function ThemeStudio({ profile, onSaved }) {
                   className="w-full accent-fuchsia-500"
                 />
               </div>
+              {(() => {
+                const fg = draft.button_text_color || "#ffffff";
+                const bg = draft.button_bg_color || "#000000";
+                const ratio = contrastRatio(fg, bg);
+                const ok = hasGoodContrast(fg, bg);
+                if (ok) return null;
+                return (
+                  <div className="flex items-start gap-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                    <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <p className="text-[11px] text-amber-200/90 leading-snug">
+                      Low contrast ({ratio.toFixed(1)}:1). Pick a text color that stands out from the button fill for readability.
+                    </p>
+                  </div>
+                );
+              })()}
             </div>
           </Section>
         )}
@@ -446,6 +462,14 @@ export default function ThemeStudio({ profile, onSaved }) {
                 ))}
               </div>
             </div>
+            {draft.button_style === "solid" && !draft.button_bg_color && !hasGoodContrast("#ffffff", draft.theme_color || "#ec4899") && (
+              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <p className="text-[11px] text-amber-200/90 leading-snug">
+                  White text on this accent may be hard to read. Choose a darker accent or switch to a custom button fill.
+                </p>
+              </div>
+            )}
           </div>
         </Section>
 

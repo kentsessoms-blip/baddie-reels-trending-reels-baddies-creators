@@ -103,6 +103,10 @@
   @keyframes bc-bounce { 0% { opacity: 0; transform: translateY(40px); } 60% { opacity: 1; transform: translateY(-6px); } 100% { transform: translateY(0); } }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .bc-fade, .bc-slide-up, .bc-zoom, .bc-bounce { animation: none !important; }
+}
+
 /* ===== Baddie.Cards Home — Reference Recreation ===== */
 .bc-home { min-height: 100vh; overflow-x: hidden; background: #030303; color: #fff; font-family: Arial, Helvetica, sans-serif; }
 .bc-home * { box-sizing: border-box; }

@@ -107,7 +107,52 @@ export const PRESETS = {
     animation: "fade",
     dark_mode: false,
   },
+  soft: {
+    label: "Soft",
+    desc: "Light, airy, gentle accent",
+    theme_color: "#a855f7",
+    background_type: "gradient",
+    gradient: "linear-gradient(160deg,#fdf4ff,#fae8ff)",
+    button_style: "pill",
+    font: "poppins",
+    layout_mode: "stack",
+    animation: "fade",
+    dark_mode: false,
+  },
 };
+
+// ---- Contrast guardrails (WCAG) ----
+function hexToRgb(hex) {
+  if (!hex || typeof hex !== "string") return null;
+  const h = hex.replace("#", "").trim();
+  const n = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
+  if (n.length !== 6 || /[^0-9a-fA-F]/.test(n)) return null;
+  const num = parseInt(n, 16);
+  return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+}
+
+function relativeLuminance({ r, g, b }) {
+  const toLin = (c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+}
+
+export function contrastRatio(fg, bg) {
+  const fgRgb = hexToRgb(fg);
+  const bgRgb = hexToRgb(bg);
+  if (!fgRgb || !bgRgb) return 21;
+  const l1 = relativeLuminance(fgRgb);
+  const l2 = relativeLuminance(bgRgb);
+  const [light, dark] = l1 >= l2 ? [l1, l2] : [l2, l1];
+  return (light + 0.05) / (dark + 0.05);
+}
+
+// AA for large text / UI components (buttons) = 3:1
+export function hasGoodContrast(fg, bg) {
+  return contrastRatio(fg, bg) >= 3;
+}
 
 export const CARD_DESIGNS = [
   { id: "classic-black", label: "Classic Black", desc: "Matte black, pink logo", bg: "#0b0b12", accent: "#ec4899" },
