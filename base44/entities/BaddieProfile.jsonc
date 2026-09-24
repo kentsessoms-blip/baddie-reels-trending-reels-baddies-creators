@@ -83,6 +83,37 @@
       ],
       "default": "solid"
     },
+    "button_bg_color": {
+      "type": "string",
+      "title": "Custom Button Fill Color"
+    },
+    "button_text_color": {
+      "type": "string",
+      "title": "Custom Button Text Color"
+    },
+    "button_radius": {
+      "type": "number",
+      "title": "Custom Button Corner Radius (px)",
+      "default": 16,
+      "minimum": 0,
+      "maximum": 28
+    },
+    "button_border": {
+      "type": "string",
+      "title": "Custom Button Border",
+      "enum": [
+        "none",
+        "solid"
+      ],
+      "default": "none"
+    },
+    "link_spacing": {
+      "type": "number",
+      "title": "Link Vertical Spacing (px)",
+      "default": 10,
+      "minimum": 4,
+      "maximum": 24
+    },
     "font": {
       "type": "string",
       "title": "Font Family",
@@ -128,6 +159,7 @@
         "pastel",
         "luxury",
         "card",
+        "sunset",
         "custom"
       ],
       "default": "baddie"

@@ -12,7 +12,8 @@ const BIO_MAX = 2000;
 const EDITABLE = new Set([
   "display_name", "bio", "photo_url", "cover_url", "location", "occupation", "website",
   "theme_color", "background_url", "background_type", "background_color", "gradient",
-  "button_style", "font", "layout_mode", "animation", "theme_preset", "dark_mode",
+  "button_style", "button_bg_color", "button_text_color", "button_radius", "button_border",
+  "link_spacing", "font", "layout_mode", "animation", "theme_preset", "dark_mode",
   "visibility", "approved_emails", "is_private", "profile_password",
 ]);
 

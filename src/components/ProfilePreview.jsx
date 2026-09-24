@@ -58,7 +58,10 @@ export default function ProfilePreview({ profile }) {
           {profile.bio && <p className="mt-2 opacity-70 text-xs max-w-[220px]">{profile.bio}</p>}
         </div>
 
-        <div className={`px-5 pb-6 ${profile.layout_mode === "grid" ? "grid grid-cols-2 gap-2.5" : "space-y-2.5"}`}>
+        <div
+          className={`px-5 pb-6 ${profile.layout_mode === "grid" ? "grid grid-cols-2" : "flex flex-col"}`}
+          style={{ gap: profile.link_spacing != null ? Number(profile.link_spacing) : 10 }}
+        >
           {sample.map((l, i) => {
             const s = getButtonStyle(profile);
             return (

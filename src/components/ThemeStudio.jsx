@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/use-toast";
-import { Loader2, Upload, Palette, Type, Layout, Sparkles, Image as ImageIcon } from "lucide-react";
+import { Loader2, Upload, Palette, Type, Layout, Sparkles, Image as ImageIcon, SlidersHorizontal } from "lucide-react";
 import ProfilePreview from "@/components/ProfilePreview";
 import { PRESETS, GRADIENTS, FONTS, applyPreset, getFontFamily, parseGradient, composeGradient } from "@/lib/profileTheme";
 
@@ -104,6 +104,7 @@ export default function ThemeStudio({ profile, onSaved }) {
   };
 
   const pickPreset = (key) => set({ ...applyPreset(key), theme_preset: key });
+  const pickCustom = () => set({ theme_preset: "custom" });
 
   const uploadBg = async (file, isVideo) => {
     if (!file) return;
@@ -147,6 +148,11 @@ export default function ThemeStudio({ profile, onSaved }) {
           background_color: draft.background_color,
           gradient: draft.gradient,
           button_style: draft.button_style,
+          button_bg_color: draft.button_bg_color,
+          button_text_color: draft.button_text_color,
+          button_radius: draft.button_radius,
+          button_border: draft.button_border,
+          link_spacing: draft.link_spacing,
           font: draft.font,
           layout_mode: draft.layout_mode,
           animation: draft.animation,
@@ -190,7 +196,93 @@ export default function ThemeStudio({ profile, onSaved }) {
               );
             })}
           </div>
+          <button
+            onClick={pickCustom}
+            className={`mt-2.5 w-full text-left p-3 rounded-xl border transition ${
+              draft.theme_preset === "custom" ? "border-fuchsia-500/60 bg-fuchsia-500/10" : "border-white/10 bg-white/5 hover:border-white/20"
+            }`}
+          >
+            <div className="h-10 rounded-lg mb-2" style={{ background: "conic-gradient(from 0deg, #ec4899, #22d3ee, #d4af37, #ec4899)" }} />
+            <p className="text-xs font-semibold text-white">Fully Custom</p>
+            <p className="text-[10px] text-white/40">Manual control over every detail</p>
+          </button>
         </Section>
+
+        {draft.theme_preset === "custom" && (
+          <Section icon={SlidersHorizontal} title="Custom buttons">
+            <div className="space-y-4">
+              <div>
+                <Label className="text-white/50 text-xs mb-1.5 block">Button fill color</Label>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="color"
+                    value={draft.button_bg_color || "#000000"}
+                    onChange={(e) => set({ button_bg_color: e.target.value })}
+                    className="w-10 h-10 rounded-lg bg-transparent border border-white/10 cursor-pointer"
+                  />
+                  <Input
+                    value={draft.button_bg_color || ""}
+                    onChange={(e) => set({ button_bg_color: e.target.value })}
+                    placeholder="e.g. #000000"
+                    className="bg-white/5 border-white/10 max-w-[140px]"
+                  />
+                </div>
+              </div>
+              <div>
+                <Label className="text-white/50 text-xs mb-1.5 block">Button text color</Label>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="color"
+                    value={draft.button_text_color || "#ffffff"}
+                    onChange={(e) => set({ button_text_color: e.target.value })}
+                    className="w-10 h-10 rounded-lg bg-transparent border border-white/10 cursor-pointer"
+                  />
+                  <Input
+                    value={draft.button_text_color || ""}
+                    onChange={(e) => set({ button_text_color: e.target.value })}
+                    placeholder="e.g. #ffffff"
+                    className="bg-white/5 border-white/10 max-w-[140px]"
+                  />
+                </div>
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <Label className="text-white/50 text-xs">Corner radius</Label>
+                  <span className="text-xs text-white/50">{draft.button_radius ?? 16}px</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="28"
+                  value={draft.button_radius ?? 16}
+                  onChange={(e) => set({ button_radius: parseInt(e.target.value, 10) })}
+                  className="w-full accent-fuchsia-500"
+                />
+              </div>
+              <div>
+                <Label className="text-white/50 text-xs mb-1.5 block">Button border</Label>
+                <div className="flex gap-2">
+                  <Chip active={!draft.button_border || draft.button_border === "none"} onClick={() => set({ button_border: "none" })}>None</Chip>
+                  <Chip active={draft.button_border === "solid"} onClick={() => set({ button_border: "solid" })}>Solid</Chip>
+                </div>
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <Label className="text-white/50 text-xs">Link spacing</Label>
+                  <span className="text-xs text-white/50">{draft.link_spacing ?? 10}px</span>
+                </div>
+                <input
+                  type="range"
+                  min="4"
+                  max="24"
+                  value={draft.link_spacing ?? 10}
+                  onChange={(e) => set({ link_spacing: parseInt(e.target.value, 10) })}
+                  className="w-full accent-fuchsia-500"
+                />
+              </div>
+            </div>
+          </Section>
+        )}
 
         <Section icon={ImageIcon} title="Cover banner">
           <div className="space-y-2">

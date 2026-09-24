@@ -93,6 +93,20 @@ export const PRESETS = {
     animation: "slide-up",
     dark_mode: true,
   },
+  sunset: {
+    label: "Sunset",
+    desc: "Warm yellow→orange, black buttons",
+    theme_color: "#d97706",
+    background_type: "gradient",
+    gradient: "radial-gradient(circle at 50% 18%, #f3d03e, #d97706)",
+    button_style: "solid",
+    button_bg_color: "#000000",
+    button_text_color: "#d97706",
+    font: "dmserif",
+    layout_mode: "stack",
+    animation: "fade",
+    dark_mode: false,
+  },
 };
 
 export const CARD_DESIGNS = [
@@ -148,18 +162,31 @@ export const composeGradient = (angle, stops) =>
 export const getButtonStyle = (profile, styleOverride) => {
   const style = styleOverride || profile?.button_style || "solid";
   const theme = profile?.theme_color || "#ec4899";
+  let base;
   switch (style) {
     case "solid":
-      return { className: "text-white border-transparent", style: { background: theme } };
+      base = { className: "text-white border-transparent", style: { background: theme } };
+      break;
     case "outline":
-      return { className: "bg-transparent border-2", style: { borderColor: theme } };
+      base = { className: "bg-transparent border-2", style: { borderColor: theme } };
+      break;
     case "pill":
-      return { className: "rounded-full bg-white/10 border border-white/25", style: {} };
+      base = { className: "rounded-full bg-white/10 border border-white/25", style: {} };
+      break;
     case "glass":
-      return { className: "bg-white/10 backdrop-blur-md border border-white/25", style: {} };
+      base = { className: "bg-white/10 backdrop-blur-md border border-white/25", style: {} };
+      break;
     default:
-      return { className: "bg-white/10 border border-white/20", style: {} };
+      base = { className: "bg-white/10 border border-white/20", style: {} };
   }
+  // Manual custom overrides (Sunset preset or Fully Custom mode).
+  if (profile?.button_bg_color) base.style.background = profile.button_bg_color;
+  if (profile?.button_text_color) base.style.color = profile.button_text_color;
+  if (profile?.button_radius != null) base.style.borderRadius = `${Number(profile.button_radius)}px`;
+  if (profile?.button_border === "solid") {
+    base.style.border = `1px solid ${profile.button_bg_color || profile.button_text_color || theme}`;
+  }
+  return base;
 };
 
 export const getAnimationClass = (profile) => {
@@ -181,6 +208,11 @@ export const applyPreset = (presetKey) => {
     background_type: p.background_type,
     gradient: p.gradient,
     button_style: p.button_style,
+    button_bg_color: p.button_bg_color || "",
+    button_text_color: p.button_text_color || "",
+    button_radius: p.button_radius ?? null,
+    button_border: p.button_border || "none",
+    link_spacing: p.link_spacing ?? null,
     font: p.font,
     layout_mode: p.layout_mode,
     animation: p.animation,

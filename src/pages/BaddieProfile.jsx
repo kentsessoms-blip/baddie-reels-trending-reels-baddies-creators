@@ -236,8 +236,9 @@ export default function BaddieProfile() {
       <ServiceBadge link={link} size={40} />
     );
 
+  const linkSpacing = profile.link_spacing != null ? Number(profile.link_spacing) : 10;
   const linkListClass =
-    profile.layout_mode === "grid" ? "grid grid-cols-2 gap-2.5" : "space-y-2.5";
+    profile.layout_mode === "grid" ? "grid grid-cols-2" : "flex flex-col";
 
   const cardBase = dark
     ? "bg-white/[0.055] border-white/10 hover:bg-white/[0.09] hover:border-white/20"
@@ -359,10 +360,11 @@ export default function BaddieProfile() {
               {cat !== "profile" && (
                 <p className={`text-[11px] uppercase tracking-[0.18em] mb-3 px-1 font-semibold ${dark ? "text-white/40" : "text-neutral-400"}`}>{CATEGORY_LABELS[cat]}</p>
               )}
-              <div className={linkListClass}>
+              <div className={linkListClass} style={{ gap: linkSpacing }}>
                 {grouped[cat].map((link) => {
                   const s = getButtonStyle(profile, link.button_style);
-                  const isSolid = (link.button_style || profile.button_style) === "solid";
+                  const isCustom = profile.theme_preset === "custom" && (profile.button_bg_color || profile.button_text_color);
+                  const isSolid = isCustom || (link.button_style || profile.button_style) === "solid";
                   const isList = profile.layout_mode === "list";
                   return (
                     <a
