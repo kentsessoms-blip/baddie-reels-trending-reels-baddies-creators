@@ -73,25 +73,29 @@ function GalleryCard({ template, price, priceLoading }) {
 
 function MiniCard({ template, side, fontStack, qrSrc }) {
   return (
-    <div className="bc-mini-card" style={{ background: template.bg, color: template.text, fontFamily: fontStack }}>
+    <div className="bc-mini-card bc-luxe-card" style={{ background: template.bg, color: template.text, fontFamily: fontStack }}>
+      <div className="bc-luxe-glow" style={{ background: template.accent }} />
       {side === "front" ? (
-        <div className="bc-mini-card-front">
-          <div className="bc-mini-card-avatar" style={{ border: `1.5px solid ${template.accent}` }}>
-            <BaddieGirlArt accent={template.accent} text={template.text} className="w-9 h-9" />
+        <div className="bc-mini-card-front bc-luxe-card-front">
+          <div className="bc-luxe-crown" style={{ color: template.accent }}>♛</div>
+          <div className="bc-luxe-portrait" style={{ borderColor: template.accent }}>
+            <BaddieGirlArt accent={template.accent} text={template.text} className="w-12 h-12" />
           </div>
-          <div className="bc-mini-card-name">Baddie</div>
-          <div className="bc-mini-card-user">@baddie</div>
+          <div className="bc-luxe-wordmark"><span>Baddie</span><b>Tap</b></div>
+          <div className="bc-luxe-tagline">TAP · SHARE · CONNECT</div>
+          <div className="bc-luxe-nfc" style={{ color: template.accent }}><Nfc className="w-5 h-5" /></div>
           <div className="bc-mini-card-foot">
-            <span>BADDIE.CARDS</span>
-            <span style={{ color: template.accent, fontWeight: 700, fontSize: 7 }}>NFC</span>
+            <span>BADDIETAP</span>
+            <span style={{ color: template.accent }}>@baddie</span>
           </div>
         </div>
       ) : (
-        <div className="bc-mini-card-back">
+        <div className="bc-mini-card-back bc-luxe-card-back">
+          <div className="bc-luxe-back-title" style={{ color: template.accent }}>TAP OR SCAN</div>
           <div className="bc-mini-card-qr"><img src={qrSrc} alt="QR" /></div>
           <div className="bc-mini-card-url">baddietap.com/t/•••••</div>
-          <div className="bc-mini-card-chip" style={{ borderColor: `${template.accent}80` }}><span style={{ color: template.accent }}>NFC CHIP</span></div>
-          <div className="bc-mini-card-tag">TAP ♥ SCAN</div>
+          <div className="bc-mini-card-chip" style={{ borderColor: `${template.accent}80` }}><span style={{ color: template.accent }}>NFC ENABLED</span></div>
+          <div className="bc-mini-card-tag">TAP · SHARE · CONNECT</div>
         </div>
       )}
     </div>
