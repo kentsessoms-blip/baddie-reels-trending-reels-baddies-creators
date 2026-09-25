@@ -109,7 +109,7 @@ export default function Dashboard() {
           <MemberActions profile={profile} user={user} />
           {tab === "profile" && <><ProfileEditor profile={profile} onSaved={setProfile} /><TestimonialManager profile={profile} user={user} /></>}
           {tab === "tools" && <NfcToolsHub profile={profile} onUpgrade={() => setTab("pro")} />}
-          {tab === "links" && <LinkManager profileId={profile.id} />}
+          {tab === "links" && <LinkManager profileId={profile.id} profile={profile} />}
           {tab === "analytics" && <AnalyticsDashboard profile={profile} />}
           {tab === "contacts" && <ContactLeadsPanel profile={profile} />}
           {tab === "theme" && <ThemeStudio profile={profile} onSaved={setProfile} />}

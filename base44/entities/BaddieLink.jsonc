@@ -37,13 +37,19 @@
         "money",
         "music",
         "content",
-        "professional"
+        "professional",
+        "promo"
       ],
       "default": "social"
     },
     "label": {
       "type": "string",
       "title": "Label"
+    },
+    "subtitle": {
+      "type": "string",
+      "title": "Link Subtitle",
+      "maxLength": 120
     },
     "url": {
       "type": "string",
@@ -104,6 +110,34 @@
       },
       "default": []
     },
+    "promo_headline": {
+      "type": "string",
+      "title": "Promo Headline",
+      "maxLength": 100
+    },
+    "promo_supporting_line": {
+      "type": "string",
+      "title": "Promo Supporting Line",
+      "maxLength": 180
+    },
+    "promo_button_label": {
+      "type": "string",
+      "title": "Promo Button Label",
+      "maxLength": 40
+    },
+    "promo_button_action": {
+      "type": "string",
+      "title": "Promo Button Action",
+      "enum": [
+        "contact",
+        "url"
+      ]
+    },
+    "promo_button_url": {
+      "type": "string",
+      "title": "Promo Button URL",
+      "format": "uri"
+    },
     "order": {
       "type": "number",
       "title": "Order",
@@ -113,8 +147,7 @@
   "required": [
     "profile_id",
     "category",
-    "label",
-    "url"
+    "label"
   ],
   "rls": {
     "read": {

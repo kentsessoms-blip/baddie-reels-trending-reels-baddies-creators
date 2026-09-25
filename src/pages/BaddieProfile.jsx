@@ -13,7 +13,7 @@ const RESERVED_USERNAMES = new Set([
 import { base44 } from "@/api/base44Client";
 import { ShieldCheck, Lock, MapPin, Briefcase, Globe, ArrowUpRight, ExternalLink, Share2, QrCode, Check, Download, UserPlus } from "lucide-react";
 import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/baddieServices";
-import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass, getAvatarBorderStyle, getCoverOverlayStyle } from "@/lib/profileTheme";
+import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass, getAvatarBorderStyle, getCoverOverlayStyle, hasGoodContrast } from "@/lib/profileTheme";
 import { ServiceBadge } from "@/lib/serviceIcons.jsx";
 import { downloadVCard } from "@/lib/vcard";
 import VisitorContactForm from "@/components/VisitorContactForm";
@@ -220,14 +220,15 @@ export default function BaddieProfile() {
     else if (entered !== null) alert("Incorrect password.");
   };
 
-  const enabled = links.filter((l) => l.enabled);
-  const featured = enabled.filter((l) => l.featured);
-  const rest = enabled.filter((l) => !l.featured);
-  const grouped = rest.reduce((acc, l) => {
-    (acc[l.category] = acc[l.category] || []).push(l);
-    return acc;
-  }, {});
-  const orderedCats = CATEGORY_ORDER.filter((c) => grouped[c]);
+  const isProProfile = profile.is_pro || ["pro", "vip"].includes(profile.subscription_plan) || profile.membership_comped;
+  const enabled = links.filter((link) => link.enabled && (isProProfile || link.category !== "promo"));
+  const featured = enabled.filter((link) => link.featured && link.category !== "promo");
+  const rest = enabled.filter((link) => !link.featured);
+  const categoryLabel = (link, index) => {
+    if (link.category === "promo" || link.category === "profile") return null;
+    const previous = rest[index - 1];
+    return previous?.category === link.category ? null : CATEGORY_LABELS[link.category];
+  };
 
   const bg = getBackgroundStyle(profile);
   const font = getFontFamily(profile);
@@ -250,8 +251,6 @@ export default function BaddieProfile() {
     );
 
   const linkSpacing = profile.link_spacing != null ? Number(profile.link_spacing) : 10;
-  const linkListClass =
-    profile.layout_mode === "grid" ? "grid grid-cols-2" : "flex flex-col";
 
   const cardBase = dark
     ? "bg-white/[0.055] border-white/10 hover:bg-white/[0.09] hover:border-white/20"
@@ -366,43 +365,41 @@ export default function BaddieProfile() {
           </div>
         )}
 
-        {/* Links */}
-        <div className="mt-8 space-y-7">
-          {orderedCats.map((cat) => (
-            <div key={cat}>
-              {cat !== "profile" && (
-                <p className={`text-[11px] uppercase tracking-[0.18em] mb-3 px-1 font-semibold ${dark ? "text-white/40" : "text-neutral-400"}`}>{CATEGORY_LABELS[cat]}</p>
-              )}
-              <div className={linkListClass} style={{ gap: linkSpacing }}>
-                {grouped[cat].map((link) => {
-                  const s = getButtonStyle(profile, link.button_style);
-                  const isCustom = profile.theme_preset === "custom" && (profile.button_bg_color || profile.button_text_color);
-                  const isSolid = isCustom || (link.button_style || profile.button_style) === "solid";
-                  const isList = profile.layout_mode === "list";
-                  return (
-                    <a
-                      key={link.id}
-                      href={link.access_level && link.access_level !== "public" ? "#" : link.url}
-                      onClick={(e) => openProtectedLink(e, link)}
-                      target="_blank"
-                      rel="noreferrer"
-                      style={s.style}
-                      className={`group flex items-center gap-3 w-full px-4 py-3.5 backdrop-blur transition-all duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${isList ? "rounded-none" : "rounded-2xl"} ${isSolid ? s.className : `${cardBase} ${s.className}`}`}
-                    >
-                      <LinkIcon link={link} />
-                      <span className="font-semibold text-[15px] flex-1 text-left">{link.label}</span>
-                      <ArrowUpRight className="w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:translate-x-0.5 transition" />
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-          {enabled.length === 0 && (
-            <div className={`text-center py-12 rounded-2xl border ${dark ? "border-white/8 bg-white/[0.02]" : "border-black/5 bg-black/[0.02]"}`}>
-              <p className={`text-sm ${dark ? "text-white/40" : "text-neutral-400"}`}>No links yet.</p>
-            </div>
-          )}
+        {/* Links and Pro promo cards */}
+        <div className={`mt-8 ${profile.layout_mode === "grid" ? "grid grid-cols-2" : "flex flex-col"}`} style={{ gap: linkSpacing }}>
+          {rest.map((link, index) => {
+            const section = categoryLabel(link, index);
+            if (link.category === "promo") {
+              const promoText = hasGoodContrast("#ffffff", theme) ? "#ffffff" : "#111111";
+              const isContact = link.promo_button_action === "contact";
+              const handlePromo = (event) => {
+                trackLinkClick(link);
+                if (isContact) { event.preventDefault(); document.getElementById("contact-form")?.scrollIntoView({ behavior: "smooth", block: "start" }); }
+              };
+              return <div key={link.id} className={profile.layout_mode === "grid" ? "col-span-2" : ""}>
+                <div className="rounded-3xl p-5 shadow-lg" style={{ background: `linear-gradient(135deg, ${theme}, ${theme}99)`, color: promoText }}>
+                  <p className="text-lg font-bold leading-tight">{link.promo_headline || link.label}</p>
+                  {link.promo_supporting_line && <p className="mt-1.5 text-sm opacity-80">{link.promo_supporting_line}</p>}
+                  <a href={isContact ? "#contact-form" : link.promo_button_url} onClick={handlePromo} target={isContact ? undefined : "_blank"} rel={isContact ? undefined : "noreferrer"} className="mt-4 inline-flex rounded-full px-4 py-2 text-sm font-bold transition hover:scale-[1.02]" style={{ background: promoText, color: hasGoodContrast("#ffffff", theme) ? theme : "#111111" }}>
+                    {link.promo_button_label || "Learn more"}
+                  </a>
+                </div>
+              </div>;
+            }
+            const s = getButtonStyle(profile, link.button_style);
+            const isCustom = profile.theme_preset === "custom" && (profile.button_bg_color || profile.button_text_color);
+            const isSolid = isCustom || (link.button_style || profile.button_style) === "solid";
+            const isList = profile.layout_mode === "list";
+            return <div key={link.id} className="contents">
+              {section && <p className={`col-span-2 -mb-1 mt-2 px-1 text-[11px] font-semibold uppercase tracking-[0.18em] ${dark ? "text-white/40" : "text-neutral-400"}`}>{section}</p>}
+              <a href={link.access_level && link.access_level !== "public" ? "#" : link.url} onClick={(event) => openProtectedLink(event, link)} target="_blank" rel="noreferrer" style={s.style} className={`group flex w-full items-center gap-3 px-4 py-3.5 backdrop-blur transition-all duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${isList ? "rounded-none" : "rounded-2xl"} ${isSolid ? s.className : `${cardBase} ${s.className}`}`}>
+                <LinkIcon link={link} />
+                <span className="min-w-0 flex-1 text-left"><span className="block text-[15px] font-semibold">{link.label}</span>{isProProfile && link.subtitle && <span className="mt-0.5 block text-xs opacity-65">{link.subtitle}</span>}</span>
+                <ArrowUpRight className="h-4 w-4 shrink-0 opacity-50 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
+              </a>
+            </div>;
+          })}
+          {rest.length === 0 && <div className={`col-span-2 rounded-2xl border py-12 text-center ${dark ? "border-white/8 bg-white/[0.02]" : "border-black/5 bg-black/[0.02]"}`}><p className={`text-sm ${dark ? "text-white/40" : "text-neutral-400"}`}>No links yet.</p></div>}
         </div>
 
         {/* Testimonials */}
@@ -428,7 +425,7 @@ export default function BaddieProfile() {
         )}
 
         {/* Visitor lead form — below identity and links */}
-        <div className="mt-9">
+        <div id="contact-form" className="mt-9">
           <VisitorContactForm profile={profile} dark={dark} theme={theme} />
         </div>
 
