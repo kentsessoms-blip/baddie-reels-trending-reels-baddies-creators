@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { GALLERY_DESIGNS } from "@/lib/galleryDesigns";
 import { Image } from "@/components/ui/image";
+import KeychainGallery from "@/components/home/KeychainGallery";
 import { Nfc, QrCode, Loader2 } from "lucide-react";
 
 // Homepage card gallery: eight BaddieTap card designs, one price (admin-configured).
@@ -48,6 +49,8 @@ export default function CardGallery() {
       </div>
 
       {price == null && !priceLoading && <p className="bc-gallery-foot">Pricing is coming soon.</p>}
+
+      <KeychainGallery />
     </section>
   );
 }
