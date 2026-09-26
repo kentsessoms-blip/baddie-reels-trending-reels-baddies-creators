@@ -82,6 +82,11 @@
       "title": "Featured (prominent)",
       "default": false
     },
+    "is_live": {
+      "type": "boolean",
+      "title": "Marked LIVE by Creator",
+      "default": false
+    },
     "enabled": {
       "type": "boolean",
       "title": "Enabled",

@@ -20,6 +20,7 @@ import VisitorContactForm from "@/components/VisitorContactForm";
 import PublicProfileQr from "@/components/PublicProfileQr";
 import { detectPlatform, detectDevice } from "@/lib/platforms";
 import { smartOrderLinks } from "@/lib/smartOrder";
+import LiveLinkCard from "@/components/LiveLinkCard";
 
 const isValidPublicUrl = (u) => {
   if (!u) return false;
@@ -236,8 +237,10 @@ export default function BaddieProfile() {
 
   const isProProfile = profile.is_pro || ["pro", "vip"].includes(profile.subscription_plan) || profile.membership_comped;
   const enabled = links.filter((link) => link.enabled && (isProProfile || link.category !== "promo"));
-  const featured = enabled.filter((link) => link.featured && link.category !== "promo");
-  const manualRest = enabled.filter((link) => !link.featured);
+  const live = enabled.filter((link) => link.is_live && link.category !== "promo");
+  const orderedLive = profile.smart_links ? smartOrderLinks(live, linkCounts) : live;
+  const featured = enabled.filter((link) => link.featured && !link.is_live && link.category !== "promo");
+  const manualRest = enabled.filter((link) => !link.featured && !link.is_live);
   const rest = profile.smart_links ? smartOrderLinks(manualRest, linkCounts) : manualRest;
   const categoryLabel = (link, index) => {
     if (profile.smart_links || link.category === "promo" || link.category === "profile") return null;
@@ -365,6 +368,10 @@ export default function BaddieProfile() {
           </div>
         </div>
 
+        {orderedLive.length > 0 && <section aria-label="Live now" className="mt-7 space-y-2.5">
+          {orderedLive.map((link) => <LiveLinkCard key={link.id} link={link} dark={dark} theme={theme} onOpen={openProtectedLink} />)}
+        </section>}
+
         {/* Prominent featured icons */}
         {featured.length > 0 && (
           <div className="mt-7 flex flex-wrap justify-center gap-3">
@@ -413,7 +420,7 @@ export default function BaddieProfile() {
               </a>
             </div>;
           })}
-          {rest.length === 0 && <div className={`col-span-2 rounded-2xl border py-12 text-center ${dark ? "border-white/8 bg-white/[0.02]" : "border-black/5 bg-black/[0.02]"}`}><p className={`text-sm ${dark ? "text-white/40" : "text-neutral-400"}`}>No links yet.</p></div>}
+          {enabled.length === 0 && <div className={`col-span-2 rounded-2xl border py-12 text-center ${dark ? "border-white/8 bg-white/[0.02]" : "border-black/5 bg-black/[0.02]"}`}><p className={`text-sm ${dark ? "text-white/40" : "text-neutral-400"}`}>No links yet.</p></div>}
         </div>
 
         {/* Testimonials */}
