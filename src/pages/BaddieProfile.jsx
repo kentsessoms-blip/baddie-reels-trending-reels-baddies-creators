@@ -18,6 +18,8 @@ import { ServiceBadge } from "@/lib/serviceIcons.jsx";
 import { downloadVCard } from "@/lib/vcard";
 import VisitorContactForm from "@/components/VisitorContactForm";
 import PublicProfileQr from "@/components/PublicProfileQr";
+import { detectPlatform, detectDevice } from "@/lib/platforms";
+import { smartOrderLinks } from "@/lib/smartOrder";
 
 const isValidPublicUrl = (u) => {
   if (!u) return false;
@@ -26,7 +28,10 @@ const isValidPublicUrl = (u) => {
 };
 
 export default function BaddieProfile() {
-  const { username } = useParams();
+  const { username: rawUsername } = useParams();
+  // Supports both /@username (canonical) and legacy /username links.
+  const username = (rawUsername || "").replace(/^@/, "");
+  const [linkCounts, setLinkCounts] = useState({});
   const [profile, setProfile] = useState(null);
   const [links, setLinks] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
@@ -51,18 +56,23 @@ export default function BaddieProfile() {
         const isOwner = currentViewer?.id === p.created_by_id;
         const isApproved = (p.approved_emails || []).includes(currentViewer?.email?.toLowerCase());
         if (visibility === "public" || isOwner || isApproved) setUnlocked(true);
+        const visitSource = new URLSearchParams(window.location.search).get("source");
         if (visibility === "public" && !isOwner) {
           base44.entities.ProfileVisit.create({
             profile_id: p.id,
             owner_id: p.created_by_id,
             referrer: document.referrer || "direct",
+            source: ["nfc", "qr"].includes(visitSource) ? visitSource : "direct",
+            device_type: detectDevice(),
           }).catch(() => {});
         }
-        const [lk, reviews] = await Promise.all([
+        const [lk, reviews, counts] = await Promise.all([
           base44.entities.BaddieLink.filter({ profile_id: p.id }, "order", 200),
           base44.entities.Testimonial.filter({ profile_id: p.id, pinned: true }, "order", 50),
+          p.smart_links ? base44.functions.invoke("getLinkRanking", { profile_id: p.id }).then((r) => r.data?.counts || {}).catch(() => ({})) : {},
         ]);
         setLinks(lk);
+        setLinkCounts(counts);
         setTestimonials(reviews.filter((r) => r.status !== "draft"));
       } catch (e) {
         setProfile(false);
@@ -74,7 +84,7 @@ export default function BaddieProfile() {
 
   useEffect(() => {
     if (!profile || profile === false || !unlocked) return;
-    const canonical = `${window.location.origin}/${profile.username}`;
+    const canonical = `${window.location.origin}/@${profile.username}`;
     let link = document.querySelector("link[rel='canonical']");
     if (!link) { link = document.createElement("link"); link.rel = "canonical"; document.head.appendChild(link); }
     link.href = canonical;
@@ -182,14 +192,16 @@ export default function BaddieProfile() {
     );
   }
 
+  const profileUrl = `${window.location.origin}/@${profile.username}`;
+
   const copyProfileUrl = async () => {
-    await navigator.clipboard.writeText(window.location.href);
+    await navigator.clipboard.writeText(profileUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   const shareProfile = async () => {
-    const url = window.location.href;
+    const url = profileUrl;
     const shareData = { title: profile.display_name, text: `Check out ${profile.display_name}'s BaddieTap profile`, url };
     if (navigator.share) {
       await navigator.share(shareData);
@@ -204,6 +216,8 @@ export default function BaddieProfile() {
     link_id: link.id,
     link_label: link.label,
     link_url: link.url,
+    platform: detectPlatform(link.url),
+    device_type: detectDevice(),
     referrer: document.referrer || "direct",
   }).catch(() => {});
 
@@ -223,9 +237,10 @@ export default function BaddieProfile() {
   const isProProfile = profile.is_pro || ["pro", "vip"].includes(profile.subscription_plan) || profile.membership_comped;
   const enabled = links.filter((link) => link.enabled && (isProProfile || link.category !== "promo"));
   const featured = enabled.filter((link) => link.featured && link.category !== "promo");
-  const rest = enabled.filter((link) => !link.featured);
+  const manualRest = enabled.filter((link) => !link.featured);
+  const rest = profile.smart_links ? smartOrderLinks(manualRest, linkCounts) : manualRest;
   const categoryLabel = (link, index) => {
-    if (link.category === "promo" || link.category === "profile") return null;
+    if (profile.smart_links || link.category === "promo" || link.category === "profile") return null;
     const previous = rest[index - 1];
     return previous?.category === link.category ? null : CATEGORY_LABELS[link.category];
   };
@@ -256,7 +271,6 @@ export default function BaddieProfile() {
     ? "bg-white/[0.055] border-white/10 hover:bg-white/[0.09] hover:border-white/20"
     : "bg-white border-black/[0.07] hover:border-black/15 shadow-sm hover:shadow-md";
 
-  const profileUrl = window.location.href;
 
   return (
     <div className={`min-h-screen relative ${dark ? "text-white" : "text-neutral-900"}`} style={{ fontFamily: font, ...pageStyle }}>

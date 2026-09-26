@@ -53,7 +53,7 @@ export default async function(req: Request): Promise<Response> {
     }
 
     recordTap();
-    return Response.json({ username: profile.username, profile_url: "https://baddie.id/" + profile.username });
+    return Response.json({ username: profile.username, profile_url: "https://baddie.id/@" + profile.username + "?source=" + source });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

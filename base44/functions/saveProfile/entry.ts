@@ -14,7 +14,7 @@ const EDITABLE = new Set([
   "theme_color", "background_url", "background_type", "background_color", "gradient",
   "button_style", "button_bg_color", "button_text_color", "button_radius", "button_border",
   "avatar_border", "avatar_border_color", "cover_overlay", "cover_overlay_color", "cover_overlay_strength",
-  "link_spacing", "font", "layout_mode", "animation", "theme_preset", "dark_mode",
+  "link_spacing", "font", "layout_mode", "animation", "theme_preset", "dark_mode", "smart_links",
   "visibility", "approved_emails", "is_private", "profile_password",
 ]);
 

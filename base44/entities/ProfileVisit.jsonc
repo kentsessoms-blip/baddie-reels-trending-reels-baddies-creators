@@ -13,6 +13,25 @@
     "referrer": {
       "type": "string",
       "title": "Referrer"
+    },
+    "source": {
+      "type": "string",
+      "title": "Visit Source",
+      "enum": [
+        "nfc",
+        "qr",
+        "direct"
+      ],
+      "default": "direct"
+    },
+    "device_type": {
+      "type": "string",
+      "title": "Device Type",
+      "enum": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ]
     }
   },
   "required": [

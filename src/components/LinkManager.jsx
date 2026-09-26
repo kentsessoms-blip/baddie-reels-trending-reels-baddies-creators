@@ -4,7 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/use-toast";
-import { GripVertical, LockKeyhole, Pencil, Plus, Sparkles, Star, Trash2, X } from "lucide-react";
+import { GripVertical, LockKeyhole, Pencil, Plus, Sparkles, Star, Trash2, Wand2, X } from "lucide-react";
 import AddLinkPanel from "@/components/AddLinkPanel";
 
 const isProProfile = (profile) => profile?.is_pro || ["pro", "vip"].includes(profile?.subscription_plan) || profile?.membership_comped;
@@ -53,10 +53,20 @@ export default function LinkManager({ profileId, profile }) {
     setLinks(next);
     await base44.entities.BaddieLink.bulkUpdate(next.map((link, index) => ({ id: link.id, order: index })));
   };
+  const [smart, setSmart] = useState(!!profile?.smart_links);
+  const toggleSmart = async (value) => {
+    setSmart(value);
+    await base44.functions.invoke("saveProfile", { profileId, fields: { smart_links: value } });
+    toast({ title: value ? "Smart Mode on" : "Smart Mode off", description: value ? "Your most-clicked links now rise to the top." : "Your links show in the order you set." });
+  };
   const blocked = () => toast({ title: "Pro feature", description: "Upgrade to Pro to add link subtitles and promo cards." });
   return <div className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-white/50">Drag links and promo cards into any order.</p><div className="flex gap-2"><Button onClick={() => setAdding((open) => !open)} size="sm" className="rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500"><Plus className="mr-1 h-4 w-4" /> Add link</Button><Button onClick={() => isPro ? setPromoOpen((open) => !open) : blocked()} size="sm" variant="outline" className="rounded-full border-fuchsia-400/40 text-fuchsia-200 hover:bg-fuchsia-500/10"><Sparkles className="mr-1 h-4 w-4" /> Add promo <ProBadge /></Button></div></div>
     {!isPro && <p className="text-xs text-white/45">Link subtitles and promo cards are Pro features. <a href="/pricing" className="text-fuchsia-300 hover:underline">View plans</a></p>}
+    <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/5 p-4">
+      <div><p className="flex items-center gap-1.5 text-sm font-semibold"><Wand2 className="h-4 w-4 text-fuchsia-300" /> Smart Mode</p><p className="mt-0.5 text-xs text-white/50">Featured links stay on top, then your most-clicked links move up automatically. Turn off to use your own order.</p></div>
+      <Switch checked={smart} onCheckedChange={toggleSmart} />
+    </div>
     {adding && <AddLinkPanel profileId={profileId} onAdded={(created) => { setLinks((items) => [...items, created]); setAdding(false); }} onClose={() => setAdding(false)} />}
     {promoOpen && <PromoForm onSave={addPromo} onClose={() => setPromoOpen(false)} />}
     {loading ? <p className="py-8 text-center text-sm text-white/45">Loading links…</p> : links.length === 0 ? <p className="py-10 text-center text-sm text-white/40">No links yet.</p> : <DragDropContext onDragEnd={onDragEnd}><Droppable droppableId="profile-links">{(provided) => <div ref={provided.innerRef} {...provided.droppableProps} className="space-y-2">{links.map((link, index) => <Draggable key={link.id} draggableId={link.id} index={index}>{(drag) => <div ref={drag.innerRef} {...drag.draggableProps} className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-3">

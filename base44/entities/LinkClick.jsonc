@@ -22,6 +22,20 @@
       "type": "string",
       "title": "Link URL"
     },
+    "platform": {
+      "type": "string",
+      "title": "Platform",
+      "description": "Detected platform key, e.g. tiktok, instagram, twitch, other"
+    },
+    "device_type": {
+      "type": "string",
+      "title": "Device Type",
+      "enum": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ]
+    },
     "referrer": {
       "type": "string",
       "title": "Referrer"

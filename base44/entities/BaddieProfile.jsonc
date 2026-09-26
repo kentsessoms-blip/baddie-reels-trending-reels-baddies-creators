@@ -207,6 +207,12 @@
       "title": "Dark Mode",
       "default": false
     },
+    "smart_links": {
+      "type": "boolean",
+      "title": "Smart Link Ordering",
+      "description": "When on, links are automatically ordered by most clicks",
+      "default": false
+    },
     "is_pro": {
       "type": "boolean",
       "title": "Pro Subscriber",

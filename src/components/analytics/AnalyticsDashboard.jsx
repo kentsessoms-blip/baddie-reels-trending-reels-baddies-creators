@@ -1,32 +1,57 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Loader2 } from "lucide-react";
+import { Loader2, Eye, Nfc, QrCode, MousePointerClick, TrendingUp, Compass, CalendarDays, Smartphone } from "lucide-react";
+import { computeStats } from "@/lib/analyticsStats";
 import AnalyticsMetrics from "@/components/analytics/AnalyticsMetrics";
 import PerformanceChart from "@/components/analytics/PerformanceChart";
+import PlatformClicks from "@/components/analytics/PlatformClicks";
 import TopLinks from "@/components/analytics/TopLinks";
+
+const RANGES = [
+  { id: "7", label: "7 days", days: 7 },
+  { id: "30", label: "30 days", days: 30 },
+  { id: "90", label: "90 days", days: 90 },
+  { id: "all", label: "Lifetime", days: null },
+];
 
 export default function AnalyticsDashboard({ profile }) {
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
+  const [rangeId, setRangeId] = useState("30");
   useEffect(() => {
     setFailed(false);
     Promise.all([
-      base44.entities.ProfileVisit.filter({ profile_id: profile.id }, "-created_date", 1000),
-      base44.entities.LinkClick.filter({ profile_id: profile.id }, "-created_date", 1000),
+      base44.entities.ProfileVisit.filter({ profile_id: profile.id }, "-created_date", 5000),
+      base44.entities.LinkClick.filter({ profile_id: profile.id }, "-created_date", 5000),
       base44.entities.BaddieLink.filter({ profile_id: profile.id }, "order", 200),
-    ]).then(([visits, clicks, links]) => setData({ visits, clicks, links })).catch(() => setFailed(true));
+      base44.entities.CardTap.filter({ profile_id: profile.id }, "-created_date", 5000),
+    ]).then(([visits, clicks, links, taps]) => setData({ visits, clicks, links, taps })).catch(() => setFailed(true));
   }, [profile.id]);
-  const rows = useMemo(() => {
-    if (!data) return [];
-    const totals = data.clicks.reduce((acc, click) => ({ ...acc, [click.link_id]: (acc[click.link_id] || 0) + 1 }), {});
-    return data.links.map((link) => ({ id: link.id, label: link.label, clicks: totals[link.id] || 0 })).sort((a, b) => b.clicks - a.clicks);
-  }, [data]);
+  const range = RANGES.find((r) => r.id === rangeId);
+  const stats = useMemo(() => (data ? computeStats(data, range.days) : null), [data, range]);
+
   if (failed) return <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-6 text-rose-200">Analytics could not be loaded. Please refresh and try again.</div>;
-  if (!data) return <div className="h-48 grid place-items-center"><Loader2 className="w-7 h-7 animate-spin text-fuchsia-400" /></div>;
+  if (!stats) return <div className="h-48 grid place-items-center"><Loader2 className="w-7 h-7 animate-spin text-fuchsia-400" /></div>;
+
   return <div className="space-y-5">
-    <div><h2 className="text-2xl font-black">Profile analytics</h2><p className="text-white/55 mt-1">See profile visits and which links get the most clicks.</p></div>
-    <AnalyticsMetrics visits={data.visits.length} clicks={data.clicks.length} topLink={rows.find((row) => row.clicks > 0)?.label} />
-    <PerformanceChart visits={data.visits} clicks={data.clicks} links={data.links} />
-    <TopLinks rows={rows} />
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div><h2 className="text-2xl font-black">Profile analytics</h2><p className="text-white/55 mt-1">Views, taps, scans and clicks across your BaddieTap profile.</p></div>
+      <div className="flex rounded-full border border-white/10 bg-white/5 p-1">{RANGES.map((r) => <button key={r.id} onClick={() => setRangeId(r.id)} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${r.id === rangeId ? "bg-fuchsia-500 text-white" : "text-white/60 hover:text-white"}`}>{r.label}</button>)}</div>
+    </div>
+    <AnalyticsMetrics metrics={[
+      { label: "Profile views", value: stats.views, icon: Eye },
+      { label: "NFC taps", value: stats.nfcTaps, icon: Nfc },
+      { label: "QR scans", value: stats.qrScans, icon: QrCode },
+      { label: "Link clicks", value: stats.clicks, icon: MousePointerClick },
+    ]} />
+    <AnalyticsMetrics metrics={[
+      { label: "Top link", value: stats.topLink || "—", icon: TrendingUp },
+      { label: "Top traffic source", value: stats.topSource || "—", icon: Compass },
+      { label: "Top day", value: stats.topDay || "—", icon: CalendarDays },
+      { label: "Top device", value: stats.topDevice || "—", icon: Smartphone },
+    ]} />
+    <PerformanceChart series={stats.series} title={range.days ? `Last ${range.label}` : "Lifetime"} />
+    <PlatformClicks rows={stats.platforms} />
+    <TopLinks rows={stats.linkRows} />
   </div>;
 }
