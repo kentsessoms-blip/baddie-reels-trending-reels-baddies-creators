@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/use-toast";
-import { Upload, Loader2 } from "lucide-react";
+import { Upload, Loader2, ShieldAlert } from "lucide-react";
 import ProfilePrivacyControls from "@/components/ProfilePrivacyControls";
 import AgeRestrictionControls from "@/components/AgeRestrictionControls";
 import ProfilePreview from '@/components/ProfilePreview';
@@ -82,7 +82,7 @@ export default function ProfileEditor({ profile, onSaved }) {
           profile_password: form.profile_password,
           show_contact_form: form.show_contact_form !== false,
           gallery: form.gallery || [], video_url: form.video_url || '', music_url: form.music_url || '', phone_number: form.phone_number || '', email_button: !!form.email_button, phone_button: !!form.phone_button, text_button: !!form.text_button, store_url: form.store_url || '', tip_url: form.tip_url || '',
-          is_age_restricted: !!form.is_age_restricted, age_restriction_reason: form.age_restriction_reason || '', requires_verified_age: !!form.requires_verified_age,
+          is_age_restricted: !!form.is_age_restricted, age_restriction_reason: form.age_restriction_reason || '', requires_verified_age: !!form.requires_verified_age, adults_only: !!form.adults_only,
         },
       });
       const updated = res.data?.profile;
@@ -179,6 +179,18 @@ export default function ProfileEditor({ profile, onSaved }) {
       <ProfilePrivacyControls form={{ ...form, visibility: form.visibility || (form.is_private ? "private" : "public") }} set={set} />
 
       <AgeRestrictionControls form={form} set={set} />
+
+      <div className="flex items-start justify-between gap-4 rounded-2xl border border-fuchsia-400/20 bg-fuchsia-500/[0.06] p-5">
+        <div>
+          <Label htmlFor="adults-only" className="flex items-center gap-1.5">
+            <ShieldAlert className="h-4 w-4 text-fuchsia-300" /> Adults only (18+)
+          </Label>
+          <p className="mt-1 text-xs text-white/50 leading-relaxed">
+            Show a full-screen age-verification overlay before your profile loads. Visitors confirm once per browser session. This is a soft client gate — for hard server-side enforcement use the 18+ age-restricted toggle above.
+          </p>
+        </div>
+        <Switch id="adults-only" checked={!!form.adults_only} onCheckedChange={(v) => set("adults_only", v)} />
+      </div>
 
       <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/5 p-4">
         <div>

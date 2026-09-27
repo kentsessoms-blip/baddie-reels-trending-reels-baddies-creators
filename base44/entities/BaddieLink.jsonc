@@ -93,6 +93,12 @@
       "title": "Marked LIVE by Creator",
       "default": false
     },
+    "is_18_plus": {
+      "type": "boolean",
+      "title": "18+ Link",
+      "description": "When true, this link is grouped under a 'Hide 18+ links' divider on the public profile so viewers can hide or show it.",
+      "default": false
+    },
     "enabled": {
       "type": "boolean",
       "title": "Enabled",

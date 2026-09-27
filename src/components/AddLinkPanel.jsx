@@ -17,7 +17,7 @@ const STYLES = [
 export default function AddLinkPanel({ profileId, order = 0, onAdded, onClose }) {
   const [mode, setMode] = useState("pick"); // pick | custom
   const [query, setQuery] = useState("");
-  const [draft, setDraft] = useState({ category: "social", label: "", url: "", icon: "", custom_image: "", button_style: "default", featured: false, access_level: "public", access_password: "", subscriber_emails: [] });
+  const [draft, setDraft] = useState({ category: "social", label: "", url: "", icon: "", custom_image: "", button_style: "default", featured: false, is_18_plus: false, access_level: "public", access_password: "", subscriber_emails: [] });
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -93,6 +93,7 @@ export default function AddLinkPanel({ profileId, order = 0, onAdded, onClose })
         custom_image: draft.custom_image,
         button_style: draft.button_style,
         featured: draft.featured,
+        is_18_plus: draft.is_18_plus,
         enabled: true,
         access_level: draft.access_level,
         access_password: draft.access_password,
@@ -204,6 +205,7 @@ export default function AddLinkPanel({ profileId, order = 0, onAdded, onClose })
           </div>
           {draft.access_level === "subscriber" && <div><Label className="text-xs">Subscriber emails</Label><Input value={draft.subscriber_emails.join(", ")} onChange={(e) => setDraft((d) => ({ ...d, subscriber_emails: e.target.value.split(",").map((v) => v.trim().toLowerCase()).filter(Boolean) }))} placeholder="subscriber@example.com" className="bg-white/5 border-white/10 mt-1.5" /></div>}
           <label className="flex items-center gap-2 text-xs text-white/60 cursor-pointer"><input type="checkbox" checked={draft.featured} onChange={(e) => setDraft((d) => ({ ...d, featured: e.target.checked }))} className="accent-fuchsia-500" />Show as prominent icon row at the top of my profile</label>
+          <label className="flex items-center gap-2 text-xs text-white/60 cursor-pointer"><input type="checkbox" checked={draft.is_18_plus} onChange={(e) => setDraft((d) => ({ ...d, is_18_plus: e.target.checked }))} className="accent-rose-500" />Mark this link as 18+ (grouped under a hideable divider on my profile)</label>
           <Button type="submit" disabled={saving} className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Plus className="w-4 h-4 mr-1" /> Add link</>}
           </Button>

@@ -11,7 +11,7 @@ const RESERVED_USERNAMES = new Set([
   "contact", "blog", "search", "oauthconsent",
 ]);
 import { base44 } from "@/api/base44Client";
-import { ShieldCheck, Lock, MapPin, Briefcase, Globe, ArrowUpRight, ExternalLink, Share2, QrCode, Check, Download, UserPlus, Pencil } from "lucide-react";
+import { ShieldCheck, Lock, MapPin, Briefcase, Globe, ArrowUpRight, ExternalLink, Share2, QrCode, Check, Download, UserPlus, Pencil, ShieldAlert } from "lucide-react";
 import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/baddieServices";
 import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass, getAvatarBorderStyle, getCoverOverlayStyle, hasGoodContrast } from "@/lib/profileTheme";
 import { ServiceBadge } from "@/lib/serviceIcons.jsx";
@@ -19,6 +19,9 @@ import { downloadVCard } from "@/lib/vcard";
 import VisitorContactForm from "@/components/VisitorContactForm";
 import AgeGateInterstitial from "@/components/AgeGateInterstitial";
 import PublicProfileQr from "@/components/PublicProfileQr";
+import FollowButton from "@/components/FollowButton";
+import AdultsOnlyOverlay from "@/components/AdultsOnlyOverlay";
+import { Switch } from "@/components/ui/switch";
 import { detectPlatform, detectDevice } from "@/lib/platforms";
 import { smartOrderLinks } from "@/lib/smartOrder";
 import LiveLinkCard from "@/components/LiveLinkCard";
@@ -48,6 +51,8 @@ export default function BaddieProfile() {
   const [copied, setCopied] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [ageGate, setAgeGate] = useState(null);
+  const [hide18Plus, setHide18Plus] = useState(false);
+  const [adultsUnlocked, setAdultsUnlocked] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -144,6 +149,13 @@ export default function BaddieProfile() {
       if (ogTitle) ogTitle.setAttribute("content", "Age-restricted content");
     }
   }, [ageGate, unlocked]);
+
+  useEffect(() => {
+    if (profile && profile !== false && profile.adults_only) {
+      const key = `baddie_adults_ok_${profile.id}`;
+      if (sessionStorage.getItem(key) === "1") setAdultsUnlocked(true);
+    }
+  }, [profile]);
 
   if (loading) {
     return (
@@ -260,6 +272,10 @@ export default function BaddieProfile() {
     );
   }
 
+  if (profile.adults_only && !adultsUnlocked) {
+    return <AdultsOnlyOverlay profile={profile} onEnter={() => { sessionStorage.setItem(`baddie_adults_ok_${profile.id}`, "1"); setAdultsUnlocked(true); }} onLeave={() => { window.location.href = "/"; }} />;
+  }
+
   const profileUrl = buildProfileUrl(profile.username);
 
   const copyProfileUrl = async () => {
@@ -308,7 +324,9 @@ export default function BaddieProfile() {
   const orderedLive = profile.smart_links ? smartOrderLinks(live, linkCounts) : live;
   const featured = enabled.filter((link) => link.featured && !link.is_live && link.category !== "promo");
   const manualRest = enabled.filter((link) => !link.featured && !link.is_live);
-  const rest = profile.smart_links ? smartOrderLinks(manualRest, linkCounts) : manualRest;
+  const restAll = profile.smart_links ? smartOrderLinks(manualRest, linkCounts) : manualRest;
+  const rest = restAll.filter((link) => !link.is_18_plus);
+  const rest18Plus = restAll.filter((link) => link.is_18_plus);
   const categoryLabel = (link, index) => {
     if (profile.smart_links || link.category === "promo" || link.category === "profile") return null;
     const previous = rest[index - 1];
@@ -355,7 +373,10 @@ export default function BaddieProfile() {
         </div>
       )}
 
-      <div className={`max-w-md mx-auto px-5 pb-14 ${anim}`} style={{ paddingTop: "env(safe-area-inset-top)" }}>
+      <div className={`max-w-md mx-auto px-5 pb-14 relative ${anim}`} style={{ paddingTop: "env(safe-area-inset-top)" }}>
+        <div className="absolute right-4 top-4 z-30">
+          <FollowButton profile={profile} viewer={viewer} />
+        </div>
         {/* Cover banner */}
         {profile.cover_url ? (
           <div className="relative -mx-5 h-36 sm:h-44 overflow-hidden">
@@ -383,6 +404,9 @@ export default function BaddieProfile() {
           <h1 className="mt-3.5 text-[26px] leading-tight font-bold tracking-tight flex items-center gap-1.5">
             {profile.display_name}
             {profile.verified && <ShieldCheck className="w-5 h-5 shrink-0" style={{ color: theme }} aria-label="Verified" />}
+            <button onClick={() => setQrOpen(true)} aria-label="Show profile QR code" className={`ml-0.5 grid place-items-center rounded-full p-1 transition hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 ${dark ? "bg-white/5 text-white/70" : "bg-black/5 text-neutral-600"}`}>
+              <QrCode className="w-4 h-4" />
+            </button>
           </h1>
           <p className={`text-sm font-medium ${dark ? "text-white/45" : "text-neutral-500"}`}>@{profile.username}</p>
           {isOwner && (
@@ -499,6 +523,38 @@ export default function BaddieProfile() {
           })}
           {enabled.length === 0 && <div className={`col-span-2 rounded-2xl border py-12 text-center ${dark ? "border-white/8 bg-white/[0.02]" : "border-black/5 bg-black/[0.02]"}`}><p className={`text-sm ${dark ? "text-white/40" : "text-neutral-400"}`}>No links yet.</p></div>}
         </div>
+
+        {rest18Plus.length > 0 && (
+          <div className="mt-6">
+            <div className={`flex items-center justify-between rounded-2xl border px-4 py-3 ${dark ? "border-rose-400/25 bg-rose-500/[0.07]" : "border-rose-300 bg-rose-50"}`}>
+              <span className={`flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] ${dark ? "text-rose-300" : "text-rose-600"}`}>
+                <ShieldAlert className="h-4 w-4" /> 18+ links
+              </span>
+              <label className="flex items-center gap-2 text-xs cursor-pointer">
+                <span className={dark ? "text-white/60" : "text-neutral-600"}>Hide 18+ links</span>
+                <Switch checked={hide18Plus} onCheckedChange={setHide18Plus} aria-label="Hide 18+ links" />
+              </label>
+            </div>
+            {!hide18Plus && (
+              <div className={`mt-3 ${profile.layout_mode === "grid" ? "grid grid-cols-2" : "flex flex-col"}`} style={{ gap: linkSpacing }}>
+                {rest18Plus.map((link) => {
+                  if (link.category === "promo") return null;
+                  const s = getButtonStyle(profile, link.button_style);
+                  const isCustom = profile.theme_preset === "custom" && (profile.button_bg_color || profile.button_text_color);
+                  const isSolid = isCustom || (link.button_style || profile.button_style) === "solid";
+                  const isList = profile.layout_mode === "list";
+                  return (
+                    <a key={link.id} href={link.access_level && link.access_level !== "public" ? "#" : link.url} onClick={(event) => openProtectedLink(event, link)} target="_blank" rel="noreferrer" style={s.style} className={`group flex w-full items-center gap-3 px-4 py-3.5 backdrop-blur transition-all duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${isList ? "rounded-none" : "rounded-2xl"} ${isSolid ? s.className : `${cardBase} ${s.className}`}`}>
+                      <LinkIcon link={link} />
+                      <span className="min-w-0 flex-1 text-left"><span className="block text-[15px] font-semibold">{link.label}</span>{isProProfile && link.subtitle && <span className="mt-0.5 block text-xs opacity-65">{link.subtitle}</span>}</span>
+                      <ArrowUpRight className="h-4 w-4 shrink-0 opacity-50 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
+                    </a>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
 
         <BaddiePageMedia profile={profile} theme={theme} dark={dark} />
         {/* Testimonials */}

@@ -18,7 +18,8 @@ import CardBenefitPanel from "@/components/CardBenefitPanel";
 import NfcToolsHub from "@/components/NfcToolsHub";
 import AnalyticsDashboard from "@/components/analytics/AnalyticsDashboard";
 import ContactLeadsPanel from "@/components/ContactLeadsPanel";
-import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact } from "lucide-react";
+import FollowersPanel from "@/components/FollowersPanel";
+import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact, Heart } from "lucide-react";
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
@@ -91,6 +92,7 @@ export default function Dashboard() {
             { id: "links", label: "Links", icon: Link2 },
             { id: "analytics", label: "Analytics", icon: BarChart3 },
             { id: "contacts", label: "Contacts", icon: Contact },
+            { id: "followers", label: "Followers", icon: Heart },
             { id: "tools", label: "BaddieLink tools", icon: QrCode },
             { id: "theme", label: "Theme", icon: Palette },
             { id: "card", label: "My BaddieLinks", icon: Nfc },
@@ -118,6 +120,7 @@ export default function Dashboard() {
           {tab === "links" && <LinkManager profileId={profile.id} profile={profile} />}
           {tab === "analytics" && <AnalyticsDashboard profile={profile} />}
           {tab === "contacts" && <ContactLeadsPanel profile={profile} />}
+          {tab === "followers" && <FollowersPanel profile={profile} />}
           {tab === "theme" && <ThemeStudio profile={profile} onSaved={setProfile} />}
           {tab === "pro" && <BillingPanel profile={profile} />}
           {tab === "card" && <><ConnectBaddieLink onConnected={() => setCardRefresh(n => n + 1)} /><CardBenefitPanel profile={profile} user={user} /><CardsManager key={cardRefresh} profile={profile} user={user} /></>}

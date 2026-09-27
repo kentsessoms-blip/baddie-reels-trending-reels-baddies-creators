@@ -1,0 +1,60 @@
+{
+  "name": "Follow",
+  "type": "object",
+  "properties": {
+    "follower_user_id": {
+      "type": "string",
+      "title": "Follower User ID"
+    },
+    "target_user_id": {
+      "type": "string",
+      "title": "Target User ID (profile owner)"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "Profile ID"
+    }
+  },
+  "required": [
+    "follower_user_id",
+    "target_user_id",
+    "profile_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.follower_user_id": "{{user.id}}"
+        },
+        {
+          "data.target_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.follower_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
