@@ -463,9 +463,11 @@ export default function BaddieProfile() {
         )}
 
         {/* Visitor lead form — below identity and links */}
-        <div id="contact-form" className="mt-9">
-          <VisitorContactForm profile={profile} dark={dark} theme={theme} />
-        </div>
+        {profile.show_contact_form !== false && (
+          <div id="contact-form" className="mt-9">
+            <VisitorContactForm profile={profile} dark={dark} theme={theme} />
+          </div>
+        )}
 
         {/* Footer */}
         <div className="mt-12 text-center">

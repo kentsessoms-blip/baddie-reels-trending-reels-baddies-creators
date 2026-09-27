@@ -68,6 +68,7 @@ export default function ProfileEditor({ profile, onSaved }) {
           approved_emails: form.approved_emails || [],
           is_private: (form.visibility || "public") === "private",
           profile_password: form.profile_password,
+          show_contact_form: form.show_contact_form !== false,
         },
       });
       const updated = res.data?.profile;
@@ -161,6 +162,14 @@ export default function ProfileEditor({ profile, onSaved }) {
       </div>
 
       <ProfilePrivacyControls form={{ ...form, visibility: form.visibility || (form.is_private ? "private" : "public") }} set={set} />
+
+      <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/5 p-4">
+        <div>
+          <Label htmlFor="show-contact-form">Show “Let’s connect” form</Label>
+          <p className="mt-1 text-xs text-white/50">Allow visitors to leave their contact details on your profile.</p>
+        </div>
+        <Switch id="show-contact-form" checked={form.show_contact_form !== false} onCheckedChange={(checked) => set("show_contact_form", checked)} />
+      </div>
 
       <Button type="submit" disabled={saving} className="w-full bg-gradient-to-r from-fuchsia-500 to-pink-500 hover:from-fuchsia-400 hover:to-pink-400 rounded-xl">
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save profile"}

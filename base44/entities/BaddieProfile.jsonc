@@ -213,6 +213,11 @@
       "description": "When on, links are automatically ordered by most clicks",
       "default": false
     },
+    "show_contact_form": {
+      "type": "boolean",
+      "title": "Show Let's Connect Form",
+      "default": true
+    },
     "is_pro": {
       "type": "boolean",
       "title": "Pro Subscriber",
