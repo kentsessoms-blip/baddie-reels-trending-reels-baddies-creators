@@ -22,6 +22,8 @@ export function safeReturnTo() {
     }
     const path = url.pathname + url.search;
     if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return "/";
+    // A login link can itself be supplied as returnTo; never send a successful login back to an auth form.
+    if (["/login", "/register", "/forgot-password", "/reset-password"].includes(url.pathname.replace(/\/$/, ""))) return "/";
     return path;
   } catch {
     return "/";
