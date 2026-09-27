@@ -3,6 +3,7 @@ import { ShieldCheck } from "lucide-react";
 import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass, getAvatarBorderStyle, getCoverOverlayStyle } from "@/lib/profileTheme";
 import { ServiceBadge } from "@/lib/serviceIcons.jsx";
 import { Image } from '@/components/ui/image';
+import BaddiePageMedia from '@/components/BaddiePageMedia';
 
 // A compact, live preview of a Baddie profile used inside the theme studio.
 export default function ProfilePreview({ profile, links }) {
@@ -58,6 +59,7 @@ export default function ProfilePreview({ profile, links }) {
             {profile.verified && <ShieldCheck className="w-4 h-4" style={{ color: theme }} />}
           </h1>
           <p className="opacity-50 text-xs">baddielink.me/{profile.username || "handle"}</p>
+          {profile.location && <p className="opacity-50 text-xs mt-1">{profile.location}</p>}
           {profile.bio && <p className="mt-2 opacity-70 text-xs max-w-[220px]">{profile.bio}</p>}
         </div>
 
@@ -79,6 +81,7 @@ export default function ProfilePreview({ profile, links }) {
             );
           })}
         </div>
+        <div className="px-5 pb-6"><BaddiePageMedia profile={profile} theme={theme} dark={!isLight} /></div>
       </div>
     </div>
   );

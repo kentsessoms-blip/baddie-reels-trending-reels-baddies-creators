@@ -91,7 +91,7 @@ export default function Dashboard() {
             { id: "links", label: "Links", icon: Link2 },
             { id: "analytics", label: "Analytics", icon: BarChart3 },
             { id: "contacts", label: "Contacts", icon: Contact },
-            { id: "tools", label: "NFC + QR Tools", icon: QrCode },
+            { id: "tools", label: "BaddieLink tools", icon: QrCode },
             { id: "theme", label: "Theme", icon: Palette },
             { id: "card", label: "My BaddieLinks", icon: Nfc },
             { id: "orders", label: "Orders", icon: Package },

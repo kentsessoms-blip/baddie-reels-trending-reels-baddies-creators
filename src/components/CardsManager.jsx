@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/use-toast";
 import { profileUrl, cardTapUrl } from "@/lib/profileUrl";
 import CardTapChart from "@/components/CardTapChart";
+import BaddieLinkQrActions from '@/components/BaddieLinkQrActions';
 import {
   Loader2, QrCode, Plus, Power, PowerOff, RefreshCw, ChevronDown, ChevronUp,
   Nfc, ExternalLink, AlertTriangle, Pencil, Check, X, ShoppingBag
@@ -19,11 +20,6 @@ const STATUS_STYLES = {
   replaced: "bg-sky-500/15 text-sky-300 border-sky-500/30",
 };
 const STATUS_LABELS = { pending: "Pending", active: "Active", disabled: "Disabled", lost: "Lost", replaced: "Replaced" };
-
-function genCode() {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  return Array.from({ length: 8 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
-}
 
 export default function CardsManager({ profile, user }) {
   const [cards, setCards] = useState(null);
@@ -107,7 +103,7 @@ export default function CardsManager({ profile, user }) {
     try {
       await base44.functions.invoke('createBlankBaddieLink', {});
       await load();
-      toast({ title: "Test card issued — activate it below" });
+      toast({ title: 'Blank-tag link created' });
     } catch (e) {
       toast({ title: "Failed to issue card", variant: "destructive" });
     } finally {
@@ -171,7 +167,7 @@ export default function CardsManager({ profile, user }) {
         ) : !cards?.length ? (
           <div className="py-10 text-center">
             <Nfc className="w-10 h-10 text-white/20 mx-auto" />
-            <p className="text-white/50 text-sm mt-3">You don't have any Baddie cards yet.</p>
+            <p className="text-white/50 text-sm mt-3">You don't have any BaddieLinks yet. Use Connect My BaddieLink above to get started.</p>
             <Link to="/order">
               <Button className="mt-4 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500">
                 <ShoppingBag className="w-4 h-4" /> Order my card
@@ -279,9 +275,7 @@ export default function CardsManager({ profile, user }) {
                           <div className="grid grid-cols-[1fr_auto] gap-3 items-center">
                             <div>
                               <p className="text-xs text-white/50 mb-1">QR code</p>
-                              <div className="p-1.5 rounded-lg bg-white w-fit">
-                                <img src={`https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=${encodeURIComponent(tapUrl(c) + '?source=qr')}`} alt="QR" className="w-20 h-20" />
-                              </div>
+                              <BaddieLinkQrActions card={c} />
                             </div>
                             <div>
                               <p className="text-xs text-white/50 mb-1">Reassign to profile</p>
@@ -323,8 +317,8 @@ export default function CardsManager({ profile, user }) {
 
       {/* Order CTA */}
       <div className="p-6 rounded-2xl bg-white/5 border border-white/10">
-        <h3 className="font-semibold flex items-center gap-2"><ShoppingBag className="w-4 h-4 text-fuchsia-400" /> Order a physical card</h3>
-        <p className="text-white/40 text-sm mt-1">Design your card, pay securely, and we ship it pre-programmed to your URL.</p>
+        <h3 className="font-semibold flex items-center gap-2"><ShoppingBag className="w-4 h-4 text-fuchsia-400" /> Order a BaddieLink</h3>
+        <p className="text-white/40 text-sm mt-1">Design a BaddieLink with a permanent code. Once provisioned, use the private PIN supplied separately to claim it.</p>
         <Link to="/order">
           <Button className="mt-4 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500">Order my card</Button>
         </Link>

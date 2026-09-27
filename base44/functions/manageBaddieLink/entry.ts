@@ -6,7 +6,8 @@ export default async function(req: Request): Promise<Response> {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     const { card_id, action, value } = await req.json();
-    const card = await base44.asServiceRole.entities.NfcCard.get(String(card_id || ''));
+    if (!card_id) return Response.json({ error: 'Card is required.' }, { status: 400 });
+    const card = await base44.asServiceRole.entities.NfcCard.get(String(card_id));
     if (!card || (card.owner_id !== user.id && user.role !== 'admin')) return Response.json({ error: 'Not found' }, { status: 404 });
     let patch = {};
     if (action === 'rename') patch = { nickname: String(value || '').trim().slice(0, 80) || card.nickname };

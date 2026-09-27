@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Image } from '@/components/ui/image';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 export default function BaddiePageExtras({ form, set }) {
   const [uploading, setUploading] = useState(false); const [error, setError] = useState('');
   const upload = async (file) => { if (!file || (form.gallery || []).length >= 12) return; setUploading(true); setError(''); try { const { file_url } = await base44.integrations.Core.UploadPublicFile({ file }); set('gallery', [...(form.gallery || []), file_url]); } catch { setError('Could not upload photo.'); } finally { setUploading(false); } };

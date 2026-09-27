@@ -1,0 +1,5 @@
+import React from 'react';
+export default function BaddieLinkPerformance({ cards, taps, days }) {
+  const since = days ? Date.now() - days * 86400000 : 0;
+  return <section className="rounded-2xl border border-white/10 bg-white/5 p-5"><h3 className="font-semibold">Individual BaddieLink performance</h3>{cards.length ? <div className="mt-3 divide-y divide-white/10">{cards.map(card => { const events = taps.filter(t => t.card_id === card.id && new Date(t.created_date).getTime() >= since); return <div key={card.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><span>{card.nickname || 'BaddieLink'} <span className="font-mono text-xs text-white/40">{card.card_code}</span></span><span className="text-white/60">{events.filter(t => t.source !== 'qr').length} taps · {events.filter(t => t.source === 'qr').length} QR scans</span></div>; })}</div> : <p className="mt-3 text-sm text-white/50">No BaddieLinks yet.</p>}</section>;
+}

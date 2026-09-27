@@ -8,7 +8,7 @@ export default async function(req: Request): Promise<Response> {
     const body = await req.json();
     const code = String(body.card_code || '').trim().toUpperCase();
     const pin = String(body.pin || '').trim().toUpperCase();
-    if (!/^BL[A-Z2-9]{6,16}$/.test(code) || !/^[A-F0-9]{32}$/.test(pin)) return Response.json({ error: 'Invalid code or PIN.' }, { status: 400 });
+    if (!/^[A-Z0-9]{6,24}$/.test(code) || !/^[A-F0-9]{32}$/.test(pin)) return Response.json({ error: 'Invalid code or PIN.' }, { status: 400 });
     const profiles = await base44.entities.BaddieProfile.filter({ created_by_id: user.id });
     const profile = profiles[0];
     if (!profile) return Response.json({ error: 'Create your BaddiePage before claiming.' }, { status: 409 });
