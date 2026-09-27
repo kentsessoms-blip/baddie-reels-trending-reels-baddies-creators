@@ -11,6 +11,7 @@ import AdminProofViewer from "@/components/AdminProofViewer";
 import FulfillmentQueue from "@/components/FulfillmentQueue";
 import DigitalTapAdmin from "@/components/DigitalTapAdmin";
 import AdminMemberships from "@/components/AdminMemberships";
+import AdminProfiles from "@/components/AdminProfiles";
 import { getTemplate } from "@/lib/cardCatalog";
 
 const STATUSES = [
@@ -171,15 +172,17 @@ export default function Admin() {
       </header>
 
       <div className="max-w-7xl mx-auto px-5 py-6">
-        <div className="flex gap-2 mb-6">
+        <div className="flex flex-wrap gap-2 mb-6">
           <button onClick={() => setView("orders")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "orders" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>All Orders</button>
           <button onClick={() => setView("fulfillment")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "fulfillment" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Fulfillment Queue</button>
           <button onClick={() => setView("digital-tap")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "digital-tap" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Digital Tap</button>
           <button onClick={() => setView("memberships")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "memberships" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Memberships</button>
+          <button onClick={() => setView("profiles")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "profiles" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Profiles</button>
         </div>
         {view === "fulfillment" && <FulfillmentQueue orders={orders} onReload={reload} />}
         {view === "digital-tap" && <DigitalTapAdmin />}
         {view === "memberships" && <AdminMemberships />}
+        {view === "profiles" && <AdminProfiles />}
         {view === "orders" && <>
         <div className="mb-6 p-4 rounded-xl border border-white/10 bg-white/5 flex items-center gap-3">
           <Users className="w-5 h-5 text-fuchsia-400 shrink-0" />
