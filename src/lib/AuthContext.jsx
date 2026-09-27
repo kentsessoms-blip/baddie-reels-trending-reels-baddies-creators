@@ -36,7 +36,6 @@ export const AuthProvider = ({ children }) => {
     try {
       setAppPublicSettings(await base44.app.getPublicSettings());
     } catch (appError) {
-      console.error('App state check failed:', appError);
       const reason = appError.data?.extra_data?.reason;
       if (reason === 'user_not_registered') {
         setAuthError({ type: 'user_not_registered', message: 'User not registered for this app' });
@@ -54,22 +53,20 @@ export const AuthProvider = ({ children }) => {
       setIsLoadingAuth(true);
       const currentUser = await base44.auth.me();
       setUser(currentUser);
+      setAuthError(null);
       setIsAuthenticated(true);
       setIsLoadingAuth(false);
       setAuthChecked(true);
     } catch (error) {
-      console.error('User auth check failed:', error);
+      setUser(null);
       setIsLoadingAuth(false);
       setIsAuthenticated(false);
       setAuthChecked(true);
-      
-      // If user auth fails, it might be an expired token
-      if (error.status === 401 || error.status === 403) {
-        setAuthError({
-          type: 'auth_required',
-          message: 'Authentication required'
-        });
-      }
+      const reason = error.data?.extra_data?.reason;
+      setAuthError({
+        type: reason === 'user_not_registered' ? 'user_not_registered' : error.status === 401 ? 'auth_required' : 'session_error',
+        message: reason === 'user_not_registered' ? 'Your account does not have access to this app.' : 'We could not confirm your session. Please try again.'
+      });
     }
   };
 

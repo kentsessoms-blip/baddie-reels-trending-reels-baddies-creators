@@ -15,17 +15,23 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   // Post-login destination (e.g. the MCP OAuth consent page sends users here
   // with returnTo so the grant flow can resume). Same-origin paths only.
-  const returnTo = safeReturnTo();
+  const returnTo = safeReturnTo("/dashboard");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
     try {
-      await base44.auth.loginViaEmailPassword(email, password);
+      const result = await base44.auth.loginViaEmailPassword(email.trim(), password);
+      if (!result?.access_token) throw new Error("Sign-in did not return a session. Please try again.");
+      base44.auth.setToken(result.access_token);
+      // Confirm the persisted session with the server before navigating away.
+      const currentUser = await base44.auth.me();
+      if (!currentUser?.id) throw new Error("We could not confirm your session. Please try again.");
       window.location.href = returnTo;
     } catch (err) {
-      setError(err.message || "Invalid email or password");
+      const status = err?.status || err?.response?.status;
+      setError(status === 401 ? "That email or password was not accepted. Check both and try again, or reset your password." : status === 403 ? "Your account cannot access this app yet. Please check your account access with the app owner." : err?.message || "We couldn't sign you in. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -49,7 +55,7 @@ export default function Login() {
       }
     >
       {error && (
-        <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
+        <div role="alert" aria-live="assertive" className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
           {error}
         </div>
       )}

@@ -23,6 +23,7 @@ export default function Dashboard() {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [tab, setTab] = useState("profile");
   const navigate = useNavigate();
 
@@ -42,7 +43,7 @@ export default function Dashboard() {
         const found = await base44.entities.BaddieProfile.filter({ created_by_id: me.id });
         if (found[0]) setProfile(found[0]);
       } catch (e) {
-        // not logged in — ProtectedRoute handles redirect
+        setLoadError("We couldn't load your account or profile. Please reload this page or contact support if it continues.");
       } finally {
         setLoading(false);
       }
@@ -57,6 +58,7 @@ export default function Dashboard() {
     return <div className="min-h-screen grid place-items-center bg-[#0b0b12] text-white"><Loader2 className="w-8 h-8 animate-spin text-fuchsia-400" /></div>;
   }
 
+  if (loadError) return <div role="alert" className="min-h-screen grid place-items-center px-6 text-center">{loadError}</div>;
   if (!profile) return <Navigate to="/onboarding" replace />;
 
   return (

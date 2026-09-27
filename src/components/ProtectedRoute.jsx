@@ -25,11 +25,11 @@ export default function ProtectedRoute({ fallback = <DefaultFallback />, unauthe
 
   const returnTo = location.pathname + location.search;
 
-  if (authError) {
-    if (authError.type === 'user_not_registered') {
-      return <UserNotRegisteredError />;
-    }
-    return <Navigate to={`/login?returnTo=${encodeURIComponent(returnTo)}`} replace />;
+  if (authError?.type === 'user_not_registered') return <UserNotRegisteredError />;
+  if (authError?.type === 'session_error') {
+    return <div role="alert" className="min-h-screen grid place-items-center px-6 text-center">
+      <div><p>{authError.message}</p><button type="button" onClick={checkUserAuth} className="mt-4 underline">Retry session check</button></div>
+    </div>;
   }
 
   if (!isAuthenticated) {
