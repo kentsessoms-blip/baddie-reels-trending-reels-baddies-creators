@@ -97,7 +97,9 @@ export default function BaddieProfile() {
   useEffect(() => {
     if (!profile || profile === false) return;
     const defaultTitle = document.title;
-    const profileTitle = `${profile.display_name || profile.username} | Baddie.id @${profile.username}`;
+    const previousOgTitle = document.querySelector("meta[property='og:title']")?.content;
+    const previousTwitterTitle = document.querySelector("meta[name='twitter:title']")?.content;
+    const profileTitle = `${profile.display_name || profile.username} | BaddieLink @${profile.username}`;
     const setMeta = (selector, attributes) => {
       let tag = document.querySelector(selector);
       if (!tag) {
@@ -111,7 +113,11 @@ export default function BaddieProfile() {
     document.title = profileTitle;
     setMeta("meta[property='og:title']", { property: "og:title" });
     setMeta("meta[name='twitter:title']", { name: "twitter:title" });
-    return () => { document.title = defaultTitle; };
+    return () => {
+      document.title = defaultTitle;
+      if (previousOgTitle) document.querySelector("meta[property='og:title']")?.setAttribute("content", previousOgTitle);
+      if (previousTwitterTitle) document.querySelector("meta[name='twitter:title']")?.setAttribute("content", previousTwitterTitle);
+    };
   }, [profile]);
 
   if (loading) {
