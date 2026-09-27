@@ -27,6 +27,11 @@
     "detail": {
       "type": "string",
       "title": "Detail / Error Message"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
     }
   },
   "required": [
