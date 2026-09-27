@@ -14,6 +14,8 @@ export default async function(req: Request): Promise<Response> {
     if (!profile) return Response.json({ error: 'Create your profile before activating a product.' }, { status: 404 });
     const cards = await base44.asServiceRole.entities.NfcCard.filter({ card_code: code });
     const card = cards[0];
+    // A public code is never proof of ownership. Unclaimed products require the private PIN.
+    if (!card || !card.owner_id || card.owner_id !== user.id) return Response.json({ error: 'Use the private claim PIN to connect this BaddieLink.' }, { status: 403 });
     if (!card) return Response.json({ error: 'That activation code was not found.' }, { status: 404 });
     if (card.owner_id && card.owner_id !== user.id) return Response.json({ error: 'This product is already activated on another account.' }, { status: 403 });
     if (card.status !== 'pending' && card.status !== 'active') return Response.json({ error: 'This product cannot be activated.' }, { status: 400 });

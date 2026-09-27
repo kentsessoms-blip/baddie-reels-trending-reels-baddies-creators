@@ -3,29 +3,22 @@
   "type": "object",
   "properties": {
     "card_code": {
-      "type": "string",
-      "title": "Card Code",
-      "description": "Unique short code used in the /t/:code tap URL"
+      "type": "string"
     },
     "owner_id": {
-      "type": "string",
-      "title": "Owner User ID"
+      "type": "string"
     },
     "assigned_profile_id": {
-      "type": "string",
-      "title": "Assigned Profile ID"
+      "type": "string"
     },
     "assigned_username": {
-      "type": "string",
-      "title": "Assigned Username (denormalized for redirect)"
+      "type": "string"
     },
     "nickname": {
-      "type": "string",
-      "title": "Card Nickname"
+      "type": "string"
     },
     "status": {
       "type": "string",
-      "title": "Status",
       "enum": [
         "pending",
         "active",
@@ -37,40 +30,48 @@
     },
     "activated_date": {
       "type": "string",
-      "format": "date-time",
-      "title": "Activated Date"
+      "format": "date-time"
     },
     "deactivated_date": {
       "type": "string",
-      "format": "date-time",
-      "title": "Deactivated Date"
+      "format": "date-time"
     },
     "source_order_id": {
-      "type": "string",
-      "title": "Source Order ID"
+      "type": "string"
     },
     "replaced_by": {
-      "type": "string",
-      "title": "Replaced By Card ID"
+      "type": "string"
     },
     "design": {
-      "type": "string",
-      "title": "Card Design"
+      "type": "string"
     },
     "tap_count": {
       "type": "number",
-      "title": "Total Taps",
       "default": 0
     },
     "last_tapped": {
       "type": "string",
-      "format": "date-time",
-      "title": "Last Tapped"
+      "format": "date-time"
+    },
+    "claim_pin": {
+      "type": "string",
+      "description": "Server-only salted SHA-256 digest of a high-entropy one-time claim secret; never store plaintext."
+    },
+    "claimed": {
+      "type": "boolean",
+      "default": false
+    },
+    "pin_attempts": {
+      "type": "number",
+      "default": 0
+    },
+    "pin_locked_until": {
+      "type": "string",
+      "format": "date-time"
     }
   },
   "required": [
     "card_code",
-    "owner_id",
     "status"
   ],
   "rls": {
@@ -92,16 +93,9 @@
       }
     },
     "update": {
-      "$or": [
-        {
-          "data.owner_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "delete": {
       "user_condition": {

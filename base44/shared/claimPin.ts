@@ -1,0 +1,4 @@
+export function newCode() { const bytes = crypto.getRandomValues(new Uint8Array(10)); const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return 'BL' + Array.from(bytes, b => alphabet[b % alphabet.length]).join(''); }
+export function newPin() { const bytes = crypto.getRandomValues(new Uint8Array(16)); return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('').toUpperCase(); }
+export async function pinDigest(code, pin) { const bytes = new TextEncoder().encode(code + ':' + pin); const hash = await crypto.subtle.digest('SHA-256', bytes); return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join(''); }
+export function safeCard(card) { const { claim_pin, pin_attempts, pin_locked_until, ...safe } = card; return safe; }

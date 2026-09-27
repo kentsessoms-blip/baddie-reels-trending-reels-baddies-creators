@@ -2,10 +2,12 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Loader2 } from "lucide-react";
+import ClaimBaddieLink from '@/components/ClaimBaddieLink';
 
 export default function CardRedirect() {
   const { code } = useParams();
   const [error, setError] = useState(null);
+  const [unclaimed, setUnclaimed] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -20,6 +22,7 @@ export default function CardRedirect() {
           window.location.href = res.data.profile_url;
           return;
         }
+        if (res.data?.unclaimed) { setUnclaimed(true); return; }
         setError(res.data?.error || "not_found");
       } catch (e) {
         setError("not_found");
@@ -27,6 +30,7 @@ export default function CardRedirect() {
     })();
   }, [code]);
 
+  if (unclaimed) return <ClaimBaddieLink code={code} />;
   if (error) {
     const unavailable = error === "profile_unavailable";
     return (

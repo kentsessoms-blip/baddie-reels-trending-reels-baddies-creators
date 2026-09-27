@@ -14,7 +14,9 @@ export default async function(req: Request): Promise<Response> {
     const cards = await base44.asServiceRole.entities.NfcCard.filter({ card_code: code });
     const card = cards[0];
     if (!card) return Response.json({ error: "not_found" }, { status: 404 });
-    if (card.status !== "active") return Response.json({ error: "inactive", status: card.status }, { status: 403 });
+    if (!card.owner_id && card.claim_pin && card.status === "active") return Response.json({ unclaimed: true, card_code: code });
+    if (card.status !== "active") return Response.json({ error: "inactive" }, { status: 403 });
+    if (!card.owner_id) return Response.json({ error: "inactive" }, { status: 403 });
 
     // Resolve the owner's CURRENT profile by the stable profile id stored on
     // the card (not the stale username), so renaming the handle never strands
@@ -23,7 +25,7 @@ export default async function(req: Request): Promise<Response> {
     if (card.assigned_profile_id) {
       try { profile = await base44.asServiceRole.entities.BaddieProfile.get(card.assigned_profile_id); } catch (e) {}
     }
-    if (!profile && card.assigned_username) {
+    if (!profile && !card.assigned_profile_id && card.assigned_username) {
       try {
         const found = await base44.asServiceRole.entities.BaddieProfile.filter({ username: card.assigned_username });
         profile = found[0];

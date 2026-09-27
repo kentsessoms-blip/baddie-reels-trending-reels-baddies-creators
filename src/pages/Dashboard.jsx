@@ -10,6 +10,7 @@ import TestimonialManager from "@/components/TestimonialManager";
 import LinkManager from "@/components/LinkManager";
 import ThemeStudio from "@/components/ThemeStudio";
 import CardsManager from "@/components/CardsManager";
+import ConnectBaddieLink from '@/components/ConnectBaddieLink';
 import OrderTracker from "@/components/OrderTracker";
 import BillingPanel from "@/components/BillingPanel";
 import MemberActions from "@/components/MemberActions";
@@ -25,6 +26,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [tab, setTab] = useState("profile");
+  const [cardRefresh, setCardRefresh] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -33,6 +35,7 @@ export default function Dashboard() {
     if (p.get("billing") === "cancel") toast({ title: "Checkout canceled", description: "No plan change was made." });
     if (p.get("billing") === "failed") toast({ title: "Payment failed", description: "Update your payment method in Billing.", variant: "destructive" });
     if (p.has("billing")) window.history.replaceState({}, "", "/dashboard");
+    if (p.get('tab') === 'card') setTab('card');
   }, []);
 
   useEffect(() => {
@@ -84,13 +87,13 @@ export default function Dashboard() {
         {/* Sidebar */}
         <nav className="flex lg:flex-col gap-1 overflow-x-auto">
           {[
-            { id: "profile", label: "Profile", icon: User },
+            { id: "profile", label: "BaddiePage", icon: User },
             { id: "links", label: "Links", icon: Link2 },
             { id: "analytics", label: "Analytics", icon: BarChart3 },
             { id: "contacts", label: "Contacts", icon: Contact },
             { id: "tools", label: "NFC + QR Tools", icon: QrCode },
             { id: "theme", label: "Theme", icon: Palette },
-            { id: "card", label: "My Cards", icon: Nfc },
+            { id: "card", label: "My BaddieLinks", icon: Nfc },
             { id: "orders", label: "Orders", icon: Package },
             { id: "pro", label: "Billing", icon: CreditCard },
           ].map((t) => (
@@ -109,6 +112,7 @@ export default function Dashboard() {
         {/* Content */}
         <div className="space-y-6">
           <MemberActions profile={profile} user={user} />
+          <button onClick={() => setTab('card')} className="w-full rounded-2xl bg-rose-500 px-6 py-4 text-left font-semibold text-white shadow-lg hover:bg-rose-600 transition">+ Connect My BaddieLink</button>
           {tab === "profile" && <><ProfileEditor profile={profile} onSaved={setProfile} /><TestimonialManager profile={profile} user={user} /></>}
           {tab === "tools" && <NfcToolsHub profile={profile} onUpgrade={() => setTab("pro")} />}
           {tab === "links" && <LinkManager profileId={profile.id} profile={profile} />}
@@ -116,7 +120,7 @@ export default function Dashboard() {
           {tab === "contacts" && <ContactLeadsPanel profile={profile} />}
           {tab === "theme" && <ThemeStudio profile={profile} onSaved={setProfile} />}
           {tab === "pro" && <BillingPanel profile={profile} />}
-          {tab === "card" && <><CardBenefitPanel profile={profile} user={user} /><CardsManager profile={profile} user={user} /></>}
+          {tab === "card" && <><ConnectBaddieLink onConnected={() => setCardRefresh(n => n + 1)} /><CardBenefitPanel profile={profile} user={user} /><CardsManager key={cardRefresh} profile={profile} user={user} /></>}
           {tab === "orders" && <OrderTracker user={user} />}
         </div>
       </div>
