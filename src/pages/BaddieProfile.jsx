@@ -318,6 +318,7 @@ export default function BaddieProfile() {
             {profile.verified && <ShieldCheck className="w-5 h-5 shrink-0" style={{ color: theme }} aria-label="Verified" />}
           </h1>
           <p className={`text-sm font-medium ${dark ? "text-white/45" : "text-neutral-500"}`}>@{profile.username}</p>
+          {viewer?.role === "admin" && profile.created_by_id && <p className={`mt-1 break-all font-mono text-xs ${dark ? "text-white/45" : "text-neutral-500"}`}>User ID: {profile.created_by_id}</p>}
           {profile.bio && (
             <p className={`mt-3 text-[15px] max-w-[19rem] leading-relaxed ${dark ? "text-white/75" : "text-neutral-700"}`}>{profile.bio}</p>
           )}
