@@ -295,11 +295,11 @@ export default function BaddieProfile() {
         </div>
       )}
 
-      <div className={`max-w-md mx-auto px-5 pb-14 ${anim}`}>
+      <div className={`max-w-md mx-auto px-5 pb-14 ${anim}`} style={{ paddingTop: "env(safe-area-inset-top)" }}>
         {/* Cover banner */}
         {profile.cover_url ? (
           <div className="relative -mx-5 h-36 sm:h-44 overflow-hidden">
-            <img src={profile.cover_url} alt="" className="w-full h-full object-cover" />
+            <img src={profile.cover_url} alt="" className="w-full h-full object-cover object-top" />
             <div className="absolute inset-0" style={getCoverOverlayStyle(profile, dark)} />
           </div>
         ) : (
@@ -310,9 +310,9 @@ export default function BaddieProfile() {
         )}
 
         {/* Header / identity */}
-        <div className="flex flex-col items-center text-center -mt-12">
+        <div className="flex flex-col items-center text-center -mt-12 relative z-10">
           <div
-            className="w-24 h-24 rounded-full overflow-hidden grid place-items-center text-3xl font-bold"
+            className="w-24 h-24 rounded-full overflow-hidden grid place-items-center text-3xl font-bold text-white"
             style={{
               background: `linear-gradient(135deg, ${theme}, ${theme}aa)`,
               boxShadow: [dark ? "0 8px 30px rgba(0,0,0,0.45)" : "0 8px 24px rgba(0,0,0,0.12)", getAvatarBorderStyle(profile).ring].filter(Boolean).join(", "),
