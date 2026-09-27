@@ -6,6 +6,7 @@ import AnalyticsMetrics from "@/components/analytics/AnalyticsMetrics";
 import PerformanceChart from "@/components/analytics/PerformanceChart";
 import PlatformClicks from "@/components/analytics/PlatformClicks";
 import TopLinks from "@/components/analytics/TopLinks";
+import BaddieLinkPerformance from '@/components/analytics/BaddieLinkPerformance';
 
 const RANGES = [
   { id: "7", label: "7 days", days: 7 },
@@ -25,7 +26,8 @@ export default function AnalyticsDashboard({ profile }) {
       base44.entities.LinkClick.filter({ profile_id: profile.id }, "-created_date", 5000),
       base44.entities.BaddieLink.filter({ profile_id: profile.id }, "order", 200),
       base44.entities.CardTap.filter({ profile_id: profile.id }, "-created_date", 5000),
-    ]).then(([visits, clicks, links, taps]) => setData({ visits, clicks, links, taps })).catch(() => setFailed(true));
+      base44.entities.NfcCard.filter({ owner_id: profile.created_by_id }, '-created_date', 100),
+    ]).then(([visits, clicks, links, taps, cards]) => setData({ visits, clicks, links, taps, cards })).catch(() => setFailed(true));
   }, [profile.id]);
   const range = RANGES.find((r) => r.id === rangeId);
   const stats = useMemo(() => (data ? computeStats(data, range.days) : null), [data, range]);
@@ -35,7 +37,7 @@ export default function AnalyticsDashboard({ profile }) {
 
   return <div className="space-y-5">
     <div className="flex flex-wrap items-end justify-between gap-3">
-      <div><h2 className="text-2xl font-black">Profile analytics</h2><p className="text-white/55 mt-1">Views, taps, scans and clicks across your BaddieLink profile.</p></div>
+      <div><h2 className="text-2xl font-black">Profile analytics</h2><p className="text-white/55 mt-1">Views and clicks on your BaddiePage, plus taps and scans through BaddieLinks.</p></div>
       <div className="flex rounded-full border border-white/10 bg-white/5 p-1">{RANGES.map((r) => <button key={r.id} onClick={() => setRangeId(r.id)} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${r.id === rangeId ? "bg-fuchsia-500 text-white" : "text-white/60 hover:text-white"}`}>{r.label}</button>)}</div>
     </div>
     <AnalyticsMetrics metrics={[
@@ -53,5 +55,6 @@ export default function AnalyticsDashboard({ profile }) {
     <PerformanceChart series={stats.series} title={range.days ? `Last ${range.label}` : "Lifetime"} />
     <PlatformClicks rows={stats.platforms} />
     <TopLinks rows={stats.linkRows} />
+    <BaddieLinkPerformance cards={data.cards} taps={data.taps} days={range.days} />
   </div>;
 }
