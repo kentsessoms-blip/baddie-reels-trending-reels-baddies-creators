@@ -1,6 +1,8 @@
 // Build a vCard 3.0 (.vcf) string from a BaddieProfile + its links.
 // Pulls phone, email, and website from the profile fields and link rows.
 
+import { profileUrl } from "@/lib/profileUrl";
+
 const esc = (v) => String(v || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,");
 
 function findLink(links, predicate) {
@@ -27,6 +29,7 @@ export function buildVCard(profile, links = []) {
   if (profile.bio) lines.push(`NOTE:${esc(profile.bio)}`);
   if (phone) lines.push(`TEL;TYPE=CELL:${esc(phone)}`);
   if (email) lines.push(`EMAIL;TYPE=INTERNET:${esc(email)}`);
+  if (profile.username) lines.push(`URL:${esc(profileUrl(profile.username))}`);
   if (website) lines.push(`URL:${esc(website)}`);
   if (profile.location) lines.push(`ADR;TYPE=HOME:;;${esc(profile.location)};;;;`);
   lines.push("END:VCARD");

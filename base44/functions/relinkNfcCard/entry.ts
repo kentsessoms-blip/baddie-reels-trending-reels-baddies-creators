@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
+import { cardTapUrl } from '../../shared/profileUrls.ts';
 
 export default async function(req: Request): Promise<Response> {
   try {
@@ -15,7 +16,7 @@ export default async function(req: Request): Promise<Response> {
     const updated = await base44.asServiceRole.entities.NfcCard.update(card.id, {
       assigned_profile_id: profile.id, assigned_username: profile.username
     });
-    return Response.json({ card: updated, tap_url: `https://baddie.id/t/${updated.card_code}` });
+    return Response.json({ card: updated, tap_url: cardTapUrl(updated.card_code) });
   } catch (error) {
     return Response.json({ error: error.message || 'Unable to update destination.' }, { status: 500 });
   }

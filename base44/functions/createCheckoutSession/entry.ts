@@ -3,6 +3,7 @@ import Stripe from 'npm:stripe@14.25.0';
 import { secrets } from 'base44:runtime';
 import { getSubscriptionPlan, BADDIE_TAP_CARD_SKU, designVersion } from '../../shared/stripeConfig.ts';
 import { genCardCode } from '../../shared/fulfillmentProvider.ts';
+import { cardTapUrl } from '../../shared/profileUrls.ts';
 
 async function getOrCreateCustomer(stripe, profile, user) {
   if (profile?.stripe_customer_id) {
@@ -79,7 +80,7 @@ export default async function(req: Request): Promise<Response> {
     }
     if (!cardCode) return Response.json({ error: 'Unable to allocate card code' }, { status: 503 });
     const orderNumber = `BC-${Date.now().toString(36).toUpperCase()}-${cardCode.slice(-3)}`;
-    const redirectUrl = `https://baddie.id/t/${cardCode}`;
+    const redirectUrl = cardTapUrl(cardCode);
     const shipping = body.shipping;
     await base44.asServiceRole.entities.NfcCard.create({ card_code: cardCode, owner_id: user.id, assigned_profile_id: design.profile_id || '', assigned_username: design.card_username || '', status: 'pending', design: design.template, source_order_id: orderNumber });
     const order = await base44.asServiceRole.entities.CardOrder.create({

@@ -4,13 +4,14 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/use-toast";
+import { profileUrl, cardTapUrl } from "@/lib/profileUrl";
 import ProfileQrTools from "@/components/ProfileQrTools";
 import DigitalTapPanel from "@/components/DigitalTapPanel";
 
-const tapUrl = (card) => `https://baddie.id/t/${card.card_code}`;
+const tapUrl = (card) => cardTapUrl(card.card_code);
 export default function NfcToolsHub({ profile, onUpgrade }) {
   const [cards, setCards] = useState([]), [code, setCode] = useState(""), [busy, setBusy] = useState(false), [supported, setSupported] = useState(false);
-  const url = `https://baddie.id/${profile.username}`;
+  const url = profileUrl(profile.username);
   const load = async () => setCards(await base44.entities.NfcCard.list("-created_date", 50));
   useEffect(() => { load().catch(() => {}); setSupported("NDEFWriter" in window); }, []);
   const copy = async () => { await navigator.clipboard.writeText(url); toast({ title: "Profile URL copied" }); };

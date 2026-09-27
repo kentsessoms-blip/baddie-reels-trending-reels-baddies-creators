@@ -21,6 +21,7 @@ import PublicProfileQr from "@/components/PublicProfileQr";
 import { detectPlatform, detectDevice } from "@/lib/platforms";
 import { smartOrderLinks } from "@/lib/smartOrder";
 import LiveLinkCard from "@/components/LiveLinkCard";
+import { profileUrl as buildProfileUrl } from "@/lib/profileUrl";
 
 const isValidPublicUrl = (u) => {
   if (!u) return false;
@@ -85,7 +86,7 @@ export default function BaddieProfile() {
 
   useEffect(() => {
     if (!profile || profile === false || !unlocked) return;
-    const canonical = `${window.location.origin}/@${profile.username}`;
+    const canonical = buildProfileUrl(profile.username);
     let link = document.querySelector("link[rel='canonical']");
     if (!link) { link = document.createElement("link"); link.rel = "canonical"; document.head.appendChild(link); }
     link.href = canonical;
@@ -199,7 +200,7 @@ export default function BaddieProfile() {
     );
   }
 
-  const profileUrl = `${window.location.origin}/@${profile.username}`;
+  const profileUrl = buildProfileUrl(profile.username);
 
   const copyProfileUrl = async () => {
     await navigator.clipboard.writeText(profileUrl);

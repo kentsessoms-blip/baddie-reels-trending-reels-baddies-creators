@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import Stripe from 'npm:stripe@14.25.0';
 import { secrets } from 'base44:runtime';
 import { verifyDigitalTapAccess, digitalCardCode } from '../../shared/digitalTap.ts';
+import { cardTapUrl } from '../../shared/profileUrls.ts';
 
 export default async function(req: Request): Promise<Response> {
   try {
@@ -38,7 +39,7 @@ export default async function(req: Request): Promise<Response> {
       });
     }
 
-    return Response.json({ eligible: true, plan: access.plan, card_id: card.id, card_code: card.card_code, tap_url: `https://baddie.id/t/${card.card_code}` });
+    return Response.json({ eligible: true, plan: access.plan, card_id: card.id, card_code: card.card_code, tap_url: cardTapUrl(card.card_code) });
   } catch (error) {
     console.error('Digital Tap setup failed', { message: error.message });
     return Response.json({ error: 'Unable to set up Digital Tap' }, { status: 500 });

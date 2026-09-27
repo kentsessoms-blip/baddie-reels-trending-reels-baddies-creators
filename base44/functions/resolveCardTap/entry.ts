@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { waitUntil } from 'base44:runtime';
+import { canonicalProfileUrl } from '../../shared/profileUrls.ts';
 
 export default async function(req: Request): Promise<Response> {
   try {
@@ -53,7 +54,7 @@ export default async function(req: Request): Promise<Response> {
     }
 
     recordTap();
-    return Response.json({ username: profile.username, profile_url: "https://baddie.id/@" + profile.username + "?source=" + source });
+    return Response.json({ username: profile.username, profile_url: canonicalProfileUrl(profile.username) + "?source=" + source });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

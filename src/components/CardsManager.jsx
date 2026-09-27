@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/use-toast";
+import { profileUrl, cardTapUrl } from "@/lib/profileUrl";
 import CardTapChart from "@/components/CardTapChart";
 import {
   Loader2, QrCode, Plus, Power, PowerOff, RefreshCw, ChevronDown, ChevronUp,
@@ -150,7 +151,7 @@ export default function CardsManager({ profile, user }) {
     update(c.id, { assigned_profile_id: pid, assigned_username: p?.username }, "Card reassigned");
   };
 
-  const tapUrl = (c) => `https://baddie.id/t/${c.card_code}`;
+  const tapUrl = (c) => cardTapUrl(c.card_code);
 
   const printQr = (c) => {
     const url = tapUrl(c);
@@ -170,7 +171,7 @@ export default function CardsManager({ profile, user }) {
         <h2 className="font-bold text-lg">Your BaddieLink URL</h2>
         <p className="text-white/70 text-sm mt-1">Your public profile link — share it anywhere.</p>
         <div className="mt-4 px-4 py-3 rounded-xl bg-black/40 border border-white/10 font-mono text-sm break-all">
-          baddie.id/{profile?.username}
+          baddielink.me/{profile?.username}
         </div>
         <a href={`/${profile?.username}`} target="_blank" rel="noreferrer">
           <Button className="mt-4 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500">Open my profile</Button>

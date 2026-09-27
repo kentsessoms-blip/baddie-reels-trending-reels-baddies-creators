@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Copy, Download, Nfc, QrCode, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
+import { profileUrl } from "@/lib/profileUrl";
 
 const STYLES = [
   { id: "fuchsia", label: "Baddie Pink", fg: "d60082", bg: "ffffff" },
@@ -13,7 +14,7 @@ const STYLES = [
 
 export default function ProfileQrTools({ profile }) {
   const [style, setStyle] = useState(STYLES[0]);
-  const url = `https://baddie.id/@${profile.username}`;
+  const url = profileUrl(profile.username);
   const qrUrl = useMemo(() => `https://api.qrserver.com/v1/create-qr-code/?size=1000x1000&margin=34&color=${style.fg}&bgcolor=${style.bg}&format=png&data=${encodeURIComponent(`${url}?source=qr`)}`, [style, url]);
   const copy = async () => { await navigator.clipboard.writeText(url); toast({ title: "Profile URL copied" }); };
   const download = async () => {

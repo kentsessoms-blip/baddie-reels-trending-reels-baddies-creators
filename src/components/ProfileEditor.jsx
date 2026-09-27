@@ -121,7 +121,7 @@ export default function ProfileEditor({ profile, onSaved }) {
         </div>
         <div>
           <Label>Username (URL)</Label>
-          <Input value={`baddie.id/${form.username}`} disabled className="bg-white/5 border-white/10 mt-1.5 text-white/40" />
+          <Input value={`baddielink.me/${form.username}`} disabled className="bg-white/5 border-white/10 mt-1.5 text-white/40" />
         </div>
       </div>
 

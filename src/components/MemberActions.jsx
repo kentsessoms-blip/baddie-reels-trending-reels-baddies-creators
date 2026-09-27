@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
 import { Apple, Smartphone, Share2, Nfc, RefreshCw, Loader2, Lock, Settings, QrCode } from "lucide-react";
 import ShowQRModal from "@/components/ShowQRModal";
+import { profileUrl } from "@/lib/profileUrl";
 
 const ENTITLED_PLANS = ["basic", "pro", "vip"];
 const ACTIVE_STATUSES = ["active", "trialing"];
@@ -17,7 +18,7 @@ export default function MemberActions({ profile, user }) {
   const [showQr, setShowQr] = useState(false);
 
   const username = profile?.username || "";
-  const canonicalUrl = `https://baddie.id/${username}`;
+  const canonicalUrl = profileUrl(username);
   const isEntitled = profile && ENTITLED_PLANS.includes(profile.subscription_plan) &&
     (!profile.subscription_status || ACTIVE_STATUSES.includes(profile.subscription_status));
 

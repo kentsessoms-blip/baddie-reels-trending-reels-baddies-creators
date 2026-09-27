@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
+import { cardTapUrl } from '../../shared/profileUrls.ts';
 
 export default async function(req: Request): Promise<Response> {
   try {
@@ -20,7 +21,7 @@ export default async function(req: Request): Promise<Response> {
       owner_id: user.id, assigned_profile_id: profile.id, assigned_username: profile.username,
       status: 'active', activated_date: card.activated_date || new Date().toISOString()
     });
-    return Response.json({ card: updated, tap_url: `https://baddie.id/t/${updated.card_code}` });
+    return Response.json({ card: updated, tap_url: cardTapUrl(updated.card_code) });
   } catch (error) {
     return Response.json({ error: error.message || 'Unable to activate product.' }, { status: 500 });
   }

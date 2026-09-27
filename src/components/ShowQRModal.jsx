@@ -3,10 +3,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Download, Share2, Copy, Check } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
+import { profileUrl } from "@/lib/profileUrl";
 
 export default function ShowQRModal({ open, onClose, username, displayName }) {
   const [copied, setCopied] = useState(false);
-  const canonicalUrl = `https://baddie.id/${username}`;
+  const canonicalUrl = profileUrl(username);
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=10&data=${encodeURIComponent(canonicalUrl)}`;
 
   const download = async () => {
