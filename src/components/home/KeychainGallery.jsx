@@ -18,7 +18,7 @@ export default function KeychainGallery() {
         {KEYCHAIN_DESIGNS.map((design) => (
           <article key={design.id} className="bc-keychain-card">
             <div className="bc-keychain-image">
-              <Image src={design.image} alt={`BaddieTap ${design.label} NFC keychain`} fittingType="fill" className="w-full h-full" />
+              <Image src={design.image} alt={`BaddieLink ${design.label} NFC keychain`} fittingType="fill" className="w-full h-full" />
               <span className="bc-keychain-crown">♛</span>
             </div>
             <div className="bc-keychain-info">

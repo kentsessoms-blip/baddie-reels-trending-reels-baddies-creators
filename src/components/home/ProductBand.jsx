@@ -30,7 +30,7 @@ export default function ProductBand() {
       </article>
       <article>
         <CreditCard />
-        <h3>Baddie Tap NFC Card</h3>
+        <h3>BaddieLink NFC Card</h3>
         <p>Black PVC NFC card with printed QR + chip. Tap to open your profile instantly.</p>
         <div className={`bt-product-price${!priceLoading && !cardPrice ? " is-soon" : ""}`}>
           {priceLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : cardPrice ? `$${(cardPrice / 100).toFixed(2)}` : "Coming soon"}
@@ -40,7 +40,7 @@ export default function ProductBand() {
       <article>
         <KeyRound />
         <h3>NFC Keyring</h3>
-        <p>Custom epoxy keyring with NFC. Carry BaddieTap on your keys, purse, or bag.</p>
+        <p>Custom epoxy keyring with NFC. Carry BaddieLink on your keys, purse, or bag.</p>
         <div className="bt-product-price is-soon">Coming soon</div>
         <span className="bt-product-soon">Pricing to be announced</span>
       </article>

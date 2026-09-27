@@ -32,7 +32,7 @@ export default function Pricing() {
     <section className="px-5vw py-16 text-center" style={{ paddingInline: "5vw" }}>
       <p className="bt-kicker">PRICING</p>
       <h1 className="mt-2 font-black" style={{ fontSize: "clamp(34px,5vw,58px)", lineHeight: 1, letterSpacing: "-.04em" }}>Free profile. <span style={{ color: "var(--bt-rose)" }}>Optional upgrades.</span></h1>
-      <p className="mt-4 text-white/60 max-w-xl mx-auto" style={{ fontSize: "15px" }}>Your BaddieTap profile is free forever. Paid plans add premium themes and features. The physical NFC card is sold separately.</p>
+      <p className="mt-4 text-white/60 max-w-xl mx-auto" style={{ fontSize: "15px" }}>Your BaddieLink profile is free forever. Paid plans add premium themes and features. The physical NFC card is sold separately.</p>
     </section>
 
     <section className="px-5vw pb-16" style={{ paddingInline: "5vw" }}>
@@ -77,7 +77,7 @@ export default function Pricing() {
     <section className="px-5vw py-16" style={{ paddingInline: "5vw", background: "radial-gradient(circle at 50% 0,#c990a614,transparent 40%),#080708" }}>
       <div className="max-w-2xl mx-auto text-center">
         <CreditCard className="w-9 h-9 mx-auto" style={{ color: "var(--bt-rose)" }} />
-        <h2 className="mt-4 font-black" style={{ fontSize: "clamp(28px,4vw,42px)", letterSpacing: "-.03em" }}>Baddie Tap NFC Card</h2>
+        <h2 className="mt-4 font-black" style={{ fontSize: "clamp(28px,4vw,42px)", letterSpacing: "-.03em" }}>BaddieLink NFC Card</h2>
         <p className="text-white/60 mt-3" style={{ fontSize: "14px" }}>{data.card.material}. One hardware product with {data.card.artwork_styles} customer-selectable artwork styles — same PVC NFC card, same permanent tap URL.</p>
         <div className="mt-5 inline-block px-6 py-3 rounded-xl border" style={{ borderColor: "#ffffff20" }}>
           {data.card.price_cents ? <span className="text-2xl font-black" style={{ color: "var(--bt-rose)" }}>{fmt(data.card.price_cents)}</span> : <span className="text-sm font-semibold text-white/50 tracking-wide uppercase">Pricing to be announced</span>}

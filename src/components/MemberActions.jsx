@@ -74,7 +74,7 @@ export default function MemberActions({ profile, user }) {
 
   const sharePage = async () => {
     if (navigator.share) {
-      try { await navigator.share({ title: profile.display_name || "My BaddieTap profile", url: canonicalUrl }); }
+      try { await navigator.share({ title: profile.display_name || "My BaddieLink profile", url: canonicalUrl }); }
       catch { /* cancelled */ }
     } else {
       navigator.clipboard.writeText(canonicalUrl);

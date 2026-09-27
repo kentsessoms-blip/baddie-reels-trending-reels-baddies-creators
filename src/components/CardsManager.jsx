@@ -157,7 +157,7 @@ export default function CardsManager({ profile, user }) {
     const qr = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=10&data=${encodeURIComponent(url)}`;
     const w = window.open("", "_blank");
     if (!w) return;
-    w.document.write(`<html><head><title>BaddieTap QR — ${c.card_code}</title><style>body{font-family:system-ui,sans-serif;text-align:center;padding:48px;color:#111}img{width:300px;height:300px}h2{font-size:18px;margin:0 0 8px}p{font-size:13px;margin:6px 0;font-family:monospace}</style></head><body><h2>Scan to view my BaddieTap</h2><img src="${qr}" alt="QR code" /><p>${url}</p></body></html>`);
+    w.document.write(`<html><head><title>BaddieLink QR — ${c.card_code}</title><style>body{font-family:system-ui,sans-serif;text-align:center;padding:48px;color:#111}img{width:300px;height:300px}h2{font-size:18px;margin:0 0 8px}p{font-size:13px;margin:6px 0;font-family:monospace}</style></head><body><h2>Scan to view my BaddieLink</h2><img src="${qr}" alt="QR code" /><p>${url}</p></body></html>`);
     w.document.close();
     w.focus();
     w.print();
@@ -167,7 +167,7 @@ export default function CardsManager({ profile, user }) {
     <div className="space-y-6">
       {/* Profile URL + QR */}
       <div className="p-6 rounded-2xl bg-gradient-to-br from-fuchsia-600/20 to-purple-700/10 border border-white/10 text-center">
-        <h2 className="font-bold text-lg">Your BaddieTap URL</h2>
+        <h2 className="font-bold text-lg">Your BaddieLink URL</h2>
         <p className="text-white/70 text-sm mt-1">Your public profile link — share it anywhere.</p>
         <div className="mt-4 px-4 py-3 rounded-xl bg-black/40 border border-white/10 font-mono text-sm break-all">
           baddie.id/{profile?.username}

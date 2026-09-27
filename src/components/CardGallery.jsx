@@ -6,7 +6,7 @@ import { Image } from "@/components/ui/image";
 import KeychainGallery from "@/components/home/KeychainGallery";
 import { Nfc, QrCode, Loader2 } from "lucide-react";
 
-// Homepage card gallery: eight BaddieTap card designs, one price (admin-configured).
+// Homepage card gallery: eight BaddieLink card designs, one price (admin-configured).
 export default function CardGallery() {
   const [price, setPrice] = useState(null);
   const [priceLoading, setPriceLoading] = useState(true);
@@ -21,7 +21,7 @@ export default function CardGallery() {
   return (
     <section className="bc-gallery" id="cards">
       <div className="bc-gallery-header">
-        <p className="bc-section-kicker">THE BADDIE TAP CARD</p>
+        <p className="bc-section-kicker">THE BADDIELINK NFC CARD</p>
         <h2>ONE CARD. <span>EIGHT VIBES.</span></h2>
         <p>NFC chip + QR code on every card. Pick your finish — same price, same tap URL.</p>
       </div>
@@ -30,7 +30,7 @@ export default function CardGallery() {
         {GALLERY_DESIGNS.map((design) => (
           <div key={design.id} className="bc-gallery-card">
             <div className="bc-gallery-card-image">
-              <Image src={design.image} alt={`BaddieTap ${design.label} NFC card`} fittingType="fill" className="w-full h-full" />
+              <Image src={design.image} alt={`BaddieLink ${design.label} NFC card`} fittingType="fill" className="w-full h-full" />
             </div>
             <div className="bc-gallery-card-info">
               <h3>{design.label}</h3>

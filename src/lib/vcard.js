@@ -8,7 +8,7 @@ function findLink(links, predicate) {
 }
 
 export function buildVCard(profile, links = []) {
-  const name = profile.display_name || profile.username || "BaddieTap";
+  const name = profile.display_name || profile.username || "BaddieLink";
   const phoneLink = findLink(links, (l) => /^tel:/i.test(l.url));
   const emailLink = findLink(links, (l) => /^mailto:/i.test(l.url));
   const phone = phoneLink?.url?.replace(/^tel:/i, "") || "";
@@ -23,7 +23,7 @@ export function buildVCard(profile, links = []) {
   ];
   if (profile.username) lines.push(`NICKNAME:${esc(profile.username)}`);
   if (profile.occupation) lines.push(`TITLE:${esc(profile.occupation)}`);
-  lines.push(`ORG:${esc("BaddieTap")}`);
+  lines.push(`ORG:${esc("BaddieLink")}`);
   if (profile.bio) lines.push(`NOTE:${esc(profile.bio)}`);
   if (phone) lines.push(`TEL;TYPE=CELL:${esc(phone)}`);
   if (email) lines.push(`EMAIL;TYPE=INTERNET:${esc(email)}`);

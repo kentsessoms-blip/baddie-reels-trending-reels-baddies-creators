@@ -209,7 +209,7 @@ export default function BaddieProfile() {
 
   const shareProfile = async () => {
     const url = profileUrl;
-    const shareData = { title: profile.display_name, text: `Check out ${profile.display_name}'s BaddieTap profile`, url };
+    const shareData = { title: profile.display_name, text: `Check out ${profile.display_name}'s BaddieLink profile`, url };
     if (navigator.share) {
       await navigator.share(shareData);
       return;
@@ -460,7 +460,7 @@ export default function BaddieProfile() {
         {/* Footer */}
         <div className="mt-12 text-center">
           <Link to="/" className="inline-flex items-center gap-1.5 text-xs hover:opacity-80 focus:outline-none focus-visible:underline" style={{ color: dark ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.4)" }}>
-            <span className="font-bold tracking-tight">BaddieTap</span> · get yours
+            <span className="font-bold tracking-tight">BaddieLink</span> · get yours
           </Link>
         </div>
       </div>

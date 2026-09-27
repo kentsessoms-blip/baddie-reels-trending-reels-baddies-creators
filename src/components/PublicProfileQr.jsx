@@ -24,7 +24,7 @@ export default function PublicProfileQr({ open, onClose, url, displayName }) {
 
   const share = async () => {
     if (navigator.share) {
-      try { await navigator.share({ title: displayName || "BaddieTap profile", url }); }
+      try { await navigator.share({ title: displayName || "BaddieLink profile", url }); }
       catch { /* cancelled */ }
     } else { await copy(); }
   };

@@ -92,7 +92,7 @@ export default function TestimonialManager({ profile, user }) {
 
       <div className="mb-5 flex items-start gap-2 rounded-lg border border-white/10 bg-white/[0.03] p-3 text-xs text-white/55">
         <Info className="w-4 h-4 mt-0.5 shrink-0 text-white/40" />
-        <p>Only publish genuine feedback you have permission to display. Attribution you enter is shown as written by you — it is not independently verified by BaddieTap, and reviewers are never labeled as verified.</p>
+        <p>Only publish genuine feedback you have permission to display. Attribution you enter is shown as written by you — it is not independently verified by BaddieLink, and reviewers are never labeled as verified.</p>
       </div>
 
       <form onSubmit={add} className="space-y-3 mb-6">
