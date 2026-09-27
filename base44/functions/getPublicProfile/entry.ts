@@ -19,17 +19,6 @@ function minimalProfile(p: any) {
   };
 }
 
-function recordVisit(base44: any, profile: any) {
-  const visitSource = new URLSearchParams('').get('source'); // placeholder; source passed by caller page
-  waitUntil(base44.asServiceRole.entities.ProfileVisit.create({
-    profile_id: profile.id,
-    owner_id: profile.created_by_id,
-    referrer: 'direct',
-    source: 'direct',
-    device_type: 'mobile',
-  }).catch(() => {}));
-}
-
 export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
@@ -85,7 +74,7 @@ export default async function(req: Request): Promise<Response> {
       waitUntil(base44.asServiceRole.entities.ProfileVisit.create({
         profile_id: profile.id,
         owner_id: profile.created_by_id,
-        referrer: 'direct',
+        referrer: (body?.referrer || 'direct'),
         source,
         device_type: deviceType,
       }).catch(() => {}));
@@ -98,7 +87,7 @@ export default async function(req: Request): Promise<Response> {
     }
 
     // Non-age-restricted profiles: preserve existing visibility behavior.
-    if (visibility === 'paused') return Response.json({ error: 'profile_unavailable' }, { status: 403 });
+    if (visibility === 'paused') return Response.json({ restricted: true, paused: true, profile: minimalProfile(profile) });
     if (visibility === 'private' && !isApproved) {
       return Response.json({ restricted: true, private: true, profile: minimalProfile(profile) });
     }
@@ -110,7 +99,7 @@ export default async function(req: Request): Promise<Response> {
     waitUntil(base44.asServiceRole.entities.ProfileVisit.create({
       profile_id: profile.id,
       owner_id: profile.created_by_id,
-      referrer: 'direct',
+      referrer: (body?.referrer || 'direct'),
       source,
       device_type: deviceType,
     }).catch(() => {}));

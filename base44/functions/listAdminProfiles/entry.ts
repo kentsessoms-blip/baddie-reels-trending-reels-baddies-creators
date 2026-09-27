@@ -10,6 +10,9 @@ const PROFILE_FIELDS = (p, email) => ({
   subscription_plan: p.subscription_plan || 'free',
   created_date: p.created_date,
   visibility: p.visibility || 'public',
+  is_age_restricted: !!p.is_age_restricted,
+  age_restriction_status: p.age_restriction_status || 'none',
+  requires_verified_age: !!p.requires_verified_age,
 });
 
 export default async function(req: Request): Promise<Response> {

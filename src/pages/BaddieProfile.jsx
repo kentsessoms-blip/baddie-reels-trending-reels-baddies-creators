@@ -17,6 +17,7 @@ import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass, g
 import { ServiceBadge } from "@/lib/serviceIcons.jsx";
 import { downloadVCard } from "@/lib/vcard";
 import VisitorContactForm from "@/components/VisitorContactForm";
+import AgeGateInterstitial from "@/components/AgeGateInterstitial";
 import PublicProfileQr from "@/components/PublicProfileQr";
 import { detectPlatform, detectDevice } from "@/lib/platforms";
 import { smartOrderLinks } from "@/lib/smartOrder";
@@ -46,38 +47,46 @@ export default function BaddieProfile() {
   const [viewer, setViewer] = useState(null);
   const [copied, setCopied] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
+  const [ageGate, setAgeGate] = useState(null);
 
   useEffect(() => {
     (async () => {
+      setLoading(true);
       try {
-        const found = await base44.entities.BaddieProfile.filter({ username });
-        if (!found.length) { setProfile(false); return; }
-        const p = found[0];
-        setProfile(p);
+        const visitSource = new URLSearchParams(window.location.search).get("source");
+        const token = localStorage.getItem(`baddie_age_token_${username}`) || "";
+        const res = await base44.functions.invoke("getPublicProfile", {
+          username,
+          age_token: token,
+          source: ["nfc", "qr"].includes(visitSource) ? visitSource : "direct",
+          device_type: detectDevice(),
+          referrer: document.referrer || "direct",
+        });
+        const data = res.data;
+        if (!data || data.error === "not_found" || data.error === "profile_unavailable") {
+          setProfile(false);
+          return;
+        }
+        if (data.restricted) {
+          setAgeGate(data);
+          setProfile(data.profile);
+          setLinks([]);
+          setTestimonials([]);
+          setUnlocked(false);
+          return;
+        }
+        setAgeGate(null);
+        setProfile(data.profile);
+        setLinks(data.links || []);
+        setTestimonials(data.testimonials || []);
+        setUnlocked(true);
         const currentViewer = await base44.auth.me().catch(() => null);
         setViewer(currentViewer);
-        const visibility = p.visibility || (p.is_private ? "private" : "public");
-        const isOwner = currentViewer?.id === p.created_by_id;
-        const isApproved = (p.approved_emails || []).includes(currentViewer?.email?.toLowerCase());
-        if (visibility === "public" || isOwner || isApproved) setUnlocked(true);
-        const visitSource = new URLSearchParams(window.location.search).get("source");
-        if (visibility === "public" && !isOwner) {
-          base44.entities.ProfileVisit.create({
-            profile_id: p.id,
-            owner_id: p.created_by_id,
-            referrer: document.referrer || "direct",
-            source: ["nfc", "qr"].includes(visitSource) ? visitSource : "direct",
-            device_type: detectDevice(),
-          }).catch(() => {});
+        if (data.profile.smart_links) {
+          base44.functions.invoke("getLinkRanking", { profile_id: data.profile.id })
+            .then((r) => setLinkCounts(r.data?.counts || {}))
+            .catch(() => setLinkCounts({}));
         }
-        const [lk, reviews, counts] = await Promise.all([
-          base44.entities.BaddieLink.filter({ profile_id: p.id }, "order", 200),
-          base44.entities.Testimonial.filter({ profile_id: p.id, pinned: true }, "order", 50),
-          p.smart_links ? base44.functions.invoke("getLinkRanking", { profile_id: p.id }).then((r) => r.data?.counts || {}).catch(() => ({})) : {},
-        ]);
-        setLinks(lk);
-        setLinkCounts(counts);
-        setTestimonials(reviews.filter((r) => r.status !== "draft"));
       } catch (e) {
         setProfile(false);
       } finally {
@@ -99,6 +108,7 @@ export default function BaddieProfile() {
 
   useEffect(() => {
     if (!profile || profile === false) return;
+    if (ageGate?.restricted && ageGate?.is_age_restricted) return;
     const defaultTitle = document.title;
     const previousOgTitle = document.querySelector("meta[property='og:title']")?.content;
     const previousTwitterTitle = document.querySelector("meta[name='twitter:title']")?.content;
@@ -121,7 +131,19 @@ export default function BaddieProfile() {
       if (previousOgTitle) document.querySelector("meta[property='og:title']")?.setAttribute("content", previousOgTitle);
       if (previousTwitterTitle) document.querySelector("meta[name='twitter:title']")?.setAttribute("content", previousTwitterTitle);
     };
-  }, [profile]);
+  }, [profile, ageGate]);
+
+  useEffect(() => {
+    const restricted = ageGate?.restricted && ageGate?.is_age_restricted;
+    let robots = document.querySelector("meta[name='robots']");
+    if (!robots) { robots = document.createElement("meta"); robots.setAttribute("name", "robots"); document.head.appendChild(robots); }
+    robots.setAttribute("content", restricted ? "noindex,nofollow,noarchive" : "index,follow");
+    if (restricted) {
+      document.title = "Age-restricted content · BaddieLink";
+      const ogTitle = document.querySelector("meta[property='og:title']");
+      if (ogTitle) ogTitle.setAttribute("content", "Age-restricted content");
+    }
+  }, [ageGate, unlocked]);
 
   if (loading) {
     return (
@@ -149,6 +171,42 @@ export default function BaddieProfile() {
           <h1 className="text-2xl font-bold tracking-tight">No Baddie here yet</h1>
           <p className="text-white/45 mt-2 text-sm">The profile <span className="text-fuchsia-400 font-medium">@{username}</span> doesn't exist.</p>
           <Link to="/" className="inline-block mt-6 text-sm text-fuchsia-400 hover:underline focus:outline-none focus-visible:underline">← Back home</Link>
+        </div>
+      </div>
+    );
+  }
+
+  // 18+ age-restricted interstitial — server-enforced; no content is exposed
+  // until the visitor completes a self-attestation (or is owner/admin).
+  if (ageGate?.restricted && ageGate?.is_age_restricted) {
+    return <AgeGateInterstitial profile={ageGate.profile} onAttested={() => window.location.reload()} />;
+  }
+
+  if (ageGate?.paused) {
+    return (
+      <div className="min-h-screen grid place-items-center bg-[#07070b] text-white text-center px-6">
+        <div className="max-w-sm">
+          <div className="mx-auto mb-5 h-16 w-16 rounded-2xl bg-white/5 grid place-items-center ring-1 ring-white/10 text-2xl">⏸</div>
+          <h1 className="text-2xl font-bold tracking-tight">Profile paused</h1>
+          <p className="text-white/45 mt-2 text-sm">This Baddie Page is temporarily unavailable.</p>
+          <Link to="/" className="inline-block mt-6 text-sm text-fuchsia-400 hover:underline focus:outline-none focus-visible:underline">Back home</Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (ageGate?.restricted && ageGate?.private) {
+    return (
+      <div className="min-h-screen grid place-items-center text-white px-6" style={{ background: `radial-gradient(120% 80% at 50% 0%, ${(ageGate.profile.theme_color || "#ec4899")}22, transparent 60%), linear-gradient(180deg,#0c0c14,#07070b)` }}>
+        <div className="w-full max-w-sm text-center">
+          <div className="w-20 h-20 rounded-full mx-auto bg-gradient-to-br from-fuchsia-500 to-pink-500 grid place-items-center text-2xl font-bold ring-4 ring-white/10 shadow-lg shadow-fuchsia-500/20">
+            {ageGate.profile.display_name?.[0]?.toUpperCase()}
+          </div>
+          <h1 className="mt-4 text-xl font-bold flex items-center justify-center gap-1.5">
+            {ageGate.profile.display_name} <Lock className="w-4 h-4 text-white/40" />
+          </h1>
+          <p className="text-white/50 text-sm mt-1">This profile is private. Sign in with an approved email to view it.</p>
+          {!viewer && <button onClick={() => base44.auth.redirectToLogin(window.location.href)} className="mt-5 w-full py-3 rounded-xl border border-white/15 font-semibold transition hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400">Sign in to request access</button>}
         </div>
       </div>
     );

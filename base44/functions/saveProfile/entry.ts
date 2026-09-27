@@ -17,6 +17,7 @@ const EDITABLE = new Set([
   "link_spacing", "font", "layout_mode", "animation", "theme_preset", "dark_mode", "smart_links",
   "visibility", "approved_emails", "is_private", "profile_password", "show_contact_form",
   "gallery", "video_url", "music_url", "phone_number", "email_button", "phone_button", "text_button", "store_url", "tip_url", "featured_link_id",
+  "is_age_restricted", "age_restriction_reason", "requires_verified_age",
 ]);
 
 function sanitizeBio(v: any): string {
@@ -58,6 +59,26 @@ export default async function(req: Request): Promise<Response> {
       clean[k] = k === "bio" ? sanitizeBio(v) : v;
     }
     const updated = await base44.asServiceRole.entities.BaddieProfile.update(profileId, clean);
+
+    // When age restriction is toggled, set admin review status and sync the
+    // denormalized profile_is_age_restricted flag on every BaddieLink so link
+    // reads stay gated at the data layer.
+    if (clean.is_age_restricted !== undefined) {
+      const statusUpdate: Record<string, any> = {};
+      if (clean.is_age_restricted && (profile.age_restriction_status || 'none') === 'none') {
+        statusUpdate.age_restriction_status = 'pending_review';
+      }
+      if (!clean.is_age_restricted) statusUpdate.age_restriction_status = 'none';
+      if (Object.keys(statusUpdate).length) {
+        await base44.asServiceRole.entities.BaddieProfile.update(profileId, statusUpdate);
+        updated.age_restriction_status = statusUpdate.age_restriction_status;
+      }
+      await base44.asServiceRole.entities.BaddieLink.updateMany(
+        { profile_id: profileId },
+        { $set: { profile_is_age_restricted: !!clean.is_age_restricted } }
+      );
+    }
+
     return Response.json({ profile: updated });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

@@ -84,6 +84,7 @@ export default function AddLinkPanel({ profileId, order = 0, onAdded, onClose })
       const created = await base44.entities.BaddieLink.create({
         profile_id: profileId,
         profile_visibility: profile.visibility || (profile.is_private ? "private" : "public"),
+        profile_is_age_restricted: !!profile.is_age_restricted,
         approved_emails: profile.approved_emails || [],
         category: draft.category,
         label: draft.label,
