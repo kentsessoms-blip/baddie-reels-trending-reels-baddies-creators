@@ -8,6 +8,10 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/use-toast";
 import { Upload, Loader2 } from "lucide-react";
 import ProfilePrivacyControls from "@/components/ProfilePrivacyControls";
+import ProfilePreview from '@/components/ProfilePreview';
+import BaddiePageExtras from '@/components/BaddiePageExtras';
+import { Image } from '@/components/ui/image';
+import { profileUrl } from '@/lib/profileUrl';
 
 // Hard technical limit for the free-tier bio. Applies to all members equally —
 // no paid-tier gating, no edit-count restriction, no shorter free-tier limit.
@@ -19,6 +23,12 @@ export default function ProfileEditor({ profile, onSaved }) {
   const [form, setForm] = useState(profile);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [links, setLinks] = useState([]);
+  useEffect(() => {
+    base44.entities.BaddieLink.filter({ profile_id: profile.id }, 'order', 200).then(setLinks);
+    const unsubscribe = base44.entities.BaddieLink.subscribe(() => base44.entities.BaddieLink.filter({ profile_id: profile.id }, 'order', 200).then(setLinks));
+    return unsubscribe;
+  }, [profile.id]);
 
   useEffect(() => { setForm(profile); }, [profile]);
 
@@ -55,6 +65,7 @@ export default function ProfileEditor({ profile, onSaved }) {
       const res = await base44.functions.invoke("saveProfile", {
         profileId: profile.id,
         fields: {
+          username: form.username,
           display_name: form.display_name,
           bio: form.bio,
           photo_url: form.photo_url,
@@ -69,6 +80,7 @@ export default function ProfileEditor({ profile, onSaved }) {
           is_private: (form.visibility || "public") === "private",
           profile_password: form.profile_password,
           show_contact_form: form.show_contact_form !== false,
+          gallery: form.gallery || [], video_url: form.video_url || '', music_url: form.music_url || '', phone_number: form.phone_number || '', email_button: !!form.email_button, phone_button: !!form.phone_button, text_button: !!form.text_button, store_url: form.store_url || '', tip_url: form.tip_url || '',
         },
       });
       const updated = res.data?.profile;
@@ -79,17 +91,17 @@ export default function ProfileEditor({ profile, onSaved }) {
       toast({ title: "Profile saved" });
       onSaved?.(updated);
     } catch (e) {
-      toast({ title: "Save failed", variant: "destructive" });
+      toast({ title: e.response?.data?.error || 'Save failed', variant: 'destructive' });
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <form onSubmit={save} className="space-y-5">
+    <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start"><form onSubmit={save} className="space-y-5 min-w-0">
       <div className="flex items-center gap-4">
         <div className="w-20 h-20 rounded-full overflow-hidden bg-gradient-to-br from-fuchsia-500 to-pink-500 grid place-items-center text-2xl font-bold text-white shrink-0">
-          {form.photo_url ? <img src={form.photo_url} alt="" className="w-full h-full object-cover" /> : form.display_name?.[0]?.toUpperCase()}
+          {form.photo_url ? <Image src={form.photo_url} alt="" className="w-full h-full object-cover" /> : form.display_name?.[0]?.toUpperCase()}
         </div>
         <label className="cursor-pointer">
           <span className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-sm hover:bg-white/10 transition">
@@ -103,7 +115,7 @@ export default function ProfileEditor({ profile, onSaved }) {
         <Label>Cover Banner</Label>
         <div className="mt-1.5 flex items-center gap-3">
           <div className="h-16 w-full max-w-[220px] rounded-xl overflow-hidden bg-white/5 border border-white/10 grid place-items-center">
-            {form.cover_url ? <img src={form.cover_url} alt="" className="w-full h-full object-cover" /> : <span className="text-xs text-white/30">No banner</span>}
+            {form.cover_url ? <Image src={form.cover_url} alt="" className="w-full h-full object-cover" /> : <span className="text-xs text-white/30">No banner</span>}
           </div>
           <label className="cursor-pointer">
             <span className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs hover:bg-white/10 transition">
@@ -122,7 +134,8 @@ export default function ProfileEditor({ profile, onSaved }) {
         </div>
         <div>
           <Label>Username (URL)</Label>
-          <Input value={`baddielink.me/${form.username}`} disabled className="bg-white/5 border-white/10 mt-1.5 text-white/40" />
+          <Input value={form.username || ''} onChange={(e) => set('username', e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 30))} className="bg-white/5 border-white/10 mt-1.5" />
+          <p className="mt-1 text-xs text-white/40">baddielink.me/{form.username}</p>
         </div>
       </div>
 
@@ -171,9 +184,11 @@ export default function ProfileEditor({ profile, onSaved }) {
         <Switch id="show-contact-form" checked={form.show_contact_form !== false} onCheckedChange={(checked) => set("show_contact_form", checked)} />
       </div>
 
+      <BaddiePageExtras form={form} set={set} />
       <Button type="submit" disabled={saving} className="w-full bg-gradient-to-r from-fuchsia-500 to-pink-500 hover:from-fuchsia-400 hover:to-pink-400 rounded-xl">
-        {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save profile"}
+        {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save Changes"}
       </Button>
-    </form>
+      <div className="flex flex-wrap justify-center gap-3 text-sm"><a href={`/${form.username}`} target="_blank" rel="noopener noreferrer" className="text-rose-300 underline">Preview My Page</a><button type="button" className="text-rose-300 underline" onClick={async () => { const url = profileUrl(form.username); if (navigator.share) await navigator.share({ url, title: form.display_name }); else { await navigator.clipboard.writeText(url); toast({ title: 'Page link copied' }); } }}>Share My Page</button></div>
+    </form><aside className="lg:sticky lg:top-24"><p className="mb-3 text-center text-xs font-semibold uppercase tracking-widest text-white/50">Live BaddiePage preview</p><ProfilePreview profile={form} links={links} /><p className="mt-3 text-center text-xs text-white/40">Edits appear here before you save.</p></aside></div>
   );
 }

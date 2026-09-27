@@ -12,6 +12,7 @@ import FulfillmentQueue from "@/components/FulfillmentQueue";
 import DigitalTapAdmin from "@/components/DigitalTapAdmin";
 import AdminMemberships from "@/components/AdminMemberships";
 import AdminProfiles from "@/components/AdminProfiles";
+import AdminBaddieLinks from '@/components/AdminBaddieLinks';
 import { getTemplate } from "@/lib/cardCatalog";
 
 const STATUSES = [
@@ -84,28 +85,10 @@ export default function Admin() {
 
   const createCard = async (o) => {
     try {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      const code = Array.from({ length: 8 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
-      await base44.entities.NfcCard.create({
-        card_code: code,
-        owner_id: o.user_id,
-        assigned_profile_id: o.profile_id,
-        assigned_username: o.handle,
-        nickname: "@" + o.handle,
-        status: "pending",
-        source_order_id: o.id,
-        design: o.card_design,
-      });
-      const early = ["new_order", "design", "customer"].includes(o.status);
-      await base44.entities.CardOrder.update(o.id, {
-        nfc_url: window.location.origin + "/t/" + code,
-        status: early ? "nfc_url" : o.status,
-      });
+      const { data } = await base44.functions.invoke('provisionBaddieLink', { order_id: o.id, nickname: '@' + o.handle });
       await reload();
-      toast({ title: "NFC card created", description: "Code " + code });
-    } catch (e) {
-      toast({ title: "Failed to create card", variant: "destructive" });
-    }
+      window.alert(`Code: ${data.card.card_code}\nPermanent URL: ${data.tap_url}\nPRIVATE PIN (record now; print on separate packaging): ${data.pin}`);
+    } catch (e) { toast({ title: e.response?.data?.error || 'Failed to provision BaddieLink', variant: 'destructive' }); }
   };
 
   const startEdit = (order) => {
@@ -178,11 +161,13 @@ export default function Admin() {
           <button onClick={() => setView("digital-tap")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "digital-tap" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Digital Tap</button>
           <button onClick={() => setView("memberships")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "memberships" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Memberships</button>
           <button onClick={() => setView("profiles")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "profiles" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Profiles</button>
+          <button onClick={() => setView('baddielinks')} className="px-4 py-2 rounded-xl text-sm text-white/70 hover:text-white">BaddieLinks</button>
         </div>
         {view === "fulfillment" && <FulfillmentQueue orders={orders} onReload={reload} />}
         {view === "digital-tap" && <DigitalTapAdmin />}
         {view === "memberships" && <AdminMemberships />}
         {view === "profiles" && <AdminProfiles />}
+        {view === 'baddielinks' && <AdminBaddieLinks />}
         {view === "orders" && <>
         <div className="mb-6 p-4 rounded-xl border border-white/10 bg-white/5 flex items-center gap-3">
           <Users className="w-5 h-5 text-fuchsia-400 shrink-0" />

@@ -68,8 +68,7 @@
     },
     "gradient": {
       "type": "string",
-      "title": "Gradient (CSS)",
-      "description": "CSS gradient string"
+      "title": "Gradient (CSS)"
     },
     "button_style": {
       "type": "string",
@@ -210,7 +209,6 @@
     "smart_links": {
       "type": "boolean",
       "title": "Smart Link Ordering",
-      "description": "When on, links are automatically ordered by most clicks",
       "default": false
     },
     "show_contact_form": {
@@ -256,7 +254,6 @@
     "membership_comped": {
       "type": "boolean",
       "title": "Admin-Comped Membership",
-      "description": "True when an admin granted this membership for free; Stripe webhook updates are ignored while true",
       "default": false
     },
     "stripe_customer_id": {
@@ -275,7 +272,6 @@
     "organization_id": {
       "type": "string",
       "title": "Organization ID",
-      "description": "Tenant scoping identifier for the BaddieTap organization",
       "default": "baddietap"
     },
     "visibility": {
@@ -305,6 +301,58 @@
     "profile_password": {
       "type": "string",
       "title": "Optional Private Profile Password"
+    },
+    "gallery": {
+      "type": "array",
+      "title": "Photo Gallery",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "default": []
+    },
+    "video_url": {
+      "type": "string",
+      "title": "Video URL",
+      "format": "uri"
+    },
+    "music_url": {
+      "type": "string",
+      "title": "Music URL",
+      "format": "uri"
+    },
+    "phone_number": {
+      "type": "string",
+      "title": "Optional Phone / Text Number"
+    },
+    "email_button": {
+      "type": "boolean",
+      "title": "Show Email Button",
+      "default": false
+    },
+    "phone_button": {
+      "type": "boolean",
+      "title": "Show Call Button",
+      "default": false
+    },
+    "text_button": {
+      "type": "boolean",
+      "title": "Show Text Button",
+      "default": false
+    },
+    "store_url": {
+      "type": "string",
+      "title": "Store Link",
+      "format": "uri"
+    },
+    "tip_url": {
+      "type": "string",
+      "title": "Tip / Payment Link",
+      "format": "uri"
+    },
+    "featured_link_id": {
+      "type": "string",
+      "title": "Featured Link ID"
     }
   },
   "required": [

@@ -56,7 +56,7 @@ export function computeStats({ visits, clicks, links, taps }, days) {
   return {
     views: v.length,
     nfcTaps: t.filter((tap) => (tap.source || "nfc") === "nfc").length,
-    qrScans: v.filter((visit) => visit.source === "qr").length,
+    qrScans: t.filter((tap) => tap.source === 'qr').length,
     clicks: c.length,
     platforms,
     linkRows,

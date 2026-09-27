@@ -21,6 +21,8 @@ import PublicProfileQr from "@/components/PublicProfileQr";
 import { detectPlatform, detectDevice } from "@/lib/platforms";
 import { smartOrderLinks } from "@/lib/smartOrder";
 import LiveLinkCard from "@/components/LiveLinkCard";
+import BaddiePageMedia from '@/components/BaddiePageMedia';
+import { Image } from '@/components/ui/image';
 import { profileUrl as buildProfileUrl } from "@/lib/profileUrl";
 
 const isValidPublicUrl = (u) => {
@@ -100,7 +102,7 @@ export default function BaddieProfile() {
     const defaultTitle = document.title;
     const previousOgTitle = document.querySelector("meta[property='og:title']")?.content;
     const previousTwitterTitle = document.querySelector("meta[name='twitter:title']")?.content;
-    const profileTitle = `${profile.display_name || profile.username} | BaddieLink @${profile.username}`;
+    const profileTitle = `${profile.display_name || profile.username} | BaddiePage @${profile.username}`;
     const setMeta = (selector, attributes) => {
       let tag = document.querySelector(selector);
       if (!tag) {
@@ -210,7 +212,7 @@ export default function BaddieProfile() {
 
   const shareProfile = async () => {
     const url = profileUrl;
-    const shareData = { title: profile.display_name, text: `Check out ${profile.display_name}'s BaddieLink profile`, url };
+    const shareData = { title: profile.display_name, text: `Check out ${profile.display_name}'s BaddiePage`, url };
     if (navigator.share) {
       await navigator.share(shareData);
       return;
@@ -270,7 +272,7 @@ export default function BaddieProfile() {
 
   const LinkIcon = ({ link }) =>
     link.custom_image ? (
-      <img src={link.custom_image} alt="" className="w-10 h-10 rounded-xl object-cover shrink-0" />
+      <Image src={link.custom_image} alt="" className="w-10 h-10 rounded-xl object-cover shrink-0" />
     ) : (
       <ServiceBadge link={link} size={40} />
     );
@@ -299,7 +301,7 @@ export default function BaddieProfile() {
         {/* Cover banner */}
         {profile.cover_url ? (
           <div className="relative -mx-5 h-36 sm:h-44 overflow-hidden">
-            <img src={profile.cover_url} alt="" className="w-full h-full object-cover object-top" />
+            <Image src={profile.cover_url} alt="" className="w-full h-full object-cover object-top" />
             <div className="absolute inset-0" style={getCoverOverlayStyle(profile, dark)} />
           </div>
         ) : (
@@ -318,7 +320,7 @@ export default function BaddieProfile() {
               boxShadow: [dark ? "0 8px 30px rgba(0,0,0,0.45)" : "0 8px 24px rgba(0,0,0,0.12)", getAvatarBorderStyle(profile).ring].filter(Boolean).join(", "),
             }}
           >
-            {profile.photo_url ? <img src={profile.photo_url} alt={profile.display_name} className="w-full h-full object-cover" /> : profile.display_name?.[0]?.toUpperCase()}
+            {profile.photo_url ? <Image src={profile.photo_url} alt={profile.display_name} className="w-full h-full object-cover" /> : profile.display_name?.[0]?.toUpperCase()}
           </div>
           <h1 className="mt-3.5 text-[26px] leading-tight font-bold tracking-tight flex items-center gap-1.5">
             {profile.display_name}
@@ -395,7 +397,7 @@ export default function BaddieProfile() {
             {featured.map((link) => (
               <a key={link.id} href={link.access_level && link.access_level !== "public" ? "#" : link.url} onClick={(e) => openProtectedLink(e, link)} target="_blank" rel="noreferrer" className="group flex flex-col items-center gap-1.5 focus:outline-none">
                 <span className="w-14 h-14 rounded-2xl grid place-items-center text-2xl transition group-hover:scale-105 group-focus-visible:ring-2 group-focus-visible:ring-fuchsia-400" style={{ background: dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.04)", border: `1px solid ${theme}44` }}>
-                  {link.custom_image ? <img src={link.custom_image} alt="" className="w-full h-full rounded-2xl object-cover" /> : (link.icon || "🔗")}
+                  {link.custom_image ? <Image src={link.custom_image} alt="" className="w-full h-full rounded-2xl object-cover" /> : (link.icon || "🔗")}
                 </span>
                 <span className={`text-xs max-w-[80px] truncate ${dark ? "text-white/55" : "text-neutral-500"}`}>{link.label}</span>
               </a>
@@ -440,6 +442,7 @@ export default function BaddieProfile() {
           {enabled.length === 0 && <div className={`col-span-2 rounded-2xl border py-12 text-center ${dark ? "border-white/8 bg-white/[0.02]" : "border-black/5 bg-black/[0.02]"}`}><p className={`text-sm ${dark ? "text-white/40" : "text-neutral-400"}`}>No links yet.</p></div>}
         </div>
 
+        <BaddiePageMedia profile={profile} theme={theme} dark={dark} />
         {/* Testimonials */}
         {testimonials.length > 0 && (
           <section className="mt-9">

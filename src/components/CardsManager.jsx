@@ -39,7 +39,7 @@ export default function CardsManager({ profile, user }) {
 
   const load = async () => {
     try {
-      const list = await base44.entities.NfcCard.list("-created_date", 100);
+      const list = await base44.entities.NfcCard.filter({ owner_id: user.id }, '-created_date', 100);
       setCards(list);
     } catch (e) {
       toast({ title: "Failed to load cards", variant: "destructive" });
@@ -73,65 +73,39 @@ export default function CardsManager({ profile, user }) {
     if (!tapsByCard[id]) loadTaps(id);
   };
 
-  const update = async (id, data, msg) => {
+  const update = async (id, action, value, msg) => {
     setBusy(id);
     try {
-      await base44.entities.NfcCard.update(id, data);
+      await base44.functions.invoke('manageBaddieLink', { card_id: id, action, value });
       await load();
       if (msg) toast({ title: msg });
     } catch (e) {
-      toast({ title: "Update failed", variant: "destructive" });
-    } finally {
-      setBusy(null);
-    }
+      toast({ title: e.response?.data?.error || 'Update failed', variant: 'destructive' });
+    } finally { setBusy(null); }
   };
 
-  const activate = (c) => update(c.id, {
-    status: "active",
-    activated_date: new Date().toISOString(),
-    assigned_profile_id: c.assigned_profile_id || profile?.id,
-    assigned_username: c.assigned_username || profile?.username,
-  }, "Card activated 💳");
-
-  const disable = (c) => update(c.id, { status: "disabled", deactivated_date: new Date().toISOString() }, "Card disabled");
-  const reenable = (c) => update(c.id, { status: "active", deactivated_date: null }, "Card re-enabled");
-  const reportLost = (c) => update(c.id, { status: "lost", deactivated_date: new Date().toISOString() }, "Card marked lost — replacements coming soon");
+  const activate = async (c) => {
+    setBusy(c.id);
+    try { await base44.functions.invoke('activateNfcCard', { card_code: c.card_code }); await load(); toast({ title: 'BaddieLink activated' }); }
+    catch (e) { toast({ title: e.response?.data?.error || 'Activation failed', variant: 'destructive' }); }
+    finally { setBusy(null); }
+  };
+  const disable = (c) => update(c.id, 'disable', null, 'BaddieLink disabled');
+  const reenable = (c) => update(c.id, 'enable', null, 'BaddieLink re-enabled');
+  const reportLost = (c) => update(c.id, 'lost', null, 'Lost BaddieLink disabled');
 
   const replace = async (c) => {
+    if (!window.confirm('Retire this BaddieLink and create a new blank-tag link? This does not order a physical replacement.')) return;
     setBusy(c.id);
-    try {
-      const created = await base44.entities.NfcCard.create({
-        card_code: genCode(),
-        owner_id: c.owner_id,
-        assigned_profile_id: c.assigned_profile_id,
-        assigned_username: c.assigned_username,
-        nickname: (c.nickname || "Baddie Card") + " (replacement)",
-        status: "pending",
-        source_order_id: c.source_order_id,
-        design: c.design,
-      });
-      await base44.entities.NfcCard.update(c.id, { status: "replaced", replaced_by: created.id });
-      await load();
-      toast({ title: "Replacement card issued — activate it when it arrives" });
-    } catch (e) {
-      toast({ title: "Replace failed", variant: "destructive" });
-    } finally {
-      setBusy(null);
-    }
+    try { await base44.functions.invoke('manageBaddieLink', { card_id: c.id, action: 'replace' }); await load(); toast({ title: 'Replacement link created. Program a blank tag with its new URL.' }); }
+    catch (e) { toast({ title: e.response?.data?.error || 'Replace failed', variant: 'destructive' }); }
+    finally { setBusy(null); }
   };
 
   const issueTestCard = async () => {
     setBusy("new");
     try {
-      await base44.entities.NfcCard.create({
-        card_code: genCode(),
-        owner_id: user.id,
-        assigned_profile_id: profile?.id,
-        assigned_username: profile?.username,
-        nickname: "My Baddie Card",
-        status: "pending",
-        design: "classic-black",
-      });
+      await base44.functions.invoke('createBlankBaddieLink', {});
       await load();
       toast({ title: "Test card issued — activate it below" });
     } catch (e) {
@@ -142,19 +116,17 @@ export default function CardsManager({ profile, user }) {
   };
 
   const saveNick = async (c) => {
-    await update(c.id, { nickname: nick.trim() || c.nickname }, "Nickname saved");
+    await update(c.id, 'rename', nick, 'Nickname saved');
     setEditingNick(null);
   };
 
-  const reassign = (c, pid) => {
-    const p = profiles.find((x) => x.id === pid);
-    update(c.id, { assigned_profile_id: pid, assigned_username: p?.username }, "Card reassigned");
-  };
+  const reassign = (c, pid) => update(c.id, 'reassign', pid, 'BaddieLink reassigned');
 
   const tapUrl = (c) => cardTapUrl(c.card_code);
+  const detach = async (c) => { if (window.confirm('Remove this BaddieLink from your account? It will stop working until an admin issues a new private claim PIN.')) await update(c.id, 'detach', null, 'BaddieLink removed'); };
 
   const printQr = (c) => {
-    const url = tapUrl(c);
+    const url = tapUrl(c) + '?source=qr';
     const qr = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=10&data=${encodeURIComponent(url)}`;
     const w = window.open("", "_blank");
     if (!w) return;
@@ -168,7 +140,7 @@ export default function CardsManager({ profile, user }) {
     <div className="space-y-6">
       {/* Profile URL + QR */}
       <div className="p-6 rounded-2xl bg-gradient-to-br from-fuchsia-600/20 to-purple-700/10 border border-white/10 text-center">
-        <h2 className="font-bold text-lg">Your BaddieLink URL</h2>
+        <h2 className="font-bold text-lg">Your BaddiePage URL</h2>
         <p className="text-white/70 text-sm mt-1">Your public profile link — share it anywhere.</p>
         <div className="mt-4 px-4 py-3 rounded-xl bg-black/40 border border-white/10 font-mono text-sm break-all">
           baddielink.me/{profile?.username}
@@ -183,7 +155,7 @@ export default function CardsManager({ profile, user }) {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Nfc className="w-5 h-5 text-fuchsia-400" />
-            <h3 className="font-semibold">My NFC Cards</h3>
+            <h3 className="font-semibold">My BaddieLinks</h3>
           </div>
           {isAdmin && (
             <Button size="sm" variant="outline" onClick={issueTestCard} disabled={busy === "new"}
@@ -238,7 +210,7 @@ export default function CardsManager({ profile, user }) {
                         <span className={`px-2 py-0.5 rounded-md border text-[10px] font-medium ${STATUS_STYLES[c.status] || ""}`}>
                           {STATUS_LABELS[c.status] || c.status}
                         </span>
-                        <span className="text-[10px] text-white/40">{c.tap_count || 0} taps</span>
+                        <span className="text-[10px] text-white/40">{c.tap_count || 0} visits</span>
                         {c.last_tapped && <span className="text-[10px] text-white/30">· last {new Date(c.last_tapped).toLocaleDateString()}</span>}
                       </div>
                     </div>
@@ -268,13 +240,14 @@ export default function CardsManager({ profile, user }) {
                           <AlertTriangle className="w-3 h-3" /> Lost
                         </Button>
                       )}
-                      {isAdmin && (c.status === "lost" || c.status === "active" || c.status === "disabled") && (
+                      {(c.status === "lost" || c.status === "active" || c.status === "disabled") && (
                         <Button size="sm" variant="ghost" onClick={() => replace(c)} disabled={busy === c.id}
                           className="h-8 rounded-full text-sky-300 hover:bg-sky-500/10 text-xs">
                           <RefreshCw className="w-3 h-3" /> Replace
                         </Button>
                       )}
-                      <button onClick={() => printQr(c)}
+                      <button onClick={() => detach(c)} disabled={busy === c.id || c.status === 'lost' || c.status === 'replaced'} className="h-8 px-2.5 rounded-full text-xs text-rose-300 hover:bg-rose-500/10 disabled:opacity-40">Remove</button>
+                       <button onClick={() => printQr(c)}
                         className="h-8 px-2.5 rounded-full text-xs text-white/60 hover:bg-white/10 flex items-center gap-1">
                         <QrCode className="w-3.5 h-3.5" /> QR
                       </button>
@@ -292,7 +265,7 @@ export default function CardsManager({ profile, user }) {
                           {loadingTaps[c.id] ? (
                             <div className="h-[150px] grid place-items-center"><Loader2 className="w-5 h-5 animate-spin text-fuchsia-400" /></div>
                           ) : (
-                            <CardTapChart taps={taps} />
+                            <><div className="flex gap-4 text-xs text-white/60 pb-2"><span>NFC taps: {taps.filter(t => t.source !== 'qr').length}</span><span>QR scans: {taps.filter(t => t.source === 'qr').length}</span></div><CardTapChart taps={taps} /></>
                           )}
                         </div>
                         <div className="space-y-3">
@@ -307,7 +280,7 @@ export default function CardsManager({ profile, user }) {
                             <div>
                               <p className="text-xs text-white/50 mb-1">QR code</p>
                               <div className="p-1.5 rounded-lg bg-white w-fit">
-                                <img src={`https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=${encodeURIComponent(tapUrl(c))}`} alt="QR" className="w-20 h-20" />
+                                <img src={`https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=${encodeURIComponent(tapUrl(c) + '?source=qr')}`} alt="QR" className="w-20 h-20" />
                               </div>
                             </div>
                             <div>

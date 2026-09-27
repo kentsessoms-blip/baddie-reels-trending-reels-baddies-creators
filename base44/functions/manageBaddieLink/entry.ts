@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
-import { newPin, pinDigest, safeCard } from '../../shared/claimPin.ts';
+import { newCode, newPin, pinDigest, safeCard } from '../../shared/claimPin.ts';
 export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
@@ -18,6 +18,13 @@ export default async function(req: Request): Promise<Response> {
       const target = profiles.find(p => p.id === value);
       if (!target) return Response.json({ error: 'Profile not found' }, { status: 403 });
       patch = { assigned_profile_id: target.id, assigned_username: target.username };
+    } else if (action === 'replace' && card.owner_id === user.id && ['active','disabled','lost'].includes(card.status)) {
+      let code;
+      for (let i = 0; i < 5; i++) { const candidate = newCode(); if (!(await base44.asServiceRole.entities.NfcCard.filter({ card_code: candidate }))[0]) { code = candidate; break; } }
+      if (!code) return Response.json({ error: 'Try again.' }, { status: 503 });
+      const replacement = await base44.asServiceRole.entities.NfcCard.create({ card_code: code, owner_id: user.id, assigned_profile_id: card.assigned_profile_id, assigned_username: card.assigned_username, nickname: (card.nickname || 'BaddieLink') + ' replacement', status: 'active', claimed: true, design: 'blank-tag' });
+      await base44.asServiceRole.entities.NfcCard.update(card.id, { status: 'replaced', replaced_by: replacement.id });
+      return Response.json({ card: safeCard(replacement) });
     } else if (action === 'detach' && card.owner_id === user.id && card.status !== 'lost' && card.status !== 'replaced') {
       // Detached physical links cannot be reclaimed until an admin privately issues a new PIN.
       patch = { owner_id: null, assigned_profile_id: null, assigned_username: null, claim_pin: null, claimed: false, status: 'pending', deactivated_date: new Date().toISOString() };
@@ -26,7 +33,7 @@ export default async function(req: Request): Promise<Response> {
       patch = { claim_pin: await pinDigest(card.card_code, pin), claimed: false, status: 'active', pin_attempts: 0, pin_locked_until: null };
       await base44.asServiceRole.entities.NfcCard.update(card.id, patch);
       return Response.json({ pin });
-    } else if (action === 'adminAssign' && user.role === 'admin') {
+    } else if (action === 'adminAssign' && user.role === 'admin' && !card.owner_id) {
       const profiles = await base44.asServiceRole.entities.BaddieProfile.filter({ created_by_id: String(value || '') });
       if (!profiles[0]) return Response.json({ error: 'Profile not found' }, { status: 404 });
       patch = { owner_id: value, assigned_profile_id: profiles[0].id, assigned_username: profiles[0].username, claimed: true, claim_pin: null, status: 'active' };

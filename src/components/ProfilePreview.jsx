@@ -2,9 +2,10 @@ import React from "react";
 import { ShieldCheck } from "lucide-react";
 import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass, getAvatarBorderStyle, getCoverOverlayStyle } from "@/lib/profileTheme";
 import { ServiceBadge } from "@/lib/serviceIcons.jsx";
+import { Image } from '@/components/ui/image';
 
 // A compact, live preview of a Baddie profile used inside the theme studio.
-export default function ProfilePreview({ profile }) {
+export default function ProfilePreview({ profile, links }) {
   const bg = getBackgroundStyle(profile);
   const font = getFontFamily(profile);
   const anim = getAnimationClass(profile);
@@ -37,7 +38,7 @@ export default function ProfilePreview({ profile }) {
       <div className={anim}>
         {profile.cover_url ? (
           <div className="relative h-24 overflow-hidden">
-            <img src={profile.cover_url} alt="" className="w-full h-full object-cover" />
+            <Image src={profile.cover_url} alt="" className="w-full h-full object-cover" />
             <div className="absolute inset-0" style={getCoverOverlayStyle(profile, !isLight)} />
           </div>
         ) : (
@@ -50,7 +51,7 @@ export default function ProfilePreview({ profile }) {
             className="w-20 h-20 rounded-full overflow-hidden grid place-items-center text-2xl font-bold"
             style={{ background: `linear-gradient(135deg, ${theme}, ${theme}aa)`, boxShadow: [isLight ? "0 6px 18px rgba(0,0,0,0.12)" : "0 8px 24px rgba(0,0,0,0.45)", getAvatarBorderStyle(profile).ring].filter(Boolean).join(", ") }}
           >
-            {profile.photo_url ? <img src={profile.photo_url} alt="" className="w-full h-full object-cover" /> : (profile.display_name?.[0]?.toUpperCase() || "B")}
+            {profile.photo_url ? <Image src={profile.photo_url} alt="" className="w-full h-full object-cover" /> : (profile.display_name?.[0]?.toUpperCase() || "B")}
           </div>
           <h1 className="mt-2 text-xl font-bold flex items-center gap-1.5">
             {profile.display_name || "Your name"}
@@ -64,7 +65,7 @@ export default function ProfilePreview({ profile }) {
           className={`px-5 pb-6 ${profile.layout_mode === "grid" ? "grid grid-cols-2" : "flex flex-col"}`}
           style={{ gap: profile.link_spacing != null ? Number(profile.link_spacing) : 10 }}
         >
-          {sample.map((l, i) => {
+          {(links || sample).filter(l => l.enabled !== false && l.category !== 'promo').slice(0, 8).map((l, i) => {
             const s = getButtonStyle(profile);
             return (
               <div

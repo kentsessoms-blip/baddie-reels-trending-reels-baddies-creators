@@ -16,6 +16,7 @@ const EDITABLE = new Set([
   "avatar_border", "avatar_border_color", "cover_overlay", "cover_overlay_color", "cover_overlay_strength",
   "link_spacing", "font", "layout_mode", "animation", "theme_preset", "dark_mode", "smart_links",
   "visibility", "approved_emails", "is_private", "profile_password", "show_contact_form",
+  "gallery", "video_url", "music_url", "phone_number", "email_button", "phone_button", "text_button", "store_url", "tip_url", "featured_link_id",
 ]);
 
 function sanitizeBio(v: any): string {
@@ -40,8 +41,20 @@ export default async function(req: Request): Promise<Response> {
     }
 
     const clean: Record<string, any> = {};
+    if (fields.username !== undefined && String(fields.username).trim().toLowerCase() !== profile.username) {
+      const name = String(fields.username).trim().toLowerCase();
+      const reserved = new Set(['pricing','dashboard','admin','login','register','forgot-password','reset-password','order','t','api','settings','account','billing','cards','analytics','help','support','about','terms','privacy','contact','blog','search','oauthconsent','home','www','baddie','baddietap','functions']);
+      if (!/^[a-z0-9_]{2,30}$/.test(name) || reserved.has(name)) return Response.json({ error: 'Choose a different username.' }, { status: 400 });
+      const taken = await base44.asServiceRole.entities.BaddieProfile.filter({ username: name });
+      if (taken.some(p => p.id !== profileId)) return Response.json({ error: 'Username already taken.' }, { status: 409 });
+      clean.username = name;
+    }
     for (const [k, v] of Object.entries(fields)) {
       if (!EDITABLE.has(k)) continue; // strips verified + server-only fields
+      if (k === 'gallery') {
+        if (!Array.isArray(v) || v.length > 12 || v.some(url => typeof url !== 'string' || url.length > 500 || !/^https:\/\//.test(url))) return Response.json({ error: 'Gallery accepts up to 12 photos.' }, { status: 400 });
+      }
+      if (['video_url','music_url','store_url','tip_url'].includes(k) && v && (typeof v !== 'string' || v.length > 500 || !/^https:\/\//.test(v))) return Response.json({ error: 'Links must start with https://.' }, { status: 400 });
       clean[k] = k === "bio" ? sanitizeBio(v) : v;
     }
     const updated = await base44.asServiceRole.entities.BaddieProfile.update(profileId, clean);

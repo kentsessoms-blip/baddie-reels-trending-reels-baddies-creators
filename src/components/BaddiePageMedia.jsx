@@ -1,0 +1,11 @@
+import React from 'react';
+import { Image } from '@/components/ui/image';
+const httpsUrl = (value) => { try { const url = new URL(value); return url.protocol === 'https:' ? url : null; } catch { return null; } };
+export default function BaddiePageMedia({ profile, theme, dark }) {
+  const actions = [['store_url','Shop'],['tip_url','Support / tip'],['music_url','Listen to my music']].filter(([key]) => httpsUrl(profile[key]));
+  const video = httpsUrl(profile.video_url);
+  const id = video?.hostname.replace(/^www\./,'') === 'youtube.com' ? video.searchParams.get('v') : video?.hostname === 'youtu.be' ? video.pathname.slice(1) : null;
+  const embed = id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+  const phone = profile.phone_number?.replace(/[^+\d]/g, '');
+  return <div className="space-y-6 mt-8"><div className="flex flex-wrap justify-center gap-2">{actions.map(([key,label]) => <a key={key} href={profile[key]} target="_blank" rel="noopener noreferrer" className="px-4 py-2 rounded-full border text-sm font-semibold" style={{ borderColor: theme, color: theme }}>{label}</a>)}{profile.email_button && profile.contact_email && <a href={`mailto:${profile.contact_email}`} className="px-4 py-2 rounded-full border text-sm">Email</a>}{phone && profile.phone_button && <a href={`tel:${phone}`} className="px-4 py-2 rounded-full border text-sm">Call</a>}{phone && profile.text_button && <a href={`sms:${phone}`} className="px-4 py-2 rounded-full border text-sm">Text</a>}</div>{(profile.gallery || []).length > 0 && <section><h2 className="text-xs font-bold uppercase tracking-widest opacity-60 mb-3">Gallery</h2><div className="grid grid-cols-2 gap-2">{profile.gallery.map((url,i) => <a href={url} target="_blank" rel="noopener noreferrer" key={i} className="aspect-square overflow-hidden rounded-xl"><Image src={url} alt={`${profile.display_name} gallery photo ${i+1}`} className="w-full h-full object-cover" /></a>)}</div></section>}{video && <section><h2 className="text-xs font-bold uppercase tracking-widest opacity-60 mb-3">Video</h2>{embed ? <iframe title={`${profile.display_name} video`} src={embed} allowFullScreen loading="lazy" className="w-full aspect-video rounded-xl" /> : <a href={video.href} target="_blank" rel="noopener noreferrer" className="underline">Watch video</a>}</section>}</div>;
+}
