@@ -5,7 +5,7 @@ import { Download, Share2, Copy, Check } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import { profileUrl } from "@/lib/profileUrl";
 
-export default function ShowQRModal({ open, onClose, username, displayName }) {
+export default function ShowQRModal({ open, onClose, username, displayName, nearbyMode = false }) {
   const [copied, setCopied] = useState(false);
   const canonicalUrl = profileUrl(username);
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=10&data=${encodeURIComponent(canonicalUrl)}`;
@@ -41,11 +41,12 @@ export default function ShowQRModal({ open, onClose, username, displayName }) {
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="bg-[#0b0b12] border-white/10 text-white max-w-sm">
         <DialogHeader>
-          <DialogTitle className="text-center">My Baddie QR</DialogTitle>
+          <DialogTitle className="text-center">{nearbyMode ? "Share phone to phone" : "My Baddie QR"}</DialogTitle>
         </DialogHeader>
         <div className="flex flex-col items-center gap-4 pt-2">
+          {nearbyMode && <p className="text-center text-sm text-white/70">Have the other person scan this code, or tap Share to choose AirDrop or Quick Share if your phone offers it. Direct phone-to-phone NFC isn't supported by the web app.</p>}
           <div className="p-4 bg-white rounded-2xl">
-            <img src={qrUrl} alt="QR Code" className="w-56 h-56" />
+            <img src={qrUrl} alt={`QR code for ${displayName || 'your BaddiePage'}`} className="w-56 h-56" />
           </div>
           <p className="text-sm text-white/60 text-center">{canonicalUrl}</p>
           <div className="flex gap-2 w-full">

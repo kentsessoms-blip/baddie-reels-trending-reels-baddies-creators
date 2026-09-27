@@ -16,6 +16,7 @@ export default function MemberActions({ profile, user }) {
   const [appleSetup, setAppleSetup] = useState(null);
   const [googleSetup, setGoogleSetup] = useState(null);
   const [showQr, setShowQr] = useState(false);
+  const [nearbyMode, setNearbyMode] = useState(false);
 
   const username = profile?.username || "";
   const canonicalUrl = profileUrl(username);
@@ -94,8 +95,11 @@ export default function MemberActions({ profile, user }) {
           <Button onClick={sharePage} className="h-12 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500">
             <Share2 className="w-4 h-4 mr-2" /> Share
           </Button>
-          <Button onClick={() => setShowQr(true)} variant="outline" className="h-12 rounded-xl bg-transparent border-white/15 text-white hover:bg-white/10">
+          <Button onClick={() => { setNearbyMode(false); setShowQr(true); }} variant="outline" className="h-12 rounded-xl bg-transparent border-white/15 text-white hover:bg-white/10">
             <QrCode className="w-4 h-4 mr-2" /> QR code
+          </Button>
+          <Button onClick={() => { setNearbyMode(true); setShowQr(true); }} variant="outline" className="col-span-2 h-12 rounded-xl bg-transparent border-white/15 text-white hover:bg-white/10">
+            <Smartphone className="w-4 h-4 mr-2" /> Share phone to phone
           </Button>
         </div>
       </div>
@@ -136,7 +140,7 @@ export default function MemberActions({ profile, user }) {
           </div>
         )}
       </div>
-      <ShowQRModal open={showQr} onClose={() => setShowQr(false)} username={username} displayName={profile?.display_name} />
+      <ShowQRModal open={showQr} onClose={() => setShowQr(false)} username={username} displayName={profile?.display_name} nearbyMode={nearbyMode} />
     </>
   );
 }
