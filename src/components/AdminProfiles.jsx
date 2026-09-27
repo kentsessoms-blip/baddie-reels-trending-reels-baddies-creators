@@ -1,53 +1,66 @@
-import React, { useEffect, useState } from 'react';
-import { base44 } from '@/api/base44Client';
-import { Input } from '@/components/ui/input';
-import { Loader2, Search, ExternalLink } from 'lucide-react';
+import React, { useEffect, useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { Input } from "@/components/ui/input";
+import { Loader2, Search, ExternalLink } from "lucide-react";
+
+const STATUS_STYLE = {
+  public: "border-emerald-500/30 bg-emerald-500/15 text-emerald-300",
+  private: "border-amber-500/30 bg-amber-500/15 text-amber-300",
+  paused: "border-white/15 bg-white/5 text-white/50",
+};
 
 export default function AdminProfiles() {
-  const [location, setLocation] = useState('');
+  const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
   const [profiles, setProfiles] = useState([]);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     const timer = setTimeout(async () => {
       try {
-        const { data } = await base44.functions.invoke('listAdminProfiles', { location, page });
-        if (active) { setProfiles(data.profiles); setHasMore(data.hasMore); setError(''); }
+        const { data } = await base44.functions.invoke("listAdminProfiles", { query, page });
+        if (active) { setProfiles(data.profiles); setHasMore(data.hasMore); setError(""); }
       } catch (e) {
-        if (active) { setProfiles([]); setHasMore(false); setError('Could not load profiles. Please try again.'); }
+        if (active) { setProfiles([]); setHasMore(false); setError("Could not load profiles. Please try again."); }
       } finally { if (active) setLoading(false); }
-    }, location ? 300 : 0);
+    }, query ? 300 : 0);
     return () => { active = false; clearTimeout(timer); };
-  }, [location, page]);
+  }, [query, page]);
 
-  return <section aria-label="Profiles">
-    <div className="relative mb-5 max-w-sm">
-      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
-      <Input value={location} onChange={(e) => { setLocation(e.target.value); setPage(0); }} placeholder="Filter by city or state" aria-label="Filter profiles by location" className="pl-9 bg-white/5 border-white/10 text-white placeholder:text-white/40" />
-    </div>
-    <div className="rounded-2xl border border-white/10 overflow-hidden">
-      <div className="overflow-x-auto"><table className="w-full text-sm">
-        <thead className="bg-white/5 text-white/50 text-xs uppercase tracking-wider"><tr>{['Name', 'Handle', 'Location', 'Plan', 'Profile'].map((heading) => <th key={heading} scope="col" className="text-left px-4 py-3 font-medium">{heading}</th>)}</tr></thead>
-        <tbody className="divide-y divide-white/5">
-          {loading ? <tr><td colSpan={5} className="px-4 py-12 text-center"><Loader2 className="w-5 h-5 mx-auto animate-spin text-fuchsia-400" /><span className="sr-only">Loading profiles</span></td></tr> : error ? <tr><td colSpan={5} className="px-4 py-12 text-center text-red-300">{error}</td></tr> : profiles.length === 0 ? <tr><td colSpan={5} className="px-4 py-12 text-center text-white/50">No profiles found.</td></tr> : profiles.map((p) => <tr key={p.id} className="hover:bg-white/[0.02]">
-            <td className="px-4 py-3 font-medium">{p.display_name}</td>
-            <td className="px-4 py-3 text-fuchsia-300">@{p.username}</td>
-            <td className="px-4 py-3 text-white/70">{p.location || '—'}</td>
-            <td className="px-4 py-3 capitalize text-white/70">{p.subscription_plan || 'free'}</td>
-            <td className="px-4 py-3"><a href={`/${encodeURIComponent(p.username.replace(/^@/, ''))}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-fuchsia-300 hover:text-fuchsia-200 focus-visible:underline">View <ExternalLink className="w-3.5 h-3.5" /></a></td>
-          </tr>)}
-        </tbody>
-      </table></div>
-    </div>
-    <div className="flex items-center justify-end gap-3 mt-4 text-sm">
-      <button type="button" disabled={loading || page === 0} onClick={() => setPage((n) => n - 1)} className="px-3 py-2 rounded-lg border border-white/10 disabled:opacity-40 hover:border-fuchsia-500/40">Previous</button>
-      <span className="text-white/60">Page {page + 1}</span>
-      <button type="button" disabled={loading || !hasMore} onClick={() => setPage((n) => n + 1)} className="px-3 py-2 rounded-lg border border-white/10 disabled:opacity-40 hover:border-fuchsia-500/40">Next</button>
-    </div>
-  </section>;
+  return (
+    <section aria-label="Profiles">
+      <div className="relative mb-5 max-w-sm">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+        <Input value={query} onChange={(e) => { setQuery(e.target.value); setPage(0); }} placeholder="Search name, @handle, or email" aria-label="Search profiles" className="pl-9 bg-white/5 border-white/10 text-white placeholder:text-white/40" />
+      </div>
+      <div className="rounded-2xl border border-white/10 overflow-hidden">
+        <div className="overflow-x-auto"><table className="w-full text-sm">
+          <thead className="bg-white/5 text-white/50 text-xs uppercase tracking-wider"><tr>{["Name", "Handle", "Email", "Location", "Joined", "Status", "Profile"].map((h) => <th key={h} scope="col" className="text-left px-4 py-3 font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
+          <tbody className="divide-y divide-white/5">
+            {loading ? <tr><td colSpan={7} className="px-4 py-12 text-center"><Loader2 className="w-5 h-5 mx-auto animate-spin text-fuchsia-400" /><span className="sr-only">Loading profiles</span></td></tr> : error ? <tr><td colSpan={7} className="px-4 py-12 text-center text-red-300">{error}</td></tr> : profiles.length === 0 ? <tr><td colSpan={7} className="px-4 py-12 text-center text-white/50">No profiles found.</td></tr> : profiles.map((p) => {
+              const href = `/${encodeURIComponent(p.username.replace(/^@/, ""))}`;
+              return <tr key={p.id} className="hover:bg-white/[0.02]">
+                <td className="px-4 py-3 font-medium">{p.display_name}</td>
+                <td className="px-4 py-3 text-fuchsia-300 whitespace-nowrap">@{p.username}</td>
+                <td className="px-4 py-3 text-white/70">{p.email || "—"}</td>
+                <td className="px-4 py-3 text-white/70">{p.location || "—"}</td>
+                <td className="px-4 py-3 text-white/50 whitespace-nowrap">{p.created_date ? new Date(p.created_date).toLocaleDateString() : "—"}</td>
+                <td className="px-4 py-3"><span className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium capitalize ${STATUS_STYLE[p.visibility] || STATUS_STYLE.public}`}>{p.visibility}</span></td>
+                <td className="px-4 py-3"><a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-fuchsia-300 hover:text-fuchsia-200 focus-visible:underline">View <ExternalLink className="w-3.5 h-3.5" /></a></td>
+              </tr>;
+            })}
+          </tbody>
+        </table></div>
+      </div>
+      <div className="flex items-center justify-end gap-3 mt-4 text-sm">
+        <button type="button" disabled={loading || page === 0} onClick={() => setPage((n) => n - 1)} className="px-3 py-2 rounded-lg border border-white/10 disabled:opacity-40 hover:border-fuchsia-500/40">Previous</button>
+        <span className="text-white/60">Page {page + 1}</span>
+        <button type="button" disabled={loading || !hasMore} onClick={() => setPage((n) => n + 1)} className="px-3 py-2 rounded-lg border border-white/10 disabled:opacity-40 hover:border-fuchsia-500/40">Next</button>
+      </div>
+    </section>
+  );
 }
