@@ -353,6 +353,9 @@
 .bt-footer nav,.bt-footer-social { display:flex; justify-content:center; gap:25px; }
 .bt-footer-social svg { width:21px; }
 .bt-footer p { grid-column:1/-1; margin:0; text-align:center; color:var(--bt-soft); font-size:11px; letter-spacing:3px; }
+.bt-footer .bt-footer-legal { grid-column:1/-1; display:flex; justify-content:center; gap:24px; width:100%; padding:20px 0 6px; border-top:1px solid #ffffff38; }
+.bt-footer .bt-footer-legal a { color:var(--bt-white); font-size:14px; font-weight:700; text-decoration:underline; text-decoration-color:var(--bt-rose); text-underline-offset:5px; }
+.bt-footer .bt-footer-legal a:hover,.bt-footer .bt-footer-legal a:focus-visible { color:var(--bt-rose); }
 
 /* Simplified BaddieTap homepage */
 .bt-brand-line { margin:0 0 4px!important; color:var(--bt-white)!important; font-family:'Playfair Display',serif; font-size:24px!important; font-weight:700; }
