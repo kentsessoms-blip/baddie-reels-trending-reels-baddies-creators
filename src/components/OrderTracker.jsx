@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { getTier } from "@/lib/cardCatalog";
@@ -46,9 +45,6 @@ export default function OrderTracker({ user }) {
       <div className="p-6 rounded-2xl bg-white/5 border border-white/10 text-center">
         <Package className="w-10 h-10 text-white/20 mx-auto" />
         <p className="text-white/50 text-sm mt-3">No orders yet.</p>
-        <Link to="/order">
-          <Button className="mt-4 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500">Design your card</Button>
-        </Link>
       </div>
     );
   }

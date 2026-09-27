@@ -9,7 +9,7 @@ import CardTapChart from "@/components/CardTapChart";
 import BaddieLinkQrActions from '@/components/BaddieLinkQrActions';
 import {
   Loader2, QrCode, Plus, Power, PowerOff, RefreshCw, ChevronDown, ChevronUp,
-  Nfc, ExternalLink, AlertTriangle, Pencil, Check, X, ShoppingBag
+  Nfc, ExternalLink, AlertTriangle, Pencil, Check, X
 } from "lucide-react";
 
 const STATUS_STYLES = {
@@ -168,11 +168,7 @@ export default function CardsManager({ profile, user }) {
           <div className="py-10 text-center">
             <Nfc className="w-10 h-10 text-white/20 mx-auto" />
             <p className="text-white/50 text-sm mt-3">You don't have any BaddieLinks yet. Use Connect My BaddieLink above to get started.</p>
-            <Link to="/order">
-              <Button className="mt-4 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500">
-                <ShoppingBag className="w-4 h-4" /> Order my card
-              </Button>
-            </Link>
+
           </div>
         ) : (
           <div className="space-y-3">
@@ -315,14 +311,6 @@ export default function CardsManager({ profile, user }) {
         )}
       </div>
 
-      {/* Order CTA */}
-      <div className="p-6 rounded-2xl bg-white/5 border border-white/10">
-        <h3 className="font-semibold flex items-center gap-2"><ShoppingBag className="w-4 h-4 text-fuchsia-400" /> Order a BaddieLink</h3>
-        <p className="text-white/40 text-sm mt-1">Design a BaddieLink with a permanent code. Once provisioned, use the private PIN supplied separately to claim it.</p>
-        <Link to="/order">
-          <Button className="mt-4 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500">Order my card</Button>
-        </Link>
-      </div>
     </div>
   );
 }

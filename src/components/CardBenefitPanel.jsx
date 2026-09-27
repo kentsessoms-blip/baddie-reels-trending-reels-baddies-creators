@@ -60,6 +60,9 @@ export default function CardBenefitPanel({ profile, user }) {
 
   if (loading) return <div className="p-5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-fuchsia-400" /></div>;
 
+  // Keep existing order tracking available while new hardware claims are paused.
+  if (!order) return null;
+
   // Not eligible
   if (!eligibility?.eligible && !order) {
     return (

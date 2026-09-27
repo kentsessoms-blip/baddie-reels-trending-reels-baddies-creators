@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 
-const links = [["How It Works", "#features"], ["Profile", "#profile"], ["Pricing", "/pricing"], ["Products", "#cards"], ["Verified", "#verified"]];
+const links = [["Profile", "#profile"], ["Pricing", "/pricing"], ["Features", "#identity"], ["Verified", "#verified"]];
 
 export default function HomeNav() {
   const { isAuthenticated } = useAuth();
