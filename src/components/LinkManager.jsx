@@ -78,7 +78,7 @@ export default function LinkManager({ profileId, profile }) {
       <Switch checked={smart} onCheckedChange={toggleSmart} />
     </div>
     <p className="text-xs text-white/45">Use the broadcast icon on a link to mark it LIVE. Turn it off when your stream ends; LIVE status is set manually.</p>
-    {adding && <AddLinkPanel profileId={profileId} onAdded={(created) => { setLinks((items) => [...items, created]); setAdding(false); }} onClose={() => setAdding(false)} />}
+    {adding && <AddLinkPanel profileId={profileId} order={Math.max(-1, ...links.map((link) => link.order ?? -1)) + 1} onAdded={(created) => { setLinks((items) => [...items, created]); setAdding(false); }} onClose={() => setAdding(false)} />}
     {promoOpen && <PromoForm onSave={addPromo} onClose={() => setPromoOpen(false)} />}
     {loading ? <p className="py-8 text-center text-sm text-white/45">Loading links…</p> : links.length === 0 ? <p className="py-10 text-center text-sm text-white/40">No links yet.</p> : <DragDropContext onDragEnd={onDragEnd}><Droppable droppableId="profile-links">{(provided) => <div ref={provided.innerRef} {...provided.droppableProps} className="space-y-2">{links.map((link, index) => <Draggable key={link.id} draggableId={link.id} index={index}>{(drag) => <div ref={drag.innerRef} {...drag.draggableProps} className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-3">
       <button {...drag.dragHandleProps} className="text-white/35 hover:text-white"><GripVertical className="h-4 w-4" /></button>

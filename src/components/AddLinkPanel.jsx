@@ -14,7 +14,7 @@ const STYLES = [
   { value: "pill", label: "Pill" },
 ];
 
-export default function AddLinkPanel({ profileId, onAdded, onClose }) {
+export default function AddLinkPanel({ profileId, order = 0, onAdded, onClose }) {
   const [mode, setMode] = useState("pick"); // pick | custom
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState({ category: "social", label: "", url: "", icon: "", custom_image: "", button_style: "default", featured: false, access_level: "public", access_password: "", subscriber_emails: [] });
@@ -96,7 +96,7 @@ export default function AddLinkPanel({ profileId, onAdded, onClose }) {
         access_level: draft.access_level,
         access_password: draft.access_password,
         subscriber_emails: draft.subscriber_emails,
-        order: 0,
+        order,
       });
       onAdded?.(created);
       onClose?.();
