@@ -11,7 +11,7 @@ const RESERVED_USERNAMES = new Set([
   "contact", "blog", "search", "oauthconsent",
 ]);
 import { base44 } from "@/api/base44Client";
-import { ShieldCheck, Lock, MapPin, Briefcase, Globe, ArrowUpRight, ExternalLink, Share2, QrCode, Check, Download, UserPlus } from "lucide-react";
+import { ShieldCheck, Lock, MapPin, Briefcase, Globe, ArrowUpRight, ExternalLink, Share2, QrCode, Check, Download, UserPlus, Pencil } from "lucide-react";
 import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/baddieServices";
 import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass, getAvatarBorderStyle, getCoverOverlayStyle, hasGoodContrast } from "@/lib/profileTheme";
 import { ServiceBadge } from "@/lib/serviceIcons.jsx";
@@ -325,6 +325,15 @@ export default function BaddieProfile() {
             {profile.verified && <ShieldCheck className="w-5 h-5 shrink-0" style={{ color: theme }} aria-label="Verified" />}
           </h1>
           <p className={`text-sm font-medium ${dark ? "text-white/45" : "text-neutral-500"}`}>@{profile.username}</p>
+          {isOwner && (
+            <Link
+              to="/dashboard"
+              className={`mt-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${dark ? "text-white border-white/25 focus-visible:ring-white" : "text-neutral-800 border-neutral-300 focus-visible:ring-neutral-800"}`}
+              aria-label="Edit your profile"
+            >
+              <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit Profile
+            </Link>
+          )}
           {viewer?.role === "admin" && profile.created_by_id && <p className={`mt-1 break-all font-mono text-xs ${dark ? "text-white/45" : "text-neutral-500"}`}>User ID: {profile.created_by_id}</p>}
           {profile.bio && (
             <p className={`mt-3 text-[15px] max-w-[19rem] leading-relaxed ${dark ? "text-white/75" : "text-neutral-700"}`}>{profile.bio}</p>
