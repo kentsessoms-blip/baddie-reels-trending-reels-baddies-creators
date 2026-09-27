@@ -16,6 +16,12 @@
       ],
       "default": "public"
     },
+    "profile_is_age_restricted": {
+      "type": "boolean",
+      "title": "Parent Profile Is 18+ Age-Restricted",
+      "description": "Denormalized from BaddieProfile.is_age_restricted so link reads can be blocked at the data layer for age-restricted profiles.",
+      "default": false
+    },
     "approved_emails": {
       "type": "array",
       "title": "Approved Profile Viewers",
@@ -158,10 +164,28 @@
     "read": {
       "$or": [
         {
-          "data.profile_visibility": "public"
+          "$and": [
+            {
+              "data.profile_visibility": "public"
+            },
+            {
+              "data.profile_is_age_restricted": {
+                "$ne": true
+              }
+            }
+          ]
         },
         {
-          "data.approved_emails": "{{user.email}}"
+          "$and": [
+            {
+              "data.approved_emails": "{{user.email}}"
+            },
+            {
+              "data.profile_is_age_restricted": {
+                "$ne": true
+              }
+            }
+          ]
         },
         {
           "created_by_id": "{{user.id}}"

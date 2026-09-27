@@ -353,6 +353,35 @@
     "featured_link_id": {
       "type": "string",
       "title": "Featured Link ID"
+    },
+    "is_age_restricted": {
+      "type": "boolean",
+      "title": "18+ Age-Restricted Profile",
+      "description": "When true, visitors must complete an age self-attestation before any profile content is exposed. Enforced at the data layer; not a client-only overlay.",
+      "default": false
+    },
+    "age_restriction_reason": {
+      "type": "string",
+      "title": "Age Restriction Reason",
+      "description": "Creator-supplied context for why the profile is marked 18+.",
+      "maxLength": 300
+    },
+    "age_restriction_status": {
+      "type": "string",
+      "title": "Admin Age-Restriction Review Status",
+      "enum": [
+        "none",
+        "pending_review",
+        "approved",
+        "rejected"
+      ],
+      "default": "none"
+    },
+    "requires_verified_age": {
+      "type": "boolean",
+      "title": "Require Verified Age (blocks self-attestation)",
+      "description": "When true, a self-attestation click is intentionally insufficient and the profile stays locked until a proper age-verification provider is integrated.",
+      "default": false
     }
   },
   "required": [
@@ -363,7 +392,16 @@
     "read": {
       "$or": [
         {
-          "data.visibility": "public"
+          "$and": [
+            {
+              "data.visibility": "public"
+            },
+            {
+              "data.is_age_restricted": {
+                "$ne": true
+              }
+            }
+          ]
         },
         {
           "$and": [
@@ -376,11 +414,25 @@
               "data.is_private": {
                 "$ne": true
               }
+            },
+            {
+              "data.is_age_restricted": {
+                "$ne": true
+              }
             }
           ]
         },
         {
-          "data.approved_emails": "{{user.email}}"
+          "$and": [
+            {
+              "data.approved_emails": "{{user.email}}"
+            },
+            {
+              "data.is_age_restricted": {
+                "$ne": true
+              }
+            }
+          ]
         },
         {
           "created_by_id": "{{user.id}}"
