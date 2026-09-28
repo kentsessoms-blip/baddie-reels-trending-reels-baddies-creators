@@ -4,7 +4,7 @@ export const launchCountries = [
   { slug: 'ghana', name: 'Ghana', flag: '🇬🇭', city: 'Accra', region: 'West Africa', image: 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/f6bde45ce_generated_image.png' },
   { slug: 'kenya', name: 'Kenya', flag: '🇰🇪', city: 'Nairobi', region: 'East Africa', image: 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/c5c854731_generated_image.png' },
   { slug: 'tanzania', name: 'Tanzania', flag: '🇹🇿', city: 'Dar es Salaam', region: 'East Africa', image: 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/c0d265fe2_generated_image.png' },
-  { slug: 'uganda', name: 'Uganda', flag: '🇺🇬', city: 'Kampala', region: 'East Africa', image: 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/7675ad9e4_generated_image.png' },
+  { slug: 'uganda', name: 'Uganda', flag: '🇺🇬', city: 'Kampala', region: 'East Africa', image: 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/75080e815_generated_image.png' },
 ];
 
 export const regions = [
