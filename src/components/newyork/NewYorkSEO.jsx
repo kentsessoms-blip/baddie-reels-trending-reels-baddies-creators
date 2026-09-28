@@ -2,10 +2,10 @@ import { useEffect } from 'react';
 
 export default function NewYorkSEO() {
   useEffect(() => {
-    const title = 'Baddies New York | NYC Creators, BaddieLink & NFC';
+    const title = 'Baddie New York | One Tap. One Profile. All Your Links';
     const description = 'Discover Baddies New York. Create your BaddieLink, connect with NYC creators, and share your socials, content and business by link, QR code or NFC card.';
     const url = 'https://baddietap.base44.app/new-york';
-    const image = 'https://baddietap.base44.app/images/florida-hero-no-store-badges.png';
+    const image = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/0990b565b_baddietapnewyork.png';
     const oldTitle = document.title;
     const restore = [];
     const set = (selector, tag, attrs) => {
