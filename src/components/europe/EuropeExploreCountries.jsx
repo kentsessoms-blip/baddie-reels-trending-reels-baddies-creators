@@ -50,6 +50,12 @@ export const EUROPE_COUNTRIES = [
     city: "Amsterdam",
     image: "https://images.unsplash.com/photo-1509967419530-da38b4704bc6?auto=format&fit=crop&w=600&q=80",
     tag: "Amsterdam Canal Glam"
+  },
+  {
+    country: "Iceland",
+    flag: "🇮🇸",
+    city: "Reykjavík",
+    image: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=600&q=80"
   }
 ];
 
@@ -79,8 +85,8 @@ export default function EuropeExploreCountries() {
           </div>
         </div>
 
-        {/* 6 Country Cards Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4 md:gap-5">
+        {/* Country Cards Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4 md:gap-5">
           {EUROPE_COUNTRIES.map((item) => (
             <Link
               key={item.country}

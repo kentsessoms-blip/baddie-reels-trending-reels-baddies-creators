@@ -69,6 +69,7 @@ export default function EuropeFooter() {
               <li><a href="#explore" className="hover:text-[#ff27ad] transition-colors">Spain 🇪🇸</a></li>
               <li><a href="#explore" className="hover:text-[#ff27ad] transition-colors">United Kingdom 🇬🇧</a></li>
               <li><a href="#explore" className="hover:text-[#ff27ad] transition-colors">Germany & Netherlands 🇩🇪 🇳🇱</a></li>
+              <li><a href="#explore" className="hover:text-[#ff27ad] transition-colors">Iceland 🇮🇸</a></li>
             </ul>
           </div>
 

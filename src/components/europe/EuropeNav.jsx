@@ -14,6 +14,7 @@ export default function EuropeNav() {
     { name: "United Kingdom", flag: "🇬🇧" },
     { name: "Germany", flag: "🇩🇪" },
     { name: "Netherlands", flag: "🇳🇱" },
+    { name: "Iceland", flag: "🇮🇸" },
   ];
 
   return (
