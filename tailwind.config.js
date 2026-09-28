@@ -19,6 +19,9 @@ module.exports = {
 			'africa-paper': 'hsl(var(--africa-paper) / <alpha-value>)',
 			'africa-ink': 'hsl(var(--africa-ink) / <alpha-value>)',
 			'africa-pink': 'hsl(var(--africa-pink) / <alpha-value>)',
+			'florida-hot': 'hsl(var(--florida-hot) / <alpha-value>)',
+			'florida-purple': 'hsl(var(--florida-purple) / <alpha-value>)',
+			'florida-blush': 'hsl(var(--florida-blush) / <alpha-value>)',
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {
