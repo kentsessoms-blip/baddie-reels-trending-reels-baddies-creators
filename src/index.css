@@ -45,6 +45,11 @@
     --florida-hot: 328 96% 58%;
     --florida-purple: 284 78% 48%;
     --florida-blush: 330 100% 86%;
+    --vegas-night: 348 36% 6%;
+    --vegas-wine: 350 48% 13%;
+    --vegas-red: 351 78% 47%;
+    --vegas-gold: 38 74% 72%;
+    --vegas-cream: 34 54% 94%;
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
@@ -67,6 +72,11 @@
     --florida-hot: 328 96% 58%;
     --florida-purple: 284 78% 48%;
     --florida-blush: 330 100% 86%;
+    --vegas-night: 348 36% 6%;
+    --vegas-wine: 350 48% 13%;
+    --vegas-red: 351 78% 47%;
+    --vegas-gold: 38 74% 72%;
+    --vegas-cream: 34 54% 94%;
     --background: 0 0% 3.9%;
     --foreground: 0 0% 98%;
     --card: 0 0% 3.9%;
@@ -487,3 +497,74 @@
   .bt-hero-visual::after { background:linear-gradient(0deg,#050505 0%,#050505e6 38%,#05050540 62%,transparent 80%); }
   .bt-hero-visual-label { top:18px; bottom:auto; right:18px; }
 }
+
+/* Vegas edition — scoped after-dark editorial treatment */
+.vg-page { min-height:100vh; overflow:hidden; background:hsl(var(--vegas-night)); color:hsl(var(--vegas-cream)); }
+.vg-page a { transition:color .2s ease, background-color .2s ease, border-color .2s ease; }
+.vg-page a:focus-visible { outline:2px solid hsl(var(--vegas-gold)); outline-offset:3px; }
+.vg-header { position:relative; z-index:5; border-bottom:1px solid hsl(var(--vegas-gold) / .3); background:hsl(var(--vegas-night)); }
+.vg-nav { max-width:1400px; margin:auto; padding:16px 22px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:18px; }
+.vg-brand, .vg-footer-brand { font-family:Georgia,serif; font-size:26px; font-weight:700; letter-spacing:-1px; white-space:nowrap; }
+.vg-brand em { color:hsl(var(--vegas-gold)); }
+.vg-nav-links { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; font-size:13px; font-weight:700; }
+.vg-nav-links>a:not(.vg-button):hover, .vg-footer a:hover { color:hsl(var(--vegas-gold)); }
+.vg-button { display:inline-flex; min-height:46px; align-items:center; justify-content:center; padding:11px 22px; border:1px solid hsl(var(--vegas-red)); border-radius:999px; background:hsl(var(--vegas-red)); color:hsl(var(--vegas-cream)); text-align:center; font-size:13px; font-weight:800; }
+.vg-button:hover { background:hsl(var(--vegas-gold)); border-color:hsl(var(--vegas-gold)); color:hsl(var(--vegas-night)); }
+.vg-button-outline { border-color:hsl(var(--vegas-gold) / .7); background:transparent; color:hsl(var(--vegas-cream)); }
+.vg-hero { position:relative; min-height:620px; display:flex; align-items:flex-end; background:hsl(var(--vegas-wine)); isolation:isolate; }
+.vg-hero-image { position:absolute; inset:0; z-index:-2; display:block; width:100%; height:100%; object-fit:cover; object-position:center 35%; }
+.vg-hero-shade { position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,hsl(var(--vegas-night) / .94),hsl(var(--vegas-night) / .3) 68%,transparent),linear-gradient(0deg,hsl(var(--vegas-night)) 0%,transparent 70%); }
+.vg-hero-copy { width:min(700px,100%); padding:65px clamp(22px,6vw,90px); }
+.vg-kicker { margin:0; color:hsl(var(--vegas-gold)); font-size:11px; font-weight:800; letter-spacing:.22em; text-transform:uppercase; }
+.vg-hero h1 { margin:18px 0 16px; font-family:Georgia,serif; font-size:clamp(43px,6vw,82px); font-weight:500; line-height:1.02; letter-spacing:-.05em; text-shadow:0 4px 25px hsl(var(--vegas-night) / .65); }
+.vg-hero h1 em, .vg-explore h2 em, .vg-connection h2 em { color:hsl(var(--vegas-gold)); font-weight:400; }
+.vg-hero-copy>p:last-child { max-width:470px; font-size:17px; line-height:1.65; }
+.vg-hero-actions, .vg-connection-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; padding:24px 20px; background:hsl(var(--vegas-wine)); border-top:1px solid hsl(var(--vegas-gold) / .32); }
+.vg-phone-section { display:flex; justify-content:center; padding:58px 20px; background:radial-gradient(circle at 50% 25%,hsl(var(--vegas-red) / .23),transparent 50%),hsl(var(--vegas-night)); }
+.vg-phone { width:310px; max-width:100%; border:7px solid hsl(var(--vegas-gold) / .65); border-radius:43px; padding:8px; background:hsl(var(--vegas-night)); box-shadow:0 22px 65px hsl(var(--vegas-night)),0 0 35px hsl(var(--vegas-red) / .2); }
+.vg-screen { position:relative; padding:47px 17px 26px; border-radius:32px; background:linear-gradient(160deg,hsl(var(--vegas-wine)),hsl(var(--vegas-night)) 80%); text-align:center; }
+.vg-speaker { position:absolute; top:13px; left:50%; transform:translateX(-50%); width:80px; height:6px; border-radius:10px; background:hsl(var(--vegas-gold) / .3); }
+.vg-avatar { width:66px; height:66px; margin:auto; display:grid; place-items:center; border:2px solid hsl(var(--vegas-gold)); border-radius:50%; background:hsl(var(--vegas-red)); font-family:Georgia,serif; font-size:30px; }
+.vg-screen h2 { margin:14px 0 5px; color:hsl(var(--vegas-gold)); font-family:Georgia,serif; font-size:24px; }
+.vg-screen>p { margin:0 0 24px; color:hsl(var(--vegas-cream) / .75); font-size:11px; }
+.vg-socials { display:grid; gap:9px; }
+.vg-social { display:flex; align-items:center; gap:11px; padding:9px; border:1px solid hsl(var(--vegas-gold) / .35); border-radius:13px; background:hsl(var(--vegas-cream) / .05); text-align:left; }
+.vg-social-icon { flex:none; display:grid; place-items:center; width:38px; height:38px; border-radius:10px; background:hsl(var(--vegas-red)); }
+.vg-social strong, .vg-social small { display:block; } .vg-social strong { font-size:13px; } .vg-social small { color:hsl(var(--vegas-cream) / .7); font-size:10px; }
+.vg-social-arrow { margin-left:auto; color:hsl(var(--vegas-gold)); font-size:22px; }
+.vg-explore { padding:75px 24px; border-top:1px solid hsl(var(--vegas-gold) / .23); background:hsl(var(--vegas-wine)); }
+.vg-explore-inner { max-width:1200px; margin:auto; }
+.vg-explore h2, .vg-connection h2 { margin:14px 0 0; font-family:Georgia,serif; font-size:clamp(38px,5vw,64px); font-weight:500; line-height:1.08; letter-spacing:-.035em; }
+.vg-explore-lead { max-width:580px; margin:18px 0 0; color:hsl(var(--vegas-cream) / .8); font-size:15px; line-height:1.7; }
+.vg-places { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:36px; }
+.vg-place { min-height:240px; padding:28px; border:1px solid hsl(var(--vegas-gold) / .33); border-radius:18px; background:linear-gradient(145deg,hsl(var(--vegas-red) / .12),hsl(var(--vegas-night))); }
+.vg-place-number { color:hsl(var(--vegas-gold)); font-size:10px; font-weight:800; letter-spacing:.18em; }
+.vg-place h3 { margin:24px 0 0; color:hsl(var(--vegas-gold)); font-family:Georgia,serif; font-size:30px; font-weight:500; line-height:1.1; }
+.vg-place-line { margin:15px 0 0; font-size:17px; font-weight:600; }
+.vg-place-detail { margin:9px 0 0; color:hsl(var(--vegas-cream) / .72); font-size:13px; line-height:1.6; }
+.vg-connection { padding:75px 24px; border-top:1px solid hsl(var(--vegas-gold) / .25); background:radial-gradient(circle at 50% 0,hsl(var(--vegas-red) / .2),transparent 60%),hsl(var(--vegas-night)); text-align:center; }
+.vg-connection h2 { max-width:750px; margin:15px auto; }
+.vg-connection>p:not(.vg-kicker) { max-width:580px; margin:0 auto; color:hsl(var(--vegas-cream) / .8); font-size:15px; line-height:1.7; }
+.vg-connection-actions { margin-top:26px; padding:0; border:0; background:none; }
+.vg-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:18px; padding:28px max(24px,calc((100vw - 1200px)/2)); border-top:1px solid hsl(var(--vegas-gold) / .25); font-size:13px; }
+.vg-footer-brand { font-size:22px; } .vg-footer>div { display:flex; flex-wrap:wrap; gap:20px; color:hsl(var(--vegas-cream) / .75); }
+@media(max-width:640px) {
+  .vg-nav { padding:15px 20px; gap:14px; }
+  .vg-nav-links { gap:10px 14px; font-size:12px; }
+  .vg-nav-links .vg-button { padding:9px 13px; min-height:40px; font-size:11px; }
+  .vg-hero { min-height:610px; }
+  .vg-hero-image { object-position:67% 32%; }
+  .vg-hero-shade { background:linear-gradient(180deg,hsl(var(--vegas-night) / .05) 0%,hsl(var(--vegas-night) / .2) 35%,hsl(var(--vegas-night) / .9) 77%,hsl(var(--vegas-night)) 100%); }
+  .vg-hero-copy { padding:40px 22px 30px; }
+  .vg-hero h1 { font-size:44px; }
+  .vg-hero-copy>p:last-child { font-size:14px; }
+  .vg-hero-actions, .vg-connection-actions { flex-direction:column; }
+  .vg-hero-actions .vg-button, .vg-connection-actions .vg-button { width:100%; }
+  .vg-phone-section { padding:44px 18px; }
+  .vg-explore, .vg-connection { padding:58px 22px; }
+  .vg-places { grid-template-columns:1fr; gap:13px; margin-top:28px; }
+  .vg-place { min-height:auto; padding:22px; }
+  .vg-place h3 { margin-top:16px; }
+  .vg-footer { padding:27px 22px; }
+}
+@media(prefers-reduced-motion:reduce) { .vg-page *, .vg-page *::before, .vg-page *::after { animation:none!important; transition:none!important; } }
