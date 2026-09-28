@@ -30,8 +30,9 @@ export default function EuropeFooter() {
               to="/register"
               className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-xs sm:text-sm font-bold text-white bg-[#ff27ad] hover:bg-[#ff42ba] hover:scale-[1.02] shadow-[0_4px_22px_rgba(255,39,173,0.4)] transition-all"
             >
-              Join BaddieLink Europe <ArrowRight className="w-4 h-4 ml-0.5" />
+              Join Baddies Europe <ArrowRight className="w-4 h-4 ml-0.5" />
             </Link>
+            <span className="text-sm font-semibold text-[#d4c8d2]">baddie.is</span>
             <Link
               to="/order"
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-white/5 hover:bg-white/10 border border-white/20 transition-all"
