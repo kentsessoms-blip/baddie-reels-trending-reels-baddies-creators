@@ -9,7 +9,7 @@ export const ASIA_COUNTRIES = [
     flag: "🇵🇭",
     creator: "Maria Santos",
     city: "Manila",
-    image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80",
+    image: "https://media.base44.com/images/public/6ab041b4a106539f0880807e/a0a56799d_generated_image.png",
     tag: "Manila Creator Scene"
   },
   {
@@ -17,7 +17,7 @@ export const ASIA_COUNTRIES = [
     flag: "🇮🇩",
     creator: "Putri Ayu",
     city: "Jakarta & Bali",
-    image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80",
+    image: "https://media.base44.com/images/public/6ab041b4a106539f0880807e/64ee10c22_generated_image.png",
     tag: "Bali Lifestyle"
   },
   {
@@ -25,7 +25,7 @@ export const ASIA_COUNTRIES = [
     flag: "🇯🇵",
     creator: "Aiko Tanaka",
     city: "Tokyo",
-    image: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80",
+    image: "https://media.base44.com/images/public/6ab041b4a106539f0880807e/36fb72a75_generated_image.png",
     tag: "Tokyo Street Style"
   },
   {
@@ -33,7 +33,7 @@ export const ASIA_COUNTRIES = [
     flag: "🇰🇷",
     creator: "Min-ji Kim",
     city: "Seoul",
-    image: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=600&q=80",
+    image: "https://media.base44.com/images/public/6ab041b4a106539f0880807e/eef97875d_generated_image.png",
     tag: "Seoul K-Beauty"
   },
   {
@@ -41,7 +41,7 @@ export const ASIA_COUNTRIES = [
     flag: "🇹🇭",
     creator: "Nicha Wong",
     city: "Bangkok",
-    image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=80",
+    image: "https://media.base44.com/images/public/6ab041b4a106539f0880807e/6ef58528a_generated_image.png",
     tag: "Bangkok Glamour"
   },
   {
@@ -49,7 +49,7 @@ export const ASIA_COUNTRIES = [
     flag: "🇻🇳",
     creator: "Linh Nguyen",
     city: "Ho Chi Minh City",
-    image: "https://images.unsplash.com/photo-1509967419530-da38b4704bc6?auto=format&fit=crop&w=600&q=80",
+    image: "https://media.base44.com/images/public/6ab041b4a106539f0880807e/78e2a2291_generated_image.png",
     tag: "Saigon Nights"
   }
 ];
@@ -90,7 +90,7 @@ export default function AsiaExploreCountries() {
                 src={item.image}
                 alt={`Creator portrait representing ${item.city}, ${item.country} on BaddieLink Asia`}
                 loading="lazy"
-                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
               />
 
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
