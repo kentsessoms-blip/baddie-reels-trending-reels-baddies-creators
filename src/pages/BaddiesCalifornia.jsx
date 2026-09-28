@@ -5,7 +5,7 @@ import CaliforniaSEO from '@/components/california/CaliforniaSEO';
 import CaliforniaExplore from '@/components/california/CaliforniaExplore';
 import FloridaSocialPhone from '@/components/florida/FloridaSocialPhone';
 
-const artwork = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/79ef2d3b7_generated_image.png';
+const artwork = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/88a35d345_generated_image.png';
 
 export default function BaddiesCalifornia() {
   return <div className="min-h-screen bg-background text-foreground">
