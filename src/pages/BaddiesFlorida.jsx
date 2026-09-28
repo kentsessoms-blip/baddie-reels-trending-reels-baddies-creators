@@ -18,7 +18,7 @@ export default function BaddiesFlorida() {
     <main>
       <section aria-label="BaddieTap Florida" className="mx-auto max-w-[1600px]">
         <h1 className="sr-only">BaddieTap Florida — tap, connect, follow</h1>
-        <Image src={artwork} alt="BaddieTap editorial artwork showing three stylish women holding phones and NFC cards, with pink neon BaddieTap branding" fittingType="fit" className="block h-auto w-full" />
+        <Image src={artwork} alt="BaddieTap editorial artwork showing three stylish women holding phones and NFC cards, with pink neon BaddieTap branding" originWidth={1024} originHeight={682} fittingType="fit" loading="eager" className="block w-full aspect-[1024/682]" />
         <div className="flex flex-wrap items-center justify-center gap-3 border-t border-pink-500/30 px-5 py-7">
           <Link to="/register" className="rounded-full bg-pink-500 px-7 py-3 text-sm font-bold text-black transition-colors hover:bg-pink-400">Create Free Profile</Link>
           <Link to="/order" className="rounded-full border border-white/40 px-7 py-3 text-sm font-bold transition-colors hover:border-pink-400 hover:text-pink-300">Get Your BaddieCard</Link>
