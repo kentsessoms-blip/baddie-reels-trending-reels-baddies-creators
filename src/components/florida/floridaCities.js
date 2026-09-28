@@ -1,0 +1,7 @@
+export const floridaCities = [
+  { slug: 'miami', name: 'Miami', line: 'Where style meets the spotlight.', detail: 'Share your world from the beach to the after-hours scene.', intro: 'Bring your links, content and creative world together in Miami. Share your BaddieLink with a QR code or NFC card wherever you connect.' },
+  { slug: 'orlando', name: 'Orlando', line: 'Make every connection count.', detail: 'Bring your creative community together in one place.', intro: 'Build your Orlando creator presence in one place. Give new connections a simple way to discover your socials, content and work.' },
+  { slug: 'tampa', name: 'Tampa', line: 'Your next connection is close.', detail: 'Meet, create and grow across the Gulf Coast.', intro: 'From the Gulf Coast to your next collaboration, put your socials and creative work in one profile you can share instantly.' },
+  { slug: 'fort-lauderdale', name: 'Fort Lauderdale', line: 'Make waves with every introduction.', detail: 'Keep your creative world one tap away.', intro: 'Connect across Fort Lauderdale with one home for your socials, content and business. Share it by link, QR or NFC card.' },
+  { slug: 'jacksonville', name: 'Jacksonville', line: 'A bigger city. A closer network.', detail: 'Give every new connection a place to find you.', intro: 'Show Jacksonville what you create. Bring your links and content together on a BaddieLink that travels wherever you do.' },
+];

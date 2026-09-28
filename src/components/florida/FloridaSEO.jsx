@@ -1,12 +1,15 @@
 import { useEffect } from 'react';
 
-const title = 'BaddieTap Florida | Tap. Connect. Follow.';
-const description = 'Discover BaddieTap Florida. Connect with creators in Miami, Orlando and Tampa, create your profile, and share it by link, QR or NFC card.';
-const url = 'https://baddietap.base44.app/florida';
+const pageTitle = 'Baddie Florida | Creators, BaddieLink, NFC & Events';
+const seoTitle = 'Baddie Florida | Connect with Florida Creators & Baddie Events';
+const floridaDescription = 'Discover Baddie Florida. Create your BaddieLink, connect with Florida creators, share your profile with NFC and QR, and discover Baddie events in Miami, Orlando, Tampa and across Florida.';
 const image = 'https://baddietap.base44.app/images/florida-hero-no-store-badges.png';
 
-export default function FloridaSEO() {
+export default function FloridaSEO({ city }) {
   useEffect(() => {
+    const title = city ? `Baddie ${city.name} | Florida Creators & BaddieLink` : seoTitle;
+    const description = city ? `Discover Baddie ${city.name}. ${city.intro}` : floridaDescription;
+    const url = `https://baddielink.me/florida${city ? `/${city.slug}` : ''}`;
     const oldTitle = document.title;
     const restore = [];
     const set = (selector, tag, attrs) => {
@@ -29,9 +32,9 @@ export default function FloridaSEO() {
     set('meta[name="twitter:image"]', 'meta', { name: 'twitter:image', content: image });
     const script = document.createElement('script');
     script.type = 'application/ld+json';
-    script.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url, image, spatialCoverage: [{ '@type': 'Place', name: 'Miami, Florida' }, { '@type': 'Place', name: 'Orlando, Florida' }, { '@type': 'Place', name: 'Tampa, Florida' }] });
+    script.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': city ? 'WebPage' : 'CollectionPage', name: city ? title : pageTitle, description, url, image, spatialCoverage: city ? { '@type': 'Place', name: `${city.name}, Florida` } : [{ '@type': 'Place', name: 'Miami, Florida' }, { '@type': 'Place', name: 'Orlando, Florida' }, { '@type': 'Place', name: 'Tampa, Florida' }] });
     document.head.appendChild(script);
     return () => { document.title = oldTitle; restore.reverse().forEach(fn => fn()); script.remove(); };
-  }, []);
+  }, [city]);
   return null;
 }

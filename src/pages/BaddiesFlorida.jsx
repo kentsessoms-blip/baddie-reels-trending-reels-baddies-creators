@@ -19,7 +19,7 @@ export default function BaddiesFlorida() {
     </header>
     <main>
       <section aria-label="BaddieTap Florida" className="mx-auto max-w-[1600px]">
-        <h1 className="sr-only">BaddieTap Florida — tap, connect, follow</h1>
+        <div className="px-5 py-10 text-center sm:py-12"><p className="text-xs font-bold uppercase tracking-[0.25em] text-pink-300">Baddie Florida | Creators, BaddieLink, NFC & Events</p><h1 className="mt-4 font-serif text-4xl sm:text-6xl">Florida Is Tapping In 💗</h1><p className="mt-4 text-lg font-semibold text-pink-200">Connect. Create. Tap. Be Seen.</p></div>
         <div className="relative aspect-[3/2] w-full">
           <Image src={artwork} alt="BaddieTap editorial artwork showing three women holding creator-profile phones with social media links and NFC cards" originWidth={1536} originHeight={1024} fittingType="fit" loading="eager" className="block h-full w-full" />
           <FloridaPhoneScreens />

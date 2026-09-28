@@ -28,6 +28,8 @@ import BaddiesAsia from './pages/BaddiesAsia';
 import BaddiesSouthAmerica from './pages/BaddiesSouthAmerica';
 import BaddieTap from './pages/BaddieTap';
 import BaddiesFlorida from './pages/BaddiesFlorida';
+import FloridaCity from './pages/FloridaCity';
+import { floridaCities } from '@/components/florida/floridaCities';
 import AfricaCountry from './pages/AfricaCountry';
 import { launchCountries } from '@/components/africa/countryData';
 // Add page imports here
@@ -47,13 +49,14 @@ const AuthenticatedApp = () => {
   // Render the main app
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
+      <Route path="/" element={['baddie.miami', 'www.baddie.miami'].includes(window.location.hostname) ? <Navigate to="/florida/miami" replace /> : <Home />} />
       <Route path="/europe" element={<BaddiesEurope />} />
       <Route path="/africa" element={<BaddiesAfrica />} />
       <Route path="/asia" element={<BaddiesAsia />} />
       <Route path="/south-america" element={<BaddiesSouthAmerica />} />
       <Route path="/tap" element={<BaddieTap />} />
       <Route path="/florida" element={<BaddiesFlorida />} />
+      {floridaCities.map(city => <Route key={city.slug} path={`/florida/${city.slug}`} element={<FloridaCity city={city} />} />)}
       {launchCountries.map(country => <Route key={country.slug} path={`/${country.slug}`} element={<AfricaCountry country={country} />} />)}
       <Route path="/pricing" element={<Pricing />} />
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
