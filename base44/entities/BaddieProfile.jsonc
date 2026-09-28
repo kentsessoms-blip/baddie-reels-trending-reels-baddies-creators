@@ -388,6 +388,11 @@
       "title": "Adults Only (18+)",
       "description": "When true, public visitors see a full-screen age-verification overlay before any profile content loads. Remembered per browser session. Client-side gate; distinct from the server-enforced is_age_restricted flag.",
       "default": false
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
     }
   },
   "required": [

@@ -1,0 +1,56 @@
+{
+  "name": "AdminAuditLog",
+  "type": "object",
+  "properties": {
+    "action": {
+      "type": "string",
+      "title": "Admin Action",
+      "description": "The admin action performed, e.g. set_tier, suspend, unsuspend, delete"
+    },
+    "target_user_id": {
+      "type": "string",
+      "title": "Target User ID"
+    },
+    "target_email": {
+      "type": "string",
+      "title": "Target User Email",
+      "format": "email"
+    },
+    "details": {
+      "type": "string",
+      "title": "Change Details (JSON)",
+      "description": "JSON string describing what changed"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "action",
+    "target_user_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
