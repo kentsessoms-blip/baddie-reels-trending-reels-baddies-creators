@@ -24,6 +24,8 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfUse from './pages/TermsOfUse';
 import BaddiesEurope from './pages/BaddiesEurope';
 import BaddiesAfrica from './pages/BaddiesAfrica';
+import BaddiesAsia from './pages/BaddiesAsia';
+import BaddiesSouthAmerica from './pages/BaddiesSouthAmerica';
 import AfricaCountry from './pages/AfricaCountry';
 import { launchCountries } from '@/components/africa/countryData';
 // Add page imports here
@@ -46,6 +48,8 @@ const AuthenticatedApp = () => {
       <Route path="/" element={<Home />} />
       <Route path="/europe" element={<BaddiesEurope />} />
       <Route path="/africa" element={<BaddiesAfrica />} />
+      <Route path="/asia" element={<BaddiesAsia />} />
+      <Route path="/south-america" element={<BaddiesSouthAmerica />} />
       {launchCountries.map(country => <Route key={country.slug} path={`/${country.slug}`} element={<AfricaCountry country={country} />} />)}
       <Route path="/pricing" element={<Pricing />} />
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
