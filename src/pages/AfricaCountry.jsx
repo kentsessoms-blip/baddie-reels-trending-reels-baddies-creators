@@ -34,7 +34,7 @@ export default function AfricaCountry({ country }) {
     </header>
     <main>
       <section className="relative overflow-hidden min-h-[540px] flex items-center">
-        <div className="absolute inset-0"><Image src={country.image} alt={`Editorial portrait for ${country.name}`} className={country.slug === 'ghana' ? 'w-full h-full object-cover brightness-125' : 'w-full h-full object-cover'} /><div className={country.slug === 'ghana' ? 'absolute inset-0 bg-gradient-to-r from-[#070508]/90 via-[#070508]/25 to-transparent' : 'absolute inset-0 bg-gradient-to-r from-[#070508] via-[#070508]/85 to-[#070508]/30'} /></div>
+        <div className="absolute inset-0"><Image src={country.image} alt={`Editorial portrait for ${country.name}`} className={['ghana', 'tanzania'].includes(country.slug) ? 'w-full h-full object-cover brightness-125' : 'w-full h-full object-cover'} /><div className={['ghana', 'tanzania'].includes(country.slug) ? 'absolute inset-0 bg-gradient-to-r from-[#070508]/90 via-[#070508]/25 to-transparent' : 'absolute inset-0 bg-gradient-to-r from-[#070508] via-[#070508]/85 to-[#070508]/30'} /></div>
         <div className="relative max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-20">
           <p className="text-[#ff80cc] uppercase text-xs font-bold tracking-[0.25em]">{country.flag} {country.region}</p>
           <h1 className="font-serif text-5xl sm:text-7xl font-bold mt-4 max-w-2xl">BaddieLink <span className="italic text-[#ff27ad]">{country.name}</span> Edition</h1>
