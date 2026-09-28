@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Crown, ArrowRight, Radio, QrCode, Smartphone } from "lucide-react";
+import { Crown, Radio, QrCode, Smartphone } from "lucide-react";
 import AfricaPhonePreview from "@/components/africa/AfricaPhonePreview";
 
 export default function AfricaCardShowcase() {
@@ -37,12 +37,6 @@ export default function AfricaCardShowcase() {
 
             {/* CTA Buttons */}
             <div className="pt-3 flex flex-wrap items-center gap-3">
-              <Link
-                to="/order"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full text-xs sm:text-sm font-bold text-white bg-[#ff27ad] hover:bg-[#ff42ba] hover:scale-[1.02] shadow-[0_4px_22px_rgba(255,39,173,0.45)] transition-all"
-              >
-                Order Your Card <ArrowRight className="w-4 h-4 ml-0.5" />
-              </Link>
               <Link
                 to="/pricing"
                 className="inline-flex items-center justify-center px-6 py-3.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-white/5 hover:bg-white/10 border border-white/20 transition-all"
