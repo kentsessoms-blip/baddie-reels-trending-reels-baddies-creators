@@ -4,7 +4,7 @@ import { Image } from '@/components/ui/image';
 import FloridaSEO from '@/components/florida/FloridaSEO';
 import FloridaExploreCities from '@/components/florida/FloridaExploreCities';
 
-const artwork = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/9fe89695d_generated_image.png';
+const artwork = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/d3518bfdf_baddietap.png';
 
 export default function BaddiesFlorida() {
   return <div className="min-h-screen bg-[#08050a] text-white">
