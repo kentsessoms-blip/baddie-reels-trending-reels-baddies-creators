@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Heart, Crown } from "lucide-react";
+import { launchCountries } from "@/components/africa/countryData";
 
 export default function AfricaFooter() {
   return (
@@ -57,18 +58,14 @@ export default function AfricaFooter() {
               The ultimate creator profile and digital NFC card platform for Africa.
             </p>
             <p className="text-[11px] text-[#ff80cc] flex items-center gap-1.5 font-medium">
-              <span>🌍</span> Lagos · Accra · Nairobi · Cape Town · Cairo · Marrakech
+              <span>🌍</span> Johannesburg · Lagos · Accra · Nairobi · Dar es Salaam · Kampala
             </p>
           </div>
 
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-white mb-3">Explore</p>
             <ul className="space-y-2 text-xs">
-              <li><a href="#explore" className="hover:text-[#ff27ad] transition-colors">Nigeria 🇳🇬</a></li>
-              <li><a href="#explore" className="hover:text-[#ff27ad] transition-colors">Ghana 🇬🇭</a></li>
-              <li><a href="#explore" className="hover:text-[#ff27ad] transition-colors">Kenya 🇰🇪</a></li>
-              <li><a href="#explore" className="hover:text-[#ff27ad] transition-colors">South Africa 🇿🇦</a></li>
-              <li><a href="#explore" className="hover:text-[#ff27ad] transition-colors">Egypt & Morocco 🇪🇬 🇲🇦</a></li>
+              {launchCountries.map(country => <li key={country.slug}><Link to={`/${country.slug}`} className="hover:text-[#ff27ad] transition-colors">{country.name} {country.flag}</Link></li>) }
             </ul>
           </div>
 

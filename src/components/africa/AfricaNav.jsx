@@ -2,19 +2,12 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { Globe, ChevronDown, Crown } from "lucide-react";
+import { launchCountries } from "@/components/africa/countryData";
 
 export default function AfricaNav() {
   const { isAuthenticated } = useAuth();
   const [countriesOpen, setCountriesOpen] = useState(false);
 
-  const countriesList = [
-    { name: "Nigeria", flag: "🇳🇬" },
-    { name: "Ghana", flag: "🇬🇭" },
-    { name: "Kenya", flag: "🇰🇪" },
-    { name: "South Africa", flag: "🇿🇦" },
-    { name: "Egypt", flag: "🇪🇬" },
-    { name: "Morocco", flag: "🇲🇦" },
-  ];
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#0a070c]/95 backdrop-blur-md border-b border-white/10 px-4 md:px-8 py-3 transition-all">
@@ -58,16 +51,16 @@ export default function AfricaNav() {
                 className="absolute top-full left-0 mt-2 w-44 rounded-xl bg-[#130b14] border border-[#ff27ad]/30 shadow-2xl py-2 z-50 animate-in fade-in zoom-in-95 duration-150"
                 onMouseLeave={() => setCountriesOpen(false)}
               >
-                {countriesList.map((c) => (
-                  <a
-                    key={c.name}
-                    href="#explore"
+                {launchCountries.map((c) => (
+                  <Link
+                    key={c.slug}
+                    to={`/${c.slug}`}
                     onClick={() => setCountriesOpen(false)}
                     className="flex items-center gap-2 px-3 py-1.5 text-xs text-[#ddd] hover:text-white hover:bg-[#ff27ad]/15 transition-colors"
                   >
                     <span>{c.flag}</span>
                     <span>{c.name}</span>
-                  </a>
+                  </Link>
                 ))}
               </div>
             )}

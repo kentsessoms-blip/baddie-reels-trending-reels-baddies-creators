@@ -2,6 +2,7 @@ import React from "react";
 import AfricaNav from "@/components/africa/AfricaNav";
 import AfricaHero from "@/components/africa/AfricaHero";
 import AfricaExploreCountries from "@/components/africa/AfricaExploreCountries";
+import AfricaRegions from "@/components/africa/AfricaRegions";
 import AfricaCommunitySection from "@/components/africa/AfricaCommunitySection";
 import AfricaCardShowcase from "@/components/africa/AfricaCardShowcase";
 import AfricaFooter from "@/components/africa/AfricaFooter";
@@ -18,6 +19,7 @@ export default function BaddiesAfrica() {
         
         {/* 2. Explore Africa with Country Cards on Light Contrast Background */}
         <AfricaExploreCountries />
+        <AfricaRegions />
         
         {/* 3. About Us: A Global Creator Community in Africa with 5 Pillars */}
         <AfricaCommunitySection />
