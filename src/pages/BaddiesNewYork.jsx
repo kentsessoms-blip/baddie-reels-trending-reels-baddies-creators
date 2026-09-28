@@ -13,10 +13,10 @@ export default function BaddiesNewYork() {
     <main>
       <section aria-label="Baddies New York" className="mx-auto max-w-[1600px]">
         <h1 className="sr-only">Baddie New York — One tap. One profile. All your links.</h1>
-        <div className="relative aspect-[1024/534] w-full overflow-hidden bg-black">
-          <Image src={newYorkArtwork} alt="Baddie New York creator campaign with five women, the New York skyline and a BaddieLink phone" originWidth={1024} originHeight={576} fittingType="fit" loading="eager" className="absolute -top-[7.9%] left-0 block aspect-[1024/576] w-full" />
-          <Link to="/order" aria-label="Get your BaddieTap card" className="absolute left-[3%] top-[63%] h-[8%] w-[17%] rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"><span className="sr-only">Get Your BaddieTap</span></Link>
-          <Link to="/register" aria-label="Create your BaddieLink" className="absolute left-[21%] top-[63%] h-[8%] w-[19%] rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"><span className="sr-only">Create Your BaddieLink</span></Link>
+        <div className="relative aspect-[1024/516] w-full overflow-hidden bg-black">
+          <Image src={newYorkArtwork} alt="Baddie New York creator campaign with five women, the New York skyline and a BaddieLink phone" originWidth={1024} originHeight={576} fittingType="fit" loading="eager" className="absolute -top-[11.63%] left-0 block aspect-[1024/576] w-full" />
+          <Link to="/order" aria-label="Get your BaddieTap card" className="absolute left-[3%] top-[61%] h-[8%] w-[17%] rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"><span className="sr-only">Get Your BaddieTap</span></Link>
+          <Link to="/register" aria-label="Create your BaddieLink" className="absolute left-[21%] top-[61%] h-[8%] w-[19%] rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"><span className="sr-only">Create Your BaddieLink</span></Link>
         </div>
         <FloridaSocialPhone />
         <div className="flex flex-wrap items-center justify-center gap-3 border-t border-pink-500/30 px-5 py-7">
