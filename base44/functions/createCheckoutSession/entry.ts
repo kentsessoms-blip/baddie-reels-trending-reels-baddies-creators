@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
-import Stripe from 'npm:stripe@14.25.0';
+import Stripe from 'npm:stripe@17.7.0';
 import { secrets } from 'base44:runtime';
 import { getSubscriptionPlan, BADDIE_TAP_CARD_SKU, designVersion } from '../../shared/stripeConfig.ts';
 import { genCardCode } from '../../shared/fulfillmentProvider.ts';
@@ -36,7 +36,7 @@ export default async function(req: Request): Promise<Response> {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     const key = secrets.get('STRIPE_SECRET_KEY');
     if (!key || !key.startsWith('sk_test_')) return Response.json({ error: 'Stripe Test Mode is not configured' }, { status: 503 });
-    const stripe = new Stripe(key);
+    const stripe = new Stripe(key, { apiVersion: '2024-11-20.acacia' });
     const body = await req.json();
     const origin = typeof body?.origin === 'string' && /^https?:\/\//.test(body.origin) ? body.origin : new URL(req.url).origin;
     const profiles = await base44.entities.BaddieProfile.filter({ created_by_id: user.id });
@@ -96,6 +96,7 @@ export default async function(req: Request): Promise<Response> {
     });
     const session = await stripe.checkout.sessions.create({
       mode: 'payment', customer: customer.id, payment_method_types: ['card'],
+      adaptive_pricing: { enabled: true },
       line_items: [{ price: cardPriceId, quantity: 1 }],
       metadata: { type: 'card_order', order_id: order.id, design_id: design.id, approved_version: design.approved_version },
       success_url: `${origin}/order/success?session_id={CHECKOUT_SESSION_ID}`,

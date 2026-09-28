@@ -387,7 +387,8 @@ export default function CardStudio() {
 
                 <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2 text-sm">
                   <div className="flex justify-between"><span className="text-white/60">BaddieLink NFC Card</span><span>{priceReady ? `$${(total / 100).toFixed(2)}` : "—"}</span></div>
-                  <div className="flex justify-between font-bold pt-2 border-t border-white/10"><span>One-time total</span><span className="text-fuchsia-300">{priceReady ? `$${(total / 100).toFixed(2)}` : "Pricing coming soon"}</span></div>
+                  <div className="flex justify-between font-bold pt-2 border-t border-white/10"><span>One-time total (USD)</span><span className="text-fuchsia-300">{priceReady ? `$${(total / 100).toFixed(2)}` : "Pricing coming soon"}</span></div>
+                  <p className="text-xs text-white/60">Stripe detects your location and shows the final price in your local currency at checkout when supported. Review the converted total before paying.</p>
                 </div>
 
                 <div className="flex gap-2">
