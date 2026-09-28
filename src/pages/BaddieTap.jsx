@@ -27,22 +27,6 @@ const products = [
 export default function BaddieTap() {
   return (
     <div className="bt-landing">
-      {/* Nav */}
-      <header className="bt-nav">
-        <a className="bt-nav-wordmark" href="#top">BaddieTap<sup>™</sup></a>
-        <nav aria-label="Main navigation">
-          <a className="active" href="#top">Home</a>
-          <a href="#features">Features</a>
-          <a href="#cards">Cards</a>
-          <Link to="/pricing">Pricing</Link>
-          <Link to="/register">Create Free Profile</Link>
-        </nav>
-        <div className="bt-nav-actions">
-          <Link to="/login" className="bt-login">Login</Link>
-          <Link to="/register" className="bt-pill">Get Your BaddieCard</Link>
-        </div>
-      </header>
-
       {/* Hero with the original BaddieTap catchphrase */}
       <section className="bt-hero" id="top">
         <div className="bt-hero-visual" aria-label="Two people tapping phones to connect">

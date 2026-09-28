@@ -9,12 +9,6 @@ import FloridaSocialPhone from '@/components/florida/FloridaSocialPhone';
 export default function BaddiesVegas() {
   return <div className="min-h-screen bg-[#08050a] text-white">
     <VegasSEO />
-    <header className="border-b border-white/10 px-5 py-4 sm:px-8">
-      <nav aria-label="Vegas navigation" className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
-        <Link to="/" className="font-serif text-2xl font-bold tracking-tight">Baddie<span className="text-pink-400 italic">Tap</span></Link>
-        <div className="flex flex-wrap items-center gap-4 text-sm font-semibold"><a href="#explore" className="hover:text-pink-300">Explore Vegas</a><Link to="/pricing" className="hover:text-pink-300">Pricing</Link><Link to="/register" className="rounded-full bg-pink-500 px-5 py-2.5 text-black hover:bg-pink-400">Create Free Profile</Link></div>
-      </nav>
-    </header>
     <main>
       <section aria-label="Baddies Vegas" className="mx-auto max-w-[1600px]">
         <div className="px-5 py-10 text-center sm:py-12"><p className="text-xs font-bold uppercase tracking-[0.25em] text-pink-300">Baddies Vegas | Creators, BaddieLink, NFC &amp; Events</p><h1 className="mt-4 font-serif text-4xl sm:text-6xl">Vegas Is Tapping In 💗</h1><p className="mt-4 text-lg font-semibold text-pink-200">Connect. Create. Tap. Be Seen.</p></div>

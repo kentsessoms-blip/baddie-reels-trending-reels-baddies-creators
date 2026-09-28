@@ -7,10 +7,6 @@ import { floridaCities } from '@/components/florida/floridaCities';
 export default function FloridaCity({ city }) {
   return <div className="min-h-screen bg-[#08050a] text-white">
     <FloridaSEO city={city} />
-    <header className="border-b border-white/10 px-5 py-4 sm:px-8"><nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4" aria-label="Florida city navigation">
-      <Link to="/florida" className="font-serif text-xl font-bold">Baddie Florida</Link>
-      <Link to="/register" className="rounded-full bg-pink-500 px-5 py-2.5 text-sm font-bold text-black hover:bg-pink-400">Create Free Profile</Link>
-    </nav></header>
     <main className="mx-auto max-w-6xl px-5 pb-20 pt-12 sm:px-8 sm:pt-16">
       <p className="text-xs font-bold uppercase tracking-[0.3em] text-pink-300">Baddie Florida · {city.name}</p>
       <h1 className="mt-4 max-w-3xl font-serif text-4xl leading-tight sm:text-6xl">{city.name} Is Tapping In 💗</h1>
