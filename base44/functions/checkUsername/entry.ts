@@ -4,7 +4,7 @@ const RESERVED = new Set([
   'login', 'register', 'dashboard', 'order', 'admin', 't', 'u', 'api', 'functions',
   'forgotpassword', 'resetpassword', 'settings', 'account', 'help', 'support', 'about',
   'terms', 'privacy', 'search', 'pricing', 'cards', 'analytics', 'billing', 'blog',
-  'contact', 'oauthconsent', 'home', 'www', 'baddie', 'baddietap'
+  'contact', 'oauthconsent', 'home', 'www', 'baddie', 'baddietap', 'europe'
 ]);
 
 export default async function(req: Request): Promise<Response> {

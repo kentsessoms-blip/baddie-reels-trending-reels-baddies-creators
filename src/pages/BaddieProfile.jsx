@@ -8,7 +8,7 @@ const RESERVED_USERNAMES = new Set([
   "pricing", "dashboard", "admin", "login", "register", "forgot-password",
   "reset-password", "order", "t", "api", "settings", "account", "billing",
   "cards", "analytics", "help", "support", "about", "terms", "privacy",
-  "contact", "blog", "search", "oauthconsent",
+  "contact", "blog", "search", "oauthconsent", "europe",
 ]);
 import { base44 } from "@/api/base44Client";
 import { ShieldCheck, Lock, MapPin, Briefcase, Globe, ArrowUpRight, ExternalLink, Share2, QrCode, Check, Download, UserPlus, Pencil, ShieldAlert } from "lucide-react";
