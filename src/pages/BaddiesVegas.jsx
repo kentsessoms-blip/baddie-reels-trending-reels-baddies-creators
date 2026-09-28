@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { Image } from '@/components/ui/image';
 import VegasSEO from '@/components/vegas/VegasSEO';
 import VegasExplore from '@/components/vegas/VegasExplore';
-import FloridaPhoneScreens from '@/components/florida/FloridaPhoneScreens';
 import FloridaSocialPhone from '@/components/florida/FloridaSocialPhone';
 
 export default function BaddiesVegas() {
@@ -18,9 +17,8 @@ export default function BaddiesVegas() {
     <main>
       <section aria-label="Baddies Vegas" className="mx-auto max-w-[1600px]">
         <div className="px-5 py-10 text-center sm:py-12"><p className="text-[11px] font-bold uppercase leading-5 tracking-[0.18em] text-pink-300 sm:text-xs sm:tracking-[0.25em]">Baddies Vegas | Creators, BaddieLink, NFC &amp; Events</p><h1 className="mt-4 font-serif text-3xl leading-tight sm:text-6xl">Vegas Is Tapping In 💗</h1><p className="mt-4 text-base font-semibold text-pink-200 sm:text-lg">Connect. Create. Tap. Be Seen.</p></div>
-        <div className="relative aspect-[3/2] w-full">
-          <Image src="/images/florida-hero-no-store-badges.png" alt="Three creators holding phones with BaddieLink social profiles and NFC cards" originWidth={1536} originHeight={1024} fittingType="fit" loading="eager" className="block h-full w-full" />
-          <FloridaPhoneScreens />
+        <div className="relative aspect-[3/2] w-full overflow-hidden bg-foreground">
+          <Image src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/d0247e49f_generated_image.png" alt="Las Vegas creator editorial with women overlooking the Strip at dusk" fittingType="fill" loading="eager" className="block h-full w-full object-cover object-top" />
         </div>
         <FloridaSocialPhone />
         <div className="flex flex-col items-stretch justify-center gap-3 border-t border-pink-500/30 px-5 py-7 sm:flex-row sm:items-center">
