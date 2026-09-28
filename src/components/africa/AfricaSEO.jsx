@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
-const title = "BaddieLink Africa Edition 🌍 | Baddie.Africa | African Creator Profiles & Digital Sharing";
-const description = "Explore creator profiles across South Africa, Nigeria, Ghana, Kenya, Tanzania and Uganda, with more African markets to come. Share your links with BaddieLink Africa.";
+const title = "Baddies.Africa | African Creator Profiles & Digital Sharing";
+const description = "Explore creator profiles across South Africa, Nigeria, Ghana, Kenya, Tanzania and Uganda, with more African markets to come. Connect and share your links on Baddies.Africa.";
 const AFRICAN_COUNTRIES = ['Nigeria', 'Ghana', 'Kenya', 'South Africa', 'Egypt', 'Morocco', 'Ethiopia', 'Tanzania', 'Uganda', 'Rwanda', 'Senegal', 'Côte d’Ivoire', 'Cameroon', 'Algeria', 'Tunisia', 'Libya', 'Sudan', 'Somalia', 'Mauritania', 'Mali', 'Burkina Faso', 'Niger', 'Chad', 'Democratic Republic of the Congo', 'Republic of the Congo', 'Gabon', 'Angola', 'Namibia', 'Botswana', 'Zimbabwe', 'Zambia', 'Malawi', 'Mozambique', 'Madagascar', 'Mauritius', 'Lesotho', 'Eswatini', 'The Gambia', 'Guinea', 'Sierra Leone', 'Liberia', 'Togo', 'Benin', 'Burundi', 'Djibouti', 'Eritrea', 'Sao Tome and Principe', 'Equatorial Guinea', 'Comoros', 'Seychelles', 'Guinea-Bissau', 'Central African Republic', 'South Sudan'];
 const url = "https://baddietap.base44.app/africa";
 const image = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/6910b8dc2_generated_image.png";
