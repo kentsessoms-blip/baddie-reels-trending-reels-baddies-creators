@@ -10,12 +10,6 @@ const newYorkArtwork = 'https://media.base44.com/images/public/6ab041b4a106539f0
 export default function BaddiesNewYork() {
   return <div className="min-h-screen bg-[#08050a] text-white">
     <NewYorkSEO />
-    <header className="border-b border-white/10 px-5 py-4 sm:px-8">
-      <nav aria-label="New York navigation" className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
-        <Link to="/" className="font-serif text-2xl font-bold tracking-tight">Baddie <span className="text-pink-400 italic">New York</span></Link>
-        <div className="flex flex-wrap items-center gap-4 text-sm font-semibold"><a href="#explore" className="hover:text-pink-300">Explore New York</a><Link to="/pricing" className="hover:text-pink-300">Pricing</Link><Link to="/register" className="rounded-full bg-pink-500 px-5 py-2.5 text-black hover:bg-pink-400">Create Free Profile</Link></div>
-      </nav>
-    </header>
     <main>
       <section aria-label="Baddies New York" className="mx-auto max-w-[1600px]">
         <h1 className="sr-only">Baddie New York — One tap. One profile. All your links.</h1>
