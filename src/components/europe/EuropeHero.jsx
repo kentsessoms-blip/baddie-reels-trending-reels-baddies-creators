@@ -92,18 +92,25 @@ export default function EuropeHero() {
               {/* Screen container */}
               <div className="rounded-[34px] overflow-hidden bg-gradient-to-b from-[#1c0f18] to-[#0e070c] p-4 text-center border border-[#e5989b]/15 relative">
                 {/* Profile Cover Banner */}
-                <div className="h-20 -mx-4 -mt-4 bg-gradient-to-r from-[#d4a373] via-[#e5989b] to-[#6b2d5c] relative flex items-end justify-center">
-                  <div className="absolute inset-0 bg-black/20" />
-                  <span className="relative z-10 text-[9px] font-bold tracking-widest text-black/70 bg-white/80 px-2 py-0.5 rounded-full mb-1">
+                <div className="h-24 -mx-4 -mt-4 relative overflow-hidden flex items-end justify-center">
+                  <img
+                    src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80"
+                    alt="Paris Fashion Week Editorial"
+                    className="absolute inset-0 w-full h-full object-cover brightness-[0.75]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1c0f18] via-transparent to-black/30" />
+                  <span className="relative z-10 text-[9px] font-bold tracking-widest text-[#140a10] bg-gradient-to-r from-[#ffd7ba] to-[#e5989b] px-2.5 py-0.5 rounded-full mb-1 shadow-sm">
                     PARIS • FASHION WEEK
                   </span>
                 </div>
 
                 {/* Avatar with Rose Gold halo */}
-                <div className="relative -mt-8 mx-auto w-16 h-16 rounded-full p-0.5 bg-gradient-to-tr from-[#ffd7ba] via-[#e5989b] to-[#b5838d] shadow-lg">
-                  <div className="w-full h-full rounded-full bg-[#2a1320] flex items-center justify-center text-xl font-serif font-bold text-[#ffd7ba]">
-                    CL
-                  </div>
+                <div className="relative -mt-9 mx-auto w-16 h-16 rounded-full p-0.5 bg-gradient-to-tr from-[#ffd7ba] via-[#e5989b] to-[#b5838d] shadow-lg">
+                  <img
+                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"
+                    alt="Camille Laurent"
+                    className="w-full h-full rounded-full object-cover"
+                  />
                   <div className="absolute bottom-0 right-0 w-4 h-4 bg-[#e5989b] rounded-full border-2 border-[#140b12] flex items-center justify-center text-[8px] text-black font-bold">
                     ✓
                   </div>

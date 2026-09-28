@@ -11,7 +11,11 @@ const CITIES = [
     creators: "1,240+",
     vibe: "Editorial Elegance",
     hotspot: "Le Marais & Place Vendôme",
-    rate: "€1,200 avg. booking"
+    rate: "€1,200 avg. booking",
+    featuredCreator: "Camille Laurent",
+    featuredHandle: "camilleinparis",
+    photoUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80",
+    cityPhoto: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80"
   },
   {
     id: "london",
@@ -22,7 +26,11 @@ const CITIES = [
     creators: "1,850+",
     vibe: "Cosmopolitan Chic",
     hotspot: "Soho, Mayfair & Chelsea",
-    rate: "£1,400 avg. booking"
+    rate: "£1,400 avg. booking",
+    featuredCreator: "Zara Sterling",
+    featuredHandle: "zaralondon",
+    photoUrl: "https://images.unsplash.com/photo-1571513722275-4b41940f54b8?auto=format&fit=crop&w=600&q=80",
+    cityPhoto: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=600&q=80"
   },
   {
     id: "milan",
@@ -33,7 +41,11 @@ const CITIES = [
     creators: "980+",
     vibe: "High Glamour",
     hotspot: "Quadrilatero della Moda",
-    rate: "€1,100 avg. booking"
+    rate: "€1,100 avg. booking",
+    featuredCreator: "Sofia De Luca",
+    featuredHandle: "sofiadeluca",
+    photoUrl: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80",
+    cityPhoto: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80"
   },
   {
     id: "ibiza",
@@ -44,7 +56,11 @@ const CITIES = [
     creators: "750+",
     vibe: "Riviera Bohemian",
     hotspot: "Cala Jondal & Marina Botafoch",
-    rate: "€1,500 avg. booking"
+    rate: "€1,500 avg. booking",
+    featuredCreator: "Elena Cruz",
+    featuredHandle: "elenasound",
+    photoUrl: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80",
+    cityPhoto: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=600&q=80"
   },
   {
     id: "monaco",
@@ -55,7 +71,11 @@ const CITIES = [
     creators: "510+",
     vibe: "Billionaire Luxe",
     hotspot: "Monte-Carlo Harbour",
-    rate: "€2,500 avg. booking"
+    rate: "€2,500 avg. booking",
+    featuredCreator: "Amélie Fontaine",
+    featuredHandle: "amelieriviera",
+    photoUrl: "https://images.unsplash.com/photo-1509967419530-da38b4704bc6?auto=format&fit=crop&w=600&q=80",
+    cityPhoto: "https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=600&q=80"
   },
   {
     id: "berlin",
@@ -66,7 +86,11 @@ const CITIES = [
     creators: "890+",
     vibe: "Dark Avant-Garde",
     hotspot: "Mitte & Kreuzberg",
-    rate: "€950 avg. booking"
+    rate: "€950 avg. booking",
+    featuredCreator: "Chloé Van Der Berg",
+    featuredHandle: "chloevdb",
+    photoUrl: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80",
+    cityPhoto: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80"
   }
 ];
 
@@ -149,19 +173,43 @@ export default function EuropeCityHubs() {
             </div>
 
             <div className="md:col-span-5 flex flex-col justify-center items-center md:items-end">
-              <div className="w-full max-w-xs p-5 rounded-2xl bg-[#1e101a]/80 border border-[#e5989b]/30 text-center space-y-3">
-                <p className="text-[11px] uppercase tracking-wider text-[#ffd7ba] font-bold">
-                  Represent {activeCity.name}
-                </p>
-                <p className="text-xs text-[#dcd6d9]">
-                  Get your official European profile slug and regional verification badge.
-                </p>
-                <a
-                  href="/register"
-                  className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 rounded-full text-xs font-bold text-[#140a10] bg-gradient-to-r from-[#ffd7ba] to-[#e5989b] hover:brightness-110 transition-all shadow-[0_4px_16px_rgba(229,152,155,0.3)]"
-                >
-                  Join {activeCity.name} Hub <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
+              <div className="w-full max-w-xs rounded-2xl bg-[#1a0e16] border border-[#e5989b]/30 overflow-hidden shadow-lg">
+                {/* Creator city preview */}
+                <div className="relative h-28 w-full">
+                  <img
+                    src={activeCity.cityPhoto}
+                    alt={`${activeCity.name} vibe`}
+                    className="w-full h-full object-cover brightness-[0.7]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1a0e16] via-transparent to-black/20" />
+                  <span className="absolute top-2 right-2 text-[9px] uppercase tracking-wider font-bold text-[#140a10] bg-gradient-to-r from-[#ffd7ba] to-[#e5989b] px-2 py-0.5 rounded-full shadow-sm">
+                    {activeCity.name} Pick
+                  </span>
+                </div>
+
+                <div className="p-4 pt-0 text-center relative">
+                  <div className="-mt-8 mx-auto w-14 h-14 rounded-full p-0.5 bg-gradient-to-tr from-[#ffd7ba] via-[#e5989b] to-[#b5838d] shadow-md inline-block">
+                    <img
+                      src={activeCity.photoUrl}
+                      alt={activeCity.featuredCreator}
+                      className="w-full h-full rounded-full object-cover"
+                    />
+                  </div>
+                  <h4 className="font-serif text-sm font-bold text-[#f7f5f3] mt-2">
+                    {activeCity.featuredCreator}
+                  </h4>
+                  <p className="text-[11px] text-[#e5989b]">@{activeCity.featuredHandle}</p>
+                  <p className="text-[11px] text-[#bdaeb7] mt-1">
+                    Verified {activeCity.name} Ambassador
+                  </p>
+                  
+                  <a
+                    href="/register"
+                    className="mt-3 inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-full text-xs font-bold text-[#140a10] bg-gradient-to-r from-[#ffd7ba] to-[#e5989b] hover:brightness-110 transition-all shadow-[0_4px_16px_rgba(229,152,155,0.3)]"
+                  >
+                    Join {activeCity.name} Hub <ArrowUpRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
               </div>
             </div>
           </div>

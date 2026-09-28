@@ -69,6 +69,40 @@ export default function EuropeCardEdition() {
                 <span>✦ Dynamic URL Redirect</span>
                 <span>✦ Unlimited Taps</span>
               </div>
+
+              {/* Verified creators using the card */}
+              <div className="mt-6 p-3 rounded-2xl bg-[#140a12]/80 border border-[#e5989b]/25 flex items-center gap-3">
+                <div className="flex -space-x-2.5 overflow-hidden">
+                  <img
+                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80"
+                    alt="Camille"
+                    className="inline-block h-8 w-8 rounded-full ring-2 ring-[#e5989b]"
+                  />
+                  <img
+                    src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=120&q=80"
+                    alt="Sofia"
+                    className="inline-block h-8 w-8 rounded-full ring-2 ring-[#ffd7ba]"
+                  />
+                  <img
+                    src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=120&q=80"
+                    alt="Elena"
+                    className="inline-block h-8 w-8 rounded-full ring-2 ring-[#b5838d]"
+                  />
+                  <img
+                    src="https://images.unsplash.com/photo-1571513722275-4b41940f54b8?auto=format&fit=crop&w=120&q=80"
+                    alt="Zara"
+                    className="inline-block h-8 w-8 rounded-full ring-2 ring-[#e29578]"
+                  />
+                </div>
+                <div className="text-left">
+                  <p className="text-[11px] font-semibold text-[#f7f5f3]">
+                    Preferred by 4,800+ European creators
+                  </p>
+                  <p className="text-[10px] text-[#bdaeb7]">
+                    Paris Fashion Week • Cannes Galas • Milan Ateliers
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
