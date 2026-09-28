@@ -29,6 +29,7 @@ import BaddiesSouthAmerica from './pages/BaddiesSouthAmerica';
 import BaddieTap from './pages/BaddieTap';
 import BaddiesFlorida from './pages/BaddiesFlorida';
 import BaddiesVegas from './pages/BaddiesVegas';
+import BaddiesNewYork from './pages/BaddiesNewYork';
 import FloridaCity from './pages/FloridaCity';
 import { floridaCities } from '@/components/florida/floridaCities';
 import AfricaCountry from './pages/AfricaCountry';
@@ -58,6 +59,7 @@ const AuthenticatedApp = () => {
       <Route path="/tap" element={<BaddieTap />} />
       <Route path="/florida" element={<BaddiesFlorida />} />
       <Route path="/vegas" element={<BaddiesVegas />} />
+      <Route path="/new-york" element={<BaddiesNewYork />} />
       {floridaCities.map(city => <Route key={city.slug} path={`/florida/${city.slug}`} element={<FloridaCity city={city} />} />)}
       {launchCountries.map(country => <Route key={country.slug} path={`/${country.slug}`} element={<AfricaCountry country={country} />} />)}
       <Route path="/pricing" element={<Pricing />} />
