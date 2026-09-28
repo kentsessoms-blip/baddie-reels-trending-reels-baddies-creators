@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 export default function NewYorkSEO() {
   useEffect(() => {
     const title = 'Baddie New York | One Tap. One Profile. All Your Links';
-    const description = 'Discover Baddies New York. Create your BaddieLink, connect with NYC creators, and share your socials, content and business by link, QR code or NFC card.';
+    const description = 'Explore Baddie New York creators in Manhattan, Brooklyn, Queens, the Bronx and Staten Island. Share your socials, content and business with one BaddieLink.';
     const url = 'https://baddietap.base44.app/new-york';
     const image = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/0990b565b_baddietapnewyork.png';
     const oldTitle = document.title;
@@ -28,7 +28,7 @@ export default function NewYorkSEO() {
     set('meta[name="twitter:image"]', 'meta', { name: 'twitter:image', content: image });
     const script = document.createElement('script');
     script.type = 'application/ld+json';
-    script.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url, image, spatialCoverage: { '@type': 'Place', name: 'New York City, New York' } });
+    script.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url, image, spatialCoverage: { '@type': 'City', name: 'New York City, New York', containsPlace: ['Manhattan', 'Brooklyn', 'Queens', 'The Bronx', 'Staten Island'].map(name => ({ '@type': 'Place', name: `${name}, New York City` })) } });
     document.head.appendChild(script);
     return () => { document.title = oldTitle; restore.reverse().forEach(fn => fn()); script.remove(); };
   }, []);
