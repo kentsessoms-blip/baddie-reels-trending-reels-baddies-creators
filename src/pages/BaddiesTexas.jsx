@@ -18,7 +18,6 @@ export default function BaddiesTexas() {
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3 border-t border-border px-5 py-7">
           <Link to="/register" className="rounded-full bg-primary px-7 py-3 text-sm font-bold text-primary-foreground hover:opacity-85">Create Free Profile</Link>
-          <Link to="/order" className="rounded-full border border-border px-7 py-3 text-sm font-bold hover:bg-secondary">Get Your BaddieTap Card</Link>
         </div>
       </section>
       <TexasExplore />
