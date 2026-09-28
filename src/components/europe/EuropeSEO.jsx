@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const title = "BaddieLink Europe | European Creator Profiles & Digital Sharing";
+const title = "BaddieLink Europe | Baddie.is | European Creator Profiles & Digital Sharing";
 const description = "Discover creators across Europe, from Iceland and the UK to every EU member state and beyond. Create your profile and share your links with BaddieLink Europe.";
 const EU_MEMBER_STATES = ['Austria', 'Belgium', 'Bulgaria', 'Croatia', 'Cyprus', 'Czechia', 'Denmark', 'Estonia', 'Finland', 'France', 'Germany', 'Greece', 'Hungary', 'Ireland', 'Italy', 'Latvia', 'Lithuania', 'Luxembourg', 'Malta', 'Netherlands', 'Poland', 'Portugal', 'Romania', 'Slovakia', 'Slovenia', 'Spain', 'Sweden'];
 const OTHER_EUROPEAN_COUNTRIES = ['Albania', 'Andorra', 'Armenia', 'Azerbaijan', 'Belarus', 'Bosnia and Herzegovina', 'Georgia', 'Iceland', 'Kosovo', 'Liechtenstein', 'Moldova', 'Monaco', 'Montenegro', 'North Macedonia', 'Norway', 'Russia', 'San Marino', 'Serbia', 'Switzerland', 'Türkiye', 'Ukraine', 'United Kingdom', 'Vatican City'];

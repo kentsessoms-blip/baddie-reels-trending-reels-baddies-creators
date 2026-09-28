@@ -47,6 +47,7 @@ export default function EuropeHero() {
               <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white leading-none">
                 Baddie<span className="font-serif italic text-[#ff27ad] ml-1">Link</span>
                 <span className="block text-xs sm:text-sm font-bold tracking-[0.45em] text-[#e0d6dc] uppercase mt-2">Europe</span>
+                <span className="block text-xl sm:text-2xl font-serif italic tracking-normal text-[#ff80cc] mt-3">Baddie.is</span>
               </h1>
             </div>
 
