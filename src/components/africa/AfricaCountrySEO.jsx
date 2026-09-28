@@ -3,8 +3,9 @@ import { useEffect } from 'react';
 export default function AfricaCountrySEO({ country }) {
   useEffect(() => {
     const oldTitle = document.title;
-    const title = `BaddieLink ${country.name} Edition | Creator Profiles`;
-    const description = `Share your links and connect with creators in ${country.name}. Create your free BaddieLink profile and grow your audience.`;
+    const connectPage = ['south-africa', 'nigeria', 'kenya'].includes(country.slug);
+    const title = connectPage ? `Baddies.Africa ${country.name} | Africa Connect Creator Profiles` : `BaddieLink ${country.name} Edition | Creator Profiles`;
+    const description = connectPage ? `Create your Baddies.Africa profile in ${country.name}. Share your links, connect with creators and grow your audience from ${country.city} and beyond.` : `Share your links and connect with creators in ${country.name}. Create your free BaddieLink profile and grow your audience.`;
     const previous = document.querySelector('meta[name="description"]')?.getAttribute('content');
     let meta = document.querySelector('meta[name="description"]');
     const created = !meta;

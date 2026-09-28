@@ -3,8 +3,27 @@ import { Link } from 'react-router-dom';
 import { Image } from '@/components/ui/image';
 import AfricaCountrySEO from '@/components/africa/AfricaCountrySEO';
 import AfricaRegions from '@/components/africa/AfricaRegions';
+import AfricaReferenceNav from '@/components/africa/AfricaReferenceNav';
+import AfricaReferenceConnect from '@/components/africa/AfricaReferenceConnect';
+import AfricaReferenceRegions from '@/components/africa/AfricaReferenceRegions';
+import AfricaReferenceFooter from '@/components/africa/AfricaReferenceFooter';
+import AfricaCountryConnectHero from '@/components/africa/AfricaCountryConnectHero';
+import AfricaCountryConnectCity from '@/components/africa/AfricaCountryConnectCity';
+import { countryConnectContent } from '@/components/africa/countryConnectContent';
 
 export default function AfricaCountry({ country }) {
+  const content = countryConnectContent[country.slug];
+  if (content) return <div className="min-h-screen bg-africa-paper text-africa-ink font-sans">
+    <AfricaCountrySEO country={country} />
+    <AfricaReferenceNav />
+    <main>
+      <AfricaCountryConnectHero country={country} content={content} />
+      <AfricaCountryConnectCity country={country} content={content} />
+      <AfricaReferenceConnect />
+      <AfricaReferenceRegions />
+    </main>
+    <AfricaReferenceFooter />
+  </div>;
   return <div className="min-h-screen bg-[#070508] text-white font-sans">
     <AfricaCountrySEO country={country} />
     <header className="border-b border-white/10 bg-[#0a070c] px-4 sm:px-8 py-4">
