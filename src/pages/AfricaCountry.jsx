@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Image } from '@/components/ui/image';
 import AfricaCountrySEO from '@/components/africa/AfricaCountrySEO';
+import AfricaReferenceNav from '@/components/africa/AfricaReferenceNav';
 import AfricaRegions from '@/components/africa/AfricaRegions';
 import AfricaReferenceConnect from '@/components/africa/AfricaReferenceConnect';
 import AfricaReferenceRegions from '@/components/africa/AfricaReferenceRegions';
@@ -14,6 +15,7 @@ export default function AfricaCountry({ country }) {
   const content = countryConnectContent[country.slug];
   if (content) return <div className="min-h-screen bg-africa-paper text-africa-ink font-sans">
     <AfricaCountrySEO country={country} />
+    <AfricaReferenceNav />
     <main>
       <AfricaCountryConnectHero country={country} content={content} />
       <AfricaCountryConnectCity country={country} content={content} />
@@ -24,6 +26,12 @@ export default function AfricaCountry({ country }) {
   </div>;
   return <div className="min-h-screen bg-[#070508] text-white font-sans">
     <AfricaCountrySEO country={country} />
+    <header className="border-b border-white/10 bg-[#0a070c] px-4 sm:px-8 py-4">
+      <nav aria-label="Country navigation" className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+        <Link to="/africa" className="font-serif text-2xl font-bold">Baddie<span className="italic text-[#ff27ad]">Link</span> <span className="text-sm font-sans font-medium">Africa 🌍</span></Link>
+        <div className="flex items-center gap-4 text-sm"><Link to="/africa#regions" className="hover:text-[#ff80cc]">All countries</Link><Link to="/pricing" className="hover:text-[#ff80cc]">View pricing</Link><Link to="/register" className="rounded-full bg-[#ff27ad] px-4 py-2 font-bold">Create Free Profile</Link></div>
+      </nav>
+    </header>
     <main>
       <section className="relative overflow-hidden min-h-[540px] flex items-center">
         <div className="absolute inset-0"><Image src={country.image} alt={`Editorial portrait for ${country.name}`} className={['ghana', 'tanzania', 'uganda'].includes(country.slug) ? 'w-full h-full object-cover brightness-125' : 'w-full h-full object-cover'} /><div className={['ghana', 'tanzania', 'uganda'].includes(country.slug) ? 'absolute inset-0 bg-gradient-to-r from-[#070508]/90 via-[#070508]/25 to-transparent' : 'absolute inset-0 bg-gradient-to-r from-[#070508] via-[#070508]/85 to-[#070508]/30'} /></div>
