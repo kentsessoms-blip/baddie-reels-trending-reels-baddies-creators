@@ -66,9 +66,9 @@ export default function EuropeHero() {
                 to="/register"
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full text-xs sm:text-sm font-bold text-white bg-[#ff27ad] hover:bg-[#ff42ba] hover:scale-[1.02] shadow-[0_4px_24px_rgba(255,39,173,0.5)] transition-all"
               >
-                Join Baddies Europe <span className="text-base">→</span>
+                Join BaddieLink Europe <span className="text-base">→</span>
               </Link>
-              <span className="text-sm font-semibold text-[#e0d6dc]">baddie.is</span>
+              <span className="text-sm font-semibold text-[#e0d6dc]">baddies.is</span>
 
               <button
                 type="button"
