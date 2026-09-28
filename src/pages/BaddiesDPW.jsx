@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Image } from '@/components/ui/image';
 import DPWSEO from '@/components/dpw/DPWSEO';
 import DPWExplore from '@/components/dpw/DPWExplore';
+import FloridaSocialPhone from '@/components/florida/FloridaSocialPhone';
 
 const heroImage = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/b6664160f_generated_image.png';
 
@@ -21,6 +22,7 @@ export default function BaddiesDPW() {
         <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#130918]">
           <Image src={heroImage} alt="Black woman creator holding her phone in an editorial city portrait" fittingType="fill" focalPointX={0.68} focalPointY={0.42} loading="eager" className="block h-full w-full object-cover object-top" />
         </div>
+        <FloridaSocialPhone />
         <div className="flex flex-wrap items-center justify-center gap-3 border-t border-pink-500/30 px-5 py-7">
           <Link to="/register" className="rounded-full bg-pink-500 px-7 py-3 text-sm font-bold text-black transition-colors hover:bg-pink-400">Create Free Profile</Link>
           <Link to="/order" className="rounded-full border border-white/40 px-7 py-3 text-sm font-bold transition-colors hover:border-pink-400 hover:text-pink-300">Get Your BaddieCard</Link>
