@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 
-const links = [["Profile", "#profile"], ["Europe 🇪🇺", "/europe"], ["Africa 🌍", "/africa"], ["Asia 🌏", "/asia"], ["South America 🌎", "/south-america"], ["Florida ☀️", "/florida"], ["Pricing", "/pricing"], ["Features", "#identity"], ["Verified", "#verified"]];
+const links = [["Create Profile", "/register"], ["Europe 🇪🇺", "/europe"], ["Africa 🌍", "/africa"], ["Asia 🌏", "/asia"], ["South America 🌎", "/south-america"], ["Florida ☀️", "/florida"], ["Pricing", "/pricing"], ["Features", "#identity"], ["Verified", "#verified"]];
 
 export default function HomeNav() {
   const { isAuthenticated } = useAuth();
