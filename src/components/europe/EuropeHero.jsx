@@ -84,8 +84,25 @@ export default function EuropeHero() {
             {/* Soft backdrop halo */}
             <div className="absolute inset-0 bg-gradient-to-b from-[#e5989b]/20 via-[#d4a373]/15 to-transparent rounded-full filter blur-2xl transform scale-90" />
 
+            {/* Sultry Background Editorial Muse Card */}
+            <div className="hidden sm:block absolute -left-8 top-8 w-44 h-64 rounded-3xl overflow-hidden border border-[#e5989b]/40 shadow-[0_20px_45px_rgba(0,0,0,0.85)] -rotate-6 brightness-90 hover:brightness-100 hover:rotate-0 transition-all duration-500 z-0 group">
+              <img
+                src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=500&q=80"
+                alt="Riviera Baddie Muse"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#140a12] via-transparent to-black/20" />
+              <div className="absolute bottom-3 left-3 right-3 text-left">
+                <span className="text-[8px] uppercase tracking-widest font-bold text-[#ffd7ba] bg-black/70 backdrop-blur-sm px-2 py-0.5 rounded-full border border-[#e5989b]/30">
+                  Riviera Siren
+                </span>
+                <p className="font-serif text-xs font-bold text-white mt-1">Elena Cruz</p>
+                <p className="text-[10px] text-[#e5989b]">Ibiza & Cannes Resident</p>
+              </div>
+            </div>
+
             {/* Smartphone Live Preview */}
-            <div className="relative w-[280px] sm:w-[310px] rounded-[44px] p-3 bg-gradient-to-b from-[#2a1722] via-[#140b12] to-[#0c070b] border-2 border-[#e5989b]/40 shadow-[0_25px_60px_rgba(0,0,0,0.8),0_0_40px_rgba(229,152,155,0.25)]">
+            <div className="relative z-10 w-[280px] sm:w-[310px] rounded-[44px] p-3 bg-gradient-to-b from-[#2a1722] via-[#140b12] to-[#0c070b] border-2 border-[#e5989b]/40 shadow-[0_25px_60px_rgba(0,0,0,0.8),0_0_40px_rgba(229,152,155,0.25)]">
               {/* Speaker pill */}
               <div className="w-16 h-4 bg-[#0a0508] rounded-full mx-auto mb-3 border border-[#e5989b]/20" />
 

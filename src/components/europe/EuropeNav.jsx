@@ -21,6 +21,7 @@ export default function EuropeNav() {
         <nav className="hidden lg:flex items-center gap-7 text-xs font-semibold uppercase tracking-wider text-[#dcd6d9]">
           <a href="#cities" className="hover:text-[#e5989b] transition-colors">Cities</a>
           <a href="#creators" className="hover:text-[#e5989b] transition-colors">Creator Picks</a>
+          <a href="#muses" className="hover:text-[#e5989b] transition-colors">Muses</a>
           <a href="#perks" className="hover:text-[#e5989b] transition-colors">Euro Perks</a>
           <a href="#cards" className="hover:text-[#e5989b] transition-colors">Riviera Card</a>
           <Link to="/pricing" className="hover:text-[#e5989b] transition-colors">Plans (€)</Link>

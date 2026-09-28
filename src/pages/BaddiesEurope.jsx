@@ -3,6 +3,7 @@ import EuropeNav from "@/components/europe/EuropeNav";
 import EuropeHero from "@/components/europe/EuropeHero";
 import EuropeCityHubs from "@/components/europe/EuropeCityHubs";
 import EuropeCreatorCards from "@/components/europe/EuropeCreatorCards";
+import EuropeBaddieGallery from "@/components/europe/EuropeBaddieGallery";
 import EuropePerks from "@/components/europe/EuropePerks";
 import EuropeCardEdition from "@/components/europe/EuropeCardEdition";
 import EuropeFaq from "@/components/europe/EuropeFaq";
@@ -16,6 +17,7 @@ export default function BaddiesEurope() {
         <EuropeHero />
         <EuropeCityHubs />
         <EuropeCreatorCards />
+        <EuropeBaddieGallery />
         <EuropePerks />
         <EuropeCardEdition />
         <EuropeFaq />
