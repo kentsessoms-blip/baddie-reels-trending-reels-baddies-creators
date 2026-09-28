@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 export default function CaliforniaSEO() {
   useEffect(() => {
-    const title = 'Baddie California | One Profile for California Creators';
+    const title = 'Baddies of California | One Profile for California Creators';
     const description = 'Create your BaddieLink and connect with creators across Los Angeles, San Francisco, San Diego, Oakland and Sacramento. Share your socials, content and business by link, QR or NFC card.';
     const url = 'https://baddietap.base44.app/california';
     const image = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/88a35d345_generated_image.png';
