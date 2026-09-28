@@ -13,6 +13,14 @@ import DigitalTapAdmin from "@/components/DigitalTapAdmin";
 import AdminMemberships from "@/components/AdminMemberships";
 import AdminProfiles from "@/components/AdminProfiles";
 import AdminBaddieLinks from '@/components/AdminBaddieLinks';
+import AdminDashboard from '@/components/admin/AdminDashboard';
+import AdminUsers from '@/components/admin/AdminUsers';
+import AdminVerification from '@/components/admin/AdminVerification';
+import AdminSupport from '@/components/admin/AdminSupport';
+import AdminModeration from '@/components/admin/AdminModeration';
+import AdminNfcRegistry from '@/components/admin/AdminNfcRegistry';
+import AdminAuditLog from '@/components/admin/AdminAuditLog';
+import AdminAnalytics from '@/components/admin/AdminAnalytics';
 import { getTemplate } from "@/lib/cardCatalog";
 
 const STATUSES = [
@@ -35,7 +43,7 @@ export default function Admin() {
   const [editing, setEditing] = useState(null);
   const [editForm, setEditForm] = useState({});
   const [proofOrder, setProofOrder] = useState(null);
-  const [view, setView] = useState("orders");
+  const [view, setView] = useState("dashboard");
   const [memberCount, setMemberCount] = useState(null);
 
   useEffect(() => {
@@ -156,13 +164,29 @@ export default function Admin() {
 
       <div className="max-w-7xl mx-auto px-5 py-6">
         <div className="flex flex-wrap gap-2 mb-6">
+          <button onClick={() => setView("dashboard")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "dashboard" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Dashboard</button>
+          <button onClick={() => setView("users")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "users" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Users</button>
+          <button onClick={() => setView("verification")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "verification" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Verification</button>
+          <button onClick={() => setView("support")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "support" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Support</button>
+          <button onClick={() => setView("moderation")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "moderation" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Moderation</button>
+          <button onClick={() => setView("nfc")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "nfc" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>NFC Registry</button>
           <button onClick={() => setView("orders")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "orders" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>All Orders</button>
           <button onClick={() => setView("fulfillment")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "fulfillment" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Fulfillment Queue</button>
           <button onClick={() => setView("digital-tap")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "digital-tap" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Digital Tap</button>
           <button onClick={() => setView("memberships")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "memberships" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Memberships</button>
           <button onClick={() => setView("profiles")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "profiles" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Profiles</button>
           <button onClick={() => setView('baddielinks')} className="px-4 py-2 rounded-xl text-sm text-white/70 hover:text-white">BaddieLinks</button>
+          <button onClick={() => setView("analytics")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "analytics" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Analytics</button>
+          <button onClick={() => setView("audit")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "audit" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Audit Log</button>
         </div>
+        {view === "dashboard" && <AdminDashboard />}
+        {view === "users" && <AdminUsers />}
+        {view === "verification" && <AdminVerification />}
+        {view === "support" && <AdminSupport />}
+        {view === "moderation" && <AdminModeration />}
+        {view === "nfc" && <AdminNfcRegistry />}
+        {view === "analytics" && <AdminAnalytics />}
+        {view === "audit" && <AdminAuditLog />}
         {view === "fulfillment" && <FulfillmentQueue orders={orders} onReload={reload} />}
         {view === "digital-tap" && <DigitalTapAdmin />}
         {view === "memberships" && <AdminMemberships />}

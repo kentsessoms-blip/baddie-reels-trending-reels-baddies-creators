@@ -1,0 +1,96 @@
+{
+  "name": "ModerationReport",
+  "type": "object",
+  "properties": {
+    "reporter_user_id": {
+      "type": "string",
+      "title": "Reporter User ID"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "Reported Profile ID"
+    },
+    "profile_username": {
+      "type": "string",
+      "title": "Reported Username"
+    },
+    "profile_owner_id": {
+      "type": "string",
+      "title": "Profile Owner User ID"
+    },
+    "reason": {
+      "type": "string",
+      "title": "Reason",
+      "enum": [
+        "spam",
+        "inappropriate",
+        "impersonation",
+        "harassment",
+        "underage",
+        "other"
+      ],
+      "default": "other"
+    },
+    "detail": {
+      "type": "string",
+      "title": "Detail",
+      "maxLength": 1000
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "open",
+        "actioned",
+        "dismissed"
+      ],
+      "default": "open"
+    },
+    "action_taken": {
+      "type": "string",
+      "title": "Action Taken",
+      "enum": [
+        "none",
+        "hidden",
+        "suspended"
+      ],
+      "default": "none"
+    },
+    "handled_by": {
+      "type": "string",
+      "title": "Handled By (Admin User ID)"
+    },
+    "handled_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Handled At"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "profile_id",
+    "reason"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
