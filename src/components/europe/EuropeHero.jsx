@@ -1,178 +1,169 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Sparkles, ArrowRight, ShieldCheck, CreditCard, Heart } from "lucide-react";
+import { Users, Gem, Plane, ShoppingBag, Calendar, Heart, Play, Crown, X } from "lucide-react";
 
 export default function EuropeHero() {
-  return (
-    <section className="relative overflow-hidden pt-12 pb-20 md:pt-20 md:pb-28 bg-[#090608]">
-      {/* Background ambient sunset glows */}
-      <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-gradient-to-br from-[#e5989b]/15 via-[#b5838d]/10 to-transparent rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 left-10 w-[420px] h-[420px] bg-gradient-to-tr from-[#d4a373]/15 via-[#6b2d5c]/20 to-transparent rounded-full blur-3xl pointer-events-none" />
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
 
-      <div className="max-w-7xl mx-auto px-4 md:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+  const heroFeatures = [
+    { label: "Top European Creators", icon: Users },
+    { label: "Exclusive Content", icon: Gem },
+    { label: "Travel & Explore", icon: Plane },
+    { label: "Shop Favorites", icon: ShoppingBag },
+    { label: "Events & Meetups", icon: Calendar },
+    { label: "Connect Worldwide", icon: Heart },
+  ];
+
+  return (
+    <section className="relative overflow-hidden bg-[#070508] text-white">
+      {/* Background Paris Editorial Visual on Right */}
+      <div className="absolute top-0 right-0 w-full lg:w-[58%] h-full pointer-events-none select-none overflow-hidden z-0">
+        <img
+          src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/54af92b5f_generated_image.png"
+          alt="BaddieLink Europe Paris Editorial"
+          className="w-full h-full object-cover object-top lg:object-center brightness-[0.88] lg:brightness-100"
+        />
+        {/* Soft vignette & gradient overlay to blend into dark hero left side */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#070508] via-transparent to-transparent lg:hidden" />
+        <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-[#070508] via-[#070508]/75 to-transparent w-2/5" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#070508]/40 via-transparent to-[#070508]" />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 pt-10 sm:pt-16 pb-28 md:pb-36">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center min-h-[480px]">
           
-          {/* Left Column: Editorial Headline & Copy */}
-          <div className="lg:col-span-7 space-y-6 text-left">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide bg-gradient-to-r from-[#e5989b]/20 to-[#6b2d5c]/20 border border-[#e5989b]/35 text-[#ffd7ba]">
-              <Sparkles className="w-3.5 h-3.5 text-[#ffd7ba]" />
-              Riviera Rose Gold Edition • Europe Hub
+          {/* Left Column: Headline and Content */}
+          <div className="lg:col-span-7 max-w-xl text-left space-y-5">
+            
+            {/* Welcome to + Crown */}
+            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-[#d6ccd4] font-bold">
+              <span>WELCOME TO</span>
+              <Crown className="w-4 h-4 text-[#ff27ad] fill-[#ff27ad]" />
             </div>
 
-            <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-[#f7f5f3] leading-[0.95]">
-              The European <br />
-              <span className="italic bg-gradient-to-r from-[#ffd7ba] via-[#e5989b] to-[#e29578] bg-clip-text text-transparent">
-                Creator Elite.
-              </span>
-            </h1>
+            {/* Main Brand Title */}
+            <div>
+              <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white leading-none">
+                Baddie<span className="font-serif italic text-[#ff27ad] ml-1">Link</span>
+              </h1>
+              <p className="text-xs sm:text-sm font-bold tracking-[0.45em] text-[#e0d6dc] uppercase mt-2">
+                E U R O P E
+              </p>
+            </div>
 
-            <p className="text-base sm:text-lg text-[#cdc3c8] max-w-xl font-light leading-relaxed">
-              From Mayfair cocktail bars to Cannes yacht decks and Milan Fashion Week. 
-              Share your digital identity with a single tap, take Euro bookings, and unify your European brand in warm rose gold.
+            {/* Tagline */}
+            <p className="font-serif text-xl sm:text-2xl md:text-[26px] text-white tracking-wide font-normal pt-1">
+              Creators. Culture. Travel. Lifestyle.
             </p>
 
-            {/* Quick Action Badges */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium text-[#ffd7ba] bg-[#1a0f16] border border-[#e5989b]/25">
-                <CreditCard className="w-3.5 h-3.5 text-[#e5989b]" /> Multi-Currency (€ / £ / $)
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium text-[#ffd7ba] bg-[#1a0f16] border border-[#e5989b]/25">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#e5989b]" /> EU Privacy & Age-Gate Ready
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium text-[#ffd7ba] bg-[#1a0f16] border border-[#e5989b]/25">
-                <Heart className="w-3.5 h-3.5 text-[#e5989b]" /> 48h Express EU Delivery
-              </span>
-            </div>
+            {/* Paragraph description */}
+            <p className="text-sm sm:text-base text-[#cfc7cd] font-light leading-relaxed max-w-lg">
+              Discover amazing creators, fashion, travel, events, shopping and more from across Europe — all in one place. Tap, connect and be part of a global community.
+            </p>
 
-            {/* CTAs */}
-            <div className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+            {/* CTA Buttons */}
+            <div className="pt-2 flex flex-wrap items-center gap-3.5">
               <Link
                 to="/register"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-sm font-bold tracking-wide text-[#140a10] bg-gradient-to-r from-[#ffd7ba] via-[#e5989b] to-[#b5838d] hover:brightness-110 shadow-[0_10px_30px_rgba(229,152,155,0.4)] transition-all"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full text-xs sm:text-sm font-bold text-white bg-[#ff27ad] hover:bg-[#ff42ba] hover:scale-[1.02] shadow-[0_4px_24px_rgba(255,39,173,0.5)] transition-all"
               >
-                Claim Your European Handle <ArrowRight className="w-4 h-4" />
+                Join BaddieLink Europe <span className="text-base">→</span>
               </Link>
-              <a
-                href="#cards"
-                className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full text-sm font-semibold text-[#f7f5f3] bg-[#170e14] border border-[#e5989b]/40 hover:border-[#e5989b] hover:bg-[#20131c] transition-all"
+
+              <button
+                type="button"
+                onClick={() => setVideoModalOpen(true)}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-black/60 hover:bg-black/80 border border-white/25 hover:border-white/50 backdrop-blur-md transition-all"
               >
-                View Rose Gold Cards (€)
-              </a>
+                <Play className="w-3.5 h-3.5 fill-white" /> Watch Video
+              </button>
             </div>
 
-            {/* Creator counter */}
-            <div className="pt-4 flex items-center gap-6 border-t border-[#e5989b]/15">
-              <div>
-                <p className="font-serif text-2xl font-bold text-[#f7f5f3]">4,800+</p>
-                <p className="text-[11px] uppercase tracking-wider text-[#a798a0]">Active EU Creators</p>
-              </div>
-              <div className="h-8 w-px bg-[#e5989b]/20" />
-              <div>
-                <p className="font-serif text-2xl font-bold text-[#e5989b]">12</p>
-                <p className="text-[11px] uppercase tracking-wider text-[#a798a0]">Fashion Capitals</p>
-              </div>
-              <div className="h-8 w-px bg-[#e5989b]/20" />
-              <div>
-                <p className="font-serif text-2xl font-bold text-[#ffd7ba]">€2.4M+</p>
-                <p className="text-[11px] uppercase tracking-wider text-[#a798a0]">Bookings Generated</p>
-              </div>
-            </div>
           </div>
 
-          {/* Right Column: High Fashion Phone Mockup & Rose Gold Card */}
-          <div className="lg:col-span-5 relative flex justify-center items-center">
-            {/* Soft backdrop halo */}
-            <div className="absolute inset-0 bg-gradient-to-b from-[#e5989b]/20 via-[#d4a373]/15 to-transparent rounded-full filter blur-2xl transform scale-90" />
-
-            {/* Sultry Background Editorial Muse Card */}
-            <div className="hidden sm:block absolute -left-8 top-8 w-44 h-64 rounded-3xl overflow-hidden border border-[#e5989b]/40 shadow-[0_20px_45px_rgba(0,0,0,0.85)] -rotate-6 brightness-90 hover:brightness-100 hover:rotate-0 transition-all duration-500 z-0 group">
-              <img
-                src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=500&q=80"
-                alt="Riviera Baddie Muse"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#140a12] via-transparent to-black/20" />
-              <div className="absolute bottom-3 left-3 right-3 text-left">
-                <span className="text-[8px] uppercase tracking-widest font-bold text-[#ffd7ba] bg-black/70 backdrop-blur-sm px-2 py-0.5 rounded-full border border-[#e5989b]/30">
-                  Riviera Siren
-                </span>
-                <p className="font-serif text-xs font-bold text-white mt-1">Elena Cruz</p>
-                <p className="text-[10px] text-[#e5989b]">Ibiza & Cannes Resident</p>
-              </div>
+          {/* Right Column: Space for Editorial Model with Script Tag */}
+          <div className="lg:col-span-5 relative h-72 sm:h-96 lg:h-[480px] flex items-end justify-end pointer-events-none">
+            {/* Script badge bottom right */}
+            <div className="relative pointer-events-auto p-4 sm:p-6 text-right select-none">
+              <p className="font-serif italic text-2xl sm:text-3xl text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)] leading-tight -rotate-3">
+                Europe <br />
+                Connects <br />
+                <span className="text-[#ff80cc]">Beautiful People</span>
+                <Heart className="w-5 h-5 text-[#ff27ad] fill-[#ff27ad] inline-block ml-2 -mt-1 animate-pulse" />
+              </p>
             </div>
-
-            {/* Smartphone Live Preview */}
-            <div className="relative z-10 w-[280px] sm:w-[310px] rounded-[44px] p-3 bg-gradient-to-b from-[#2a1722] via-[#140b12] to-[#0c070b] border-2 border-[#e5989b]/40 shadow-[0_25px_60px_rgba(0,0,0,0.8),0_0_40px_rgba(229,152,155,0.25)]">
-              {/* Speaker pill */}
-              <div className="w-16 h-4 bg-[#0a0508] rounded-full mx-auto mb-3 border border-[#e5989b]/20" />
-
-              {/* Screen container */}
-              <div className="rounded-[34px] overflow-hidden bg-gradient-to-b from-[#1c0f18] to-[#0e070c] p-4 text-center border border-[#e5989b]/15 relative">
-                {/* Profile Cover Banner */}
-                <div className="h-24 -mx-4 -mt-4 relative overflow-hidden flex items-end justify-center">
-                  <img
-                    src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80"
-                    alt="Paris Fashion Week Editorial"
-                    className="absolute inset-0 w-full h-full object-cover brightness-[0.75]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#1c0f18] via-transparent to-black/30" />
-                  <span className="relative z-10 text-[9px] font-bold tracking-widest text-[#140a10] bg-gradient-to-r from-[#ffd7ba] to-[#e5989b] px-2.5 py-0.5 rounded-full mb-1 shadow-sm">
-                    PARIS • FASHION WEEK
-                  </span>
-                </div>
-
-                {/* Avatar with Rose Gold halo */}
-                <div className="relative -mt-9 mx-auto w-16 h-16 rounded-full p-0.5 bg-gradient-to-tr from-[#ffd7ba] via-[#e5989b] to-[#b5838d] shadow-lg">
-                  <img
-                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"
-                    alt="Camille Laurent"
-                    className="w-full h-full rounded-full object-cover"
-                  />
-                  <div className="absolute bottom-0 right-0 w-4 h-4 bg-[#e5989b] rounded-full border-2 border-[#140b12] flex items-center justify-center text-[8px] text-black font-bold">
-                    ✓
-                  </div>
-                </div>
-
-                <div className="mt-2">
-                  <h3 className="font-serif text-base font-bold text-[#f7f5f3]">Camille Laurent</h3>
-                  <p className="text-[11px] text-[#e5989b] font-medium tracking-wide">@camilleinparis 🇫🇷</p>
-                  <p className="text-[10px] text-[#bdaeb7] mt-1 line-clamp-2">
-                    Haute Couture & Editorial Model • Paris & Côte d'Azur
-                  </p>
-                </div>
-
-                {/* Profile Links */}
-                <div className="mt-4 space-y-2 text-left">
-                  <div className="p-2.5 rounded-xl bg-gradient-to-r from-[#ffd7ba]/15 to-[#e5989b]/10 border border-[#e5989b]/30 flex items-center justify-between text-xs text-[#f7f5f3] font-medium">
-                    <span className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-[#e5989b] animate-pulse" />
-                      Book Fashion Week Appointments
-                    </span>
-                    <span className="text-[10px] text-[#ffd7ba] font-bold">€ EUR</span>
-                  </div>
-
-                  <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between text-xs text-[#d8cbd2]">
-                    <span>Editorial Portfolio 2026</span>
-                    <span className="text-[10px] opacity-60">↗</span>
-                  </div>
-
-                  <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between text-xs text-[#d8cbd2]">
-                    <span>VIP Concierge WhatsApp</span>
-                    <span className="text-[10px] opacity-60">🔒</span>
-                  </div>
-                </div>
-
-                {/* Live Share prompt */}
-                <div className="mt-4 pt-3 border-t border-[#e5989b]/15 flex items-center justify-center gap-1.5 text-[10px] text-[#e5989b] font-semibold tracking-wider uppercase">
-                  <Sparkles className="w-3 h-3" /> Instant QR & Booking Pass
-                </div>
-              </div>
-            </div>
-
           </div>
 
         </div>
       </div>
+
+      {/* Hero Bottom Feature Strip (6 Items) */}
+      <div className="border-t border-white/10 bg-[#0d0910]/90 backdrop-blur-md relative z-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 text-center">
+            {heroFeatures.map((item) => {
+              const IconComp = item.icon;
+              return (
+                <div
+                  key={item.label}
+                  className="flex flex-col items-center justify-center gap-2 group cursor-default"
+                >
+                  <div className="w-9 h-9 rounded-full bg-[#ff27ad]/10 border border-[#ff27ad]/30 flex items-center justify-center group-hover:scale-110 group-hover:bg-[#ff27ad]/20 transition-all">
+                    <IconComp className="w-4 h-4 text-[#ff27ad]" />
+                  </div>
+                  <span className="text-[11px] font-semibold text-[#e8e0e6] tracking-wide">
+                    {item.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Video Modal */}
+      {videoModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+          <div className="relative w-full max-w-2xl bg-[#140c15] border border-[#ff27ad]/40 rounded-2xl overflow-hidden p-6 text-center">
+            <button
+              onClick={() => setVideoModalOpen(false)}
+              className="absolute top-4 right-4 text-white/70 hover:text-white p-1 rounded-full bg-white/10"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <h3 className="text-xl font-serif font-bold text-white mb-2">
+              BaddieLink Europe Experience
+            </h3>
+            <p className="text-xs text-[#ccc] mb-4">
+              Watch how Europe's top creators and muses connect seamlessly.
+            </p>
+            <div className="aspect-video bg-black rounded-xl overflow-hidden flex items-center justify-center border border-white/10 relative">
+              <img
+                src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/54af92b5f_generated_image.png"
+                alt="Europe Preview"
+                className="w-full h-full object-cover brightness-50"
+              />
+              <div className="absolute flex flex-col items-center gap-2">
+                <div className="w-14 h-14 rounded-full bg-[#ff27ad] flex items-center justify-center shadow-lg">
+                  <Play className="w-6 h-6 fill-white ml-0.5" />
+                </div>
+                <span className="text-xs font-bold text-white tracking-widest uppercase">
+                  Europe Edition Reel
+                </span>
+              </div>
+            </div>
+            <div className="mt-4 flex justify-center">
+              <Link
+                to="/register"
+                onClick={() => setVideoModalOpen(false)}
+                className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#ff27ad] hover:bg-[#ff42ba]"
+              >
+                Join BaddieLink Europe Now
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
