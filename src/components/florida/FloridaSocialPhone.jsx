@@ -9,8 +9,8 @@ const socials = [
   { label: 'Pinterest', handle: 'Get inspired', Icon: CircleDot, color: 'bg-gradient-to-r from-florida-hot to-florida-purple' },
 ];
 
-export default function FloridaSocialPhone() {
-  return <div className="flex justify-center border-t border-border/10 bg-foreground px-5 py-12 sm:py-16" aria-label="Example phone profile with social links">
+export default function FloridaSocialPhone({ bright = false }) {
+  return <div className={`flex justify-center border-t px-5 py-12 sm:py-16 ${bright ? 'border-border bg-secondary' : 'border-border/10 bg-foreground'}`} aria-label="Example phone profile with social links">
     <div className="w-full max-w-[310px] rounded-[2.8rem] border-[7px] border-florida-purple bg-foreground p-2 shadow-2xl ring-4 ring-florida-hot/30">
       <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-florida-purple/80 via-florida-hot/25 to-foreground px-5 pb-8 pt-12 text-background">
         <div className="absolute left-1/2 top-3 h-5 w-24 -translate-x-1/2 rounded-full bg-foreground" />
