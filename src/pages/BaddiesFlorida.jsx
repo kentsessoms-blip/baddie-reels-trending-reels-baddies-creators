@@ -1,0 +1,37 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Image } from '@/components/ui/image';
+import FloridaSEO from '@/components/florida/FloridaSEO';
+import FloridaExploreCities from '@/components/florida/FloridaExploreCities';
+
+const artwork = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/d3518bfdf_baddietap.png';
+
+export default function BaddiesFlorida() {
+  return <div className="min-h-screen bg-[#08050a] text-white">
+    <FloridaSEO />
+    <header className="border-b border-white/10 px-5 py-4 sm:px-8">
+      <nav aria-label="Florida navigation" className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
+        <Link to="/" className="font-serif text-2xl font-bold tracking-tight">Baddie<span className="text-pink-400 italic">Tap</span></Link>
+        <div className="flex flex-wrap items-center gap-4 text-sm font-semibold"><a href="#explore" className="hover:text-pink-300">Explore Florida</a><Link to="/pricing" className="hover:text-pink-300">Pricing</Link><Link to="/register" className="rounded-full bg-pink-500 px-5 py-2.5 text-black hover:bg-pink-400">Create Free Profile</Link></div>
+      </nav>
+    </header>
+    <main>
+      <section aria-label="BaddieTap Florida" className="mx-auto max-w-[1600px]">
+        <h1 className="sr-only">BaddieTap Florida — tap, connect, follow</h1>
+        <Image src={artwork} alt="BaddieTap editorial artwork showing three stylish women holding phones and NFC cards, with pink neon BaddieTap branding" fittingType="fit" className="block h-auto w-full" />
+        <div className="flex flex-wrap items-center justify-center gap-3 border-t border-pink-500/30 px-5 py-7">
+          <Link to="/register" className="rounded-full bg-pink-500 px-7 py-3 text-sm font-bold text-black transition-colors hover:bg-pink-400">Create Free Profile</Link>
+          <Link to="/order" className="rounded-full border border-white/40 px-7 py-3 text-sm font-bold transition-colors hover:border-pink-400 hover:text-pink-300">Get Your BaddieCard</Link>
+        </div>
+      </section>
+      <FloridaExploreCities />
+      <section className="border-t border-white/10 px-5 py-16 text-center sm:py-20">
+        <p className="text-xs font-bold uppercase tracking-[0.3em] text-pink-300">The Florida connection</p>
+        <h2 className="mx-auto mt-4 max-w-2xl font-serif text-4xl sm:text-5xl">Your people. Your page. One tap away.</h2>
+        <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-zinc-300">Bring your socials, content and business together in one profile. Share it by link, QR or NFC card wherever you go.</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3"><Link to="/register" className="rounded-full bg-pink-500 px-7 py-3 text-sm font-bold text-black hover:bg-pink-400">Create Free Profile</Link><Link to="/pricing" className="rounded-full border border-white/40 px-7 py-3 text-sm font-bold hover:border-pink-400">See pricing</Link></div>
+      </section>
+    </main>
+    <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 px-5 py-7 text-sm text-zinc-300 sm:px-8"><Link to="/" className="font-serif text-lg text-white">BaddieTap Florida</Link><div className="flex gap-5"><Link to="/privacy-policy" className="hover:text-white">Privacy Policy</Link><Link to="/terms-of-use" className="hover:text-white">Terms of Use</Link></div></footer>
+  </div>;
+}

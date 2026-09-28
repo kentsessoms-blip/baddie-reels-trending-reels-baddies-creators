@@ -27,6 +27,7 @@ import BaddiesAfrica from './pages/BaddiesAfrica';
 import BaddiesAsia from './pages/BaddiesAsia';
 import BaddiesSouthAmerica from './pages/BaddiesSouthAmerica';
 import BaddieTap from './pages/BaddieTap';
+import BaddiesFlorida from './pages/BaddiesFlorida';
 import AfricaCountry from './pages/AfricaCountry';
 import { launchCountries } from '@/components/africa/countryData';
 // Add page imports here
@@ -52,6 +53,7 @@ const AuthenticatedApp = () => {
       <Route path="/asia" element={<BaddiesAsia />} />
       <Route path="/south-america" element={<BaddiesSouthAmerica />} />
       <Route path="/tap" element={<BaddieTap />} />
+      <Route path="/florida" element={<BaddiesFlorida />} />
       {launchCountries.map(country => <Route key={country.slug} path={`/${country.slug}`} element={<AfricaCountry country={country} />} />)}
       <Route path="/pricing" element={<Pricing />} />
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
