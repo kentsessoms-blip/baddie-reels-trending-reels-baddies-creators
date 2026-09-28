@@ -2,7 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Image } from '@/components/ui/image';
 import { UserRound, Link2, Wifi, QrCode, CircleDollarSign, UsersRound } from 'lucide-react';
-import AfricaPhonePreview from '@/components/africa/AfricaPhonePreview';
 
 const features = [
   { icon: UserRound, title: 'Create Your Profile', note: 'Show the real you' },
@@ -25,7 +24,6 @@ export default function AfricaReferenceHero() {
           <div className="flex flex-wrap gap-3 mt-7"><Link to="/register" className="rounded-full bg-africa-pink text-africa-paper font-bold px-6 py-3 text-sm hover:opacity-90">Join Baddies.Africa →</Link><Link to="/africa#featured" className="rounded-full border border-africa-ink px-6 py-3 text-sm font-bold hover:bg-africa-ink hover:text-africa-paper">Explore Creators</Link></div>
           <p className="mt-7 text-sm font-semibold">🇿🇦 🇳🇬 🇬🇭 🇰🇪 🇹🇿 🇺🇬 <span className="font-normal">and more to come</span></p>
         </div>
-        <div className="relative z-10 self-end md:self-center scale-[0.82] sm:scale-90 lg:scale-100 origin-bottom md:origin-center -my-10 md:my-0"><AfricaPhonePreview /></div>
       </div>
     </div>
     <div id="community" className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-3 z-20"><div className="rounded-2xl bg-africa-paper shadow-xl border border-africa-ink/10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 p-4">{features.map(({ icon: Icon, title, note }) => <div key={title} className="flex items-center gap-2 p-2"><Icon className="w-6 h-6 text-africa-pink shrink-0" /><div><p className="font-bold text-[11px] leading-tight">{title}</p><p className="text-[10px] text-africa-ink/65 leading-tight mt-1">{note}</p></div></div>)}</div></div>
