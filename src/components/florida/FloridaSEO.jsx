@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 const title = 'BaddieTap Florida | Tap. Connect. Follow.';
 const description = 'Discover BaddieTap Florida. Connect with creators in Miami, Orlando and Tampa, create your profile, and share it by link, QR or NFC card.';
 const url = 'https://baddietap.base44.app/florida';
-const image = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/d3518bfdf_baddietap.png';
+const image = 'https://baddietap.base44.app/images/florida-hero-no-store-badges.png';
 
 export default function FloridaSEO() {
   useEffect(() => {
