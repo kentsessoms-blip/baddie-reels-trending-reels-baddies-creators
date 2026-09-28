@@ -18,6 +18,7 @@ export default function BaddiesCalifornia() {
           <div className="absolute inset-y-0 left-0 flex w-full flex-col justify-end px-6 pb-8 sm:w-[60%] sm:justify-center sm:px-[4%] sm:pb-0">
             <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-pink-300 sm:text-xs">One tap. One profile. All your links.</p>
             <h1 className="mt-3 font-serif text-3xl font-bold leading-tight sm:text-5xl lg:text-7xl">Baddies of California</h1>
+            <p className="mt-3 text-sm font-bold tracking-wide text-pink-300 sm:text-lg">baddielink.me</p>
             <p className="mt-3 max-w-md text-xs leading-5 text-zinc-200 sm:text-base sm:leading-7">California creators, your world in one beautiful link.</p>
             <div className="mt-4 flex flex-wrap gap-2 sm:mt-6 sm:gap-3">
               <Link to="/order" className="rounded-full bg-pink-500 px-4 py-2 text-xs font-bold text-black hover:bg-pink-400 sm:px-7 sm:py-3 sm:text-sm">Get Your BaddieTap</Link>
