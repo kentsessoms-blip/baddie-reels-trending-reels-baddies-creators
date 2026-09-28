@@ -16,8 +16,13 @@ export default function BaddiesTexas() {
           <Image src={artwork} alt="BaddieTap Texas campaign with five cowgirls, Texas flag, Dallas skyline and a creator profile phone" originWidth={1024} originHeight={576} fittingType="fit" loading="eager" className="absolute inset-0 block h-full w-full" />
           <Link to="/" aria-label="Visit BaddieTap" className="absolute bottom-[8%] left-[2.5%] h-[12%] w-[36%] rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"><span className="sr-only">BaddieTap.com</span></Link>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-3 border-t border-border px-5 py-7">
-          <Link to="/register" className="rounded-full bg-primary px-7 py-3 text-sm font-bold text-primary-foreground hover:opacity-85">Create Free Profile</Link>
+        <div className="px-5 pt-8 text-center sm:hidden">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Texas creator edition</p>
+          <h2 className="mt-3 font-serif text-3xl font-semibold leading-tight">One tap. One profile. All your links.</h2>
+          <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted-foreground">Your socials, work and business together in one place.</p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-3 border-b border-border px-5 py-7">
+          <Link to="/register" className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-primary px-7 py-3 text-sm font-bold text-primary-foreground hover:opacity-85 sm:w-auto">Create Free Profile</Link>
         </div>
       </section>
       <TexasExplore />
