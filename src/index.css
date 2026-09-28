@@ -34,6 +34,11 @@
     --font-body: ui-sans-serif, system-ui, sans-serif;
     --font-display: ui-sans-serif, system-ui, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --africa-surface: 24 20% 9%;
+    --africa-panel: 24 17% 14%;
+    --africa-cream: 34 55% 94%;
+    --africa-gold: 35 75% 69%;
+    --africa-muted: 30 22% 72%;
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
@@ -45,6 +50,11 @@
   }
 
   .dark {
+    --africa-surface: 24 20% 9%;
+    --africa-panel: 24 17% 14%;
+    --africa-cream: 34 55% 94%;
+    --africa-gold: 35 75% 69%;
+    --africa-muted: 30 22% 72%;
     --background: 0 0% 3.9%;
     --foreground: 0 0% 98%;
     --card: 0 0% 3.9%;

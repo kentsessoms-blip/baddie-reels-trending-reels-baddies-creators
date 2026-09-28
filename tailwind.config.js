@@ -11,6 +11,11 @@ module.exports = {
   			sm: 'calc(var(--radius) - 4px)'
   		},
   		colors: {
+  			'africa-surface': 'hsl(var(--africa-surface) / <alpha-value>)',
+  			'africa-panel': 'hsl(var(--africa-panel) / <alpha-value>)',
+  			'africa-cream': 'hsl(var(--africa-cream) / <alpha-value>)',
+  			'africa-gold': 'hsl(var(--africa-gold) / <alpha-value>)',
+  			'africa-muted': 'hsl(var(--africa-muted) / <alpha-value>)',
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {
