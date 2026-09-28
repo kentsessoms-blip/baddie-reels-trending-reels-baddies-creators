@@ -3,20 +3,20 @@ import { ChevronDown, Sparkles } from "lucide-react";
 
 const FAQS = [
   {
-    q: "How does the NFC card work across European phones?",
-    a: "Every modern smartphone (iPhone XS or newer, plus almost all Androids produced in the last 7 years) has native background NFC reading. When someone holds your BaddieLink Riviera card near the top of their phone, an instant system banner appears prompting them to open your profile. No app, no battery, and no downloads required."
+    q: "How does digital sharing work across European phones?",
+    a: "Your BaddieLink profile comes with a personalized high-resolution QR code and a clean vanity URL (e.g. baddielink.me/@yourname). Anyone scanning your code on an iPhone or Android immediately opens your curated universe with zero apps or downloads required."
   },
   {
     q: "Can I receive payouts in Euros (€) and British Pounds (£)?",
     a: "Yes! The European edition seamlessly connects to Stripe to support direct payouts in Euros, GBP, and CHF straight into your European bank account without foreign transaction penalties."
   },
   {
-    q: "How does shipping work within Europe?",
-    a: "We ship directly from regional European production hubs in France and Germany via DHL Express and DPD. Typical delivery is 48-72 hours within the EU and 3-4 business days to the UK."
+    q: "How quickly can I launch my Euro creator page?",
+    a: "Instantly. Once you claim your handle, you can customize your theme, add booking links, connect your Instagram and TikTok, and share your live QR code within two minutes."
   },
   {
-    q: "Can I change my links after ordering a card?",
-    a: "Yes, 100%. The card routes to your dynamic BaddieLink handle. Whenever you add new links, change booking dates, or update photos in your dashboard, anyone tapping your physical card immediately sees the refreshed profile."
+    q: "Can I update my links and photos in real time?",
+    a: "Yes, 100%. Whenever you add new links, change booking rates, or update lookbooks in your dashboard, your public profile and QR code immediately display the refreshed content with zero downtime."
   },
   {
     q: "Is there an age-gate for nightlife, adult, or 18+ content?",

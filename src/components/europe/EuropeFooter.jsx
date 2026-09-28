@@ -50,7 +50,7 @@ export default function EuropeFooter() {
               The European digital business card and creator profile ecosystem. Riviera Rose Gold Edition.
             </p>
             <p className="text-[11px] text-[#e5989b] flex items-center gap-1">
-              <span>🇪🇺</span> Dispatched from Paris & Berlin
+              <span>🇪🇺</span> Curated across Paris, London, Milan & Ibiza
             </p>
           </div>
 
@@ -67,7 +67,7 @@ export default function EuropeFooter() {
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-[#ffd7ba] mb-3">Platform</p>
             <ul className="space-y-2 text-xs">
-              <li><Link to="/order" className="hover:text-[#ffd7ba] transition-colors">NFC Rose Gold Cards</Link></li>
+              <li><Link to="/register" className="hover:text-[#ffd7ba] transition-colors">Digital Identity & QR</Link></li>
               <li><Link to="/pricing" className="hover:text-[#ffd7ba] transition-colors">Euro Pricing & Pro</Link></li>
               <li><Link to="/login" className="hover:text-[#ffd7ba] transition-colors">Creator Dashboard</Link></li>
               <li><Link to="/" className="hover:text-[#ffd7ba] transition-colors">Global Edition (US)</Link></li>

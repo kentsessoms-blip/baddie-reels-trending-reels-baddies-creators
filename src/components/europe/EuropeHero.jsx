@@ -162,23 +162,10 @@ export default function EuropeHero() {
                   </div>
                 </div>
 
-                {/* Live Tap prompt */}
+                {/* Live Share prompt */}
                 <div className="mt-4 pt-3 border-t border-[#e5989b]/15 flex items-center justify-center gap-1.5 text-[10px] text-[#e5989b] font-semibold tracking-wider uppercase">
-                  <Sparkles className="w-3 h-3" /> Tap with NFC Card
+                  <Sparkles className="w-3 h-3" /> Instant QR & Booking Pass
                 </div>
-              </div>
-            </div>
-
-            {/* Overlapping Rose Gold Physical Card Floating Badge */}
-            <div className="absolute -bottom-6 -right-2 sm:-right-6 w-52 p-3.5 rounded-2xl bg-gradient-to-br from-[#2a1724]/95 via-[#180e15]/95 to-[#0f080d]/95 border border-[#e5989b]/50 shadow-[0_16px_40px_rgba(0,0,0,0.8)] backdrop-blur-xl">
-              <div className="flex items-center justify-between">
-                <span className="text-[9px] font-bold tracking-widest text-[#ffd7ba] uppercase">NFC Rose Gold</span>
-                <span className="text-[9px] font-mono text-[#e5989b]">48h EU Ship</span>
-              </div>
-              <p className="font-serif text-sm font-bold text-[#f7f5f3] mt-1.5">Monaco & Riviera Pass</p>
-              <div className="mt-2 flex items-center justify-between text-[11px] text-[#cdc3c8]">
-                <span>Tap any phone</span>
-                <span className="font-bold text-[#ffd7ba]">€49</span>
               </div>
             </div>
 

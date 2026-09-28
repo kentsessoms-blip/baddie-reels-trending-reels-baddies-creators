@@ -5,7 +5,6 @@ import EuropeCityHubs from "@/components/europe/EuropeCityHubs";
 import EuropeCreatorCards from "@/components/europe/EuropeCreatorCards";
 import EuropeBaddieGallery from "@/components/europe/EuropeBaddieGallery";
 import EuropePerks from "@/components/europe/EuropePerks";
-import EuropeCardEdition from "@/components/europe/EuropeCardEdition";
 import EuropeFaq from "@/components/europe/EuropeFaq";
 import EuropeFooter from "@/components/europe/EuropeFooter";
 
@@ -19,7 +18,6 @@ export default function BaddiesEurope() {
         <EuropeCreatorCards />
         <EuropeBaddieGallery />
         <EuropePerks />
-        <EuropeCardEdition />
         <EuropeFaq />
       </main>
       <EuropeFooter />

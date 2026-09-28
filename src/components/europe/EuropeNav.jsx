@@ -23,7 +23,6 @@ export default function EuropeNav() {
           <a href="#creators" className="hover:text-[#e5989b] transition-colors">Creator Picks</a>
           <a href="#muses" className="hover:text-[#e5989b] transition-colors">Muses</a>
           <a href="#perks" className="hover:text-[#e5989b] transition-colors">Euro Perks</a>
-          <a href="#cards" className="hover:text-[#e5989b] transition-colors">Riviera Card</a>
           <Link to="/pricing" className="hover:text-[#e5989b] transition-colors">Plans (€)</Link>
         </nav>
 

@@ -14,8 +14,8 @@ const PERKS = [
   },
   {
     icon: Zap,
-    title: "One-Tap NFC In Person",
-    desc: "At fashion shows, yacht dinners, or VIP club hostings: tap your card to any iPhone or Android to open your curated universe instantly."
+    title: "Instant QR & Contact Sharing",
+    desc: "At fashion shows, yacht parties, or club hostings: let fans, photographers, and collaborators scan your instant QR code directly into their phone."
   },
   {
     icon: MessageCircle,
@@ -24,8 +24,8 @@ const PERKS = [
   },
   {
     icon: Globe2,
-    title: "Fast European Dispatch",
-    desc: "Physical NFC cards ship directly from our production partners in Paris and Berlin, arriving within 48 to 72 hours across EU & UK."
+    title: "European Ultra-Fast Edge CDN",
+    desc: "Lightning-fast profile loading across all 27 EU nations and the UK with edge caching in Frankfurt, London, Paris, and Milan."
   },
   {
     icon: Lock,
