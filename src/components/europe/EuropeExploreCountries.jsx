@@ -56,7 +56,7 @@ export const EUROPE_COUNTRIES = [
     country: "Iceland",
     flag: "🇮🇸",
     city: "Reykjavík",
-    image: "https://media.base44.com/images/public/6ab041b4a106539f0880807e/a2525e32c_generated_image.png"
+    image: "https://media.base44.com/images/public/6ab041b4a106539f0880807e/67db252a2_iceland.png"
   }
 ];
 
