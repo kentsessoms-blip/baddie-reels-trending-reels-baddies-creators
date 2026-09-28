@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Crown, ArrowRight, Radio, QrCode, Smartphone, Heart, Instagram, Youtube, Calendar, Sparkles } from "lucide-react";
+import { Crown, ArrowRight, Radio, QrCode, Smartphone } from "lucide-react";
+import AfricaPhonePreview from "@/components/africa/AfricaPhonePreview";
 
 export default function AfricaCardShowcase() {
   return (
@@ -56,7 +57,7 @@ export default function AfricaCardShowcase() {
           <div className="lg:col-span-7 flex flex-col items-center">
             
             {/* Visual Container */}
-            <div className="relative w-full max-w-lg sm:max-w-xl flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-4 py-6">
+            <div className="relative w-full max-w-2xl flex flex-col xl:flex-row items-center justify-center gap-6 xl:gap-4 py-6">
               
               {/* NFC Card Mockup (horizontal tilted) */}
               <div className="relative w-[280px] sm:w-[320px] aspect-[1.58/1] rounded-2xl p-1 bg-gradient-to-br from-[#ff27ad] via-[#ff6ac6] to-[#b80072] shadow-[0_20px_50px_rgba(255,39,173,0.35),0_10px_25px_rgba(0,0,0,0.8)] transform -rotate-2 hover:rotate-0 transition-transform duration-300">
@@ -104,63 +105,7 @@ export default function AfricaCardShowcase() {
               </div>
 
               {/* Smartphone Mockup */}
-              <div className="w-[200px] sm:w-[220px] rounded-[36px] p-2 bg-[#1c141d] border-2 border-white/15 shadow-[0_25px_50px_rgba(0,0,0,0.85)] relative z-20">
-                {/* Screen */}
-                <div className="rounded-[28px] bg-gradient-to-b from-[#180d16] via-[#10070e] to-[#0a0509] p-3 text-center border border-white/10 overflow-hidden">
-                  
-                  {/* Top Phone Bar */}
-                  <div className="flex items-center justify-center mb-2">
-                    <span className="text-[8px] font-bold tracking-widest text-[#ff27ad]">
-                      BADDIELINK AFRICA
-                    </span>
-                  </div>
-
-                  {/* Profile Avatar */}
-                  <div className="relative mx-auto w-12 h-12 rounded-full p-0.5 bg-gradient-to-tr from-[#ff27ad] to-[#ffd7ba] shadow-md mb-1.5">
-                    <img
-                      src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/6910b8dc2_generated_image.png"
-                      alt="Amara"
-                      className="w-full h-full rounded-full object-cover"
-                    />
-                  </div>
-
-                  <h3 className="font-serif text-xs font-bold text-white flex items-center justify-center gap-1">
-                    Amara <Heart className="w-2.5 h-2.5 text-[#ff27ad] fill-[#ff27ad]" />
-                  </h3>
-                  <p className="text-[8px] text-[#ff27ad] font-medium">Lagos, Nigeria</p>
-                  <p className="text-[7px] text-[#bdaeb7] mt-0.5">Fashion | Beauty | Lifestyle</p>
-
-                  {/* Mini Social Icons */}
-                  <div className="flex justify-center gap-1.5 my-2">
-                    <span className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-[8px] text-[#ff80cc]">
-                      <Instagram className="w-2.5 h-2.5" />
-                    </span>
-                    <span className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-[8px] text-[#ff80cc]">
-                      <Youtube className="w-2.5 h-2.5" />
-                    </span>
-                    <span className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-[8px] text-[#ff80cc]">
-                      <Calendar className="w-2.5 h-2.5" />
-                    </span>
-                  </div>
-
-                  {/* Action Link Buttons */}
-                  <div className="space-y-1 text-left">
-                    <div className="p-1.5 rounded-lg bg-[#ff27ad]/20 border border-[#ff27ad]/40 flex items-center justify-between text-[8px] font-semibold text-white">
-                      <span>Follow Me</span>
-                      <Heart className="w-2 h-2 text-[#ff27ad]" />
-                    </div>
-                    <div className="p-1.5 rounded-lg bg-white/5 border border-white/10 flex items-center justify-between text-[8px] text-[#ddd]">
-                      <span>Shop My Favorites</span>
-                      <Sparkles className="w-2 h-2 text-[#ff27ad]" />
-                    </div>
-                    <div className="p-1.5 rounded-lg bg-white/5 border border-white/10 flex items-center justify-between text-[8px] text-[#ddd]">
-                      <span>Book a Collab</span>
-                      <span className="text-[8px] text-[#ff27ad]">$</span>
-                    </div>
-                  </div>
-
-                </div>
-              </div>
+              <AfricaPhonePreview />
 
             </div>
 
