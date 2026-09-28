@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { Image } from "@/components/ui/image";
 
 export const EUROPE_COUNTRIES = [
   {
@@ -55,7 +56,7 @@ export const EUROPE_COUNTRIES = [
     country: "Iceland",
     flag: "🇮🇸",
     city: "Reykjavík",
-    image: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=600&q=80"
+    image: "https://media.base44.com/images/public/6ab041b4a106539f0880807e/a2525e32c_generated_image.png"
   }
 ];
 
@@ -94,7 +95,7 @@ export default function EuropeExploreCountries() {
               className="group relative aspect-[3/4] rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 border border-black/5 block"
             >
               {/* Creator Photo */}
-              <img
+              <Image
                 src={item.image}
                 alt={`Creator portrait representing ${item.city}, ${item.country} on BaddieLink Europe`}
                 loading="lazy"
