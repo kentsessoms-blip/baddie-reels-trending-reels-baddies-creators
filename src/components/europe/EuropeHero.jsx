@@ -20,7 +20,8 @@ export default function EuropeHero() {
       <div className="absolute top-0 right-0 w-full lg:w-[58%] h-full pointer-events-none select-none overflow-hidden z-0">
         <img
           src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/54af92b5f_generated_image.png"
-          alt="BaddieLink Europe Paris Editorial"
+          alt="European creator in Paris with the Eiffel Tower behind her"
+          fetchPriority="high"
           className="w-full h-full object-cover object-top lg:object-center brightness-[0.88] lg:brightness-100"
         />
         {/* Soft vignette & gradient overlay to blend into dark hero left side */}
@@ -45,10 +46,8 @@ export default function EuropeHero() {
             <div>
               <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white leading-none">
                 Baddie<span className="font-serif italic text-[#ff27ad] ml-1">Link</span>
+                <span className="block text-xs sm:text-sm font-bold tracking-[0.45em] text-[#e0d6dc] uppercase mt-2">Europe</span>
               </h1>
-              <p className="text-xs sm:text-sm font-bold tracking-[0.45em] text-[#e0d6dc] uppercase mt-2">
-                E U R O P E
-              </p>
             </div>
 
             {/* Tagline */}

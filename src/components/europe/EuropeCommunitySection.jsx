@@ -36,7 +36,8 @@ export default function EuropeCommunitySection() {
             <div className="relative w-full max-w-sm sm:max-w-md lg:max-w-none rounded-3xl overflow-hidden shadow-2xl border border-white/10 group">
               <img
                 src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/2571e60b5_generated_image.png"
-                alt="European creator in Paris square"
+                alt="European fashion creator in a historic city square"
+                loading="lazy"
                 className="w-full h-[360px] sm:h-[440px] lg:h-[480px] object-cover object-center group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />

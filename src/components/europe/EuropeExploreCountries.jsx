@@ -90,7 +90,8 @@ export default function EuropeExploreCountries() {
               {/* Creator Photo */}
               <img
                 src={item.image}
-                alt={`${item.creator} - ${item.country}`}
+                alt={`Creator portrait representing ${item.city}, ${item.country} on BaddieLink Europe`}
+                loading="lazy"
                 className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
               />
 
