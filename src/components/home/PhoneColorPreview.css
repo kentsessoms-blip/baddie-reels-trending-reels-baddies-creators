@@ -1,0 +1,15 @@
+.bt-phone-customizer { display:flex; flex-direction:column; align-items:center; gap:24px; min-width:0; }
+.bt-phone-customizer .bt-color-phone { border-color:var(--preview-accent); transition:border-color .2s ease; }
+.bt-color-phone .bt-profile-screen { background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--preview-accent) 38%,#100b10),transparent 45%),#100b10; }
+.bt-color-phone .bt-phone-avatar { background:var(--preview-accent); color:#110b10; }
+.bt-color-phone .bt-diamond-badge { background:var(--preview-accent); color:#110b10; }
+.bt-color-phone .bt-verified-copy { color:var(--preview-accent)!important; }
+.bt-color-phone .bt-profile-links span { border-color:color-mix(in srgb,var(--preview-accent) 48%,transparent)!important; background:color-mix(in srgb,var(--preview-accent) 15%,#100b10)!important; }
+.bt-phone-color-controls { text-align:center; color:var(--bt-soft); font-size:12px; font-weight:700; letter-spacing:.04em; }
+.bt-phone-swatches { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:11px; margin-top:12px; }
+.bt-phone-swatch { width:30px; height:30px; border:2px solid #050505; border-radius:50%; cursor:pointer; outline:1px solid #ffffff60; outline-offset:2px; }
+.bt-phone-swatch[aria-pressed="true"] { outline:2px solid #fff; outline-offset:3px; }
+.bt-phone-swatch:focus-visible,.bt-phone-custom-color:focus-within { outline:2px solid #fff; outline-offset:3px; }
+.bt-phone-custom-color { position:relative; display:flex; align-items:center; justify-content:center; width:32px; height:32px; overflow:hidden; border:1px solid #ffffff80; border-radius:50%; background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red); cursor:pointer; }
+.bt-phone-custom-color span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+.bt-phone-custom-color input { position:absolute; inset:-8px; width:48px; height:48px; opacity:0; cursor:pointer; }
