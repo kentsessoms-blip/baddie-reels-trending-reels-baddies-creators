@@ -1,10 +1,11 @@
 .bt-phone-customizer { display:flex; flex-direction:column; align-items:center; gap:24px; min-width:0; }
 .bt-phone-customizer .bt-color-phone { border-color:var(--preview-accent); transition:border-color .2s ease; }
-.bt-color-phone .bt-profile-screen { background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--preview-accent) 38%,#100b10),transparent 45%),#100b10; }
+.bt-color-phone .bt-profile-screen { background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--preview-accent) 38%,var(--preview-background)),transparent 45%),var(--preview-background); }
 .bt-color-phone .bt-phone-avatar { background:var(--preview-accent); color:#110b10; }
 .bt-color-phone .bt-diamond-badge { background:var(--preview-accent); color:#110b10; }
 .bt-color-phone .bt-verified-copy { color:var(--preview-accent)!important; }
-.bt-color-phone .bt-profile-links span { border-color:color-mix(in srgb,var(--preview-accent) 48%,transparent)!important; background:color-mix(in srgb,var(--preview-accent) 15%,#100b10)!important; }
+.bt-color-phone .bt-profile-links span,.bt-color-phone .bt-profile-links a { display:block; padding:10px; border:1px solid color-mix(in srgb,var(--preview-accent) 48%,transparent)!important; border-radius:10px; background:color-mix(in srgb,var(--preview-accent) 15%,var(--preview-background))!important; color:#fff; font-size:11px; text-decoration:none; }
+.bt-color-phone .bt-profile-links a:hover,.bt-color-phone .bt-profile-links a:focus-visible { border-color:var(--preview-accent)!important; outline:2px solid var(--preview-accent); outline-offset:2px; }
 .bt-phone-color-controls { text-align:center; color:var(--bt-soft); font-size:12px; font-weight:700; letter-spacing:.04em; }
 .bt-phone-swatches { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:11px; margin-top:12px; }
 .bt-phone-swatch { width:30px; height:30px; border:2px solid #050505; border-radius:50%; cursor:pointer; outline:1px solid #ffffff60; outline-offset:2px; }
@@ -13,3 +14,20 @@
 .bt-phone-custom-color { position:relative; display:flex; align-items:center; justify-content:center; width:32px; height:32px; overflow:hidden; border:1px solid #ffffff80; border-radius:50%; background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red); cursor:pointer; }
 .bt-phone-custom-color span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
 .bt-phone-custom-color input { position:absolute; inset:-8px; width:48px; height:48px; opacity:0; cursor:pointer; }
+.bt-phone-editor { width:min(100%,380px); color:var(--bt-white); font-size:12px; }
+.bt-phone-editor summary { padding:11px 16px; border:1px solid #ffffff50; border-radius:12px; cursor:pointer; text-align:center; font-weight:700; }
+.bt-phone-editor summary:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.bt-phone-editor-body { display:grid; gap:11px; margin-top:12px; padding:15px; border:1px solid #ffffff30; border-radius:14px; background:#111014; }
+.bt-phone-background-control { display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:700; }
+.bt-phone-background-control input { width:50px; height:36px; padding:2px; border:1px solid #ffffff60; border-radius:7px; background:transparent; cursor:pointer; }
+.bt-phone-editor-heading { margin-top:6px; color:var(--bt-soft); font-weight:700; }
+.bt-phone-edit-row { display:flex; gap:7px; padding-bottom:10px; border-bottom:1px solid #ffffff20; }
+.bt-phone-edit-fields { display:grid; flex:1; min-width:0; gap:6px; }
+.bt-phone-edit-fields input { width:100%; min-height:36px; padding:6px 9px; border:1px solid #ffffff4a; border-radius:7px; background:#1f1c23; color:#fff; font-size:12px; }
+.bt-phone-edit-fields input:focus-visible { outline:2px solid var(--bt-pink); }
+.bt-phone-edit-actions { display:flex; align-items:center; gap:2px; }
+.bt-phone-edit-actions button,.bt-phone-add-link { display:inline-flex; align-items:center; justify-content:center; min-width:29px; min-height:36px; border:1px solid #ffffff38; border-radius:7px; background:transparent; color:#fff; cursor:pointer; }
+.bt-phone-edit-actions button:disabled { opacity:.3; cursor:not-allowed; }
+.bt-phone-edit-actions button:not(:disabled):hover,.bt-phone-add-link:hover { border-color:var(--bt-pink); }
+.bt-phone-add-link { gap:6px; padding:0 12px; justify-self:start; }
+.bt-phone-editor-body p { margin:0; color:var(--bt-soft); font-size:11px; }
