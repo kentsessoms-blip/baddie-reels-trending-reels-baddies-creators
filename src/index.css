@@ -490,7 +490,14 @@
 .bt-hero-product-photo { opacity:1; }
 .bt-hero-visual::after { background:linear-gradient(90deg,#050505 0%,#050505cc 12%,#05050533 32%,transparent 50%),linear-gradient(0deg,#050505aa 0%,transparent 22%); }
 .bt-hero-visual-label { left:auto; right:24px; }
-@media (min-width:641px) and (max-width:1100px) { .bt-hero-visual { left:0; }.bt-hero-visual::after { background:linear-gradient(90deg,#050505 0%,#050505ed 24%,#050505b8 42%,#05050533 63%,transparent 85%),linear-gradient(0deg,#050505aa 0%,transparent 22%); }.bt-hero-copy { max-width:440px; } }
+@media (min-width:641px) and (max-width:1100px) {
+  .bt-hero { display:flex; flex-direction:column; align-items:stretch; gap:0; min-height:0; padding:0; }
+  .bt-hero-visual { position:relative; order:0; inset:auto; width:100%; min-height:0; }
+  .bt-hero-product-photo { position:relative; inset:auto; display:block; width:100%; height:auto; aspect-ratio:16/9; }
+  .bt-hero-visual::after { display:none; }
+  .bt-hero-visual-label { position:relative; display:block; inset:auto; padding:12px 5vw; background:#050505; text-align:right; }
+  .bt-hero-copy { order:1; width:100%; max-width:680px; padding:32px 5vw 48px; }
+}
 @media (max-width:640px) {
   .bt-hero { min-height:760px; justify-content:flex-end; padding:0 22px 36px; }
   .bt-hero-visual { left:0; width:auto; min-height:0; border-radius:0; }
