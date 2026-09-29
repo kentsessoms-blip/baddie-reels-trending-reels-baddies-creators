@@ -27,6 +27,8 @@ import { smartOrderLinks } from "@/lib/smartOrder";
 import LiveLinkCard from "@/components/LiveLinkCard";
 import BaddiePageMedia from '@/components/BaddiePageMedia';
 import { Image } from '@/components/ui/image';
+import VerifiedBaddieIdentity from '@/components/VerifiedBaddieIdentity';
+import '@/components/verifiedBaddie.css';
 import { profileUrl as buildProfileUrl } from "@/lib/profileUrl";
 
 const isValidPublicUrl = (u) => {
@@ -338,6 +340,7 @@ export default function BaddieProfile() {
   const anim = getAnimationClass(profile);
   const theme = profile.theme_color || "#ec4899";
   const dark = profile.dark_mode !== false;
+  const verifiedTheme = profile.theme_preset === "verified_baddie";
 
   let pageStyle = bg.style;
   if (!profile.background_type || profile.background_type === "none") {
@@ -361,8 +364,8 @@ export default function BaddieProfile() {
 
 
   return (
-    <div className={`min-h-screen relative ${dark ? "text-white" : "text-neutral-900"}`} style={{ fontFamily: font, ...pageStyle }}>
-      {bg.hasMedia && (
+    <div className={`min-h-screen relative ${verifiedTheme ? "vb-page" : dark ? "text-white" : "text-neutral-900"}`} style={{ fontFamily: font, ...pageStyle, ...(verifiedTheme ? { background: "#000" } : {}) }}>
+      {!verifiedTheme && bg.hasMedia && (
         <div className="absolute inset-0 -z-10" style={{ background: dark ? "#07070b" : "#ffffff" }}>
           {bg.isVideo ? (
             <video src={bg.media} autoPlay muted loop playsInline className="w-full h-full object-cover" onError={(e) => { e.target.style.display = "none"; }} />
@@ -373,12 +376,12 @@ export default function BaddieProfile() {
         </div>
       )}
 
-      <div className={`max-w-md mx-auto px-5 pb-14 relative ${anim}`} style={{ paddingTop: "env(safe-area-inset-top)" }}>
-        <div className="absolute right-4 top-4 z-30">
+      <div className={`max-w-md mx-auto px-5 pb-14 relative ${anim} ${verifiedTheme ? "vb-shell" : ""}`} style={verifiedTheme ? undefined : { paddingTop: "env(safe-area-inset-top)" }}>
+        <div className={verifiedTheme ? "vb-follow mb-4 flex justify-end" : "absolute right-4 top-4 z-30"}>
           <FollowButton profile={profile} viewer={viewer} />
         </div>
         {/* Cover banner */}
-        {profile.cover_url ? (
+        {!verifiedTheme && (profile.cover_url ? (
           <div className="relative -mx-5 h-36 sm:h-44 overflow-hidden">
             <Image src={profile.cover_url} alt="" className="w-full h-full object-cover object-top" />
             <div className="absolute inset-0" style={getCoverOverlayStyle(profile, dark)} />
@@ -388,10 +391,11 @@ export default function BaddieProfile() {
             <div className="absolute inset-0 opacity-40" style={{ background: "radial-gradient(circle at 25% 15%, #ffffff66, transparent 55%)" }} />
             <div className="absolute inset-0" style={getCoverOverlayStyle(profile, dark)} />
           </div>
-        )}
+        ))}
 
         {/* Header / identity */}
-        <div className="flex flex-col items-center text-center -mt-12 relative z-10">
+        <div className={`flex flex-col items-center text-center relative z-10 ${verifiedTheme ? "vb-header" : "-mt-12"}`}>
+          {verifiedTheme ? <VerifiedBaddieIdentity profile={profile} /> : <>
           <div
             className="w-24 h-24 rounded-full overflow-hidden grid place-items-center text-3xl font-bold text-white"
             style={{
@@ -409,6 +413,7 @@ export default function BaddieProfile() {
             </button>
           </h1>
           <p className={`text-sm font-medium ${dark ? "text-white/45" : "text-neutral-500"}`}>@{profile.username}</p>
+          </>}
           {isOwner && (
             <Link
               to="/dashboard"
@@ -419,12 +424,12 @@ export default function BaddieProfile() {
             </Link>
           )}
           {viewer?.role === "admin" && profile.created_by_id && <p className={`mt-1 break-all font-mono text-xs ${dark ? "text-white/45" : "text-neutral-500"}`}>User ID: {profile.created_by_id}</p>}
-          {profile.bio && (
+          {!verifiedTheme && profile.bio && (
             <p className={`mt-3 text-[15px] max-w-[19rem] leading-relaxed ${dark ? "text-white/75" : "text-neutral-700"}`}>{profile.bio}</p>
           )}
 
           {(profile.location || profile.occupation || profile.website) && (
-            <div className={`mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[13px] ${dark ? "text-white/55" : "text-neutral-500"}`}>
+            <div className={`mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[13px] ${verifiedTheme ? "vb-profile-meta" : dark ? "text-white/55" : "text-neutral-500"}`}>
               {profile.location && <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" /> {profile.location}</span>}
               {profile.occupation && <span className="flex items-center gap-1.5"><Briefcase className="w-3.5 h-3.5" /> {profile.occupation}</span>}
               {profile.website && (
@@ -436,7 +441,7 @@ export default function BaddieProfile() {
           )}
 
           {/* Primary actions */}
-          <div className="mt-5 w-full space-y-2.5">
+          <div className={`mt-5 w-full space-y-2.5 ${verifiedTheme ? "vb-actions" : ""}`}>
             <button
               onClick={() => downloadVCard(profile, enabled)}
               className="group flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-base font-bold text-white shadow-lg transition hover:brightness-110 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
@@ -469,13 +474,13 @@ export default function BaddieProfile() {
           </div>
         </div>
 
-        {orderedLive.length > 0 && <section aria-label="Live now" className="mt-7 space-y-2.5">
-          {orderedLive.map((link) => <LiveLinkCard key={link.id} link={link} dark={dark} theme={theme} onOpen={openProtectedLink} />)}
+        {orderedLive.length > 0 && <section aria-label="Live now" className={`mt-7 space-y-2.5 ${verifiedTheme ? "vb-live-section" : ""}`}>
+          {orderedLive.map((link) => <LiveLinkCard key={link.id} link={link} dark={dark} theme={theme} onOpen={openProtectedLink} verifiedTheme={verifiedTheme} />)}
         </section>}
 
         {/* Prominent featured icons */}
         {featured.length > 0 && (
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <div className={`mt-7 flex flex-wrap justify-center gap-3 ${verifiedTheme ? "vb-featured" : ""}`}>
             {featured.map((link) => (
               <a key={link.id} href={link.access_level && link.access_level !== "public" ? "#" : link.url} onClick={(e) => openProtectedLink(e, link)} target="_blank" rel="noreferrer" className="group flex flex-col items-center gap-1.5 focus:outline-none">
                 <span className="w-14 h-14 rounded-2xl grid place-items-center text-2xl transition group-hover:scale-105 group-focus-visible:ring-2 group-focus-visible:ring-fuchsia-400" style={{ background: dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.04)", border: `1px solid ${theme}44` }}>
@@ -488,7 +493,7 @@ export default function BaddieProfile() {
         )}
 
         {/* Links and Pro promo cards */}
-        <div className={`mt-8 ${profile.layout_mode === "grid" ? "grid grid-cols-2" : "flex flex-col"}`} style={{ gap: linkSpacing }}>
+        <div className={`mt-8 ${verifiedTheme ? "vb-links flex flex-col" : profile.layout_mode === "grid" ? "grid grid-cols-2" : "flex flex-col"}`} style={{ gap: linkSpacing }}>
           {rest.map((link, index) => {
             const section = categoryLabel(link, index);
             if (link.category === "promo") {
@@ -508,16 +513,16 @@ export default function BaddieProfile() {
                 </div>
               </div>;
             }
-            const s = getButtonStyle(profile, link.button_style);
+            const s = getButtonStyle(profile, verifiedTheme ? "verified_baddie" : link.button_style);
             const isCustom = profile.theme_preset === "custom" && (profile.button_bg_color || profile.button_text_color);
             const isSolid = isCustom || (link.button_style || profile.button_style) === "solid";
             const isList = profile.layout_mode === "list";
             return <div key={link.id} className="contents">
-              {section && <p className={`col-span-2 -mb-1 mt-2 px-1 text-[11px] font-semibold uppercase tracking-[0.18em] ${dark ? "text-white/40" : "text-neutral-400"}`}>{section}</p>}
-              <a href={link.access_level && link.access_level !== "public" ? "#" : link.url} onClick={(event) => openProtectedLink(event, link)} target="_blank" rel="noreferrer" style={s.style} className={`group flex w-full items-center gap-3 px-4 py-3.5 backdrop-blur transition-all duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${isList ? "rounded-none" : "rounded-2xl"} ${isSolid ? s.className : `${cardBase} ${s.className}`}`}>
-                <LinkIcon link={link} />
-                <span className="min-w-0 flex-1 text-left"><span className="block text-[15px] font-semibold">{link.label}</span>{isProProfile && link.subtitle && <span className="mt-0.5 block text-xs opacity-65">{link.subtitle}</span>}</span>
-                <ArrowUpRight className="h-4 w-4 shrink-0 opacity-50 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
+              {!verifiedTheme && section && <p className={`col-span-2 -mb-1 mt-2 px-1 text-[11px] font-semibold uppercase tracking-[0.18em] ${dark ? "text-white/40" : "text-neutral-400"}`}>{section}</p>}
+              <a href={link.access_level && link.access_level !== "public" ? "#" : link.url} onClick={(event) => openProtectedLink(event, link)} target="_blank" rel="noreferrer" style={s.style} className={`group flex w-full items-center gap-3 px-4 py-3.5 backdrop-blur transition-all duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${verifiedTheme ? "vb-link" : isList ? "rounded-none" : "rounded-2xl"} ${verifiedTheme ? s.className : isSolid ? s.className : `${cardBase} ${s.className}`}`}>
+                {!verifiedTheme && <LinkIcon link={link} />}
+                <span className={`min-w-0 flex-1 ${verifiedTheme ? "text-center" : "text-left"}`}><span className="block text-[15px] font-semibold">{link.label}</span>{!verifiedTheme && isProProfile && link.subtitle && <span className="mt-0.5 block text-xs opacity-65">{link.subtitle}</span>}</span>
+                {!verifiedTheme && <ArrowUpRight className="h-4 w-4 shrink-0 opacity-50 transition group-hover:translate-x-0.5 group-hover:opacity-100" />}
               </a>
             </div>;
           })}
@@ -525,7 +530,7 @@ export default function BaddieProfile() {
         </div>
 
         {rest18Plus.length > 0 && (
-          <div className="mt-6">
+          <div className={`mt-6 ${verifiedTheme ? "vb-adult-links" : ""}`}>
             <div className={`flex items-center justify-between rounded-2xl border px-4 py-3 ${dark ? "border-rose-400/25 bg-rose-500/[0.07]" : "border-rose-300 bg-rose-50"}`}>
               <span className={`flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] ${dark ? "text-rose-300" : "text-rose-600"}`}>
                 <ShieldAlert className="h-4 w-4" /> 18+ links
@@ -539,15 +544,15 @@ export default function BaddieProfile() {
               <div className={`mt-3 ${profile.layout_mode === "grid" ? "grid grid-cols-2" : "flex flex-col"}`} style={{ gap: linkSpacing }}>
                 {rest18Plus.map((link) => {
                   if (link.category === "promo") return null;
-                  const s = getButtonStyle(profile, link.button_style);
+                  const s = getButtonStyle(profile, verifiedTheme ? "verified_baddie" : link.button_style);
                   const isCustom = profile.theme_preset === "custom" && (profile.button_bg_color || profile.button_text_color);
                   const isSolid = isCustom || (link.button_style || profile.button_style) === "solid";
                   const isList = profile.layout_mode === "list";
                   return (
-                    <a key={link.id} href={link.access_level && link.access_level !== "public" ? "#" : link.url} onClick={(event) => openProtectedLink(event, link)} target="_blank" rel="noreferrer" style={s.style} className={`group flex w-full items-center gap-3 px-4 py-3.5 backdrop-blur transition-all duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${isList ? "rounded-none" : "rounded-2xl"} ${isSolid ? s.className : `${cardBase} ${s.className}`}`}>
-                      <LinkIcon link={link} />
-                      <span className="min-w-0 flex-1 text-left"><span className="block text-[15px] font-semibold">{link.label}</span>{isProProfile && link.subtitle && <span className="mt-0.5 block text-xs opacity-65">{link.subtitle}</span>}</span>
-                      <ArrowUpRight className="h-4 w-4 shrink-0 opacity-50 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
+                    <a key={link.id} href={link.access_level && link.access_level !== "public" ? "#" : link.url} onClick={(event) => openProtectedLink(event, link)} target="_blank" rel="noreferrer" style={s.style} className={`group flex w-full items-center gap-3 px-4 py-3.5 backdrop-blur transition-all duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${verifiedTheme ? "vb-link" : isList ? "rounded-none" : "rounded-2xl"} ${verifiedTheme ? s.className : isSolid ? s.className : `${cardBase} ${s.className}`}`}>
+                      {!verifiedTheme && <LinkIcon link={link} />}
+                      <span className={`min-w-0 flex-1 ${verifiedTheme ? "text-center" : "text-left"}`}><span className="block text-[15px] font-semibold">{link.label}</span>{!verifiedTheme && isProProfile && link.subtitle && <span className="mt-0.5 block text-xs opacity-65">{link.subtitle}</span>}</span>
+                      {!verifiedTheme && <ArrowUpRight className="h-4 w-4 shrink-0 opacity-50 transition group-hover:translate-x-0.5 group-hover:opacity-100" />}
                     </a>
                   );
                 })}

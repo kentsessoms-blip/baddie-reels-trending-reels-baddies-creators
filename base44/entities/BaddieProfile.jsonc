@@ -78,7 +78,8 @@
         "solid",
         "outline",
         "pill",
-        "glass"
+        "glass",
+        "verified_baddie"
       ],
       "default": "solid"
     },
@@ -197,7 +198,8 @@
         "luxury",
         "card",
         "sunset",
-        "custom"
+        "custom",
+        "verified_baddie"
       ],
       "default": "baddie"
     },

@@ -4,6 +4,7 @@ import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass, g
 import { ServiceBadge } from "@/lib/serviceIcons.jsx";
 import { Image } from '@/components/ui/image';
 import BaddiePageMedia from '@/components/BaddiePageMedia';
+import VerifiedBaddieIdentity from '@/components/VerifiedBaddieIdentity';
 
 // A compact, live preview of a Baddie profile used inside the theme studio.
 export default function ProfilePreview({ profile, links }) {
@@ -12,6 +13,7 @@ export default function ProfilePreview({ profile, links }) {
   const anim = getAnimationClass(profile);
   const theme = profile.theme_color || "#ec4899";
   const isLight = !profile.dark_mode;
+  const verifiedTheme = profile.theme_preset === "verified_baddie";
 
   const sample = [
     { label: "Instagram", url: "https://instagram.com/baddietap" },
@@ -19,6 +21,16 @@ export default function ProfilePreview({ profile, links }) {
     { label: "Email", url: "mailto:hi@baddietap.com" },
     { label: "Cash App", url: "https://cash.app/$baddietap" },
   ];
+
+  if (verifiedTheme) return <div className="mx-auto w-full max-w-[300px] bg-black p-2" style={{ fontFamily: font }}>
+    <div className="rounded-[2rem] border border-white/15 bg-[linear-gradient(180deg,#4a1c31_0%,#1b0c18_35%,#090609_100%)] px-5 pb-8 pt-9 text-white shadow-2xl">
+      <VerifiedBaddieIdentity profile={profile} compact />
+      <div className="mt-7 flex flex-col gap-2.5">
+        {(links || sample).filter(l => l.enabled !== false && l.category !== 'promo').slice(0, 8).map((l, i) => <div key={l.id || i} className="flex min-h-12 items-center justify-center rounded-[14px] border border-white/20 bg-[#1c161c]/90 px-3 text-center text-sm font-medium text-white">{l.label}</div>)}
+      </div>
+      <BaddiePageMedia profile={profile} theme={theme} dark />
+    </div>
+  </div>;
 
   return (
     <div

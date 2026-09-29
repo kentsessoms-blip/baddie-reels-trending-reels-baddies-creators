@@ -107,6 +107,20 @@ export const PRESETS = {
     animation: "fade",
     dark_mode: false,
   },
+  verified_baddie: {
+    label: "Verified Baddie",
+    desc: "Plum glow, diamond detail & clean links",
+    theme_color: "#d9a7be",
+    background_type: "none",
+    gradient: "linear-gradient(180deg,#4a1c31,#090609)",
+    button_style: "verified_baddie",
+    font: "poppins",
+    layout_mode: "stack",
+    animation: "fade",
+    dark_mode: true,
+    avatar_border: "none",
+    link_spacing: 10,
+  },
   soft: {
     label: "Soft",
     desc: "Light, airy, gentle accent",
@@ -209,6 +223,9 @@ export const getButtonStyle = (profile, styleOverride) => {
   const theme = profile?.theme_color || "#ec4899";
   let base;
   switch (style) {
+    case "verified_baddie":
+      base = { className: "text-white border", style: { background: "rgba(28,22,28,0.88)", border: "1px solid rgba(231,207,219,0.2)", borderRadius: "14px", color: "#ffffff" } };
+      break;
     case "solid":
       base = { className: "text-white border-transparent", style: { background: theme } };
       break;

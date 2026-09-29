@@ -16,6 +16,7 @@ const BTN_STYLES = [
   { id: "outline", label: "Outline" },
   { id: "pill", label: "Pill" },
   { id: "glass", label: "Glass" },
+  { id: "verified_baddie", label: "Verified Baddie" },
 ];
 const LAYOUTS = [
   { id: "stack", label: "Stacked" },
