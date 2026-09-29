@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
 import { detectService, servicesByCategory, CATEGORY_LABELS, CATEGORY_ORDER, BADDIE_EXCLUSIVES, findService, SERVICE_CATALOG } from "@/lib/baddieServices";
 import { Search, X, Upload, Loader2, Plus, Sparkles } from "lucide-react";
+import LinkBackgroundEditor from "@/components/LinkBackgroundEditor";
+import { Image } from "@/components/ui/image";
 
 const STYLES = [
   { value: "default", label: "Glass" },
@@ -17,9 +19,10 @@ const STYLES = [
 export default function AddLinkPanel({ profileId, order = 0, onAdded, onClose }) {
   const [mode, setMode] = useState("pick"); // pick | custom
   const [query, setQuery] = useState("");
-  const [draft, setDraft] = useState({ category: "social", label: "", url: "", icon: "", custom_image: "", button_style: "default", featured: false, is_18_plus: false, access_level: "public", access_password: "", subscriber_emails: [] });
+  const [draft, setDraft] = useState({ category: "social", label: "", url: "", icon: "", custom_image: "", background_image: "", button_style: "default", featured: false, is_18_plus: false, access_level: "public", access_password: "", subscriber_emails: [] });
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [backgroundUploading, setBackgroundUploading] = useState(false);
 
   const grouped = servicesByCategory();
   const q = query.toLowerCase();
@@ -74,6 +77,7 @@ export default function AddLinkPanel({ profileId, order = 0, onAdded, onClose })
 
   const submit = async (e) => {
     e.preventDefault();
+    if (uploading || backgroundUploading) return;
     if (!draft.label || !draft.url) {
       toast({ title: "Add a label and URL", variant: "destructive" });
       return;
@@ -91,6 +95,7 @@ export default function AddLinkPanel({ profileId, order = 0, onAdded, onClose })
         url: draft.url,
         icon: draft.icon,
         custom_image: draft.custom_image,
+        background_image: draft.background_image,
         button_style: draft.button_style,
         featured: draft.featured,
         is_18_plus: draft.is_18_plus,
@@ -196,9 +201,10 @@ export default function AddLinkPanel({ profileId, order = 0, onAdded, onClose })
                 </span>
                 <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files[0] && uploadImage(e.target.files[0])} />
               </label>
-              {draft.custom_image && <img src={draft.custom_image} alt="" className="w-8 h-8 rounded-lg object-cover" />}
+              {draft.custom_image && <Image src={draft.custom_image} alt="" className="w-8 h-8 rounded-lg object-cover" />}
             </div>
           </div>
+          <LinkBackgroundEditor value={draft.background_image} onChange={(url) => setDraft((d) => ({ ...d, background_image: url }))} onUploadingChange={setBackgroundUploading} disabled={saving} />
           <div className="grid sm:grid-cols-2 gap-3">
             <div><Label className="text-xs">Access</Label><select value={draft.access_level} onChange={(e) => setDraft((d) => ({ ...d, access_level: e.target.value }))} className="w-full mt-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm"><option value="public" className="bg-[#1a1a24]">Public</option><option value="password" className="bg-[#1a1a24]">Password</option><option value="subscriber" className="bg-[#1a1a24]">Subscribers only</option></select></div>
             {draft.access_level === "password" && <div><Label className="text-xs">Password</Label><Input value={draft.access_password} onChange={(e) => setDraft((d) => ({ ...d, access_password: e.target.value }))} className="bg-white/5 border-white/10 mt-1.5" /></div>}
@@ -206,7 +212,7 @@ export default function AddLinkPanel({ profileId, order = 0, onAdded, onClose })
           {draft.access_level === "subscriber" && <div><Label className="text-xs">Subscriber emails</Label><Input value={draft.subscriber_emails.join(", ")} onChange={(e) => setDraft((d) => ({ ...d, subscriber_emails: e.target.value.split(",").map((v) => v.trim().toLowerCase()).filter(Boolean) }))} placeholder="subscriber@example.com" className="bg-white/5 border-white/10 mt-1.5" /></div>}
           <label className="flex items-center gap-2 text-xs text-white/60 cursor-pointer"><input type="checkbox" checked={draft.featured} onChange={(e) => setDraft((d) => ({ ...d, featured: e.target.checked }))} className="accent-fuchsia-500" />Show as prominent icon row at the top of my profile</label>
           <label className="flex items-center gap-2 text-xs text-white/60 cursor-pointer"><input type="checkbox" checked={draft.is_18_plus} onChange={(e) => setDraft((d) => ({ ...d, is_18_plus: e.target.checked }))} className="accent-rose-500" />Mark this link as 18+ (grouped under a hideable divider on my profile)</label>
-          <Button type="submit" disabled={saving} className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500">
+          <Button type="submit" disabled={saving || uploading || backgroundUploading} className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Plus className="w-4 h-4 mr-1" /> Add link</>}
           </Button>
         </form>

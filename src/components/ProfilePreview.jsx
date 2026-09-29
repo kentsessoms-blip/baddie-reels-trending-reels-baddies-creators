@@ -5,6 +5,7 @@ import { ServiceBadge } from "@/lib/serviceIcons.jsx";
 import { Image } from '@/components/ui/image';
 import BaddiePageMedia from '@/components/BaddiePageMedia';
 import VerifiedBaddieIdentity from '@/components/VerifiedBaddieIdentity';
+import LinkBackgroundPhoto from '@/components/LinkBackgroundPhoto';
 
 // A compact, live preview of a Baddie profile used inside the theme studio.
 export default function ProfilePreview({ profile, links }) {
@@ -26,7 +27,7 @@ export default function ProfilePreview({ profile, links }) {
     <div className="rounded-[2rem] border border-white/15 bg-[linear-gradient(180deg,#4a1c31_0%,#1b0c18_35%,#090609_100%)] px-5 pb-8 pt-9 text-white shadow-2xl">
       <VerifiedBaddieIdentity profile={profile} compact />
       <div className="mt-7 flex flex-col gap-2.5">
-        {(links || sample).filter(l => l.enabled !== false && l.category !== 'promo').slice(0, 8).map((l, i) => <div key={l.id || i} className="flex min-h-12 items-center justify-center rounded-[14px] border border-white/20 bg-[#1c161c]/90 px-3 text-center text-sm font-medium text-white">{l.label}</div>)}
+        {(links || sample).filter(l => l.enabled !== false && l.category !== 'promo').slice(0, 8).map((l, i) => <div key={l.id || i} className="relative isolate flex min-h-12 items-center justify-center overflow-hidden rounded-[14px] border border-white/20 bg-[#1c161c]/90 px-3 text-center text-sm font-medium text-white"><LinkBackgroundPhoto src={l.background_image} /><span className="relative z-10">{l.label}</span></div>)}
       </div>
       <BaddiePageMedia profile={profile} theme={theme} dark />
     </div>
@@ -84,11 +85,12 @@ export default function ProfilePreview({ profile, links }) {
             return (
               <div
                 key={i}
-                style={s.style}
-                className={`flex items-center gap-2.5 px-3.5 py-3 rounded-2xl border transition-all duration-200 hover:-translate-y-1 hover:shadow-lg cursor-pointer ${s.className} ${profile.layout_mode === "list" ? "rounded-none border-x-0" : ""}`}
+                style={{ ...s.style, ...(l.background_image ? { color: '#fff' } : {}) }}
+                className={`relative isolate flex items-center gap-2.5 overflow-hidden px-3.5 py-3 rounded-2xl border transition-all duration-200 hover:-translate-y-1 hover:shadow-lg cursor-pointer ${s.className} ${profile.layout_mode === "list" ? "rounded-none border-x-0" : ""}`}
               >
-                <ServiceBadge link={l} size={28} />
-                <span className="font-medium text-sm flex-1 text-left">{l.label}</span>
+                <LinkBackgroundPhoto src={l.background_image} />
+                <span className="relative z-10"><ServiceBadge link={l} size={28} /></span>
+                <span className="relative z-10 font-medium text-sm flex-1 text-left">{l.label}</span>
               </div>
             );
           })}

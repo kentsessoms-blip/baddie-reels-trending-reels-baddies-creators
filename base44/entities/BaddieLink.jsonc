@@ -72,6 +72,11 @@
       "title": "Custom Icon Image URL",
       "format": "uri"
     },
+    "background_image": {
+      "type": "string",
+      "title": "Link Background Photo URL",
+      "format": "uri"
+    },
     "button_style": {
       "type": "string",
       "title": "Button Style",
