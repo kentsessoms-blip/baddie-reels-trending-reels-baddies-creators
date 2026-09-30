@@ -37,6 +37,9 @@ import FloridaCity from './pages/FloridaCity';
 import { floridaCities } from '@/components/florida/floridaCities';
 import AfricaCountry from './pages/AfricaCountry';
 import { launchCountries } from '@/components/africa/countryData';
+import Shorts from './pages/Shorts';
+import CreateShort from './pages/CreateShort';
+import ShortDetail from './pages/ShortDetail';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -73,6 +76,7 @@ const AuthenticatedApp = () => {
       <Route path="/terms-of-use" element={<TermsOfUse />} />
       <Route path="/:username" element={<BaddieProfile />} />
       <Route path="/t/:code" element={<CardRedirect />} />
+      <Route path="/short/:code" element={<ShortDetail />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -83,6 +87,8 @@ const AuthenticatedApp = () => {
         <Route path="/order/success" element={<OrderSuccess />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/shorts" element={<Shorts />} />
+        <Route path="/shorts/create" element={<CreateShort />} />
       </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>

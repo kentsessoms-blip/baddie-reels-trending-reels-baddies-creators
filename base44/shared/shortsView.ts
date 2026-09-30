@@ -54,10 +54,14 @@ export function toPublicShort(short: any, profile: any) {
     comments_enabled: short.comments_enabled !== false,
     creator: {
       user_id: short.creator_user_id,
+      profile_id: profile?.gated ? null : profile?.id || short.profile_id || null,
       username: creatorUsername,
-      display_name: profile?.display_name || short.creator_display_name || null,
-      photo_url: profile?.photo_url || null,
-      verified: profile?.verified === true,
+      // A privacy-gated profile contributes nothing but its handle; the link
+      // still resolves through the profile's own privacy gate.
+      display_name: profile?.gated ? null : profile?.display_name || short.creator_display_name || null,
+      photo_url: profile?.gated ? null : profile?.photo_url || null,
+      verified: profile?.gated ? false : profile?.verified === true,
+      profile_gated: !!profile?.gated,
     },
     counts: {
       likes: Number(short.like_count || 0),

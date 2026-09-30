@@ -21,6 +21,7 @@ import AdminModeration from '@/components/admin/AdminModeration';
 import AdminNfcRegistry from '@/components/admin/AdminNfcRegistry';
 import AdminAuditLog from '@/components/admin/AdminAuditLog';
 import AdminAnalytics from '@/components/admin/AdminAnalytics';
+import AdminShorts from '@/components/admin/AdminShorts';
 import { getTemplate } from "@/lib/cardCatalog";
 
 const STATUSES = [
@@ -43,7 +44,7 @@ export default function Admin() {
   const [editing, setEditing] = useState(null);
   const [editForm, setEditForm] = useState({});
   const [proofOrder, setProofOrder] = useState(null);
-  const [view, setView] = useState("dashboard");
+  const [view, setView] = useState(() => new URLSearchParams(window.location.search).get("tab") || "dashboard");
   const [memberCount, setMemberCount] = useState(null);
 
   useEffect(() => {
@@ -178,6 +179,7 @@ export default function Admin() {
           <button onClick={() => setView('baddielinks')} className="px-4 py-2 rounded-xl text-sm text-white/70 hover:text-white">BaddieLinks</button>
           <button onClick={() => setView("analytics")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "analytics" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Analytics</button>
           <button onClick={() => setView("audit")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "audit" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Audit Log</button>
+          <button onClick={() => setView("shorts")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "shorts" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Baddie Shorts</button>
         </div>
         {view === "dashboard" && <AdminDashboard />}
         {view === "users" && <AdminUsers />}
@@ -187,6 +189,7 @@ export default function Admin() {
         {view === "nfc" && <AdminNfcRegistry />}
         {view === "analytics" && <AdminAnalytics />}
         {view === "audit" && <AdminAuditLog />}
+        {view === "shorts" && <AdminShorts />}
         {view === "fulfillment" && <FulfillmentQueue orders={orders} onReload={reload} />}
         {view === "digital-tap" && <DigitalTapAdmin />}
         {view === "memberships" && <AdminMemberships />}

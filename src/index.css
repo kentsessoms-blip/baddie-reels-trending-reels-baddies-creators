@@ -621,3 +621,20 @@
   .auth-brand { font-size:23px; margin-bottom:16px; }
   .auth-title { font-size:21px; }
 }
+
+/* ===== Baddie Shorts (Phase 1) ===== */
+.shorts-scroll { height:100%; overflow-y:auto; scroll-snap-type:y mandatory; overscroll-behavior-y:contain; -webkit-overflow-scrolling:touch; }
+.shorts-item { position:relative; width:100%; height:100%; overflow:hidden; scroll-snap-align:start; scroll-snap-stop:always; background:#000; }
+.shorts-safe-top { padding-top:max(env(safe-area-inset-top), 8px); padding-bottom:8px; }
+.shorts-rail-btn { display:flex; width:44px; min-height:44px; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:6px 0; border:1px solid rgba(255,255,255,.14); border-radius:999px; background:rgba(0,0,0,.45); color:#fff; backdrop-filter:blur(8px); transition:transform .2s ease, background .2s ease; }
+.shorts-rail-btn:hover { background:rgba(0,0,0,.62); }
+.shorts-rail-btn:active { transform:scale(.94); }
+.shorts-rail-btn-active { border-color:rgba(232,121,249,.6); color:#f0abfc; }
+.shorts-chip { min-height:36px; padding:0 12px; border:1px solid rgba(255,255,255,.14); border-radius:999px; background:rgba(0,0,0,.5); backdrop-filter:blur(8px); }
+@media (max-width:640px) {
+  .shorts-scroll { height:100%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .shorts-scroll { scroll-behavior:auto; }
+  .shorts-rail-btn { transition:none; }
+}
