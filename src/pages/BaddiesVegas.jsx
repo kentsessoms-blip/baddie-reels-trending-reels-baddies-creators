@@ -27,10 +27,10 @@ export default function BaddiesVegas() {
       <section className="vg-connection">
         <p className="vg-kicker">The Vegas connection</p>
         <h2>Your people. Your page. <em>One tap away.</em></h2>
-        <p>Bring your socials, content and business together in one profile. Share it by link, QR or NFC card wherever you go in Las Vegas.</p>
+        <p>Make them blush. Make them curious. Then give them somewhere to follow through. Your socials, content and business, wrapped in one irresistible profile — share by link, QR or NFC. The night ends. The temptation doesn’t.</p>
         <div className="vg-connection-actions"><Link to="/register" className="vg-button">Create Free Profile</Link><Link to="/pricing" className="vg-button vg-button-outline">See pricing</Link></div>
       </section>
     </main>
-    <footer className="vg-footer"><Link to="/" className="vg-footer-brand">Baddies Vegas</Link><div><Link to="/privacy-policy">Privacy Policy</Link><Link to="/terms-of-use">Terms of Use</Link></div></footer>
+    <footer className="vg-footer"><Link to="/" className="vg-footer-brand">Baddies Vegas · Sinfully yours.</Link><div><Link to="/privacy-policy">Privacy, please</Link><Link to="/terms-of-use">Rules of the night</Link></div></footer>
   </div>;
 }
