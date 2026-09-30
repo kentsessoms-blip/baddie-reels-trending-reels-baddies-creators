@@ -1,0 +1,82 @@
+{
+  "name": "UserRestriction",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Restricted User ID"
+    },
+    "type": {
+      "type": "string",
+      "title": "Restriction Type",
+      "enum": [
+        "warn",
+        "temp_suspension",
+        "permanent_ban",
+        "disable_uploading",
+        "disable_commenting"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "title": "Reason"
+    },
+    "actor_user_id": {
+      "type": "string",
+      "title": "Issued By (Admin User ID)"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expires At (for temporary restrictions)"
+    },
+    "active": {
+      "type": "boolean",
+      "title": "Active",
+      "default": true
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "user_id",
+    "type"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

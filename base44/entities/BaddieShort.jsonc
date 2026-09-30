@@ -1,0 +1,361 @@
+{
+  "name": "BaddieShort",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "short_code": {
+      "type": "string",
+      "title": "Stable Short Code",
+      "description": "Stable public code used by /short/{code} (e.g. AB7284)."
+    },
+    "creator_user_id": {
+      "type": "string",
+      "title": "Creator User ID"
+    },
+    "creator_username": {
+      "type": "string",
+      "title": "Creator Username (denormalized for privacy-gated profile links)"
+    },
+    "creator_display_name": {
+      "type": "string",
+      "title": "Creator Display Name"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "Linked BaddieProfile ID"
+    },
+    "caption": {
+      "type": "string",
+      "title": "Caption",
+      "maxLength": 2200
+    },
+    "hashtags": {
+      "type": "array",
+      "title": "Hashtags",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "tagged_user_ids": {
+      "type": "array",
+      "title": "Tagged User IDs (consent required, private tags never exposed)",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "tagged_usernames": {
+      "type": "array",
+      "title": "Tagged Usernames (public tags only)",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "location_label": {
+      "type": "string",
+      "title": "Optional Location Label (city/venue text only, never live GPS or exact coordinates)",
+      "maxLength": 120
+    },
+    "college_id": {
+      "type": "string",
+      "title": "Optional College / HBCU Directory ID"
+    },
+    "college_name": {
+      "type": "string",
+      "title": "Optional College / HBCU Name"
+    },
+    "college_affiliation_verified": {
+      "type": "boolean",
+      "title": "College Affiliation Verified",
+      "description": "Always false until an affiliation check exists; self-reported metadata is never presented as verified.",
+      "default": false
+    },
+    "captions_url": {
+      "type": "string",
+      "title": "Caption Track URL (only when a real caption track exists)"
+    },
+    "cover_url": {
+      "type": "string",
+      "title": "Cover Image URL"
+    },
+    "thumbnail_url": {
+      "type": "string",
+      "title": "Provider Thumbnail URL"
+    },
+    "duration": {
+      "type": "number",
+      "title": "Duration (seconds)"
+    },
+    "aspect_ratio": {
+      "type": "string",
+      "title": "Aspect Ratio",
+      "enum": [
+        "9:16",
+        "1:1",
+        "16:9"
+      ],
+      "default": "9:16"
+    },
+    "file_bytes": {
+      "type": "number",
+      "title": "Original File Bytes",
+      "default": 0
+    },
+    "mux_upload_id": {
+      "type": "string",
+      "title": "Mux Direct Upload ID"
+    },
+    "mux_asset_id": {
+      "type": "string",
+      "title": "Mux Asset ID"
+    },
+    "mux_playback_id": {
+      "type": "string",
+      "title": "Mux Playback ID"
+    },
+    "mux_playback_policy": {
+      "type": "string",
+      "title": "Mux Playback Policy",
+      "enum": [
+        "signed",
+        "public"
+      ],
+      "default": "signed"
+    },
+    "mux_asset_status": {
+      "type": "string",
+      "title": "Provider Asset Status"
+    },
+    "visibility": {
+      "type": "string",
+      "title": "Short Visibility (explicit opt-in, separate from profile visibility)",
+      "enum": [
+        "private",
+        "public"
+      ],
+      "default": "private"
+    },
+    "status": {
+      "type": "string",
+      "title": "Publication Pipeline Status",
+      "enum": [
+        "uploading",
+        "processing",
+        "pending_review",
+        "published",
+        "failed",
+        "removed"
+      ],
+      "default": "uploading"
+    },
+    "failure_reason": {
+      "type": "string",
+      "title": "Failure Reason"
+    },
+    "moderation_cleared": {
+      "type": "boolean",
+      "title": "Cleared by Manual Review",
+      "default": false
+    },
+    "comments_enabled": {
+      "type": "boolean",
+      "title": "Comments Enabled",
+      "default": true
+    },
+    "allow_duet": {
+      "type": "boolean",
+      "title": "Allow Duet (reserved for Phase 2)",
+      "default": true
+    },
+    "allow_stitch": {
+      "type": "boolean",
+      "title": "Allow Stitch (reserved for Phase 2)",
+      "default": true
+    },
+    "allow_collab": {
+      "type": "boolean",
+      "title": "Allow Collab (reserved for Phase 2)",
+      "default": false
+    },
+    "source": {
+      "type": "string",
+      "title": "Creation Source",
+      "enum": [
+        "camera",
+        "upload"
+      ],
+      "default": "upload"
+    },
+    "creation_type": {
+      "type": "string",
+      "title": "Creation Type",
+      "enum": [
+        "original",
+        "duet",
+        "stitch",
+        "collab"
+      ],
+      "default": "original"
+    },
+    "original_creator_id": {
+      "type": "string",
+      "title": "Original Creator User ID (immutable when reused)"
+    },
+    "original_video_id": {
+      "type": "string",
+      "title": "Original Short ID (immutable when reused)"
+    },
+    "source_link": {
+      "type": "string",
+      "title": "Source Link for Reused Assets"
+    },
+    "approved_by": {
+      "type": "string",
+      "title": "Approved By (Admin User ID)"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Approved At"
+    },
+    "removed_by": {
+      "type": "string",
+      "title": "Removed By (User ID)"
+    },
+    "removed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Removed At"
+    },
+    "removal_reason": {
+      "type": "string",
+      "title": "Removal Reason"
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Published At"
+    },
+    "last_provider_event_at": {
+      "type": "number",
+      "title": "Last Provider Event Timestamp (event ordering guard)"
+    },
+    "impression_count": {
+      "type": "number",
+      "default": 0
+    },
+    "play_count": {
+      "type": "number",
+      "default": 0
+    },
+    "view_3s_count": {
+      "type": "number",
+      "default": 0
+    },
+    "view_25_count": {
+      "type": "number",
+      "default": 0
+    },
+    "view_50_count": {
+      "type": "number",
+      "default": 0
+    },
+    "view_75_count": {
+      "type": "number",
+      "default": 0
+    },
+    "completion_count": {
+      "type": "number",
+      "default": 0
+    },
+    "replay_count": {
+      "type": "number",
+      "default": 0
+    },
+    "like_count": {
+      "type": "number",
+      "default": 0
+    },
+    "comment_count": {
+      "type": "number",
+      "default": 0
+    },
+    "share_count": {
+      "type": "number",
+      "default": 0
+    },
+    "save_count": {
+      "type": "number",
+      "default": 0
+    },
+    "follow_count": {
+      "type": "number",
+      "default": 0
+    },
+    "reported_count": {
+      "type": "number",
+      "default": 0
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "creator_user_id",
+    "short_code",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "$and": [
+            {
+              "data.status": "published"
+            },
+            {
+              "data.visibility": "public"
+            },
+            {
+              "data.moderation_cleared": true
+            },
+            {
+              "data.organization_id": "baddietap"
+            }
+          ]
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

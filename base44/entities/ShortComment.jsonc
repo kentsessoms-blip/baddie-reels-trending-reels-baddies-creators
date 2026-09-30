@@ -1,0 +1,123 @@
+{
+  "name": "ShortComment",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "short_id": {
+      "type": "string",
+      "title": "Short ID"
+    },
+    "short_creator_user_id": {
+      "type": "string",
+      "title": "Short Creator User ID (may moderate comments)"
+    },
+    "author_user_id": {
+      "type": "string",
+      "title": "Author User ID"
+    },
+    "author_username": {
+      "type": "string",
+      "title": "Author Username"
+    },
+    "author_display_name": {
+      "type": "string",
+      "title": "Author Display Name"
+    },
+    "body": {
+      "type": "string",
+      "title": "Comment",
+      "maxLength": 1000
+    },
+    "status": {
+      "type": "string",
+      "title": "Comment Status",
+      "enum": [
+        "visible",
+        "removed"
+      ],
+      "default": "visible"
+    },
+    "parent_id": {
+      "type": "string",
+      "title": "Parent Comment ID (reserved)"
+    },
+    "removed_by": {
+      "type": "string",
+      "title": "Removed By (User ID)"
+    },
+    "removed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Removed At"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "short_id",
+    "author_user_id",
+    "body"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.status": "visible"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.short_creator_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.short_creator_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.short_creator_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

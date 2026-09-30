@@ -1,0 +1,108 @@
+{
+  "name": "ShortEngagement",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "short_id": {
+      "type": "string",
+      "title": "Short ID"
+    },
+    "short_creator_user_id": {
+      "type": "string",
+      "title": "Short Creator User ID"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Acting User ID"
+    },
+    "type": {
+      "type": "string",
+      "title": "Engagement Type",
+      "enum": [
+        "like",
+        "save",
+        "share",
+        "replay",
+        "follow_after_view"
+      ]
+    },
+    "dedupe_key": {
+      "type": "string",
+      "title": "Uniqueness Key",
+      "description": "short_id:user_id:type \u2014 one row per viewer per engagement type."
+    },
+    "source": {
+      "type": "string",
+      "title": "Surface",
+      "enum": [
+        "for_you",
+        "following",
+        "trending",
+        "profile",
+        "detail",
+        "share"
+      ],
+      "default": "for_you"
+    },
+    "device_type": {
+      "type": "string",
+      "title": "Device Type",
+      "enum": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "short_id",
+    "user_id",
+    "type",
+    "dedupe_key"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

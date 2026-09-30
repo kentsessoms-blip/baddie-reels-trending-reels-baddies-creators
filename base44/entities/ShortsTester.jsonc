@@ -1,0 +1,66 @@
+{
+  "name": "ShortsTester",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Authorized Test Account User ID"
+    },
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "title": "Account Email"
+    },
+    "adult_assured": {
+      "type": "boolean",
+      "title": "Adult Eligibility Confirmed Out-of-Band",
+      "description": "Only admin-verified eligible adult accounts are added here until an approved age-assurance provider is integrated.",
+      "default": false
+    },
+    "enabled": {
+      "type": "boolean",
+      "title": "Enabled",
+      "default": true
+    },
+    "note": {
+      "type": "string",
+      "title": "Admin Note",
+      "maxLength": 300
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "user_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

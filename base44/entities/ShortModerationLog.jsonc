@@ -1,0 +1,76 @@
+{
+  "name": "ShortModerationLog",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "short_id": {
+      "type": "string",
+      "title": "Short ID"
+    },
+    "target_user_id": {
+      "type": "string",
+      "title": "Target User ID"
+    },
+    "actor_user_id": {
+      "type": "string",
+      "title": "Acting Admin User ID"
+    },
+    "action": {
+      "type": "string",
+      "title": "Action",
+      "description": "Append-only audit record. Examples: approve_publish, reject, remove, restore, warn, temp_suspension, permanent_ban, disable_uploading, disable_commenting, clear_restriction, update_config."
+    },
+    "reason": {
+      "type": "string",
+      "title": "Reason"
+    },
+    "prior_state": {
+      "type": "string",
+      "title": "Prior State"
+    },
+    "new_state": {
+      "type": "string",
+      "title": "New State"
+    },
+    "evidence_ref": {
+      "type": "string",
+      "title": "Evidence Reference",
+      "description": "Reference to retained evidence under the moderation evidence policy. Illicit media is never copied into ordinary logs."
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "action",
+    "actor_user_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

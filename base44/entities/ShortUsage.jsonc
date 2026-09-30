@@ -1,0 +1,82 @@
+{
+  "name": "ShortUsage",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "User ID"
+    },
+    "day": {
+      "type": "string",
+      "title": "Usage Day (UTC YYYY-MM-DD)"
+    },
+    "uploads": {
+      "type": "number",
+      "title": "Uploads Today",
+      "default": 0
+    },
+    "bytes_uploaded": {
+      "type": "number",
+      "title": "Bytes Uploaded Today",
+      "default": 0
+    },
+    "playback_sessions": {
+      "type": "number",
+      "title": "Authorized Playback Sessions Today",
+      "default": 0
+    },
+    "events_recorded": {
+      "type": "number",
+      "title": "Analytics Events Recorded Today",
+      "default": 0
+    },
+    "storage_bytes": {
+      "type": "number",
+      "title": "Current Published Storage Bytes",
+      "default": 0
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "user_id",
+    "day"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

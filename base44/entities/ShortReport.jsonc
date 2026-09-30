@@ -1,0 +1,121 @@
+{
+  "name": "ShortReport",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "short_id": {
+      "type": "string",
+      "title": "Reported Short ID"
+    },
+    "short_code": {
+      "type": "string",
+      "title": "Reported Short Code"
+    },
+    "short_creator_user_id": {
+      "type": "string",
+      "title": "Short Creator User ID"
+    },
+    "reporter_user_id": {
+      "type": "string",
+      "title": "Reporter User ID"
+    },
+    "reason": {
+      "type": "string",
+      "title": "Report Reason",
+      "enum": [
+        "sexual_content",
+        "harassment",
+        "violence",
+        "hate",
+        "spam_scam",
+        "copyright",
+        "impersonation",
+        "underage_safety",
+        "other"
+      ]
+    },
+    "detail": {
+      "type": "string",
+      "title": "Detail",
+      "maxLength": 1000
+    },
+    "status": {
+      "type": "string",
+      "title": "Review Status",
+      "enum": [
+        "open",
+        "actioned",
+        "dismissed"
+      ],
+      "default": "open"
+    },
+    "action_taken": {
+      "type": "string",
+      "title": "Action Taken",
+      "enum": [
+        "none",
+        "warned",
+        "content_removed",
+        "user_suspended",
+        "user_banned"
+      ],
+      "default": "none"
+    },
+    "escalation": {
+      "type": "string",
+      "title": "Escalation Path",
+      "enum": [
+        "none",
+        "takedown_review",
+        "legal_review",
+        "law_enforcement_review"
+      ],
+      "default": "none"
+    },
+    "handled_by": {
+      "type": "string",
+      "title": "Handled By (Admin User ID)"
+    },
+    "handled_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Handled At"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "short_id",
+    "reporter_user_id",
+    "reason"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

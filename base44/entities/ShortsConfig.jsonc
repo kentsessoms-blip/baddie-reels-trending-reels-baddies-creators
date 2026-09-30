@@ -1,0 +1,156 @@
+{
+  "name": "ShortsConfig",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "config_key": {
+      "type": "string",
+      "title": "Config Key",
+      "default": "baddie_shorts"
+    },
+    "shorts_enabled": {
+      "type": "boolean",
+      "title": "Shorts Feature Enabled (master switch)",
+      "default": false
+    },
+    "uploads_enabled": {
+      "type": "boolean",
+      "title": "Uploads Enabled",
+      "default": false
+    },
+    "public_launch_enabled": {
+      "type": "boolean",
+      "title": "General Public Launch Enabled",
+      "description": "Must stay false until an approved adult age-assurance mechanism is integrated and moderation operations pass release-gate tests.",
+      "default": false
+    },
+    "manual_review_required": {
+      "type": "boolean",
+      "title": "Manual Pre-Publication Review Required",
+      "default": true
+    },
+    "age_assurance_required": {
+      "type": "boolean",
+      "title": "Approved Age Assurance Required",
+      "default": true
+    },
+    "age_assurance_provider": {
+      "type": "string",
+      "title": "Age Assurance Provider",
+      "default": "none"
+    },
+    "teen_environment_isolation": {
+      "type": "boolean",
+      "title": "Deny Access to Teen-Flagged Accounts",
+      "default": true
+    },
+    "min_duration_seconds": {
+      "type": "number",
+      "title": "Minimum Duration (seconds)",
+      "default": 3
+    },
+    "max_duration_seconds": {
+      "type": "number",
+      "title": "Maximum Duration (seconds)",
+      "default": 60
+    },
+    "max_file_bytes": {
+      "type": "number",
+      "title": "Max Upload File Bytes",
+      "default": 262144000
+    },
+    "max_caption_length": {
+      "type": "number",
+      "title": "Max Caption Length",
+      "default": 2200
+    },
+    "max_hashtags": {
+      "type": "number",
+      "title": "Max Hashtags",
+      "default": 10
+    },
+    "max_tagged_users": {
+      "type": "number",
+      "title": "Max Tagged Users",
+      "default": 5
+    },
+    "daily_upload_limit": {
+      "type": "number",
+      "title": "Uploads Per User Per Day",
+      "default": 5
+    },
+    "concurrent_uploads": {
+      "type": "number",
+      "title": "Concurrent Uploads Per User",
+      "default": 1
+    },
+    "max_account_storage_bytes": {
+      "type": "number",
+      "title": "Max Account Storage Bytes",
+      "default": 5368709120
+    },
+    "daily_playback_allowance": {
+      "type": "number",
+      "title": "Authorized Playback Sessions Per User Per Day",
+      "default": 500
+    },
+    "monthly_provider_budget_cents": {
+      "type": "number",
+      "title": "Monthly Provider Budget (cents, estimated \u2014 requires owner review)",
+      "default": 20000
+    },
+    "monthly_provider_spend_cents": {
+      "type": "number",
+      "title": "Estimated Monthly Provider Spend (cents)",
+      "default": 0
+    },
+    "analytics_retention_days": {
+      "type": "number",
+      "title": "Raw Analytics Retention (days)",
+      "default": 90
+    },
+    "analytics_enabled": {
+      "type": "boolean",
+      "title": "Analytics Recording Enabled",
+      "default": true
+    },
+    "updated_by": {
+      "type": "string",
+      "title": "Last Updated By (Admin User ID)"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "config_key"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
