@@ -26,6 +26,7 @@ import { detectPlatform, detectDevice } from "@/lib/platforms";
 import { smartOrderLinks } from "@/lib/smartOrder";
 import LiveLinkCard from "@/components/LiveLinkCard";
 import BaddiePageMedia from '@/components/BaddiePageMedia';
+import ProfileShortsSection from "@/components/shorts/ProfileShortsSection";
 import { Image } from '@/components/ui/image';
 import VerifiedBaddieIdentity from '@/components/VerifiedBaddieIdentity';
 import LinkBackgroundPhoto from '@/components/LinkBackgroundPhoto';
@@ -565,6 +566,8 @@ export default function BaddieProfile() {
             )}
           </div>
         )}
+
+        <ProfileShortsSection profile={profile} dark={dark} theme={theme} />
 
         <BaddiePageMedia profile={profile} theme={theme} dark={dark} />
         {/* Testimonials */}

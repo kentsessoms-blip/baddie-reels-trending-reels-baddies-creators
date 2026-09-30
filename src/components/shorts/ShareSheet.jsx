@@ -35,7 +35,7 @@ export default function ShareSheet({ short, open, onClose, onShared }) {
     }
   };
 
-  const open = (href, label) => (
+  const openLink = (href, label) => (
     <a
       href={href}
       target="_blank"
@@ -73,9 +73,9 @@ export default function ShareSheet({ short, open, onClose, onShared }) {
             {copied ? "Link copied" : `baddielink.me/short/${short.short_code}`}
           </button>
 
-          {open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, "Post on X")}
-          {open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, "Share on Facebook")}
-          {open(`https://api.whatsapp.com/send?text=${encodeURIComponent(`${text} ${url}`)}`, "Send on WhatsApp")}
+          {openLink(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, "Post on X")}
+          {openLink(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, "Share on Facebook")}
+          {openLink(`https://api.whatsapp.com/send?text=${encodeURIComponent(`${text} ${url}`)}`, "Send on WhatsApp")}
         </div>
       </SheetContent>
     </Sheet>

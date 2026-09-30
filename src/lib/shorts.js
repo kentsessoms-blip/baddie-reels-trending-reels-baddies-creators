@@ -3,6 +3,10 @@ import { base44 } from "@/api/base44Client";
 // Client helpers for Baddie Shorts. Every value that matters (access, limits,
 // eligibility) comes from the backend — nothing here decides permissions.
 
+// Reserved for a future native app shell: the Shorts tab belongs in the bottom
+// navigation. No native app is built here — this is a placement reservation only.
+export const RESERVED_NATIVE_TAB = { id: "shorts", label: "Shorts", placement: "bottom-nav", status: "reserved" };
+
 export const REPORT_REASONS = [
   { value: "sexual_content", label: "Sexual content" },
   { value: "harassment", label: "Harassment or bullying" },

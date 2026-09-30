@@ -32,6 +32,11 @@ export default async function (req: Request): Promise<Response> {
     const entitlement = await getShortsEntitlement(base44, user, config);
     if (!entitlement.allowed) return Response.json({ restricted: true, reason: entitlement.reason }, { status: 403 });
 
+    // Creator-scoped reads (the Shorts section on a creator profile) use the
+    // exact same eligibility filters and block list as the feed — a profile
+    // section is never a looser rule set.
+    const creatorUserId = String(body?.creator_user_id || '').slice(0, 64);
+
     const tab = ['for_you', 'following', 'trending'].includes(body?.tab) ? body.tab : 'for_you';
     const limit = clampPageSize(body?.limit);
     const cursor = decodeCursor(body?.cursor);
@@ -96,11 +101,11 @@ export default async function (req: Request): Promise<Response> {
       candidates = rankTrending(rows, windowWeights);
     } else {
       const rows = await base44.asServiceRole.entities.BaddieShort.filter(
-        { ...PUBLISHED_PUBLIC_FILTER },
+        { ...PUBLISHED_PUBLIC_FILTER, ...(creatorUserId ? { creator_user_id: creatorUserId } : {}) },
         '-created_date',
         CANDIDATE_POOL_LIMIT
       );
-      candidates = rankForYou(rows);
+      candidates = creatorUserId ? rankFollowing(rows) : rankForYou(rows);
     }
 
     const eligible = candidates.filter((s: any) => !blockedIds.has(s.creator_user_id));

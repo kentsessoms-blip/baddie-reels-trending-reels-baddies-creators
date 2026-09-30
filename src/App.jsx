@@ -77,6 +77,7 @@ const AuthenticatedApp = () => {
       <Route path="/:username" element={<BaddieProfile />} />
       <Route path="/t/:code" element={<CardRedirect />} />
       <Route path="/short/:code" element={<ShortDetail />} />
+      <Route path="/shorts" element={<Shorts />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -87,7 +88,6 @@ const AuthenticatedApp = () => {
         <Route path="/order/success" element={<OrderSuccess />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/onboarding" element={<Onboarding />} />
-        <Route path="/shorts" element={<Shorts />} />
         <Route path="/shorts/create" element={<CreateShort />} />
       </Route>
       <Route path="*" element={<PageNotFound />} />
