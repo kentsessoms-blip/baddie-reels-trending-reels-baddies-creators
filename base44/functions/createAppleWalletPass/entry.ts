@@ -31,12 +31,15 @@ function extractP12(p12Base64: string, password: string) {
   const der = forge.util.decode64(p12Base64);
   const asn1 = forge.asn1.fromDer(der);
   const p12 = forge.pkcs12.pkcs12FromAsn1(asn1, false, password);
-  let passCert: any = null, passKey: any = null;
-  for (const bag of p12.bags) {
-    if (bag.type === forge.pki.oids.certBag && bag.cert) passCert = bag.cert;
-    if ((bag.type === forge.pki.oids.keyBag || bag.type === forge.pki.oids.pkcs8ShroudedKeyBag) && bag.key) passKey = bag.key;
-  }
-  if (!passCert || !passKey) throw new Error("Could not extract certificate or key from P12");
+  const certBags = p12.getBags({ bagType: forge.pki.oids.certBag })[forge.pki.oids.certBag] || [];
+  const encryptedKeyBags = p12.getBags({ bagType: forge.pki.oids.pkcs8ShroudedKeyBag })[forge.pki.oids.pkcs8ShroudedKeyBag] || [];
+  const plainKeyBags = p12.getBags({ bagType: forge.pki.oids.keyBag })[forge.pki.oids.keyBag] || [];
+  const passKey = [...encryptedKeyBags, ...plainKeyBags].find((bag: any) => bag.key)?.key;
+  const passCert = passKey && certBags.find((bag: any) =>
+    bag.cert?.publicKey?.n && bag.cert?.publicKey?.e &&
+    bag.cert.publicKey.n.equals(passKey.n) && bag.cert.publicKey.e.equals(passKey.e)
+  )?.cert;
+  if (!passCert || !passKey) throw new Error("Could not extract a matching certificate and private key from P12");
   return { cert: passCert, key: passKey };
 }
 
@@ -90,7 +93,7 @@ export default async function(req: Request): Promise<Response> {
     // Check Apple credentials
     const passTypeId = secrets.get("APPLE_PASS_TYPE_ID");
     const teamId = secrets.get("APPLE_TEAM_ID");
-    const p12Base64 = secrets.get("APPLE_PASS_CERT_P12_BASE64");
+    const p12Base64 = secrets.get("APPLE_WALLET_PFX_CERTIFICATE");
     const p12Password = secrets.get("APPLE_PASS_CERT_PASSWORD");
     const wwdrBase64 = secrets.get("APPLE_WWDR_CERT_BASE64");
 
