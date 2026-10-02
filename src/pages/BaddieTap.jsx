@@ -1,4 +1,6 @@
 import React from "react";
+import HomeNav from "@/components/home/HomeNav";
+import HomeFooter from "@/components/home/HomeFooter";
 import { Link } from "react-router-dom";
 import { Image } from "@/components/ui/image";
 import { Nfc, QrCode, Link as LinkIcon, BarChart3, Gem, Heart, Users, Zap, Palette, Shield, Smartphone, Star } from "lucide-react";
@@ -28,20 +30,7 @@ export default function BaddieTap() {
   return (
     <div className="bt-landing">
       {/* Nav */}
-      <header className="bt-nav">
-        <a className="bt-nav-wordmark" href="#top">BaddieTap<sup>™</sup></a>
-        <nav aria-label="Main navigation">
-          <a className="active" href="#top">Home</a>
-          <a href="#features">Features</a>
-          <a href="#cards">Cards</a>
-          <Link to="/pricing">Pricing</Link>
-          <Link to="/register">Create Free Profile</Link>
-        </nav>
-        <div className="bt-nav-actions">
-          <Link to="/login" className="bt-login">Login</Link>
-          <Link to="/register" className="bt-pill">Get Your BaddieCard</Link>
-        </div>
-      </header>
+      <HomeNav />
 
       {/* Hero with the original BaddieTap catchphrase */}
       <section className="bt-hero" id="top">
@@ -167,25 +156,7 @@ export default function BaddieTap() {
       </section>
 
       {/* Footer */}
-      <footer className="bt-footer">
-        <a className="bt-nav-wordmark" href="#top">BaddieTap<sup>™</sup></a>
-        <nav>
-          <Link to="/register">Create Profile</Link>
-          <Link to="/pricing">Pricing</Link>
-          <Link to="/order">Order Card</Link>
-          <Link to="/login">Login</Link>
-        </nav>
-        <div className="bt-footer-social">
-          <a href="#top" aria-label="Instagram"><Star /></a>
-          <a href="#top" aria-label="TikTok"><Zap /></a>
-          <a href="#top" aria-label="Snapchat"><Gem /></a>
-        </div>
-        <p>© 2026 BADDIETAP · ALL RIGHTS RESERVED</p>
-        <div className="bt-footer-legal">
-          <Link to="/privacy-policy">Privacy Policy</Link>
-          <Link to="/terms-of-use">Terms of Use</Link>
-        </div>
-      </footer>
+      <HomeFooter />
     </div>
   );
 }

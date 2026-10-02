@@ -4,7 +4,7 @@ import PhoneColorPreview from "@/components/home/PhoneColorPreview";
 
 export default function CreatorSection() {
   return <section className="bt-creator" id="profile">
-    <div className="bt-creator-copy"><p className="bt-kicker">THIS IS WHAT THEY SEE</p><h2>Your profile is the <span>real product.</span></h2><p>Make every introduction, collaboration, booking, and new follower feel like you.</p><strong className="bt-profile-url">baddielink.me/yourname</strong><Link to="/register" className="bt-pill bt-large">Create Your Baddie Page</Link></div>
+    <div className="bt-creator-copy"><p className="bt-kicker">THIS IS WHAT THEY SEE</p><h2>BaddieLink is <span>your digital profile.</span></h2><p>The destination behind every BaddieTap: your socials, content, business, and contact links in one profile. Update it once — every tap and scan opens the same profile.</p><strong className="bt-profile-url">baddielink.me/yourname</strong><Link to="/register" className="bt-pill bt-large">Create Your Baddie Page</Link></div>
     <PhoneColorPreview />
   </section>;
 }

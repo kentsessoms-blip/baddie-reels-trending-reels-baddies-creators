@@ -7,7 +7,9 @@ import VerifiedBand from "@/components/home/VerifiedBand";
 import AudienceBand from "@/components/home/AudienceBand";
 import FinalCTA from "@/components/home/FinalCTA";
 import HomeFooter from "@/components/home/HomeFooter";
+import HowItWorks from "@/components/home/HowItWorks";
+import CardGallery from "@/components/CardGallery";
 
 export default function Home() {
-  return <div className="bt-landing"><HomeNav /><main><LandingHero /><CreatorSection /><IdentityFeatures /><VerifiedBand /><AudienceBand /><FinalCTA /></main><HomeFooter /></div>;
+  return <div className="bt-landing"><HomeNav /><main><LandingHero /><HowItWorks /><CardGallery /><CreatorSection /><IdentityFeatures /><VerifiedBand /><AudienceBand /><FinalCTA /></main><HomeFooter /></div>;
 }
