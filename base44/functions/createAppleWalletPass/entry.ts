@@ -93,7 +93,9 @@ export default async function(req: Request): Promise<Response> {
     // Check Apple credentials
     const passTypeId = secrets.get("APPLE_PASS_TYPE_ID");
     const teamId = secrets.get("APPLE_TEAM_ID");
-    const p12Base64 = secrets.get("APPLE_WALLET_PFX_CERTIFICATE");
+    const p12Part1 = secrets.get("APPLE_WALLET_PFX_PART_1");
+    const p12Part2 = secrets.get("APPLE_WALLET_PFX_PART_2");
+    const p12Base64 = p12Part1 && p12Part2 ? p12Part1 + p12Part2 : null;
     const p12Password = secrets.get("APPLE_PASS_CERT_PASSWORD");
     const wwdrBase64 = secrets.get("APPLE_WWDR_CERT_BASE64");
 
