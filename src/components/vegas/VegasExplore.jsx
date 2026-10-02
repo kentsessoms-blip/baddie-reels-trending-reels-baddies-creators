@@ -1,17 +1,17 @@
 import React from 'react';
 
 const neighborhoods = [
-  { name: 'The Strip', line: 'Less halo. More hell yes.', detail: 'Low lights. High heels. A look that says you know exactly what you’re doing. Put your socials, content and business behind one link — let them do the chasing.' },
-  { name: 'Downtown Las Vegas', line: 'A little sleaze. A lot of swagger.', detail: 'Dive-bar neon. Smudged lipstick. Flirting with absolutely no subtlety. Last call is for the bar, not your DMs. Drop your link and keep the night alive.' },
-  { name: 'Arts District', line: 'Pretty work. Filthy attitude.', detail: 'For the late-night muses with sharp tongues and zero interest in playing sweet. Show off your art, your hustle and your wicked little world. Make them look twice.' },
+  { name: 'The Strip', line: 'Low neckline. High maintenance.', detail: 'Rooftop drinks. Elevator eyes. Absolutely no interest in acting innocent. Let them stare, then give them your BaddieLink. Looking is easy. Keeping up is their problem.' },
+  { name: 'Downtown Las Vegas', line: 'Dive-bar dirty. Never boring.', detail: 'Sticky floors. Red lights. Lipstick that didn’t survive last call. You’re not here for polite conversation. Leave your link before you leave the bar — let the DMs get messy.' },
+  { name: 'Arts District', line: 'A little cultured. A lot corrupted.', detail: 'Black lace, back-alley neon and a mouth the gallery can’t frame. Put your work, your socials and your deliciously questionable charm on one page. Pretty was never the whole story.' },
 ];
 
 export default function VegasExplore() {
   return <section id="explore" className="vg-explore">
     <div className="vg-explore-inner">
-      <p className="vg-kicker">Three spots. Not one innocent intention.</p>
-      <h2>Vegas gets dirty.<br /><em>Make it your scene.</em></h2>
-      <p className="vg-explore-lead">The Strip undresses your good-girl act. Downtown wears its sleaze proudly. The Arts District puts a pretty frame around bad intentions. Pick your poison. Leave your link.</p>
+      <p className="vg-kicker">Three neighborhoods. Leave your halo at home.</p>
+      <h2>Neon lights.<br /><em>Shameless nights.</em></h2>
+      <p className="vg-explore-lead">The Strip likes its trouble dressed up. Downtown likes it rough around the edges. The Arts District calls it self-expression. Same wicked grin. Different bar. Your BaddieLink belongs in all three.</p>
       <div className="vg-places">
         {neighborhoods.map((place, index) => <article key={place.name} className="vg-place">
           <span className="vg-place-number">0{index + 1} / LAS VEGAS</span>

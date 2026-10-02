@@ -8,9 +8,9 @@ export default function VegasHero() {
     <Image src={vegasHeroImage} alt="Glamorous adult creator in a sparkling red evening dress overlooking the Las Vegas Strip at night" fittingType="fill" focalPointX={0.65} focalPointY={0.35} loading="eager" className="vg-hero-image" />
     <div className="vg-hero-shade" />
     <div className="vg-hero-copy">
-      <p className="vg-kicker">Baddies Vegas · Nice is off the clock</p>
-      <h1>Dirty mouth.<br /><em>Dangerous charm.</em></h1>
-      <p>Lipstick on the glass. Trouble in the DMs. You didn’t come to Vegas to behave — leave them your link and something to think about at 3 a.m.</p>
+      <p className="vg-kicker">BaddieLink Vegas · All sleaze. No apologies.</p>
+      <h1>Pretty face.<br /><em>Filthy reputation.</em></h1>
+      <p>Cheap neon. Expensive taste. A mouth that gets you into trouble. Skip the sweet little introduction — drop your BaddieLink and be the reason they’re still checking their phone at 4 a.m.</p>
     </div>
   </div>;
 }

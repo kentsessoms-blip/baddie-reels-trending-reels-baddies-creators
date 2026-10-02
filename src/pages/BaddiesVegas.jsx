@@ -25,12 +25,12 @@ export default function BaddiesVegas() {
       </section>
       <VegasExplore />
       <section className="vg-connection">
-        <p className="vg-kicker">Don’t leave them with just a dirty thought</p>
-        <h2>Be their favorite<br /><em>bad influence.</em></h2>
-        <p>Goodnight is too polite. Give them your BaddieLink instead. Your socials, content and business in one profile, shared by link, QR or NFC. One tap. A little curiosity. Plenty of reasons to slide into your DMs. The lights come on. Your charm stays wicked.</p>
+        <p className="vg-kicker">For the “you still up?” crowd</p>
+        <h2>Last call.<br /><em>First bad thought.</em></h2>
+        <p>Don’t give them a fake number. Give them a real obsession. Your BaddieLink puts your socials, content and business in one place — share it by link, QR or NFC. Let them lurk. Let them follow. Let them wonder how much trouble that pretty face comes with. Vegas can keep the night. You keep the attention.</p>
         <div className="vg-connection-actions"><Link to="/register" className="vg-button">Create Free Profile</Link><Link to="/pricing" className="vg-button vg-button-outline">See pricing</Link></div>
       </section>
     </main>
-    <footer className="vg-footer"><Link to="/" className="vg-footer-brand">Baddies Vegas · Sweet face. Wicked streak.</Link><div><Link to="/privacy-policy">Privacy, please</Link><Link to="/terms-of-use">Rules of the night</Link></div></footer>
+    <footer className="vg-footer"><Link to="/" className="vg-footer-brand">BaddieLink Vegas · Shamelessly yours.</Link><div><Link to="/privacy-policy">Privacy, please</Link><Link to="/terms-of-use">Rules of the night</Link></div></footer>
   </div>;
 }
