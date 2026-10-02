@@ -1,17 +1,17 @@
 import React from 'react';
 
 const neighborhoods = [
-  { name: 'The Strip', line: 'Dress to tease. Link to please.', detail: 'Necklines plunge. Standards don’t. Give that lingering look somewhere to land with your socials, content and business in one link.' },
-  { name: 'Downtown Las Vegas', line: 'A little grit. A lot of temptation.', detail: 'Neon lips. Wicked wit. Chemistry that outlasts last call. Drop your link before the lights come on.' },
-  { name: 'Arts District', line: 'Good taste. Bad intentions.', detail: 'For the muses who make a little trouble look like art. Show off your work, turn a few heads and keep them coming back.' },
+  { name: 'The Strip', line: 'Less halo. More hell yes.', detail: 'Low lights. High heels. A look that says you know exactly what you’re doing. Put your socials, content and business behind one link — let them do the chasing.' },
+  { name: 'Downtown Las Vegas', line: 'A little sleaze. A lot of swagger.', detail: 'Dive-bar neon. Smudged lipstick. Flirting with absolutely no subtlety. Last call is for the bar, not your DMs. Drop your link and keep the night alive.' },
+  { name: 'Arts District', line: 'Pretty work. Filthy attitude.', detail: 'For the late-night muses with sharp tongues and zero interest in playing sweet. Show off your art, your hustle and your wicked little world. Make them look twice.' },
 ];
 
 export default function VegasExplore() {
   return <section id="explore" className="vg-explore">
     <div className="vg-explore-inner">
-      <p className="vg-kicker">Three spots. Zero halo.</p>
-      <h2>Explore Vegas <em>after dark.</em></h2>
-      <p className="vg-explore-lead">The Strip flirts. Downtown gets naughty. The Arts District makes it an art form. Wherever you stir up trouble, leave your link behind.</p>
+      <p className="vg-kicker">Three spots. Not one innocent intention.</p>
+      <h2>Vegas gets dirty.<br /><em>Make it your scene.</em></h2>
+      <p className="vg-explore-lead">The Strip undresses your good-girl act. Downtown wears its sleaze proudly. The Arts District puts a pretty frame around bad intentions. Pick your poison. Leave your link.</p>
       <div className="vg-places">
         {neighborhoods.map((place, index) => <article key={place.name} className="vg-place">
           <span className="vg-place-number">0{index + 1} / LAS VEGAS</span>

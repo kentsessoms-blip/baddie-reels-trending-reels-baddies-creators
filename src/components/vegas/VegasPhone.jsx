@@ -16,7 +16,7 @@ export default function VegasPhone() {
         <span className="vg-speaker" aria-hidden="true" />
         <div className="vg-avatar">B</div>
         <h2>Your BaddieLink</h2>
-        <p>All your temptation. One little link.</p>
+        <p>Your good looks. Your bad influence. One link.</p>
         <div className="vg-socials">{socials.map(({ label, handle, Icon }) => <div className="vg-social" key={label}>
           <span className="vg-social-icon"><Icon size={20} /></span>
           <span><strong>{label}</strong><small>{handle}</small></span>
