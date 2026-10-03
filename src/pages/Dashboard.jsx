@@ -167,7 +167,6 @@ export default function Dashboard() {
             onUpgrade={() => setTab("pro")}
           />
           <MemberActions profile={profile} user={user} entitlement={entitlement} />
-          <button onClick={() => setTab('card')} className="w-full rounded-2xl bg-rose-500 px-6 py-4 text-left leading-snug break-words font-semibold text-white shadow-lg hover:bg-rose-600 transition">Connect My Card or NFC Device</button>
           {tab === "profile" && <><ProfileEditor profile={profile} onSaved={setProfile} onDirtyChange={setDirty} /><TestimonialManager profile={profile} user={user} /></>}
           {tab === "tools" && <NfcToolsHub profile={profile} onUpgrade={() => setTab("pro")} />}
           {tab === "links" && <LinkManager profileId={profile.id} profile={editorProfile} />}
@@ -178,6 +177,7 @@ export default function Dashboard() {
           {tab === "pro" && <BillingPanel profile={profile} />}
           {tab === "card" && <><ConnectBaddieLink onConnected={() => setCardRefresh(n => n + 1)} /><CardBenefitPanel profile={profile} user={user} /><CardsManager key={cardRefresh} profile={profile} user={user} /></>}
           {tab === "orders" && <OrderTracker user={user} />}
+          <button onClick={() => setTab('card')} className="w-full rounded-2xl bg-rose-500 px-6 py-4 text-left leading-snug break-words font-semibold text-white shadow-lg hover:bg-rose-600 transition">Connect My Card or NFC Device</button>
         </div>
       </div>
     </div>
