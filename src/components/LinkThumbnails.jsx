@@ -26,7 +26,7 @@ export default function LinkThumbnails({ profileId }) {
     if (!file) return;
     setUploadingId(link.id);
     try {
-      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
       const updated = await base44.entities.BaddieLink.update(link.id, { custom_image: file_url });
       setLinks((l) => l.map((x) => (x.id === link.id ? updated : x)));
       toast({ title: "Thumbnail updated" });

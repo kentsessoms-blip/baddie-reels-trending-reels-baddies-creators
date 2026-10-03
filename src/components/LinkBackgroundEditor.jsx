@@ -15,10 +15,10 @@ export default function LinkBackgroundEditor({ value, onChange, onUploadingChang
     setUploading(true);
     onUploadingChange?.(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
       await onChange(file_url);
-    } catch {
-      toast({ title: 'Could not save background photo', variant: 'destructive' });
+    } catch (e) {
+      toast({ title: 'Could not save background photo', description: e.response?.data?.error || e.response?.data?.message || e.message, variant: 'destructive' });
     } finally {
       setUploading(false);
       onUploadingChange?.(false);

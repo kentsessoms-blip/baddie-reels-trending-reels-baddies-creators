@@ -43,10 +43,10 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
   const uploadPhoto = async (file) => {
     setUploading(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
       set("photo_url", file_url);
     } catch (e) {
-      toast({ title: "Upload failed", variant: "destructive" });
+      toast({ title: "Upload failed", description: e.response?.data?.error || e.response?.data?.message || e.message, variant: "destructive" });
     } finally {
       setUploading(false);
     }
@@ -55,10 +55,10 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
   const uploadCover = async (file) => {
     setUploading(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
       set("cover_url", file_url);
     } catch (e) {
-      toast({ title: "Upload failed", variant: "destructive" });
+      toast({ title: "Upload failed", description: e.response?.data?.error || e.response?.data?.message || e.message, variant: "destructive" });
     } finally {
       setUploading(false);
     }
@@ -115,7 +115,7 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
           <span className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-sm hover:bg-white/10 transition">
             {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />} Upload photo
           </span>
-          <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files[0] && uploadPhoto(e.target.files[0])} />
+          <input type="file" accept="image/*" className="hidden" disabled={uploading} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) uploadPhoto(file); }} />
         </label>
       </div>
 
@@ -129,7 +129,7 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
             <span className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs hover:bg-white/10 transition">
               {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />} Upload
             </span>
-            <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files[0] && uploadCover(e.target.files[0])} />
+            <input type="file" accept="image/*" className="hidden" disabled={uploading} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) uploadCover(file); }} />
           </label>
           {form.cover_url && <button type="button" onClick={() => set("cover_url", "")} className="text-xs text-white/40 hover:text-white/70">Remove</button>}
         </div>

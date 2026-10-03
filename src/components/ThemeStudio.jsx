@@ -130,7 +130,7 @@ export default function ThemeStudio({ profile, onSaved, onDirtyChange }) {
     if (!file) return;
     setUploading(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
       set({ background_url: file_url, background_type: isVideo ? "video" : "image" });
       toast({ title: "Background uploaded" });
     } catch (e) {
@@ -144,7 +144,7 @@ export default function ThemeStudio({ profile, onSaved, onDirtyChange }) {
     if (!file) return;
     setUploading(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
       set({ cover_url: file_url });
       toast({ title: "Cover banner uploaded" });
     } catch (e) {

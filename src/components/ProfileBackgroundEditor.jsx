@@ -21,10 +21,10 @@ export default function ProfileBackgroundEditor({ value, onChange, onUploadingCh
     setUploading(true);
     onUploadingChange(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
       onChange(file_url);
-    } catch {
-      toast({ title: 'Background photo upload failed', variant: 'destructive' });
+    } catch (e) {
+      toast({ title: 'Background photo upload failed', description: e.response?.data?.error || e.response?.data?.message || e.message, variant: 'destructive' });
     } finally {
       setUploading(false);
       onUploadingChange(false);

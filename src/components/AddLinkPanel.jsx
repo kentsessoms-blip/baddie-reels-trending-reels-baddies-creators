@@ -67,10 +67,10 @@ export default function AddLinkPanel({ profileId, order = 0, onAdded, onClose, i
   const uploadImage = async (file) => {
     setUploading(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
       setDraft((d) => ({ ...d, custom_image: file_url }));
     } catch (e) {
-      toast({ title: "Upload failed", variant: "destructive" });
+      toast({ title: "Upload failed", description: e.response?.data?.error || e.response?.data?.message || e.message, variant: "destructive" });
     } finally {
       setUploading(false);
     }
