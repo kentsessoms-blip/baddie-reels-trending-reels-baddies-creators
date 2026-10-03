@@ -16,6 +16,7 @@ import { profileUrl } from '@/lib/profileUrl';
 import useDraftChanges from '@/components/dashboard/useDraftChanges';
 import ProfileBackgroundEditor from '@/components/ProfileBackgroundEditor';
 import ProfileAddLinkForm from '@/components/ProfileAddLinkForm';
+import { IMAGE_ACCEPT, ImageUploadError, prepareImageForUpload } from '@/lib/imageUpload';
 
 // Hard technical limit for the free-tier bio. Applies to all members equally —
 // no paid-tier gating, no edit-count restriction, no shorter free-tier limit.
@@ -43,7 +44,9 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
   const uploadPhoto = async (file) => {
     setUploading(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      const { file: preparedFile } = await prepareImageForUpload(file);
+      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file: preparedFile });
+      if (!file_url) throw new ImageUploadError('Storage did not return a photo URL.');
       set("photo_url", file_url);
     } catch (e) {
       toast({ title: "Upload failed", description: e.response?.data?.error || e.response?.data?.message || e.message, variant: "destructive" });
@@ -55,7 +58,9 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
   const uploadCover = async (file) => {
     setUploading(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      const { file: preparedFile } = await prepareImageForUpload(file);
+      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file: preparedFile });
+      if (!file_url) throw new ImageUploadError('Storage did not return a photo URL.');
       set("cover_url", file_url);
     } catch (e) {
       toast({ title: "Upload failed", description: e.response?.data?.error || e.response?.data?.message || e.message, variant: "destructive" });
@@ -121,9 +126,10 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
           <span className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-sm hover:bg-white/10 transition">
             {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />} Upload photo
           </span>
-          <input type="file" accept="image/*" className="hidden" disabled={uploading} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) uploadPhoto(file); }} />
+          <input type="file" accept={IMAGE_ACCEPT} className="hidden" disabled={uploading || saving || backgroundUploading} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) uploadPhoto(file); }} />
         </label>
       </div>
+      <p className="text-xs opacity-50">For best results use 800 × 800 pixels (square), with your face centred; 400 × 400 minimum. JPG, PNG, or WebP under 10 MB. iPhone HEIC photos are converted when your device supports it. Press Save Changes to publish.</p>
 
       <div>
         <Label>Cover Banner</Label>
@@ -135,10 +141,11 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
             <span className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs hover:bg-white/10 transition">
               {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />} Upload
             </span>
-            <input type="file" accept="image/*" className="hidden" disabled={uploading} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) uploadCover(file); }} />
+            <input type="file" accept={IMAGE_ACCEPT} className="hidden" disabled={uploading || saving || backgroundUploading} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) uploadCover(file); }} />
           </label>
-          {form.cover_url && <button type="button" onClick={() => set("cover_url", "")} className="text-xs text-white/40 hover:text-white/70">Remove</button>}
+          {form.cover_url && <button type="button" disabled={uploading || saving} onClick={() => set("cover_url", "")} className="text-xs text-white/40 hover:text-white/70">Remove</button>}
         </div>
+        <p className="mt-2 text-xs opacity-50">For best results use 1800 × 600 pixels (wide, 3:1), with the subject centred. JPG, PNG, or WebP under 10 MB. iPhone HEIC photos are converted when your device supports it. Press Save Changes to publish.</p>
       </div>
 
       <div className="grid sm:grid-cols-2 gap-4">
