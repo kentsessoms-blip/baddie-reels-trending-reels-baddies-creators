@@ -378,22 +378,24 @@ export default function BaddieProfile() {
         </div>
       )}
 
-      <div className={`max-w-md mx-auto px-5 pb-14 relative ${anim} ${verifiedTheme ? "vb-shell" : ""}`} style={verifiedTheme ? undefined : { paddingTop: "env(safe-area-inset-top)" }}>
+      {profile.cover_url && (
+        <div className="relative mx-auto h-36 w-full max-w-md overflow-hidden sm:h-44">
+          <Image src={profile.cover_url} alt={`${profile.display_name || profile.username} cover banner`} className="h-full w-full" focalPointY={0} />
+          <div className="absolute inset-0" style={getCoverOverlayStyle(profile, dark)} />
+        </div>
+      )}
+
+      <div className={`max-w-md mx-auto px-5 pb-14 relative ${anim} ${verifiedTheme ? "vb-shell" : ""}`} style={verifiedTheme || profile.cover_url ? undefined : { paddingTop: "env(safe-area-inset-top)" }}>
         <div className={verifiedTheme ? "vb-follow mb-4 flex justify-end" : "absolute right-4 top-4 z-30"}>
           <FollowButton profile={profile} viewer={viewer} />
         </div>
-        {/* Cover banner */}
-        {!verifiedTheme && (profile.cover_url ? (
-          <div className="relative -mx-5 h-36 sm:h-44 overflow-hidden">
-            <Image src={profile.cover_url} alt="" className="w-full h-full object-cover object-top" />
-            <div className="absolute inset-0" style={getCoverOverlayStyle(profile, dark)} />
-          </div>
-        ) : (
+        {/* Default cover when no banner is uploaded */}
+        {!verifiedTheme && !profile.cover_url && (
           <div className="relative -mx-5 h-32 overflow-hidden" style={{ background: `linear-gradient(135deg, ${theme}, ${theme}66)` }}>
             <div className="absolute inset-0 opacity-40" style={{ background: "radial-gradient(circle at 25% 15%, #ffffff66, transparent 55%)" }} />
             <div className="absolute inset-0" style={getCoverOverlayStyle(profile, dark)} />
           </div>
-        ))}
+        )}
 
         {/* Header / identity */}
         <div className={`flex flex-col items-center text-center relative z-10 ${verifiedTheme ? "vb-header" : "-mt-12"}`}>
