@@ -15,7 +15,7 @@ import { getModelId, getTemplateSpec } from "@/lib/supplierTemplates";
 import { findService } from "@/lib/baddieServices";
 import { Loader2, CreditCard, Check, ArrowLeft, ArrowRight, Plus, ExternalLink } from "lucide-react";
 
-const STEPS = ["Design", "Your Baddie Page", "Review & Approve", "Checkout"];
+const STEPS = ["Design", "Your Baddie Profile", "Review & Approve", "Checkout"];
 
 export default function CardStudio() {
   const navigate = useNavigate();
@@ -278,7 +278,7 @@ export default function CardStudio() {
 
           {step === 1 && (
             <>
-              <h1 className="text-2xl font-bold mb-1">Your Baddie Page</h1>
+              <h1 className="text-2xl font-bold mb-1">Your Baddie Profile</h1>
               <p className="text-white/75 text-sm mb-5">This is where your card sends people. Add your links.</p>
 
               <div className="p-4 rounded-2xl bg-gradient-to-br from-fuchsia-600/20 to-purple-700/10 border border-white/10 mb-4">

@@ -49,7 +49,7 @@ export default function AgeGateInterstitial({ profile, onAttested }) {
         <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-rose-300/80">Age-restricted content</p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight">Are you 18 or older?</h1>
         <p className="mt-3 text-sm text-white/55 leading-relaxed">
-          This BaddiePage is marked 18+. Please confirm your age to continue.
+          This Baddie Profile is marked 18+. Please confirm your age to continue.
         </p>
 
         {profile.requires_verified_age ? (

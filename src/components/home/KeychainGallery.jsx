@@ -11,7 +11,7 @@ export default function KeychainGallery() {
       <div className="bc-gallery-header">
         <p className="bc-section-kicker">THE BADDIE TAP KEYCHAIN</p>
         <h2>ON YOUR KEYS. <span>ALWAYS READY.</span></h2>
-        <p>Same tap, same Baddie page — clipped to your keys so your vibe goes everywhere you do.</p>
+        <p>Same tap, same Baddie Profile — clipped to your keys so your vibe goes everywhere you do.</p>
       </div>
 
       <div className="bc-keychains-grid">

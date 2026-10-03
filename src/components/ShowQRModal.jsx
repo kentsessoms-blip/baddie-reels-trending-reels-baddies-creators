@@ -46,7 +46,7 @@ export default function ShowQRModal({ open, onClose, username, displayName, near
         <div className="flex flex-col items-center gap-4 pt-2">
           {nearbyMode && <p className="text-center text-sm text-white/70">Have the other person scan this code, or tap Share to choose AirDrop or Quick Share if your phone offers it. Direct phone-to-phone NFC isn't supported by the web app.</p>}
           <div className="p-4 bg-white rounded-2xl">
-            <img src={qrUrl} alt={`QR code for ${displayName || 'your BaddiePage'}`} className="w-56 h-56" />
+            <img src={qrUrl} alt={`QR code for ${displayName || 'your Baddie Profile'}`} className="w-56 h-56" />
           </div>
           <p className="text-sm text-white/60 text-center">{canonicalUrl}</p>
           <div className="flex gap-2 w-full">

@@ -134,7 +134,7 @@ export default function Dashboard() {
         {/* Sidebar */}
         <nav className="flex lg:flex-col gap-1 overflow-x-auto">
           {[
-            { id: "profile", label: "BaddiePage", icon: User },
+            { id: "profile", label: "Baddie Profile", icon: User },
             { id: "links", label: "Links", icon: Link2 },
             { id: "analytics", label: "Analytics", icon: BarChart3 },
             { id: "contacts", label: "Contacts", icon: Contact },

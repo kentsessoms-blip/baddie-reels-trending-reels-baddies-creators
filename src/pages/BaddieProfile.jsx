@@ -121,7 +121,7 @@ export default function BaddieProfile() {
     const defaultTitle = document.title;
     const previousOgTitle = document.querySelector("meta[property='og:title']")?.content;
     const previousTwitterTitle = document.querySelector("meta[name='twitter:title']")?.content;
-    const profileTitle = `${profile.display_name || profile.username} | BaddiePage @${profile.username}`;
+    const profileTitle = `${profile.display_name || profile.username} | Baddie Profile @${profile.username}`;
     const setMeta = (selector, attributes) => {
       let tag = document.querySelector(selector);
       if (!tag) {
@@ -204,7 +204,7 @@ export default function BaddieProfile() {
         <div className="max-w-sm">
           <div className="mx-auto mb-5 h-16 w-16 rounded-2xl bg-white/5 grid place-items-center ring-1 ring-white/10 text-2xl">⏸</div>
           <h1 className="text-2xl font-bold tracking-tight">Profile paused</h1>
-          <p className="text-white/45 mt-2 text-sm">This Baddie Page is temporarily unavailable.</p>
+          <p className="text-white/45 mt-2 text-sm">This Baddie Profile is temporarily unavailable.</p>
           <Link to="/" className="inline-block mt-6 text-sm text-fuchsia-400 hover:underline focus:outline-none focus-visible:underline">Back home</Link>
         </div>
       </div>
@@ -237,7 +237,7 @@ export default function BaddieProfile() {
         <div className="max-w-sm">
           <div className="mx-auto mb-5 h-16 w-16 rounded-2xl bg-white/5 grid place-items-center ring-1 ring-white/10 text-2xl">⏸</div>
           <h1 className="text-2xl font-bold tracking-tight">Profile paused</h1>
-          <p className="text-white/45 mt-2 text-sm">This Baddie Page is temporarily unavailable.</p>
+          <p className="text-white/45 mt-2 text-sm">This Baddie Profile is temporarily unavailable.</p>
           <Link to="/" className="inline-block mt-6 text-sm text-fuchsia-400 hover:underline focus:outline-none focus-visible:underline">Back home</Link>
         </div>
       </div>
@@ -290,7 +290,7 @@ export default function BaddieProfile() {
 
   const shareProfile = async () => {
     const url = profileUrl;
-    const shareData = { title: profile.display_name, text: `Check out ${profile.display_name}'s BaddiePage`, url };
+    const shareData = { title: profile.display_name, text: `Check out ${profile.display_name}'s Baddie Profile`, url };
     if (navigator.share) {
       await navigator.share(shareData);
       return;

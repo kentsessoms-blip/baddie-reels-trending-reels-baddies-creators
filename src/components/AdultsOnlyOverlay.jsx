@@ -15,7 +15,7 @@ export default function AdultsOnlyOverlay({ profile, onEnter, onLeave }) {
         <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-fuchsia-300/80">Adults only</p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight">This profile is for adults only</h1>
         <p className="mt-3 text-sm text-white/55 leading-relaxed">
-          You must be 18 or older to view @{profile.username}'s BaddiePage. Please confirm your age to continue.
+          You must be 18 or older to view @{profile.username}'s Baddie Profile. Please confirm your age to continue.
         </p>
         <div className="mt-7 space-y-2.5">
           <button

@@ -96,7 +96,7 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
         { profile_id: profile.id },
         { $set: { profile_visibility: form.visibility || "public", approved_emails: form.approved_emails || [] } }
       );
-      toast({ title: 'BaddiePage saved' });
+      toast({ title: 'Baddie Profile saved' });
       onSaved?.(updated);
     } catch (e) {
       toast({ title: e.response?.data?.error || 'Save failed', variant: 'destructive' });
@@ -208,6 +208,6 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save Changes"}
       </Button>
       <div className="flex flex-wrap justify-center gap-3 text-sm"><a href={`/${profile.username}`} target="_blank" rel="noopener noreferrer" className="text-rose-300 underline">Preview My Page</a><button type="button" className="text-rose-300 underline" onClick={async () => { const url = profileUrl(profile.username); if (navigator.share) await navigator.share({ url, title: form.display_name }); else { await navigator.clipboard.writeText(url); toast({ title: 'Page link copied' }); } }}>Share My Page</button></div>
-    </form><aside className="lg:sticky lg:top-24"><p className="mb-3 text-center text-xs font-semibold uppercase tracking-widest text-white/50">Live BaddiePage preview</p><ProfilePreview profile={form} links={links} /><p className="mt-3 text-center text-xs text-white/40">Edits appear here before you save.</p></aside><div className="min-w-0 w-full lg:col-span-2"><ProfileAddLinkForm profileId={profile.id} /></div></div>
+    </form><aside className="lg:sticky lg:top-24"><p className="mb-3 text-center text-xs font-semibold uppercase tracking-widest text-white/50">Live Baddie Profile preview</p><ProfilePreview profile={form} links={links} /><p className="mt-3 text-center text-xs text-white/40">Edits appear here before you save.</p></aside><div className="min-w-0 w-full lg:col-span-2"><ProfileAddLinkForm profileId={profile.id} /></div></div>
   );
 }

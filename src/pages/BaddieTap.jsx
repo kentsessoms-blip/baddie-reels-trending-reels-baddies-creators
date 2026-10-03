@@ -10,7 +10,7 @@ const heroImage = "https://media.base44.com/images/public/6ab041b4a106539f088080
 const features = [
   { Icon: Nfc, title: "Tap to Share", text: "Tap your BaddieCard to any phone — your profile opens instantly. No app needed." },
   { Icon: QrCode, title: "QR Backup", text: "Every card includes a QR code so anyone can scan and connect, no NFC required." },
-  { Icon: LinkIcon, title: "One Link", text: "All your socials, content, music, and business in one shareable BaddiePage." },
+  { Icon: LinkIcon, title: "One Link", text: "All your socials, content, music, and business in one shareable Baddie Profile." },
   { Icon: BarChart3, title: "Analytics", text: "Track taps, clicks, profile views, and top links in real time." },
 ];
 
@@ -21,9 +21,9 @@ const stats = [
 ];
 
 const products = [
-  { Icon: Nfc, name: "Classic NFC Card", price: "$29", desc: "Sleek black NFC card with your BaddiePage. Tap any phone to share." },
+  { Icon: Nfc, name: "Classic NFC Card", price: "$29", desc: "Sleek black NFC card with your Baddie Profile. Tap any phone to share." },
   { Icon: Gem, name: "Diamond NFC Card", price: "$49", desc: "Premium metallic finish with diamond-cut edges. Stand out at every tap." },
-  { Icon: QrCode, name: "QR Card", price: "$19", desc: "No NFC? No problem. QR-coded card that links straight to your BaddiePage." },
+  { Icon: QrCode, name: "QR Card", price: "$19", desc: "No NFC? No problem. QR-coded card that links straight to your Baddie Profile." },
 ];
 
 export default function BaddieTap() {
@@ -81,11 +81,11 @@ export default function BaddieTap() {
       {/* Creator section with phone mockup */}
       <section className="bt-creator">
         <div className="bt-creator-copy">
-          <p className="bt-kicker">YOUR BADDIEPAGE</p>
+          <p className="bt-kicker">YOUR BADDIE PROFILE</p>
           <h2>Your Whole <span>Vibe</span>, One Tap Away</h2>
           <p className="bt-profile-url">baddie.id/yourname</p>
-          <p>Build a BaddiePage that lives behind your BaddieCard. Drop in your Instagram, TikTok, Snapchat, Pinterest, music, store, and contact — then share it all with a single tap.</p>
-          <Link to="/register" className="bt-pill bt-large">Create Your BaddiePage</Link>
+          <p>Build a Baddie Profile that lives behind your BaddieCard. Drop in your Instagram, TikTok, Snapchat, Pinterest, music, store, and contact — then share it all with a single tap.</p>
+          <Link to="/register" className="bt-pill bt-large">Create Your Baddie Profile</Link>
         </div>
         <div className="bt-profile-phone">
           <div className="bt-phone-speaker" />
@@ -110,7 +110,7 @@ export default function BaddieTap() {
       <section className="bt-products" id="cards">
         <div className="bt-section-title">
           <h2>Choose Your <span>Card</span></h2>
-          <p>Physical NFC cards that link straight to your BaddiePage.</p>
+          <p>Physical NFC cards that link straight to your Baddie Profile.</p>
         </div>
         <div className="bt-product-grid">
           {products.map(({ Icon, name, price, desc }) => (

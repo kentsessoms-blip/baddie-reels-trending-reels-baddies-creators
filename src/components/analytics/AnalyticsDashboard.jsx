@@ -37,7 +37,7 @@ export default function AnalyticsDashboard({ profile }) {
 
   return <div className="space-y-5">
     <div className="flex flex-wrap items-end justify-between gap-3">
-      <div><h2 className="text-2xl font-black">Profile analytics</h2><p className="text-white/55 mt-1">Views and clicks on your BaddiePage, plus taps and scans through BaddieLinks.</p></div>
+      <div><h2 className="text-2xl font-black">Profile analytics</h2><p className="text-white/55 mt-1">Views and clicks on your Baddie Profile, plus taps and scans through BaddieLinks.</p></div>
       <div className="flex rounded-full border border-white/10 bg-white/5 p-1">{RANGES.map((r) => <button key={r.id} onClick={() => setRangeId(r.id)} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${r.id === rangeId ? "bg-fuchsia-500 text-white" : "text-white/60 hover:text-white"}`}>{r.label}</button>)}</div>
     </div>
     <AnalyticsMetrics metrics={[
