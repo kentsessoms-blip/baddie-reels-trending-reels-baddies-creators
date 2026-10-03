@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
 import { extractP12, loadWwdrCert, verifyAppleChain } from '../../shared/appleWalletCertificates.ts';
+import { identifyAppleWwdr } from '../../shared/identifyAppleWwdr.ts';
 
 export default async function(req: Request): Promise<Response> {
   let user;
@@ -21,6 +22,11 @@ export default async function(req: Request): Promise<Response> {
       return Response.json({ error: 'Certificate health check could not complete with the configured credentials.' }, { status: 400 });
     }
     const { cert } = extractP12(part1 + part2, password);
+    const payload = await req.json();
+    if (payload?.action === 'identifyWwdr') {
+      stage = 'Unable to verify a unique matching intermediate from Apple’s official certificate authority';
+      return Response.json(await identifyAppleWwdr(cert));
+    }
     stage = 'WWDR certificate parsing';
     const wwdr = loadWwdrCert(wwdrBase64);
     stage = 'WWDR chain verification against Apple trust roots';

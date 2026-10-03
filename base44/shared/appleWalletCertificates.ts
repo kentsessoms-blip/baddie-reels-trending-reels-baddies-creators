@@ -53,7 +53,7 @@ export async function verifyAppleChain(cert: any, wwdr: any) {
   const now = new Date();
   const valid = (c: any) => now >= c.validity.notBefore && now <= c.validity.notAfter;
   if (!valid(cert) || !valid(wwdr)) fail('certificate_validity');
-  if (!wwdr.isIssuer(cert)) fail('intermediate_issuer_mismatch');
+  if (!cert.isIssuer(wwdr)) fail('intermediate_issuer_mismatch');
   try {
     if (!wwdr.verify(cert)) fail('certificate_signature');
   } catch { fail('certificate_signature'); }
@@ -85,7 +85,7 @@ export async function verifyAppleChain(cert: any, wwdr: any) {
   let root;
   try { root = forge.pki.certificateFromAsn1(forge.asn1.fromDer(binary)); }
   catch { fail('trust_root_parsing'); }
-  if (!root.isIssuer(wwdr)) fail('trust_root_issuer_mismatch');
+  if (!wwdr.isIssuer(root)) fail('trust_root_issuer_mismatch');
   if (!valid(root)) fail('trust_root_validity');
   try {
     if (!root.verify(wwdr)) fail('intermediate_signature');
