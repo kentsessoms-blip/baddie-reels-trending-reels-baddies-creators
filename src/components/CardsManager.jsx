@@ -167,7 +167,7 @@ export default function CardsManager({ profile, user }) {
         ) : !cards?.length ? (
           <div className="py-10 text-center">
             <Nfc className="w-10 h-10 text-white/20 mx-auto" />
-            <p className="text-white/50 text-sm mt-3">You don't have any BaddieLinks yet. Use Connect My BaddieLink above to get started.</p>
+            <p className="text-white/50 text-sm mt-3">You don't have any BaddieLinks yet. Use Connect My Card or NFC Device above to get started.</p>
 
           </div>
         ) : (
