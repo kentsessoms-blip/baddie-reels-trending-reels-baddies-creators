@@ -2,7 +2,7 @@
 // Each entry: { bg, fg, path } — a rounded badge with the brand glyph.
 // Falls back to the catalog emoji when no brand SVG exists.
 import React from "react";
-import { detectService } from "@/lib/baddieServices";
+import { detectService, findService } from "@/lib/baddieServices";
 
 // Curated single-path brand glyphs (24x24 viewBox, simple-icons style).
 const ICONS = {
@@ -81,7 +81,7 @@ export function ServiceBadge({ link, size = 40, className = "" }) {
         className={`grid place-items-center rounded-xl shrink-0 ${className}`}
         style={{ width: size, height: size, background: "rgba(255,255,255,0.12)", fontSize: size * 0.5 }}
       >
-        {link?.icon || "🔗"}
+        {findService(link?.icon)?.emoji || detectService(link?.url)?.emoji || link?.icon || "🔗"}
       </span>
     );
   }
