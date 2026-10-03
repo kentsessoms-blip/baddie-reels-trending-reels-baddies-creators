@@ -14,6 +14,7 @@ import BaddiePageExtras from '@/components/BaddiePageExtras';
 import { Image } from '@/components/ui/image';
 import { profileUrl } from '@/lib/profileUrl';
 import useDraftChanges from '@/components/dashboard/useDraftChanges';
+import ProfileBackgroundEditor from '@/components/ProfileBackgroundEditor';
 
 // Hard technical limit for the free-tier bio. Applies to all members equally —
 // no paid-tier gating, no edit-count restriction, no shorter free-tier limit.
@@ -26,7 +27,8 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [links, setLinks] = useState([]);
-  useDraftChanges(form, profile, saving || uploading, onDirtyChange);
+  const [backgroundUploading, setBackgroundUploading] = useState(false);
+  useDraftChanges(form, profile, saving || uploading || backgroundUploading, onDirtyChange);
   useEffect(() => {
     base44.entities.BaddieLink.filter({ profile_id: profile.id }, 'order', 200).then(setLinks);
     const unsubscribe = base44.entities.BaddieLink.subscribe(() => base44.entities.BaddieLink.filter({ profile_id: profile.id }, 'order', 200).then(setLinks));
@@ -63,6 +65,7 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
 
   const save = async (e) => {
     e.preventDefault();
+    if (uploading || backgroundUploading) return;
     setSaving(true);
     try {
       const res = await base44.functions.invoke("saveProfile", {
@@ -173,10 +176,7 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
         </div>
       </div>
 
-      <div>
-        <Label>Background Image URL</Label>
-        <Input value={form.background_url || ""} onChange={(e) => set("background_url", e.target.value)} placeholder="https://... (optional)" className="bg-white/5 border-white/10 mt-1.5" />
-      </div>
+      <ProfileBackgroundEditor value={form.background_url} onChange={(url) => set('background_url', url)} onUploadingChange={setBackgroundUploading} disabled={saving || uploading} />
 
       <ProfilePrivacyControls form={{ ...form, visibility: form.visibility || (form.is_private ? "private" : "public") }} set={set} />
 
@@ -203,7 +203,7 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
       </div>
 
       <BaddiePageExtras form={form} set={set} />
-      <Button type="submit" disabled={saving} className="w-full bg-gradient-to-r from-fuchsia-500 to-pink-500 hover:from-fuchsia-400 hover:to-pink-400 rounded-xl">
+      <Button type="submit" disabled={saving || uploading || backgroundUploading} className="w-full bg-gradient-to-r from-fuchsia-500 to-pink-500 hover:from-fuchsia-400 hover:to-pink-400 rounded-xl">
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save Changes"}
       </Button>
       <div className="flex flex-wrap justify-center gap-3 text-sm"><a href={`/${profile.username}`} target="_blank" rel="noopener noreferrer" className="text-rose-300 underline">Preview My Page</a><button type="button" className="text-rose-300 underline" onClick={async () => { const url = profileUrl(profile.username); if (navigator.share) await navigator.share({ url, title: form.display_name }); else { await navigator.clipboard.writeText(url); toast({ title: 'Page link copied' }); } }}>Share My Page</button></div>
