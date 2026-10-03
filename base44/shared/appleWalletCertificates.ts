@@ -45,17 +45,52 @@ export function loadWwdrCert(base64: string) {
 }
 
 export async function verifyAppleChain(cert: any, wwdr: any) {
-  const rootUrls = [
-    'https://www.apple.com/appleca/AppleIncRootCertificate.cer',
-    'https://www.apple.com/certificateauthority/AppleRootCA-G2.cer',
-    'https://www.apple.com/certificateauthority/AppleRootCA-G3.cer'
-  ];
-  const roots = await Promise.all(rootUrls.map(async url => {
-    const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
-    if (!response.ok) throw new Error('Unable to obtain Apple trust roots');
+  const fail = (code: string) => {
+    const error = new Error('Apple certificate chain validation failed');
+    Object.assign(error, { walletChainCode: code });
+    throw error;
+  };
+  const now = new Date();
+  const valid = (c: any) => now >= c.validity.notBefore && now <= c.validity.notAfter;
+  if (!valid(cert) || !valid(wwdr)) fail('certificate_validity');
+  if (!wwdr.isIssuer(cert)) fail('intermediate_issuer_mismatch');
+  try {
+    if (!wwdr.verify(cert)) fail('certificate_signature');
+  } catch { fail('certificate_signature'); }
+
+  // Select only the issuer's official trust anchor. Parsing every Apple root
+  // previously failed on the unrelated EC G3 root in this RSA verifier.
+  const rootSources = {
+    'Apple Root CA': {
+      url: 'https://www.apple.com/appleca/AppleIncRootCertificate.cer',
+      sha256: 'b0b1730ecbc7ff4505142c49f1295e6eda6bcaed7e2c68c5be91b5a11001f024'
+    },
+    'Apple Root CA - G2': {
+      url: 'https://www.apple.com/certificateauthority/AppleRootCA-G2.cer',
+      sha256: 'c2b9b042dd57830e7d117dac55ac8ae19407d38e41d88f3215bc3a890444a050'
+    }
+  };
+  const source = rootSources[wwdr.issuer.getField('CN')?.value];
+  if (!source) fail('unsupported_trust_root');
+  let binary;
+  try {
+    const response = await fetch(source.url, { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error();
     const bytes = new Uint8Array(await response.arrayBuffer());
-    const binary = Array.from(bytes, byte => String.fromCharCode(byte)).join('');
-    return forge.pki.certificateFromAsn1(forge.asn1.fromDer(binary));
-  }));
-  forge.pki.verifyCertificateChain(forge.pki.createCaStore(roots), [cert, wwdr]);
+    binary = Array.from(bytes, byte => String.fromCharCode(byte)).join('');
+  } catch { fail('trust_root_download'); }
+  const hash = forge.md.sha256.create();
+  hash.update(binary);
+  if (hash.digest().toHex() !== source.sha256) fail('trust_root_integrity');
+  let root;
+  try { root = forge.pki.certificateFromAsn1(forge.asn1.fromDer(binary)); }
+  catch { fail('trust_root_parsing'); }
+  if (!root.isIssuer(wwdr)) fail('trust_root_issuer_mismatch');
+  if (!valid(root)) fail('trust_root_validity');
+  try {
+    if (!root.verify(wwdr)) fail('intermediate_signature');
+  } catch { fail('intermediate_signature'); }
+  try {
+    forge.pki.verifyCertificateChain(forge.pki.createCaStore([root]), [cert, wwdr]);
+  } catch { fail('chain_constraints'); }
 }

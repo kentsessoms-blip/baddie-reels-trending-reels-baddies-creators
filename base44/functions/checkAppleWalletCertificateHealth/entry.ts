@@ -26,7 +26,21 @@ export default async function(req: Request): Promise<Response> {
     stage = 'WWDR chain verification against Apple trust roots';
     await verifyAppleChain(cert, wwdr);
     return Response.json({ success: true });
-  } catch {
-    return Response.json({ error: `Certificate health check failed: ${stage}.` }, { status: 400 });
+  } catch (error) {
+    const causes = {
+      certificate_validity: 'Pass-signing or WWDR certificate is expired or not yet valid',
+      intermediate_issuer_mismatch: 'WWDR intermediate does not match the pass-signing certificate issuer',
+      certificate_signature: 'Pass-signing certificate signature verification failed',
+      unsupported_trust_root: 'WWDR issuer has no supported configured Apple trust root',
+      trust_root_download: 'Official Apple trust root could not be downloaded',
+      trust_root_integrity: 'Official Apple trust root failed pinned integrity verification',
+      trust_root_parsing: 'Matching Apple trust root could not be parsed',
+      trust_root_issuer_mismatch: 'Matching Apple trust root does not match the WWDR issuer',
+      trust_root_validity: 'Matching Apple trust root is expired or not yet valid',
+      intermediate_signature: 'WWDR signature verification against the matching Apple root failed',
+      chain_constraints: 'Certificate chain constraints or verifier validation failed'
+    };
+    const cause = causes[error?.walletChainCode] || stage;
+    return Response.json({ success: false, error: `Certificate health check failed: ${cause}.` }, { status: 400 });
   }
 }
