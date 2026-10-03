@@ -82,6 +82,23 @@ export default async function(req: Request): Promise<Response> {
     const entitlement = checkEntitlement(profile);
     if (!entitlement.entitled) return Response.json({ error: entitlement.reason, code: "not_entitled" }, { status: 403 });
 
+    const payload = await req.json().catch(() => ({}));
+    if (payload.validation_only === true) {
+      if (user.role !== "admin") return Response.json({ error: "Administrator access required." }, { status: 403 });
+      try {
+        const part1 = secrets.get("APPLE_WALLET_PFX_PART_1");
+        const part2 = secrets.get("APPLE_WALLET_PFX_PART_2");
+        const password = secrets.get("APPLE_PASS_CERT_PASSWORD");
+        if (!part1 || !part2 || password == null) {
+          return Response.json({ error: "PFX validation failed: required credentials are not configured." }, { status: 503 });
+        }
+        extractP12(part1 + part2, password);
+        return Response.json({ success: true });
+      } catch {
+        return Response.json({ error: "PFX validation failed: the configured PFX could not be parsed with its password, or no matching certificate and private key were found." }, { status: 400 });
+      }
+    }
+
     const shareable = checkProfileShareable(profile);
     if (!shareable.shareable) return Response.json({ error: shareable.reason, code: "profile_not_shareable" }, { status: 403 });
 
