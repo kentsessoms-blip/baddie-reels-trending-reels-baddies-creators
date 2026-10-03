@@ -17,8 +17,8 @@ const STYLES = [
   { value: "pill", label: "Pill" },
 ];
 
-export default function AddLinkPanel({ profileId, order = 0, onAdded, onClose }) {
-  const [mode, setMode] = useState("pick"); // pick | custom
+export default function AddLinkPanel({ profileId, order = 0, onAdded, onClose, initialMode = "pick", autoFocusUrl = true }) {
+  const [mode, setMode] = useState(initialMode); // pick | custom
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState({ category: "social", label: "", url: "", icon: "", custom_image: "", background_image: "", button_style: "default", featured: false, is_18_plus: false, access_level: "public", access_password: "", subscriber_emails: [] });
   const [saving, setSaving] = useState(false);
@@ -123,7 +123,7 @@ export default function AddLinkPanel({ profileId, order = 0, onAdded, onClose })
           <button onClick={() => setMode("pick")} className={`px-3 py-1.5 rounded-md text-xs font-medium ${mode === "pick" ? "bg-fuchsia-500 text-white" : "text-white/50"}`}>Browse</button>
           <button onClick={() => setMode("custom")} className={`px-3 py-1.5 rounded-md text-xs font-medium ${mode === "custom" ? "bg-fuchsia-500 text-white" : "text-white/50"}`}>Custom link</button>
         </div>
-        <X className="w-4 h-4 cursor-pointer text-white/40 hover:text-white" onClick={onClose} />
+        {onClose && <X className="w-4 h-4 cursor-pointer text-white/40 hover:text-white" onClick={onClose} />}
       </div>
 
       {mode === "pick" ? (
@@ -167,7 +167,7 @@ export default function AddLinkPanel({ profileId, order = 0, onAdded, onClose })
         <form onSubmit={submit} className="space-y-3">
           <div>
             <Label className="text-xs">URL</Label>
-            <Input value={draft.url} onChange={(e) => onUrlChange(e.target.value)} placeholder="Paste a link — we auto-detect the icon" className="bg-white/5 border-white/10 mt-1.5" autoFocus />
+            <Input value={draft.url} onChange={(e) => onUrlChange(e.target.value)} placeholder="Paste a link — we auto-detect the icon" className="bg-white/5 border-white/10 mt-1.5" autoFocus={autoFocusUrl} />
           </div>
           <div className="grid sm:grid-cols-2 gap-3">
             <div>

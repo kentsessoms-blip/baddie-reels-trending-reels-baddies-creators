@@ -159,7 +159,7 @@ export default function Dashboard() {
         </nav>
 
         {/* Content */}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <MemberActions profile={profile} user={user} entitlement={entitlement} />
           {tab === "profile" && <><ProfileEditor profile={profile} onSaved={setProfile} onDirtyChange={setDirty} /><TestimonialManager profile={profile} user={user} /></>}
           {tab === "tools" && <NfcToolsHub profile={profile} onUpgrade={() => setTab("pro")} />}
