@@ -3,6 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
+import AdminTrialGrant from "@/components/admin/AdminTrialGrant";
 import { Loader2, Search, Sparkles, ShieldCheck, Crown } from "lucide-react";
 
 const PLANS = [
@@ -173,6 +174,8 @@ export default function AdminMemberships() {
           </div>
         </div>
       )}
+
+      <AdminTrialGrant />
     </div>
   );
 }

@@ -20,6 +20,8 @@ import NfcToolsHub from "@/components/NfcToolsHub";
 import AnalyticsDashboard from "@/components/analytics/AnalyticsDashboard";
 import ContactLeadsPanel from "@/components/ContactLeadsPanel";
 import FollowersPanel from "@/components/FollowersPanel";
+import PremiumTrialPanel from "@/components/PremiumTrialPanel";
+import { trialDaysLabel } from "@/lib/premiumTrialCopy";
 import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact, Heart } from "lucide-react";
 
 export default function Dashboard() {
@@ -39,6 +41,8 @@ export default function Dashboard() {
     setSearchParams(params);
   };
   const [cardRefresh, setCardRefresh] = useState(0);
+  const [entitlement, setEntitlement] = useState(null);
+  const [activating, setActivating] = useState(false);
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
@@ -66,6 +70,26 @@ export default function Dashboard() {
     })();
   }, []);
 
+  useEffect(() => {
+    base44.functions.invoke("getPremiumEntitlement", {})
+      .then((res) => setEntitlement(res.data || null))
+      .catch(() => setEntitlement(null));
+  }, []);
+
+  const activateTrial = async () => {
+    setActivating(true);
+    try {
+      const res = await base44.functions.invoke("startPremiumTrial", {});
+      if (res.data?.error) throw new Error(res.data.error);
+      setEntitlement(res.data.entitlement || null);
+      toast({ title: "Premium trial started", description: "14 days of Premium. No card was taken and no charge was created." });
+    } catch (error) {
+      toast({ title: error.message || "Unable to start the trial", variant: "destructive" });
+    } finally {
+      setActivating(false);
+    }
+  };
+
   const logout = async () => {
     if (confirmLeave()) await base44.auth.logout();
   };
@@ -77,6 +101,11 @@ export default function Dashboard() {
   if (loadError) return <div role="alert" className="min-h-screen grid place-items-center px-6 text-center">{loadError}</div>;
   if (!profile) return <Navigate to="/onboarding" replace />;
 
+  // Display-only premium overlay for premium surfaces (Theme Studio + Pro link
+  // extras). Wallet-pass gating keeps reading the real stored plan, so an active
+  // trial can never unlock a pass.
+  const editorProfile = entitlement?.premium && entitlement.source === "trial" ? { ...profile, is_pro: true } : profile;
+
   return (
     <div className="min-h-screen bg-[#0b0b12] text-white">
       {/* Top bar */}
@@ -86,6 +115,11 @@ export default function Dashboard() {
             <span className="font-serif text-xl font-semibold">BaddieLink<sup className="ml-0.5 text-[8px]">™</sup></span>
           </Link>
           <div className="flex items-center gap-2">
+            <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-white/70 whitespace-nowrap">
+              {entitlement?.premium
+                ? entitlement.source === "trial" ? `Premium trial · ${trialDaysLabel(entitlement.trial?.days_left)}` : entitlement.plan_label
+                : "Free plan"}
+            </span>
             <a href={`/${profile.username}`} target="_blank" rel="noreferrer">
               <Button variant="outline" size="sm" className="rounded-full bg-transparent border-white/15 text-white hover:bg-white/10">
                 <ExternalLink className="w-3.5 h-3.5 mr-1" /> View
@@ -126,15 +160,21 @@ export default function Dashboard() {
 
         {/* Content */}
         <div className="space-y-6">
+          <PremiumTrialPanel
+            entitlement={entitlement}
+            activating={activating}
+            onActivate={activateTrial}
+            onUpgrade={() => setTab("pro")}
+          />
           <MemberActions profile={profile} user={user} />
           <button onClick={() => setTab('card')} className="w-full rounded-2xl bg-rose-500 px-6 py-4 text-left font-semibold text-white shadow-lg hover:bg-rose-600 transition">+ Connect My BaddieLink</button>
           {tab === "profile" && <><ProfileEditor profile={profile} onSaved={setProfile} onDirtyChange={setDirty} /><TestimonialManager profile={profile} user={user} /></>}
           {tab === "tools" && <NfcToolsHub profile={profile} onUpgrade={() => setTab("pro")} />}
-          {tab === "links" && <LinkManager profileId={profile.id} profile={profile} />}
+          {tab === "links" && <LinkManager profileId={profile.id} profile={editorProfile} />}
           {tab === "analytics" && <AnalyticsDashboard profile={profile} />}
           {tab === "contacts" && <ContactLeadsPanel profile={profile} />}
           {tab === "followers" && <FollowersPanel profile={profile} />}
-          {tab === "theme" && <ThemeStudio profile={profile} onSaved={setProfile} onDirtyChange={setDirty} />}
+          {tab === "theme" && <ThemeStudio profile={editorProfile} onSaved={setProfile} onDirtyChange={setDirty} />}
           {tab === "pro" && <BillingPanel profile={profile} />}
           {tab === "card" && <><ConnectBaddieLink onConnected={() => setCardRefresh(n => n + 1)} /><CardBenefitPanel profile={profile} user={user} /><CardsManager key={cardRefresh} profile={profile} user={user} /></>}
           {tab === "orders" && <OrderTracker user={user} />}

@@ -1,0 +1,41 @@
+{
+  "name": "Start Premium Trial",
+  "description": "On a new member registration, start their one 14-day BaddieLink Premium software trial. No card, no charge, no subscription created. Idempotent: one trial per member, and paid or comped members are skipped.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "app_user_auth",
+      "events": [
+        "signup"
+      ]
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "start_premium_trial",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "start_trial": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "onPremiumTrialSignup",
+            "args": {
+              "user_id": "${ .trigger.user_id }",
+              "email": "${ .trigger.email }",
+              "event_type": "${ .trigger.event_type }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Start 14-day Premium trial",
+            "description": "One trial per member"
+          }
+        }
+      }
+    ]
+  }
+}

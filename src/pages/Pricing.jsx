@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import HomeNav from "@/components/home/HomeNav";
 import HomeFooter from "@/components/home/HomeFooter";
 import { Check, Loader2 } from "lucide-react";
+import { TRIAL_HEADLINE, TRIAL_DISCLOSURE } from "@/lib/premiumTrialCopy";
 
 // Public pricing page. All prices come from the authoritative getPricing
 // endpoint (server-side stripeConfig) — nothing is hardcoded here.
@@ -29,6 +30,11 @@ export default function Pricing() {
       <p className="bt-kicker">PRICING</p>
       <h1 className="mt-2 font-black" style={{ fontSize: "clamp(34px,5vw,58px)", lineHeight: 1, letterSpacing: "-.04em" }}>Free profile. <span style={{ color: "var(--bt-rose)" }}>Optional upgrades.</span></h1>
       <p className="mt-4 text-white/60 max-w-xl mx-auto" style={{ fontSize: "15px" }}>Your BaddiePage is free forever. Paid plans add premium themes, BaddieLink AI, and VIP status.</p>
+    </section>
+
+    <section className="pb-12 text-center" style={{ paddingInline: "5vw" }}>
+      <p className="font-black" style={{ fontSize: "clamp(20px,3vw,30px)", color: "var(--bt-rose)", lineHeight: 1.15 }}>{TRIAL_HEADLINE}</p>
+      <p className="mt-3 text-sm text-white/60 max-w-2xl mx-auto leading-relaxed">{TRIAL_DISCLOSURE}</p>
     </section>
 
     <section className="px-5vw pb-16" style={{ paddingInline: "5vw" }}>

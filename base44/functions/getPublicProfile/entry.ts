@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 import { waitUntil } from 'base44:runtime';
 import { verifyAgeToken } from '../../shared/ageGate.ts';
+import { entitlementFor, applyEntitlement, restrictLinksForEntitlement } from '../../shared/premiumTrial.ts';
 
 // Single server-side entry point for public profile reads.
 // Enforces the 18+ age gate at the data layer: age-restricted profiles return
@@ -33,6 +34,13 @@ export default async function(req: Request): Promise<Response> {
     const profile = found[0];
     if (!profile) return Response.json({ error: 'not_found' }, { status: 404 });
 
+    // Authoritative premium decision (purchased/comped plan, or a live trial from
+    // the server-stored window). Premium surfaces are served while the trial runs
+    // and paid-only link features are withheld once it ends. Stored records are
+    // never modified, so links and content survive expiration untouched.
+    const entitlement = await entitlementFor(base44, { userId: profile.created_by_id, profile });
+    const entitledProfile = applyEntitlement(profile, entitlement);
+
     let viewer: any = null;
     try { viewer = await base44.auth.me(); } catch {}
     const isOwner = viewer?.id === profile.created_by_id;
@@ -51,8 +59,8 @@ export default async function(req: Request): Promise<Response> {
       return Response.json({
         restricted: false,
         owner: true,
-        profile,
-        links,
+        profile: entitledProfile,
+        links: isAdmin ? links : restrictLinksForEntitlement(links, entitlement),
         testimonials: testimonials.filter((t: any) => t.status !== 'draft'),
       });
     }
@@ -80,8 +88,8 @@ export default async function(req: Request): Promise<Response> {
       }).catch(() => {}));
       return Response.json({
         restricted: false,
-        profile,
-        links,
+        profile: entitledProfile,
+        links: restrictLinksForEntitlement(links, entitlement),
         testimonials: testimonials.filter((t: any) => t.status !== 'draft'),
       });
     }
@@ -105,8 +113,8 @@ export default async function(req: Request): Promise<Response> {
     }).catch(() => {}));
     return Response.json({
       restricted: false,
-      profile,
-      links,
+      profile: entitledProfile,
+      links: restrictLinksForEntitlement(links, entitlement),
       testimonials: testimonials.filter((t: any) => t.status !== 'draft'),
     });
   } catch (error) {

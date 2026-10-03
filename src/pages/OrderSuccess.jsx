@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Clock3, XCircle, Loader2, ArrowRight } from "lucide-react";
+import { TRIAL_KEYCHAIN_INSERT, TRIAL_DISCLOSURE } from "@/lib/premiumTrialCopy";
 
 export default function OrderSuccess() {
   const [params] = useSearchParams();
@@ -46,6 +47,13 @@ export default function OrderSuccess() {
           {failed && <Link to="/order"><Button className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500">Return to checkout</Button></Link>}
           <Link to="/dashboard"><Button variant="outline" className="w-full rounded-xl bg-transparent border-white/15 text-white hover:bg-white/10">Go to dashboard</Button></Link>
         </div>
+        {paid && (
+          <div className="mt-6 rounded-2xl border border-fuchsia-500/25 bg-gradient-to-br from-fuchsia-600/15 to-purple-700/5 p-4 text-left">
+            <p className="text-[10px] uppercase tracking-widest text-fuchsia-200/80">Keychain insert copy</p>
+            <p className="mt-1.5 text-lg font-black leading-tight">{TRIAL_KEYCHAIN_INSERT}</p>
+            <p className="mt-2 text-xs text-white/60 leading-relaxed">{TRIAL_DISCLOSURE}</p>
+          </div>
+        )}
         <p className="mt-6 text-xs text-white/30">Order ref: {order?.order_number || sessionId.slice(0, 20) || "—"}</p>
       </div>
     </div>

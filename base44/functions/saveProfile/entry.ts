@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
+import { entitlementFor, PREMIUM_THEME_PRESETS } from '../../shared/premiumTrial.ts';
 
 // Single server-side entry point for BaddieProfile UPDATES.
 // - Auth + ownership enforced: caller must own the profile or be admin.
@@ -58,6 +59,15 @@ export default async function(req: Request): Promise<Response> {
       if (['video_url','music_url','store_url','tip_url'].includes(k) && v && (typeof v !== 'string' || v.length > 500 || !/^https:\/\//.test(v))) return Response.json({ error: 'Links must start with https://.' }, { status: 400 });
       clean[k] = k === "bio" ? sanitizeBio(v) : v;
     }
+    // Server-side premium enforcement on the profile write path: premium-only
+    // theme presets are ignored unless the owner has an active entitlement
+    // (purchased/comped plan, or a live server-timestamped Premium trial).
+    // Nothing is deleted — the stored values simply keep their previous state.
+    const entitlement = await entitlementFor(base44, { userId: profile.created_by_id, profile });
+    if (!entitlement.premium && clean.theme_preset && PREMIUM_THEME_PRESETS.includes(clean.theme_preset)) {
+      delete clean.theme_preset;
+    }
+
     const updated = await base44.asServiceRole.entities.BaddieProfile.update(profileId, clean);
 
     // When age restriction is toggled, set admin review status and sync the
