@@ -13,7 +13,12 @@ export default function ProfilePreview({ profile, links }) {
   const font = getFontFamily(profile);
   const anim = getAnimationClass(profile);
   const theme = profile.theme_color || "#ec4899";
-  const isLight = !profile.dark_mode;
+  const isLight = profile.dark_mode === false;
+  const backgroundStyle = !profile.background_type || profile.background_type === 'none'
+    ? { background: isLight
+      ? `radial-gradient(120% 70% at 50% 0%, ${theme}12, transparent 60%), linear-gradient(180deg,#ffffff 0%,#f6f6f9 100%)`
+      : `radial-gradient(120% 70% at 50% 0%, ${theme}22, transparent 60%), linear-gradient(180deg,#0c0c14 0%,#07070b 100%)` }
+    : bg.style;
   const verifiedTheme = profile.theme_preset === "verified_baddie";
 
   const sample = [
@@ -35,8 +40,8 @@ export default function ProfilePreview({ profile, links }) {
 
   return (
     <div
-      className={`relative w-full max-w-[300px] mx-auto rounded-[2rem] overflow-hidden border border-white/10 shadow-2xl ${isLight ? "text-neutral-900" : "text-white"}`}
-      style={{ ...bg.style, fontFamily: font, minHeight: 480 }}
+      className={`relative isolate w-full max-w-[300px] mx-auto rounded-[2rem] overflow-hidden border border-white/10 shadow-2xl ${isLight ? "text-neutral-900" : "text-white"}`}
+      style={{ ...backgroundStyle, fontFamily: font, minHeight: 480 }}
     >
       {bg.hasMedia && (
         <div className="absolute inset-0 -z-10" style={{ background: isLight ? "#ffffff" : "#07070b" }}>
@@ -60,7 +65,7 @@ export default function ProfilePreview({ profile, links }) {
             <div className="absolute inset-0" style={getCoverOverlayStyle(profile, !isLight)} />
           </div>
         )}
-        <div className="px-5 pb-6 -mt-10 flex flex-col items-center text-center">
+        <div className="relative z-10 px-5 pb-6 -mt-10 flex flex-col items-center text-center">
           <div
             className="w-20 h-20 rounded-full overflow-hidden grid place-items-center text-2xl font-bold"
             style={{ background: `linear-gradient(135deg, ${theme}, ${theme}aa)`, boxShadow: [isLight ? "0 6px 18px rgba(0,0,0,0.12)" : "0 8px 24px rgba(0,0,0,0.45)", getAvatarBorderStyle(profile).ring].filter(Boolean).join(", ") }}
