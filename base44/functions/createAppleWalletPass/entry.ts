@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
 import forge from 'npm:node-forge@1.3.1';
 import JSZip from 'npm:jszip@3.10.1';
@@ -54,7 +54,14 @@ function signManifest(manifestJson: string, passCert: any, passKey: any, wwdrCer
   p7.content = forge.util.createBuffer(manifestJson, "utf8");
   p7.addCertificate(passCert);
   p7.addCertificate(wwdrCert);
-  p7.addSigner({ key: passKey, certificate: passCert, digestAlgorithm: forge.pki.oids.sha1 });
+  p7.addSigner({
+    key: passKey, certificate: passCert, digestAlgorithm: forge.pki.oids.sha1,
+    authenticatedAttributes: [
+      { type: forge.pki.oids.contentType, value: forge.pki.oids.data },
+      { type: forge.pki.oids.messageDigest },
+      { type: forge.pki.oids.signingTime, value: new Date() }
+    ]
+  });
   p7.sign({ detached: true });
   const derBytes = forge.asn1.toDer(p7.toAsn1()).getBytes();
   const bytes = new Uint8Array(derBytes.length);
@@ -99,8 +106,13 @@ export default async function(req: Request): Promise<Response> {
     const p12Password = secrets.get("APPLE_PASS_CERT_PASSWORD");
     const wwdrBase64 = secrets.get("APPLE_WWDR_CERT_BASE64");
 
-    if (!passTypeId || !teamId || !p12Base64 || !p12Password || !wwdrBase64) {
-      return Response.json({ setup_required: true, provider: "apple" }, { status: 503 });
+    const missingSecrets = [
+      ["APPLE_PASS_TYPE_ID", passTypeId], ["APPLE_TEAM_ID", teamId],
+      ["APPLE_WALLET_PFX_PART_1", p12Part1], ["APPLE_WALLET_PFX_PART_2", p12Part2],
+      ["APPLE_PASS_CERT_PASSWORD", p12Password], ["APPLE_WWDR_CERT_BASE64", wwdrBase64]
+    ].filter(([, value]) => !value).map(([name]) => name);
+    if (missingSecrets.length) {
+      return Response.json({ setup_required: true, provider: "apple", missing_secrets: missingSecrets }, { status: 503 });
     }
 
     // Build pass.json
