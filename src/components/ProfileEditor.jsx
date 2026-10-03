@@ -82,6 +82,12 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
           website: form.website,
           theme_color: form.theme_color,
           background_url: form.background_url,
+          // A stored photo must also be declared as the "image" background, or the
+          // public profile keeps rendering the theme gradient and the photo never
+          // appears (the reported defect: background_url saved, type left "none").
+          background_type: form.background_url
+            ? (form.background_type && form.background_type !== "none" ? form.background_type : "image")
+            : (form.background_type || "none"),
           visibility: form.visibility || (form.is_private ? "private" : "public"),
           approved_emails: form.approved_emails || [],
           is_private: (form.visibility || "public") === "private",
@@ -177,7 +183,7 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
         </div>
       </div>
 
-      <ProfileBackgroundEditor value={form.background_url} onChange={(url) => set('background_url', url)} onUploadingChange={setBackgroundUploading} disabled={saving || uploading} />
+      <ProfileBackgroundEditor value={form.background_url} onChange={(url) => set('background_url', url)} onChangeType={(type) => set('background_type', type)} onUploadingChange={setBackgroundUploading} disabled={saving || uploading} />
 
       <ProfilePrivacyControls form={{ ...form, visibility: form.visibility || (form.is_private ? "private" : "public") }} set={set} />
 
