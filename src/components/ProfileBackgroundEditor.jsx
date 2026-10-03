@@ -60,6 +60,6 @@ export default function ProfileBackgroundEditor({ value, onChange, onChangeType,
       <div className="h-1.5 w-full rounded-full bg-fuchsia-400/70 animate-pulse" />
       <p className="text-[11px] opacity-60">Uploading your photo…</p>
     </div>}
-    <p className="text-xs opacity-50">JPG, PNG, or WebP under 10 MB. iPhone HEIC photos are converted when your device supports it. Press Save Changes to publish.</p>
+    <p className="text-xs opacity-50">JPG, PNG, or WebP under 10 MB. iPhone HEIC photos are converted when your device supports it. Press Save Changes to publish. For best results use <span className="whitespace-nowrap">1080 × 1920</span> pixels (portrait).</p>
   </div>;
 }
