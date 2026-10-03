@@ -17,9 +17,31 @@ export function extractP12(p12Base64: string, password: string) {
 }
 
 export function loadWwdrCert(base64: string) {
-  const der = forge.util.decode64(base64);
-  const asn1 = forge.asn1.fromDer(der);
-  return forge.pki.certificateFromAsn1(asn1);
+  try {
+    if (typeof base64 !== 'string' || base64.length > 65536) throw new Error();
+    const decode = (value: string) => {
+      const compact = value.replace(/\s/g, '');
+      if (!compact || !/^[A-Za-z0-9+/]+={0,2}$/.test(compact) || compact.length % 4 === 1) throw new Error();
+      const bytes = forge.util.decode64(compact);
+      if (forge.util.encode64(bytes).replace(/=+$/, '') !== compact.replace(/=+$/, '')) throw new Error();
+      return bytes;
+    };
+    const decoded = decode(base64);
+    let der = decoded;
+    if (decoded.trim().startsWith('-----BEGIN')) {
+      const pem = decoded.trim();
+      const match = /^-----BEGIN CERTIFICATE-----\s+([A-Za-z0-9+/=\s]+)\s+-----END CERTIFICATE-----$/.exec(pem);
+      if (!match) throw new Error();
+      der = decode(match[1]);
+    }
+    const certificate = forge.pki.certificateFromAsn1(forge.asn1.fromDer(der, {
+      strict: true, parseAllBytes: true
+    }));
+    // Normalize both encodings to the same forge certificate used by PKCS#7.
+    return forge.pki.certificateFromPem(forge.pki.certificateToPem(certificate));
+  } catch {
+    throw new Error('Invalid WWDR certificate input');
+  }
 }
 
 export async function verifyAppleChain(cert: any, wwdr: any) {

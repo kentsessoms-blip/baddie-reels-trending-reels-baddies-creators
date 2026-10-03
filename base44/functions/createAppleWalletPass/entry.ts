@@ -2,7 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
 import forge from 'npm:node-forge@1.3.1';
 import JSZip from 'npm:jszip@3.10.1';
-import { extractP12, loadWwdrCert } from '../../shared/appleWalletCertificates.ts';
+import { extractP12, loadWwdrCert, verifyAppleChain } from '../../shared/appleWalletCertificates.ts';
 import {
   sanitizeUsername, canonicalProfileUrl, checkEntitlement,
   checkProfileShareable, checkProfileData, profileVersionHash,
@@ -155,6 +155,7 @@ export default async function(req: Request): Promise<Response> {
     // Sign
     const { cert, key } = extractP12(p12Base64, p12Password);
     const wwdrCert = loadWwdrCert(wwdrBase64);
+    await verifyAppleChain(cert, wwdrCert);
     const signature = signManifest(manifestJson, cert, key, wwdrCert);
 
     // Zip
@@ -202,7 +203,7 @@ export default async function(req: Request): Promise<Response> {
 
     return Response.json({ pkpass: pkpassBase64, filename: "baddie-card.pkpass", provider: "apple" });
   } catch (error) {
-    console.error("Apple Wallet pass creation failed", { message: error.message });
+    console.error("Apple Wallet pass creation failed");
     return Response.json({ error: "Unable to create Apple Wallet pass", code: "server_error" }, { status: 500 });
   }
 }
