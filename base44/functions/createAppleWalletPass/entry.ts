@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
 import forge from 'npm:node-forge@1.3.1';
 import JSZip from 'npm:jszip@3.10.1';
+import { extractP12, loadWwdrCert } from '../../shared/appleWalletCertificates.ts';
 import {
   sanitizeUsername, canonicalProfileUrl, checkEntitlement,
   checkProfileShareable, checkProfileData, profileVersionHash,
@@ -27,27 +28,7 @@ function sha1Hex(data: Uint8Array): string {
   return md.digest().toHex();
 }
 
-function extractP12(p12Base64: string, password: string) {
-  const der = forge.util.decode64(p12Base64);
-  const asn1 = forge.asn1.fromDer(der);
-  const p12 = forge.pkcs12.pkcs12FromAsn1(asn1, false, password);
-  const certBags = p12.getBags({ bagType: forge.pki.oids.certBag })[forge.pki.oids.certBag] || [];
-  const encryptedKeyBags = p12.getBags({ bagType: forge.pki.oids.pkcs8ShroudedKeyBag })[forge.pki.oids.pkcs8ShroudedKeyBag] || [];
-  const plainKeyBags = p12.getBags({ bagType: forge.pki.oids.keyBag })[forge.pki.oids.keyBag] || [];
-  const passKey = [...encryptedKeyBags, ...plainKeyBags].find((bag: any) => bag.key)?.key;
-  const passCert = passKey && certBags.find((bag: any) =>
-    bag.cert?.publicKey?.n && bag.cert?.publicKey?.e &&
-    bag.cert.publicKey.n.equals(passKey.n) && bag.cert.publicKey.e.equals(passKey.e)
-  )?.cert;
-  if (!passCert || !passKey) throw new Error("Could not extract a matching certificate and private key from P12");
-  return { cert: passCert, key: passKey };
-}
 
-function loadWwdrCert(base64: string) {
-  const der = forge.util.decode64(base64);
-  const asn1 = forge.asn1.fromDer(der);
-  return forge.pki.certificateFromAsn1(asn1);
-}
 
 function signManifest(manifestJson: string, passCert: any, passKey: any, wwdrCert: any): Uint8Array {
   const p7 = forge.pkcs7.createSignedData();
