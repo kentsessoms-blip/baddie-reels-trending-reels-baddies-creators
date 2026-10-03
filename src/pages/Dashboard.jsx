@@ -160,12 +160,6 @@ export default function Dashboard() {
 
         {/* Content */}
         <div className="space-y-6">
-          <PremiumTrialPanel
-            entitlement={entitlement}
-            activating={activating}
-            onActivate={activateTrial}
-            onUpgrade={() => setTab("pro")}
-          />
           <MemberActions profile={profile} user={user} entitlement={entitlement} />
           {tab === "profile" && <><ProfileEditor profile={profile} onSaved={setProfile} onDirtyChange={setDirty} /><TestimonialManager profile={profile} user={user} /></>}
           {tab === "tools" && <NfcToolsHub profile={profile} onUpgrade={() => setTab("pro")} />}
@@ -177,6 +171,12 @@ export default function Dashboard() {
           {tab === "pro" && <BillingPanel profile={profile} />}
           {tab === "card" && <><ConnectBaddieLink onConnected={() => setCardRefresh(n => n + 1)} /><CardBenefitPanel profile={profile} user={user} /><CardsManager key={cardRefresh} profile={profile} user={user} /></>}
           {tab === "orders" && <OrderTracker user={user} />}
+          <PremiumTrialPanel
+            entitlement={entitlement}
+            activating={activating}
+            onActivate={activateTrial}
+            onUpgrade={() => setTab("pro")}
+          />
           <button onClick={() => setTab('card')} className="w-full rounded-2xl bg-rose-500 px-6 py-4 text-left leading-snug break-words font-semibold text-white shadow-lg hover:bg-rose-600 transition">Connect My Card or NFC Device</button>
         </div>
       </div>

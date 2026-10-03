@@ -22,7 +22,7 @@ function billingLineFor(entitlement, planEntitled) {
       : `${entitlement.plan_label} plan active`;
   }
   if (trial) return `Premium trial ended ${formatTrialDate(trial.ends_at)} — you're on Free`;
-  if (entitlement.eligible_for_trial) return "Free plan — your 14-day Premium trial is ready above";
+  if (entitlement.eligible_for_trial) return "Free plan — your 14-day Premium trial is available";
   return "Free plan";
 }
 
