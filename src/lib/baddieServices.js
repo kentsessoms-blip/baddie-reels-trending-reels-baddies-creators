@@ -8,7 +8,7 @@ export const SERVICE_CATALOG = [
   { key: "snapchat", label: "Snapchat", emoji: "👻", category: "social", match: /snapchat\.com|snap\.com/i, urlPrefix: "https://snapchat.com/add/" },
   { key: "facebook", label: "Facebook", emoji: "👍", category: "social", match: /facebook\.com|fb\.com/i, urlPrefix: "https://facebook.com/" },
   { key: "youtube", label: "YouTube", emoji: "▶", category: "social", match: /youtube\.com|youtu\.be/i, urlPrefix: "https://youtube.com/@" },
-  { key: "threads", label: "Threads", emoji: "🧵", category: "social", match: /threads\.net/i, urlPrefix: "https://threads.net/@" },
+  { key: "threads", label: "Threads", emoji: "🧵", category: "social", match: /threads\.net|threads\.com/i, urlPrefix: "https://www.threads.com/@" },
   { key: "x", label: "X / Twitter", emoji: "✕", category: "social", match: /twitter\.com|x\.com/i, urlPrefix: "https://x.com/" },
   { key: "pinterest", label: "Pinterest", emoji: "📌", category: "social", match: /pinterest\.com|pin\.it/i, urlPrefix: "https://pinterest.com/" },
   { key: "reddit", label: "Reddit", emoji: "🤖", category: "social", match: /reddit\.com/i, urlPrefix: "https://reddit.com/user/" },
@@ -17,6 +17,15 @@ export const SERVICE_CATALOG = [
   { key: "discord", label: "Discord", emoji: "💬", category: "social", match: /discord\.gg|discord\.com/i, urlPrefix: "https://discord.gg/" },
   { key: "twitch", label: "Twitch", emoji: "🎮", category: "social", match: /twitch\.tv/i, urlPrefix: "https://twitch.tv/" },
 
+  { key: "lemon8", label: "Lemon8", emoji: "🍋", category: "social", match: /lemon8-app\.com|lemon8\.com/i, urlPrefix: "https://www.lemon8-app.com/@" },
+  { key: "bereal", label: "BeReal", emoji: "📷", category: "social", match: /bere\.al|bereal\.com/i, urlPrefix: "https://bere.al/" },
+  { key: "kick", label: "Kick", emoji: "👾", category: "social", match: /kick\.com/i, urlPrefix: "https://kick.com/" },
+  { key: "clapper", label: "Clapper", emoji: "🎥", category: "social", match: /clapperapp\.com/i, urlPrefix: "https://clapperapp.com/" },
+  { key: "roblox", label: "Roblox", emoji: "🎮", category: "social", match: /roblox\.com/i, urlPrefix: "https://www.roblox.com/users/" },
+  { key: "steam", label: "Steam", emoji: "🎮", category: "social", match: /steamcommunity\.com|steampowered\.com/i, urlPrefix: "https://steamcommunity.com/id/" },
+  { key: "xbox", label: "Xbox", emoji: "🎮", category: "social", match: /xbox\.com/i, urlPrefix: "https://www.xbox.com/" },
+  { key: "playstation", label: "PlayStation", emoji: "🎮", category: "social", match: /playstation\.com|psnprofiles\.com/i, urlPrefix: "https://www.playstation.com/" },
+
   // ---- Messaging & Contact ----
   { key: "call", label: "Call Me", emoji: "📞", category: "contact", match: /^tel:/i, urlPrefix: "tel:" },
   { key: "text", label: "Text Me", emoji: "💬", category: "contact", match: /^sms:|^smsto:/i, urlPrefix: "sms:" },
@@ -24,6 +33,7 @@ export const SERVICE_CATALOG = [
   { key: "whatsapp", label: "WhatsApp", emoji: "🟢", category: "contact", match: /wa\.me|whatsapp\.com/i, urlPrefix: "https://wa.me/" },
   { key: "messenger", label: "Messenger", emoji: "💌", category: "contact", match: /m\.me|facebook\.com\/messages/i, urlPrefix: "https://m.me/" },
   { key: "telegram", label: "Telegram", emoji: "✈️", category: "contact", match: /t\.me|telegram\.me/i, urlPrefix: "https://t.me/" },
+  { key: "signal", label: "Signal", emoji: "💬", category: "contact", match: /signal\.me|signal\.group|signal\.org/i, urlPrefix: "https://signal.me/" },
   { key: "facetime", label: "FaceTime", emoji: "📹", category: "contact", match: /^facetime:/i, urlPrefix: "facetime:" },
   { key: "vcard", label: "Save My Contact", emoji: "👤", category: "contact", match: /\.vcf$/i },
 
@@ -41,6 +51,7 @@ export const SERVICE_CATALOG = [
   { key: "spotify", label: "Spotify", emoji: "🎧", category: "music", match: /spotify\.com|spoti\.fi/i, urlPrefix: "https://spotify.com/" },
   { key: "applemusic", label: "Apple Music", emoji: "🍎", category: "music", match: /music\.apple\.com/i, urlPrefix: "https://music.apple.com/" },
   { key: "soundcloud", label: "SoundCloud", emoji: "☁️", category: "music", match: /soundcloud\.com/i, urlPrefix: "https://soundcloud.com/" },
+  { key: "bandcamp", label: "Bandcamp", emoji: "🎵", category: "music", match: /bandcamp\.com/i, urlPrefix: "https://bandcamp.com/" },
   { key: "podcasts", label: "Podcasts", emoji: "🎙️", category: "content", match: /podcasts\.apple\.com/i, urlPrefix: "https://podcasts.apple.com/" },
 
   // ---- Beauty / Hair / Nails / Booking ----
