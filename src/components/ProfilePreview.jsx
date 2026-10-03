@@ -6,6 +6,7 @@ import { Image } from '@/components/ui/image';
 import BaddiePageMedia from '@/components/BaddiePageMedia';
 import VerifiedBaddieIdentity from '@/components/VerifiedBaddieIdentity';
 import LinkBackgroundPhoto from '@/components/LinkBackgroundPhoto';
+import ProfileCoverBanner from '@/components/ProfileCoverBanner';
 
 // A compact, live preview of a Baddie profile used inside the theme studio.
 export default function ProfilePreview({ profile, links }) {
@@ -31,6 +32,7 @@ export default function ProfilePreview({ profile, links }) {
   if (verifiedTheme) return <div className="mx-auto w-full max-w-[300px] bg-black p-2" style={{ fontFamily: font }}>
     <div className="rounded-[2rem] border border-white/15 bg-[linear-gradient(180deg,#4a1c31_0%,#1b0c18_35%,#090609_100%)] px-5 pb-8 pt-9 text-white shadow-2xl">
       <VerifiedBaddieIdentity profile={profile} compact />
+      <ProfileCoverBanner profile={profile} dark className="mt-5" />
       <div className="mt-7 flex flex-col gap-2.5">
         {(links || sample).filter(l => l.enabled !== false && l.category !== 'promo').slice(0, 8).map((l, i) => <div key={l.id || i} className="relative isolate flex min-h-12 items-center justify-center overflow-hidden rounded-[14px] border border-white/20 bg-[#1c161c]/90 px-3 text-center text-sm font-medium text-white"><LinkBackgroundPhoto src={l.background_image} /><span className="relative z-10">{l.label}</span></div>)}
       </div>
@@ -55,16 +57,9 @@ export default function ProfilePreview({ profile, links }) {
       )}
 
       <div className={anim}>
-        {profile.cover_url ? (
-          <div className="relative h-24 overflow-hidden">
-            <Image src={profile.cover_url} alt="" className="w-full h-full object-cover" />
-            <div className="absolute inset-0" style={getCoverOverlayStyle(profile, !isLight)} />
-          </div>
-        ) : (
-          <div className="relative h-16 overflow-hidden" style={{ background: `linear-gradient(135deg, ${theme}, ${theme}77)` }}>
-            <div className="absolute inset-0" style={getCoverOverlayStyle(profile, !isLight)} />
-          </div>
-        )}
+        <div className="relative h-16 overflow-hidden" style={{ background: `linear-gradient(135deg, ${theme}, ${theme}77)` }}>
+          <div className="absolute inset-0" style={getCoverOverlayStyle(profile, !isLight)} />
+        </div>
         <div className="relative z-10 px-5 pb-6 -mt-10 flex flex-col items-center text-center">
           <div
             className="w-20 h-20 rounded-full overflow-hidden grid place-items-center text-2xl font-bold"
@@ -77,6 +72,7 @@ export default function ProfilePreview({ profile, links }) {
             {profile.verified && <ShieldCheck className="w-4 h-4" style={{ color: theme }} />}
           </h1>
           <p className="opacity-50 text-xs">baddielink.me/{profile.username || "handle"}</p>
+          <ProfileCoverBanner profile={profile} dark={!isLight} className="mt-3" />
           {profile.location && <p className="opacity-50 text-xs mt-1">{profile.location}</p>}
           {profile.bio && <p className="mt-2 opacity-70 text-xs max-w-[220px]">{profile.bio}</p>}
         </div>

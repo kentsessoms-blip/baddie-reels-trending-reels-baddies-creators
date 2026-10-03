@@ -30,6 +30,7 @@ import ProfileShortsSection from "@/components/shorts/ProfileShortsSection";
 import { Image } from '@/components/ui/image';
 import VerifiedBaddieIdentity from '@/components/VerifiedBaddieIdentity';
 import LinkBackgroundPhoto from '@/components/LinkBackgroundPhoto';
+import ProfileCoverBanner from '@/components/ProfileCoverBanner';
 import '@/components/verifiedBaddie.css';
 import { profileUrl as buildProfileUrl } from "@/lib/profileUrl";
 
@@ -378,19 +379,12 @@ export default function BaddieProfile() {
         </div>
       )}
 
-      {profile.cover_url && (
-        <div className="relative mx-auto h-36 w-full max-w-md overflow-hidden sm:h-44">
-          <Image src={profile.cover_url} alt={`${profile.display_name || profile.username} cover banner`} className="h-full w-full" focalPointY={0} />
-          <div className="absolute inset-0" style={getCoverOverlayStyle(profile, dark)} />
-        </div>
-      )}
-
-      <div className={`max-w-md mx-auto px-5 pb-14 relative ${anim} ${verifiedTheme ? "vb-shell" : ""}`} style={verifiedTheme || profile.cover_url ? undefined : { paddingTop: "env(safe-area-inset-top)" }}>
+      <div className={`max-w-md mx-auto px-5 pb-14 relative ${anim} ${verifiedTheme ? "vb-shell" : ""}`} style={verifiedTheme ? undefined : { paddingTop: "env(safe-area-inset-top)" }}>
         <div className={verifiedTheme ? "vb-follow mb-4 flex justify-end" : "absolute right-4 top-4 z-30"}>
           <FollowButton profile={profile} viewer={viewer} />
         </div>
-        {/* Default cover when no banner is uploaded */}
-        {!verifiedTheme && !profile.cover_url && (
+        {/* Themed header strip behind the avatar; an uploaded banner renders below the identity block */}
+        {!verifiedTheme && (
           <div className="relative -mx-5 h-32 overflow-hidden" style={{ background: `linear-gradient(135deg, ${theme}, ${theme}66)` }}>
             <div className="absolute inset-0 opacity-40" style={{ background: "radial-gradient(circle at 25% 15%, #ffffff66, transparent 55%)" }} />
             <div className="absolute inset-0" style={getCoverOverlayStyle(profile, dark)} />
@@ -418,6 +412,7 @@ export default function BaddieProfile() {
           </h1>
           <p className={`text-sm font-medium ${dark ? "text-white/45" : "text-neutral-500"}`}>@{profile.username}</p>
           </>}
+          <ProfileCoverBanner profile={profile} dark={dark} className="mt-4" />
           {isOwner && (
             <Link
               to="/dashboard"
