@@ -1,0 +1,90 @@
+{
+  "name": "WalletConfig",
+  "type": "object",
+  "properties": {
+    "config_key": {
+      "type": "string",
+      "title": "Config Key",
+      "default": "wallet"
+    },
+    "google_issuer_mode": {
+      "type": "string",
+      "title": "Google Issuer Mode (as declared in the Google Pay & Wallet console)",
+      "enum": [
+        "unset",
+        "demo",
+        "production"
+      ],
+      "default": "unset"
+    },
+    "google_testers": {
+      "type": "array",
+      "title": "Explicitly Supplied Google Test Accounts",
+      "description": "Google account emails the owner named for Android testing. Only these accounts may receive a TEST pass.",
+      "items": {
+        "type": "string",
+        "format": "email"
+      },
+      "default": []
+    },
+    "google_production_issuance_enabled": {
+      "type": "boolean",
+      "title": "Member Google Wallet Issuance Enabled (explicit owner approval)",
+      "description": "Stays false until Android save/open/QR tests, tenant isolation, eligibility and privacy checks pass and the owner approves rollout. Plan entitlement never overrides this.",
+      "default": false
+    },
+    "google_verified_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Successful Live Verification"
+    },
+    "google_verification_detail": {
+      "type": "string",
+      "title": "Last Verification Result",
+      "maxLength": 300
+    },
+    "google_test_last_issued_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last TEST Pass Issued At"
+    },
+    "google_test_last_object_id": {
+      "type": "string",
+      "title": "Last TEST Pass Object ID"
+    },
+    "updated_by": {
+      "type": "string",
+      "title": "Last Updated By (Admin User ID)"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "config_key"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

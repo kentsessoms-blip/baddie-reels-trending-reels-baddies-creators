@@ -23,6 +23,7 @@ import AdminAuditLog from '@/components/admin/AdminAuditLog';
 import AdminAnalytics from '@/components/admin/AdminAnalytics';
 import AdminShorts from '@/components/admin/AdminShorts';
 import AdminWalletTest from '@/components/admin/AdminWalletTest';
+import AdminGoogleWalletTest from '@/components/admin/AdminGoogleWalletTest';
 import { getTemplate } from "@/lib/cardCatalog";
 
 const STATUSES = [
@@ -179,11 +180,13 @@ export default function Admin() {
           <button onClick={() => setView("profiles")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "profiles" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Profiles</button>
           <button onClick={() => setView('baddielinks')} className="px-4 py-2 rounded-xl text-sm text-white/70 hover:text-white">BaddieLinks</button>
           <Button variant={view === 'wallet-test' ? 'secondary' : 'ghost'} onClick={() => setView('wallet-test')}>Wallet Test</Button>
+          <Button variant={view === 'google-wallet' ? 'secondary' : 'ghost'} onClick={() => setView('google-wallet')}>Google Wallet</Button>
           <button onClick={() => setView("analytics")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "analytics" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Analytics</button>
           <button onClick={() => setView("audit")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "audit" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Audit Log</button>
           <button onClick={() => setView("shorts")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "shorts" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Baddie Shorts</button>
         </div>
         {view === 'wallet-test' && <AdminWalletTest />}
+        {view === 'google-wallet' && <AdminGoogleWalletTest />}
         {view === "dashboard" && <AdminDashboard />}
         {view === "users" && <AdminUsers />}
         {view === "verification" && <AdminVerification />}
