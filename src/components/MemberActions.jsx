@@ -118,9 +118,9 @@ export default function MemberActions({ profile, user }) {
           )}
         </div>
         <div className="grid grid-cols-3 gap-2.5">
-          <Button onClick={appleWallet} disabled={!!busy} className="rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 h-auto py-3 flex-col gap-1">
+          <Button onClick={appleWallet} disabled title="Apple Wallet member issuance is disabled pending test approval" className="rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 h-auto py-3 flex-col gap-1">
             {busy === "apple" ? <Loader2 className="w-5 h-5 animate-spin" /> : appleSetup ? <Settings className="w-5 h-5" /> : <Apple className="w-5 h-5" />}
-            <span className="text-xs">{appleSetup ? "Setup Required" : "Apple Wallet"}</span>
+            <span className="text-xs">Apple Wallet · Coming Soon</span>
           </Button>
           <Button onClick={googleWallet} disabled={!!busy} className="rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 h-auto py-3 flex-col gap-1">
             {busy === "google" ? <Loader2 className="w-5 h-5 animate-spin" /> : googleSetup ? <Settings className="w-5 h-5" /> : <Smartphone className="w-5 h-5" />}

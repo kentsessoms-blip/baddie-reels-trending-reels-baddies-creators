@@ -1,0 +1,54 @@
+{
+  "name": "AdminWalletTest",
+  "type": "object",
+  "properties": {
+    "test_key": {
+      "type": "string"
+    },
+    "file_uri": {
+      "type": "string"
+    },
+    "filename": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    },
+    "signing_succeeded": {
+      "type": "boolean"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "test_key",
+    "file_uri",
+    "filename",
+    "label",
+    "signing_succeeded"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

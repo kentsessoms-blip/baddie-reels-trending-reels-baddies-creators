@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
-import forge from 'npm:node-forge@1.3.1';
+import { sha1Hex, signManifest } from '../../shared/appleWalletSigning.ts';
 import JSZip from 'npm:jszip@3.10.1';
 import { extractP12, loadWwdrCert, verifyAppleChain } from '../../shared/appleWalletCertificates.ts';
 import {
@@ -22,33 +22,7 @@ async function fetchImage(url: string): Promise<Uint8Array | null> {
   } catch { return null; }
 }
 
-function sha1Hex(data: Uint8Array): string {
-  const md = forge.md.sha1.create();
-  md.update(forge.util.createBuffer(Array.from(data).map((b: number) => String.fromCharCode(b)).join("")));
-  return md.digest().toHex();
-}
 
-
-
-function signManifest(manifestJson: string, passCert: any, passKey: any, wwdrCert: any): Uint8Array {
-  const p7 = forge.pkcs7.createSignedData();
-  p7.content = forge.util.createBuffer(manifestJson, "utf8");
-  p7.addCertificate(passCert);
-  p7.addCertificate(wwdrCert);
-  p7.addSigner({
-    key: passKey, certificate: passCert, digestAlgorithm: forge.pki.oids.sha1,
-    authenticatedAttributes: [
-      { type: forge.pki.oids.contentType, value: forge.pki.oids.data },
-      { type: forge.pki.oids.messageDigest },
-      { type: forge.pki.oids.signingTime, value: new Date() }
-    ]
-  });
-  p7.sign({ detached: true });
-  const derBytes = forge.asn1.toDer(p7.toAsn1()).getBytes();
-  const bytes = new Uint8Array(derBytes.length);
-  for (let i = 0; i < derBytes.length; i++) bytes[i] = derBytes.charCodeAt(i);
-  return bytes;
-}
 
 export default async function(req: Request): Promise<Response> {
   try {
@@ -79,6 +53,9 @@ export default async function(req: Request): Promise<Response> {
         return Response.json({ error: "PFX validation failed: the configured PFX could not be parsed with its password, or no matching certificate and private key were found." }, { status: 400 });
       }
     }
+
+    // Release gate: admin dummy testing is isolated in createAdminAppleWalletTest.
+    return Response.json({ error: 'Member Apple Wallet issuance is disabled pending test approval.', code: 'production_issuance_disabled' }, { status: 503 });
 
     const shareable = checkProfileShareable(profile);
     if (!shareable.shareable) return Response.json({ error: shareable.reason, code: "profile_not_shareable" }, { status: 403 });
