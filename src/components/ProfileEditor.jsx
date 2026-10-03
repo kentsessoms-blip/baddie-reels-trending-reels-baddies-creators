@@ -13,6 +13,7 @@ import ProfilePreview from '@/components/ProfilePreview';
 import BaddiePageExtras from '@/components/BaddiePageExtras';
 import { Image } from '@/components/ui/image';
 import { profileUrl } from '@/lib/profileUrl';
+import useDraftChanges from '@/components/dashboard/useDraftChanges';
 
 // Hard technical limit for the free-tier bio. Applies to all members equally —
 // no paid-tier gating, no edit-count restriction, no shorter free-tier limit.
@@ -20,11 +21,12 @@ import { profileUrl } from '@/lib/profileUrl';
 // (BaddieProfile.bio schema maxLength) to protect storage and rendering.
 const BIO_MAX_LENGTH = 2000;
 
-export default function ProfileEditor({ profile, onSaved }) {
+export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
   const [form, setForm] = useState(profile);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [links, setLinks] = useState([]);
+  useDraftChanges(form, profile, saving || uploading, onDirtyChange);
   useEffect(() => {
     base44.entities.BaddieLink.filter({ profile_id: profile.id }, 'order', 200).then(setLinks);
     const unsubscribe = base44.entities.BaddieLink.subscribe(() => base44.entities.BaddieLink.filter({ profile_id: profile.id }, 'order', 200).then(setLinks));

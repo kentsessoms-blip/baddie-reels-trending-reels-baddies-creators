@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
+import useUnsavedNavigation from '@/components/dashboard/useUnsavedNavigation';
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,17 +27,28 @@ export default function Dashboard() {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [tab, setTab] = useState("profile");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get('tab');
+  const tab = ['profile', 'links', 'analytics', 'contacts', 'followers', 'tools', 'theme', 'card', 'orders', 'pro'].includes(requestedTab) ? requestedTab : 'profile';
+  const [dirty, setDirty] = useState(false);
+  const confirmLeave = useUnsavedNavigation(dirty);
+  const setTab = (next) => {
+    if (next === tab) return;
+    const params = new URLSearchParams(searchParams);
+    params.set('tab', next);
+    setSearchParams(params);
+  };
   const [cardRefresh, setCardRefresh] = useState(0);
-  const navigate = useNavigate();
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     if (p.get("billing") === "success") toast({ title: "Checkout completed", description: "Your plan updates after Stripe verifies payment." });
     if (p.get("billing") === "cancel") toast({ title: "Checkout canceled", description: "No plan change was made." });
     if (p.get("billing") === "failed") toast({ title: "Payment failed", description: "Update your payment method in Billing.", variant: "destructive" });
-    if (p.has("billing")) window.history.replaceState({}, "", "/dashboard");
-    if (p.get('tab') === 'card') setTab('card');
+    if (p.has('billing')) {
+      p.delete('billing');
+      setSearchParams(p, { replace: true });
+    }
   }, []);
 
   useEffect(() => {
@@ -55,7 +67,7 @@ export default function Dashboard() {
   }, []);
 
   const logout = async () => {
-    await base44.auth.logout();
+    if (confirmLeave()) await base44.auth.logout();
   };
 
   if (loading) {
@@ -102,6 +114,7 @@ export default function Dashboard() {
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
+              aria-current={tab === t.id ? 'page' : undefined}
               className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition ${
                 tab === t.id ? "bg-gradient-to-r from-fuchsia-500/20 to-pink-500/20 text-white border border-fuchsia-500/30" : "text-white/50 hover:text-white hover:bg-white/5"
               }`}
@@ -115,13 +128,13 @@ export default function Dashboard() {
         <div className="space-y-6">
           <MemberActions profile={profile} user={user} />
           <button onClick={() => setTab('card')} className="w-full rounded-2xl bg-rose-500 px-6 py-4 text-left font-semibold text-white shadow-lg hover:bg-rose-600 transition">+ Connect My BaddieLink</button>
-          {tab === "profile" && <><ProfileEditor profile={profile} onSaved={setProfile} /><TestimonialManager profile={profile} user={user} /></>}
+          {tab === "profile" && <><ProfileEditor profile={profile} onSaved={setProfile} onDirtyChange={setDirty} /><TestimonialManager profile={profile} user={user} /></>}
           {tab === "tools" && <NfcToolsHub profile={profile} onUpgrade={() => setTab("pro")} />}
           {tab === "links" && <LinkManager profileId={profile.id} profile={profile} />}
           {tab === "analytics" && <AnalyticsDashboard profile={profile} />}
           {tab === "contacts" && <ContactLeadsPanel profile={profile} />}
           {tab === "followers" && <FollowersPanel profile={profile} />}
-          {tab === "theme" && <ThemeStudio profile={profile} onSaved={setProfile} />}
+          {tab === "theme" && <ThemeStudio profile={profile} onSaved={setProfile} onDirtyChange={setDirty} />}
           {tab === "pro" && <BillingPanel profile={profile} />}
           {tab === "card" && <><ConnectBaddieLink onConnected={() => setCardRefresh(n => n + 1)} /><CardBenefitPanel profile={profile} user={user} /><CardsManager key={cardRefresh} profile={profile} user={user} /></>}
           {tab === "orders" && <OrderTracker user={user} />}

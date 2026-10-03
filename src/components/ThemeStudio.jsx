@@ -10,6 +10,7 @@ import ProfilePreview from "@/components/ProfilePreview";
 import LinkThumbnails from "@/components/LinkThumbnails";
 import { PRESETS, GRADIENTS, FONTS, applyPreset, getFontFamily, parseGradient, composeGradient, contrastRatio, hasGoodContrast } from "@/lib/profileTheme";
 import { AlertTriangle } from "lucide-react";
+import useDraftChanges from '@/components/dashboard/useDraftChanges';
 
 const BTN_STYLES = [
   { id: "solid", label: "Solid" },
@@ -78,10 +79,11 @@ function Chip({ active, onClick, children }) {
   );
 }
 
-export default function ThemeStudio({ profile, onSaved }) {
+export default function ThemeStudio({ profile, onSaved, onDirtyChange }) {
   const [draft, setDraft] = useState(profile);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  useDraftChanges(draft, profile, saving || uploading, onDirtyChange);
 
   useEffect(() => setDraft(profile), [profile]);
 
