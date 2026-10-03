@@ -13,7 +13,7 @@ const RESERVED_USERNAMES = new Set([
 import { base44 } from "@/api/base44Client";
 import { ShieldCheck, Lock, MapPin, Briefcase, Globe, ArrowUpRight, ExternalLink, Share2, QrCode, Check, Download, UserPlus, Pencil, ShieldAlert } from "lucide-react";
 import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/baddieServices";
-import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass, getAvatarBorderStyle, getCoverOverlayStyle, hasGoodContrast } from "@/lib/profileTheme";
+import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass, getAvatarBorderStyle, hasGoodContrast } from "@/lib/profileTheme";
 import { ServiceBadge } from "@/lib/serviceIcons.jsx";
 import { downloadVCard } from "@/lib/vcard";
 import VisitorContactForm from "@/components/VisitorContactForm";
@@ -342,7 +342,10 @@ export default function BaddieProfile() {
   const font = getFontFamily(profile);
   const anim = getAnimationClass(profile);
   const theme = profile.theme_color || "#ec4899";
-  const dark = profile.dark_mode !== false;
+  // A photo/video background always renders behind a dark scrim (getBackgroundStyle),
+  // so the whole page must use the on-dark palette there too — otherwise the name,
+  // handle, bio and cards are drawn dark-on-dark over the member's photo.
+  const dark = profile.dark_mode !== false || bg.hasMedia;
   const verifiedTheme = profile.theme_preset === "verified_baddie";
 
   let pageStyle = bg.style;
@@ -383,13 +386,13 @@ export default function BaddieProfile() {
         <div className={verifiedTheme ? "vb-follow mb-4 flex justify-end" : "absolute right-4 top-4 z-30"}>
           <FollowButton profile={profile} viewer={viewer} />
         </div>
-        {/* Themed header strip behind the avatar; an uploaded banner renders below the identity block */}
-        {!verifiedTheme && (
-          <div className="relative -mx-5 h-32 overflow-hidden" style={{ background: `linear-gradient(135deg, ${theme}, ${theme}66)` }}>
-            <div className="absolute inset-0 opacity-40" style={{ background: "radial-gradient(circle at 25% 15%, #ffffff66, transparent 55%)" }} />
-            <div className="absolute inset-0" style={getCoverOverlayStyle(profile, dark)} />
-          </div>
-        )}
+        {/* Spacing only — no painted band. The old full-bleed themed header strip
+            and its cover overlay were leftovers from when the uploaded cover photo
+            rendered at the very top of the page; its fixed height and fade overlay
+            (which ended in solid white on the light style) cut a hard horizontal
+            seam across the page background. The background now runs uninterrupted
+            behind the identity block, which keeps the same 48px overlap. */}
+        {!verifiedTheme && <div className="h-32" aria-hidden="true" />}
 
         {/* Header / identity */}
         <div className={`flex flex-col items-center text-center relative z-10 ${verifiedTheme ? "vb-header" : "-mt-12"}`}>
@@ -410,7 +413,7 @@ export default function BaddieProfile() {
               <QrCode className="w-4 h-4" />
             </button>
           </h1>
-          <p className={`text-sm font-medium ${dark ? "text-white/45" : "text-neutral-500"}`}>@{profile.username}</p>
+          <p className={`text-sm font-medium ${dark ? "text-white/70" : "text-neutral-500"}`}>@{profile.username}</p>
           </>}
           <ProfileCoverBanner profile={profile} dark={dark} className="mt-4" />
           {isOwner && (

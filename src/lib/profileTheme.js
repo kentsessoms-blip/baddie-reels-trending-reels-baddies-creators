@@ -183,11 +183,13 @@ export const getFontFamily = (profile) => FONTS[profile?.font]?.stack || FONTS.s
 
 export const getBackgroundStyle = (profile) => {
   const t = profile?.background_type;
+  // A photo/video background sits behind a dark scrim so the name, handle, bio
+  // and link rows stay readable over an arbitrary member photo.
   if (t === "image" && profile.background_url) {
-    return { hasMedia: true, media: profile.background_url, overlay: "bg-black/50 backdrop-blur-sm" };
+    return { hasMedia: true, media: profile.background_url, overlay: "bg-black/70 backdrop-blur-sm" };
   }
   if (t === "video" && profile.background_url) {
-    return { hasMedia: true, media: profile.background_url, isVideo: true, overlay: "bg-black/55 backdrop-blur-sm" };
+    return { hasMedia: true, media: profile.background_url, isVideo: true, overlay: "bg-black/70 backdrop-blur-sm" };
   }
   if (t === "gradient" && profile.gradient) {
     return { style: { background: profile.gradient } };
