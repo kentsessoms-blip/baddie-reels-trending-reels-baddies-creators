@@ -427,7 +427,6 @@ export default function BaddieProfile() {
               <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit Profile
             </Link>
           )}
-          {viewer?.role === "admin" && profile.created_by_id && <p className={`mt-1 break-all font-mono text-xs ${dark ? "text-white/45" : "text-neutral-500"}`}>User ID: {profile.created_by_id}</p>}
           {!verifiedTheme && profile.bio && (
             <p className={`mt-3 text-[15px] max-w-[19rem] leading-relaxed ${dark ? "text-white/75" : "text-neutral-700"}`}>{profile.bio}</p>
           )}
