@@ -33,7 +33,8 @@ export default function Dashboard() {
   const requestedTab = searchParams.get('tab');
   const tab = ['profile', 'links', 'analytics', 'contacts', 'followers', 'tools', 'theme', 'card', 'orders', 'pro'].includes(requestedTab) ? requestedTab : 'profile';
   const [dirty, setDirty] = useState(false);
-  const confirmLeave = useUnsavedNavigation(dirty);
+  const [profileDirty, setProfileDirty] = useState(false);
+  const confirmLeave = useUnsavedNavigation(dirty || profileDirty);
   const setTab = (next) => {
     if (next === tab) return;
     const params = new URLSearchParams(searchParams);
@@ -130,7 +131,11 @@ export default function Dashboard() {
         </div>
       </header>
 
-      <div className="max-w-5xl mx-auto px-5 py-6 grid lg:grid-cols-[220px_1fr] gap-6">
+      <section aria-label="Profile setup" className="max-w-5xl mx-auto px-5 pt-6 min-w-0">
+        <ProfileEditor profile={profile} onSaved={setProfile} onDirtyChange={setProfileDirty} />
+      </section>
+
+      <div className="max-w-5xl mx-auto px-5 py-6 grid lg:grid-cols-[220px_minmax(0,1fr)] gap-6">
         {/* Sidebar */}
         <nav className="flex lg:flex-col gap-1 overflow-x-auto">
           {[
@@ -161,7 +166,7 @@ export default function Dashboard() {
         {/* Content */}
         <div className="min-w-0 space-y-6">
           <MemberActions profile={profile} user={user} entitlement={entitlement} />
-          {tab === "profile" && <><ProfileEditor profile={profile} onSaved={setProfile} onDirtyChange={setDirty} /><TestimonialManager profile={profile} user={user} /></>}
+          {tab === "profile" && <TestimonialManager profile={profile} user={user} />}
           {tab === "tools" && <NfcToolsHub profile={profile} onUpgrade={() => setTab("pro")} />}
           {tab === "links" && <LinkManager profileId={profile.id} profile={editorProfile} />}
           {tab === "analytics" && <AnalyticsDashboard profile={profile} />}
