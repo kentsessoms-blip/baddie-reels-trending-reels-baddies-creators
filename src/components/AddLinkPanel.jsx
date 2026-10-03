@@ -120,8 +120,8 @@ export default function AddLinkPanel({ profileId, order = 0, onAdded, onClose, i
     <div className="p-4 rounded-xl bg-white/5 border border-fuchsia-500/30">
       <div className="flex items-center justify-between mb-3">
         <div className="flex gap-1 p-1 rounded-lg bg-white/5">
-          <button onClick={() => setMode("pick")} className={`px-3 py-1.5 rounded-md text-xs font-medium ${mode === "pick" ? "bg-fuchsia-500 text-white" : "text-white/50"}`}>Browse</button>
-          <button onClick={() => setMode("custom")} className={`px-3 py-1.5 rounded-md text-xs font-medium ${mode === "custom" ? "bg-fuchsia-500 text-white" : "text-white/50"}`}>Custom link</button>
+          <button onClick={() => setMode("pick")} className={`px-3 py-1.5 rounded-md text-xs font-medium ${mode === "pick" ? "bg-fuchsia-500 text-white" : "text-white/50"}`}>Links</button>
+          <button onClick={() => setMode("custom")} className={`px-3 py-1.5 rounded-md text-xs font-medium ${mode === "custom" ? "bg-fuchsia-500 text-white" : "text-white/50"}`}>Add a custom link</button>
         </div>
         {onClose && <X className="w-4 h-4 cursor-pointer text-white/40 hover:text-white" onClick={onClose} />}
       </div>

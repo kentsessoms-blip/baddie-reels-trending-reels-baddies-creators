@@ -17,7 +17,7 @@ export default function ProfileAddLinkForm({ profileId }) {
     <section className="min-w-0 w-full space-y-3" aria-label="Add links">
       <h2 className="text-lg font-bold">Add links</h2>
       {isLoading ? <p className="text-sm text-muted-foreground">Loading link form…</p> : error ? <p role="alert">Unable to load the link form.</p> : (
-        <AddLinkPanel key={formKey} profileId={profileId} order={(data?.items?.[0]?.order ?? -1) + 1} initialMode="custom" autoFocusUrl={false} onAdded={onAdded} />
+        <AddLinkPanel key={formKey} profileId={profileId} order={(data?.items?.[0]?.order ?? -1) + 1} initialMode="pick" autoFocusUrl={false} onAdded={onAdded} />
       )}
     </section>
   );
