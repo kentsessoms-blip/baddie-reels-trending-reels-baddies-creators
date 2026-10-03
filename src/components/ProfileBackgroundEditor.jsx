@@ -20,8 +20,8 @@ export default function ProfileBackgroundEditor({ value, onChange, onChangeType,
     setUploading(true);
     onUploadingChange?.(true);
     try {
-      const { file } = await prepareImageForUpload(file);
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      const { file: preparedFile } = await prepareImageForUpload(file);
+      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file: preparedFile });
       if (!file_url) throw new ImageUploadError('Storage did not return a photo URL.');
       onChange(file_url);
       onChangeType?.('image');
