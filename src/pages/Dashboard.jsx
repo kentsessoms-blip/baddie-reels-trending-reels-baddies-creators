@@ -110,14 +110,14 @@ export default function Dashboard() {
     <div className="min-h-screen bg-[#0b0b12] text-white">
       {/* Top bar */}
       <header className="border-b border-white/5 sticky top-0 z-20 bg-[#0b0b12]/80 backdrop-blur">
-        <div className="max-w-5xl mx-auto px-5 py-3 flex items-center justify-between">
+        <div className="max-w-5xl mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-2">
           <Link to="/" className="flex items-center gap-2">
             <span className="font-serif text-xl font-semibold">BaddieLink<sup className="ml-0.5 text-[8px]">™</sup></span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2 min-w-0">
             <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-white/70 whitespace-nowrap">
               {entitlement?.premium
-                ? entitlement.source === "trial" ? `Premium trial · ${trialDaysLabel(entitlement.trial?.days_left)}` : entitlement.plan_label
+                ? entitlement.source === "trial" ? `Trial · ${trialDaysLabel(entitlement.trial?.days_left)}` : entitlement.plan_label
                 : "Free plan"}
             </span>
             <a href={`/${profile.username}`} target="_blank" rel="noreferrer">
@@ -166,7 +166,7 @@ export default function Dashboard() {
             onActivate={activateTrial}
             onUpgrade={() => setTab("pro")}
           />
-          <MemberActions profile={profile} user={user} />
+          <MemberActions profile={profile} user={user} entitlement={entitlement} />
           <button onClick={() => setTab('card')} className="w-full rounded-2xl bg-rose-500 px-6 py-4 text-left font-semibold text-white shadow-lg hover:bg-rose-600 transition">+ Connect My BaddieLink</button>
           {tab === "profile" && <><ProfileEditor profile={profile} onSaved={setProfile} onDirtyChange={setDirty} /><TestimonialManager profile={profile} user={user} /></>}
           {tab === "tools" && <NfcToolsHub profile={profile} onUpgrade={() => setTab("pro")} />}

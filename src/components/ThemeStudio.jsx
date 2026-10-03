@@ -527,12 +527,9 @@ export default function ThemeStudio({ profile, onSaved, onDirtyChange }) {
                 />
               </label>
               {draft.background_url && (
-                <Input
-                  value={draft.background_url}
-                  onChange={(e) => set({ background_url: e.target.value })}
-                  placeholder="or paste a URL"
-                  className="bg-white/5 border-white/10"
-                />
+                <p className="text-xs text-white/50">
+                  {draft.background_type === "video" ? "Video background set." : "Background photo set."} Upload a new file to replace it, or change the background type above.
+                </p>
               )}
             </div>
           )}
