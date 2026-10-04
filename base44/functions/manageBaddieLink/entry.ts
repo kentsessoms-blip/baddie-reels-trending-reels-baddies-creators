@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 import { newCode, newPin, pinDigest, safeCard } from '../../shared/claimPin.ts';
 import { canonicalProfileUrl } from '../../shared/profileUrls.ts';
+import { ORG_ID, cardOrgOk, logCardEvent } from '../../shared/cardActivation.ts';
 export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
@@ -9,7 +10,9 @@ export default async function(req: Request): Promise<Response> {
     const { card_id, action, value } = await req.json();
     if (!card_id) return Response.json({ error: 'Card is required.' }, { status: 400 });
     const card = await base44.asServiceRole.entities.NfcCard.get(String(card_id));
-    if (!card || (card.owner_id !== user.id && user.role !== 'admin')) return Response.json({ error: 'Not found' }, { status: 404 });
+    if (!card || !cardOrgOk(card) || (card.owner_id !== user.id && user.role !== 'admin')) return Response.json({ error: 'Not found' }, { status: 404 });
+    const actorRole = card.owner_id === user.id ? 'member' : 'admin';
+    const audit = (c, detail = '') => logCardEvent(base44.asServiceRole, { card: c, actorId: user.id, actorRole, action, outcome: 'success', detail });
     let patch = {};
     if (action === 'rename') patch = { nickname: String(value || '').trim().slice(0, 80) || card.nickname };
     else if (action === 'disable' && card.status === 'active') patch = { status: 'disabled', deactivated_date: new Date().toISOString() };
@@ -26,6 +29,7 @@ export default async function(req: Request): Promise<Response> {
       if (!code) return Response.json({ error: 'Try again.' }, { status: 503 });
       const replacement = await base44.asServiceRole.entities.NfcCard.create({ card_code: code, owner_id: user.id, assigned_profile_id: card.assigned_profile_id, assigned_username: card.assigned_username, nickname: (card.nickname || 'BaddieLink') + ' replacement', status: 'active', claimed: true, design: 'blank-tag', organization_id: card.organization_id || 'baddietap', registration_source: card.registration_source || 'self_registered', programming_state: 'url_ready' });
       await base44.asServiceRole.entities.NfcCard.update(card.id, { status: 'replaced', replaced_by: replacement.id });
+      await audit(card, `replaced_by:${replacement.id}`);
       return Response.json({ card: safeCard(replacement) });
     } else if (action === 'detach' && card.owner_id === user.id && card.status !== 'lost' && card.status !== 'replaced') {
       // Detached physical links cannot be reclaimed until an admin privately issues a new PIN.
@@ -34,6 +38,7 @@ export default async function(req: Request): Promise<Response> {
       const pin = newPin();
       patch = { claim_pin: await pinDigest(card.card_code, pin), claimed: false, status: 'active', pin_attempts: 0, pin_locked_until: null };
       await base44.asServiceRole.entities.NfcCard.update(card.id, patch);
+      await audit(card);
       return Response.json({ pin });
     } else if (action === 'adminAssign' && user.role === 'admin' && !card.owner_id) {
       const profiles = await base44.asServiceRole.entities.BaddieProfile.filter({ created_by_id: String(value || '') });
@@ -54,8 +59,9 @@ export default async function(req: Request): Promise<Response> {
       if (visibility !== 'public') return Response.json({ error: 'Profile is private — visitors will not be redirected.' }, { status: 403 });
       return Response.json({ ok: true, profile_url: canonicalProfileUrl(profile.username) + '?source=test' });
     } else return Response.json({ error: 'Action unavailable' }, { status: 400 });
-    if (!card.organization_id) patch.organization_id = 'baddietap';
+    if (!card.organization_id) patch.organization_id = ORG_ID;
     const updated = await base44.asServiceRole.entities.NfcCard.update(card.id, patch);
+    await audit(updated, action === 'reassign' ? `profile:${updated.assigned_profile_id}` : '');
     return Response.json({ card: safeCard(updated) });
   } catch (error) { return Response.json({ error: 'Unable to update BaddieLink.' }, { status: 500 }); }
 }

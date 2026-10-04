@@ -24,6 +24,7 @@
     },
     "status": {
       "type": "string",
+      "description": "pending with an owner_id = pre-assigned to a buyer account and awaiting username activation; active = resolving to assigned_profile_id (or unclaimed inventory holding a one-time secret).",
       "enum": [
         "pending",
         "active",
@@ -32,6 +33,35 @@
         "replaced"
       ],
       "default": "pending"
+    },
+    "product_type": {
+      "type": "string",
+      "title": "Product type",
+      "description": "Cards, stickers and keychains share the same registration model. This label does not claim any verified manufacturing capability.",
+      "enum": [
+        "card",
+        "sticker",
+        "keychain"
+      ],
+      "default": "card"
+    },
+    "assignment_source": {
+      "type": "string",
+      "title": "How ownership was established",
+      "description": "verified_order = pre-assigned from a paid order's buyer account; admin_account = pre-assigned by an admin to an existing account; secret_claim = claimed with a private one-time secret; self_registered = member registered a blank tag they own.",
+      "enum": [
+        "none",
+        "verified_order",
+        "admin_account",
+        "secret_claim",
+        "self_registered"
+      ],
+      "default": "none"
+    },
+    "assigned_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Ownership established at"
     },
     "activated_date": {
       "type": "string",
@@ -77,7 +107,7 @@
     "registration_source": {
       "type": "string",
       "title": "Registration source",
-      "description": "pre_issued = issued by an admin with a private claim PIN; self_registered = a member registered a blank tag they own themselves. A self-registered card is not evidence of purchase, shipment or supplier fulfillment.",
+      "description": "pre_issued = issued by an admin; self_registered = a member registered a blank tag they own themselves. A self-registered card is not evidence of purchase, shipment or supplier fulfillment.",
       "enum": [
         "pre_issued",
         "self_registered"
@@ -87,7 +117,7 @@
     "programming_state": {
       "type": "string",
       "title": "Chip programming state",
-      "description": "url_ready = the permanent URL has been issued but the member has not confirmed a physical tap; user_confirmed = the member confirmed a tap test themselves (not independently verified by BaddieLink).",
+      "description": "url_ready = the permanent URL has been issued but no physical tap has been confirmed; user_confirmed = the member confirmed a tap test themselves (not independently verified by BaddieLink).",
       "enum": [
         "url_ready",
         "user_confirmed"

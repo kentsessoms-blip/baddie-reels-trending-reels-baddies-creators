@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { waitUntil } from 'base44:runtime';
 import { canonicalProfileUrl } from '../../shared/profileUrls.ts';
+import { cardOrgOk } from '../../shared/cardActivation.ts';
 
 export default async function(req: Request): Promise<Response> {
   try {
@@ -13,8 +14,11 @@ export default async function(req: Request): Promise<Response> {
 
     const cards = await base44.asServiceRole.entities.NfcCard.filter({ card_code: code });
     const card = cards[0];
-    if (!card) return Response.json({ error: "not_found" }, { status: 404 });
-    if (!card.owner_id && card.claim_pin && card.status === "active") return Response.json({ unclaimed: true, card_code: code });
+    if (!card || !cardOrgOk(card)) return Response.json({ error: "not_found" }, { status: 404 });
+    if (!card.owner_id && card.claim_pin && card.status === "active") return Response.json({ unclaimed: true, activation: "secret", card_code: code });
+    // Pre-assigned to a buyer account and awaiting username activation. Nothing
+    // about the owner is disclosed; only that owner can activate it.
+    if (card.owner_id && card.status === "pending") return Response.json({ activation_required: true, activation: "preassigned", card_code: code });
     if (card.status !== "active") return Response.json({ error: "inactive" }, { status: 403 });
     if (!card.owner_id) return Response.json({ error: "inactive" }, { status: 403 });
 

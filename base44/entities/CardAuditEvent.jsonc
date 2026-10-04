@@ -1,0 +1,99 @@
+{
+  "name": "CardAuditEvent",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "card_id": {
+      "type": "string",
+      "title": "Card ID"
+    },
+    "card_code": {
+      "type": "string",
+      "title": "Public card code"
+    },
+    "owner_user_id": {
+      "type": "string",
+      "title": "Card owner at the time of the event"
+    },
+    "actor_user_id": {
+      "type": "string",
+      "title": "Acting user ID"
+    },
+    "actor_role": {
+      "type": "string",
+      "title": "Actor role",
+      "enum": [
+        "member",
+        "admin"
+      ],
+      "default": "member"
+    },
+    "action": {
+      "type": "string",
+      "title": "Action",
+      "enum": [
+        "provision",
+        "activate",
+        "claim_secret",
+        "reassign",
+        "rename",
+        "disable",
+        "enable",
+        "lost",
+        "replace",
+        "detach",
+        "reissuePin",
+        "adminAssign",
+        "confirm_tap"
+      ]
+    },
+    "outcome": {
+      "type": "string",
+      "title": "Outcome",
+      "enum": [
+        "success",
+        "denied"
+      ]
+    },
+    "detail": {
+      "type": "string",
+      "title": "Detail (never contains secrets, PINs or emails)",
+      "maxLength": 300
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "action",
+    "outcome"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
