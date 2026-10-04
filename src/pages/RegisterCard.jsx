@@ -74,7 +74,7 @@ export default function RegisterCard() {
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-500 to-pink-500 grid place-items-center shrink-0"><Nfc className="w-5 h-5 text-white" /></div>
             <div>
               <p className="font-semibold">Tap your card or scan its QR</p>
-              <p className="text-sm text-white/60">It opens activation automatically. Then sign in, enter your one-time secret, and choose a profile.</p>
+              <p className="text-sm text-white/60">It opens activation automatically. Then sign in and choose the username it should open. No extra app, no chip writing.</p>
             </div>
           </div>
           <form onSubmit={goToCard} className="space-y-2">
@@ -83,7 +83,7 @@ export default function RegisterCard() {
               <Input id="manual-code" value={manualCode} onChange={e => setManualCode(e.target.value.toUpperCase())} placeholder="BL…" className="bg-white/5 border-white/10 font-mono" />
               <Button type="submit">Continue</Button>
             </div>
-            <p className="text-xs text-white/40">The card code is different from the one-time activation secret. You'll enter the secret on the next screen.</p>
+            <p className="text-xs text-white/40">The card code is printed on your packaging. If your card came with a separate private activation secret, you'll enter it on the next screen.</p>
           </form>
         </div>
 

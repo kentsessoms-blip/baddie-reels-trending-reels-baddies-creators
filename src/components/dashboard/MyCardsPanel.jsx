@@ -62,7 +62,7 @@ export default function MyCardsPanel({ user }) {
       ) : cards.length === 0 ? (
         <div className="rounded-2xl border border-white/10 bg-white/5 p-8 text-center">
           <Nfc className="w-10 h-10 text-white/20 mx-auto" />
-          <p className="text-white/50 text-sm mt-3">No cards yet. Register a blank NFC card you own to get a permanent link.</p>
+          <p className="text-white/50 text-sm mt-3">No cards yet. Activate a card you bought from BaddieLink, or register a blank NFC tag you own.</p>
           <Link to="/register-card"><Button className="mt-4 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500"><Plus className="w-4 h-4" /> Activate a card</Button></Link>
         </div>
       ) : (
