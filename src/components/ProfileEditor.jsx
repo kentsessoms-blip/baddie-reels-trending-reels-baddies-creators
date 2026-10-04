@@ -15,6 +15,7 @@ import { Image } from '@/components/ui/image';
 import { profileUrl } from '@/lib/profileUrl';
 import useDraftChanges from '@/components/dashboard/useDraftChanges';
 import ProfileBackgroundEditor from '@/components/ProfileBackgroundEditor';
+import ProfileLocationPanel from '@/components/profile/ProfileLocationPanel';
 import ProfileAddLinkForm from '@/components/ProfileAddLinkForm';
 import { IMAGE_ACCEPT, ImageUploadError, prepareImageForUpload } from '@/lib/imageUpload';
 
@@ -170,6 +171,7 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
         <div>
           <Label>Location</Label>
           <Input value={form.location || ""} onChange={(e) => set("location", e.target.value)} className="bg-white/5 border-white/10 mt-1.5" />
+          <p className="mt-1 text-xs text-white/40">Free text shown on your page. Use “Where you represent” below for the city you represent and the privacy setting that governs showcases.</p>
         </div>
         <div>
           <Label>Occupation / Business</Label>
@@ -191,6 +193,11 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
       </div>
 
       <ProfileBackgroundEditor value={form.background_url} onChange={(url) => set('background_url', url)} onChangeType={(type) => set('background_type', type)} onUploadingChange={setBackgroundUploading} disabled={saving || uploading} />
+
+      <section aria-label="Where you represent" className="space-y-3">
+        <p className="text-xs font-semibold uppercase tracking-widest text-white/50">Where you represent</p>
+        <ProfileLocationPanel completionLabel="Save location settings" />
+      </section>
 
       <ProfilePrivacyControls form={{ ...form, visibility: form.visibility || (form.is_private ? "private" : "public") }} set={set} />
 

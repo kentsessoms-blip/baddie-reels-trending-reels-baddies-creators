@@ -30,7 +30,7 @@
     "discovery_opt_in": {
       "type": "boolean",
       "title": "Member opted in to discovery and promotional features",
-      "description": "Unchecked by default for every existing and new account. Opt-in only authorizes the sanctioned promotional fields below.",
+      "description": "Unchecked by default for every existing and new account. Opt-in only authorizes the sanctioned promotional fields below. Completing a location never opts a member in.",
       "default": false
     },
     "showcase_status": {
@@ -73,6 +73,7 @@
     "region_keys": {
       "type": "array",
       "title": "Geographic region grouping keys (overlaps are explicit)",
+      "description": "Continental grouping only (Africa, Europe, ...). Separate from the state/province/region field below.",
       "items": {
         "type": "string",
         "enum": [
@@ -89,17 +90,17 @@
     },
     "admin_region": {
       "type": "string",
-      "title": "State / province / administrative region (display)",
+      "title": "State / province / region (member supplied, display)",
       "maxLength": 80
     },
     "admin_region_key": {
       "type": "string",
-      "title": "State / province key (lowercase, for exact matching)",
+      "title": "State / province / region key (lowercase, for exact matching)",
       "maxLength": 80
     },
     "city": {
       "type": "string",
-      "title": "City (member supplied, never derived from GPS)",
+      "title": "City the member represents (never derived from GPS)",
       "maxLength": 80
     },
     "city_key": {
@@ -109,8 +110,47 @@
     },
     "city_visible": {
       "type": "boolean",
-      "title": "Show city publicly (country can still be shown)",
-      "default": true
+      "title": "Legacy city visibility flag (kept in sync with location_visibility)",
+      "description": "True only when location_visibility is 'city'. Records created before the three-way setting existed keep exactly the visibility they already chose: effectiveLocationVisibility derives it from this flag.",
+      "default": false
+    },
+    "location_visibility": {
+      "type": "string",
+      "title": "Location visibility chosen by the member",
+      "description": "Private until the member chooses otherwise. Geographic showcases only place members at the precision they authorized, and a private location never appears in a geographic placement, filter, count or response.",
+      "enum": [
+        "private",
+        "country",
+        "city"
+      ],
+      "default": "private"
+    },
+    "location_source": {
+      "type": "string",
+      "title": "Where the location entry came from (directory list or typed by hand)",
+      "description": "A typed entry is stored as unverified: it is never presented as checked residency and never earns a badge.",
+      "enum": [
+        "unset",
+        "directory",
+        "manual"
+      ],
+      "default": "unset"
+    },
+    "location_updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Location last changed by the member"
+    },
+    "baddest_baddie_interest": {
+      "type": "boolean",
+      "title": "Notify me when Baddest Baddie opens (interest preference only)",
+      "description": "An interest preference only. It never enrols a member in a competition, creates no notification subscription and sends nothing today.",
+      "default": false
+    },
+    "baddest_baddie_interest_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Interest recorded at"
     },
     "audience_mode": {
       "type": "string",

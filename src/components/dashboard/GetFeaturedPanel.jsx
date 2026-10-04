@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/use-toast';
-import { CheckCircle2, Circle, EyeOff, Loader2, ShieldCheck, Sparkles } from 'lucide-react';
-import { COUNTRY_OPTIONS, SHOWCASE_CATEGORIES, SHOWCASE_CATEGORY_LABELS } from '@/lib/showcaseOptions';
+import { CheckCircle2, Circle, Loader2, ShieldCheck, Sparkles } from 'lucide-react';
+import { SHOWCASE_CATEGORIES, SHOWCASE_CATEGORY_LABELS } from '@/lib/showcaseOptions';
+import LocationControls from '@/components/profile/LocationControls';
 
 // Member-side "Get Featured". Discovery is off until the member turns it on
 // here; nothing is ever published retroactively and withdrawing is one click.
@@ -16,11 +14,13 @@ const EMPTY = {
   categories: [],
   country_code: '',
   city: '',
-  city_visible: true,
   admin_region: '',
+  location_visibility: 'private',
+  location_source: 'unset',
   audience_mode: 'none',
   competition_consent: false,
   publicity_consent: false,
+  baddest_baddie_interest: false,
 };
 
 export default function GetFeaturedPanel() {
@@ -148,56 +148,17 @@ export default function GetFeaturedPanel() {
       </div>
 
       <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-white/70">Where you show up</h3>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div>
-            <Label htmlFor="featured-country" className="text-[11px] uppercase tracking-wider text-white/60">Country</Label>
-            <select
-              id="featured-country"
-              value={draft.country_code || ''}
-              onChange={(event) => setDraft({ ...draft, country_code: event.target.value })}
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 text-sm text-white"
-            >
-              <option value="">Choose a country</option>
-              {COUNTRY_OPTIONS.map((option) => (
-                <option key={option.code} value={option.code}>{option.name}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <Label htmlFor="featured-region" className="text-[11px] uppercase tracking-wider text-white/60">State / province / region (optional)</Label>
-            <Input
-              id="featured-region"
-              value={draft.admin_region || ''}
-              onChange={(event) => setDraft({ ...draft, admin_region: event.target.value })}
-              maxLength={80}
-              className="mt-1.5 min-h-[44px] border-white/15 bg-white/[0.04] text-white"
-            />
-          </div>
-          <div>
-            <Label htmlFor="featured-city" className="text-[11px] uppercase tracking-wider text-white/60">City (optional)</Label>
-            <Input
-              id="featured-city"
-              value={draft.city || ''}
-              onChange={(event) => setDraft({ ...draft, city: event.target.value })}
-              maxLength={80}
-              className="mt-1.5 min-h-[44px] border-white/15 bg-white/[0.04] text-white"
-            />
-          </div>
-          <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-black/20 p-3">
-            <Switch
-              id="featured-city-visible"
-              checked={draft.city_visible !== false}
-              onCheckedChange={(value) => setDraft({ ...draft, city_visible: value })}
-            />
-            <Label htmlFor="featured-city-visible" className="text-sm leading-snug text-white/75">
-              Show my city publicly
-              <span className="mt-1 flex items-start gap-1.5 text-[11px] text-white/45">
-                <EyeOff className="mt-[1px] h-3 w-3 shrink-0" />
-                Turn this off and only your country is shown. You never have to publish a city.
-              </span>
-            </Label>
-          </div>
+        <h3 className="text-sm font-bold uppercase tracking-wider text-white/70">Where you represent</h3>
+        <p className="mt-2 max-w-xl text-[11px] leading-relaxed text-white/45">
+          Choose the city you represent, not your precise current location. You control what appears publicly, and
+          completing this never publishes your profile on its own.
+        </p>
+        <div className="mt-4">
+          <LocationControls
+            value={draft}
+            onChange={(fields) => setDraft((current) => ({ ...current, ...fields }))}
+            idPrefix="featured-location"
+          />
         </div>
 
         <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-white/70">Categories (up to 3)</h3>
@@ -242,6 +203,21 @@ export default function GetFeaturedPanel() {
         <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-white/70">
           <ShieldCheck className="h-4 w-4 text-fuchsia-400" /> Your consent
         </h3>
+
+        <label className="mt-4 flex items-start gap-3 text-sm text-white/80">
+          <input
+            type="checkbox"
+            checked={draft.baddest_baddie_interest === true}
+            onChange={(event) => setDraft({ ...draft, baddest_baddie_interest: event.target.checked })}
+            className="mt-0.5 h-4 w-4 accent-fuchsia-500"
+          />
+          <span>
+            Notify me when Baddest Baddie opens
+            <span className="mt-1 block text-[11px] text-white/45">
+              An interest preference only: it does not enter you and nothing is sent today, because no competition is open yet.
+            </span>
+          </span>
+        </label>
 
         <label className="mt-4 flex items-start gap-3 text-sm text-white/80">
           <input

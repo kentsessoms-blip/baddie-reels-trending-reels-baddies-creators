@@ -8,6 +8,7 @@ import {
   buildPublicCard,
   clampLimit,
   isFresh,
+  isGeographicallyEligible,
   isShowcaseEligible,
   loadShowcaseConfig,
   normalizeCity,
@@ -156,7 +157,18 @@ export default async function (req: Request): Promise<Response> {
     const profileById: Record<string, any> = {};
     for (const p of profiles) profileById[p.id] = p;
 
-    const eligible = ordered.filter((row: any) => isShowcaseEligible(row, profileById[row.profile_id]).eligible);
+    // Geographic placement is a second, separate check: a member is only listed
+    // at the precision she authorised, so a private location never appears in a
+    // country, region, state or city scope, and a country-only member is never
+    // placed in a state or city one.
+    //
+    // Note the empty states below are deliberately worded identically whether
+    // the pool was empty, everyone failed eligibility, or everyone hid her
+    // location: the response must never let a caller infer that a hidden member
+    // exists in that place.
+    const eligible = ordered.filter((row: any) =>
+      isShowcaseEligible(row, profileById[row.profile_id]).eligible && isGeographicallyEligible(row, scope)
+    );
     if (!eligible.length) {
       return Response.json({
         state: 'empty',
@@ -260,7 +272,10 @@ export default async function (req: Request): Promise<Response> {
       personalization_unavailable: personalizationUnavailable,
       note,
       competition,
-      pool_limited: pool.length >= CANDIDATE_POOL,
+      // Only reported outside a geographic scope: in a country, region, state or
+      // city scope the raw pool also contains members who hid their location, so
+      // a pool flag there would say something about records nobody may see.
+      pool_limited: !['country', 'region', 'state', 'city'].includes(scope) && pool.length >= CANDIDATE_POOL,
     });
   } catch (error: any) {
     return Response.json({ error: error.message }, { status: 500 });

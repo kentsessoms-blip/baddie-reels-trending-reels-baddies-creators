@@ -47,6 +47,23 @@ function useFeed(functionName, params) {
     load(false);
   }, [load]);
 
+  // A member who hides her city, changes it or withdraws consent must not stay
+  // on screen for a visitor who already has the page open: the current page is
+  // re-read when the tab regains focus, so showcase results follow the change
+  // without a hard reload. (The server re-checks visibility on every read, so
+  // this is about a stale screen, never about a stale permission.)
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'visible') load(false);
+    };
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [load]);
+
   const loadMore = useCallback(() => {
     if (!dataRef.current?.has_more) return;
     load(true);

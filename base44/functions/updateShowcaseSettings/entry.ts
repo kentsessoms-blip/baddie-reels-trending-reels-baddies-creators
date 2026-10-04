@@ -6,9 +6,12 @@ import {
   SHOWCASE_STATUS,
   asArray,
   countryNameFor,
+  effectiveLocationVisibility,
   loadShowcaseConfig,
+  locationVisibilityProblem,
   normalizeCity,
   normalizeCountryCode,
+  normalizeLocationVisibility,
   normalizeRegionText,
   publicCompetitionState,
   regionsForCountry,
@@ -41,7 +44,7 @@ export default async function (req: Request): Promise<Response> {
     if (!user?.id) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json().catch(() => ({}));
-    const action = ['status', 'save', 'withdraw'].includes(body?.action) ? body.action : 'status';
+    const action = ['status', 'save', 'save_location', 'withdraw'].includes(body?.action) ? body.action : 'status';
     const config = await loadShowcaseConfig(base44);
 
     const profiles = asArray(await base44.asServiceRole.entities.BaddieProfile.filter({ created_by_id: user.id }, '-created_date', 1));
@@ -66,8 +69,12 @@ export default async function (req: Request): Promise<Response> {
               country_code: settings.country_code || '',
               country: settings.country || '',
               city: settings.city || '',
-              city_visible: settings.city_visible !== false,
               admin_region: settings.admin_region || '',
+              city_visible: effectiveLocationVisibility(settings) === 'city',
+              location_visibility: effectiveLocationVisibility(settings),
+              location_source: settings.location_source || 'unset',
+              location_updated_at: settings.location_updated_at || null,
+              baddest_baddie_interest: settings.baddest_baddie_interest === true,
               audience_mode: settings.audience_mode || 'none',
               competition_consent: settings.competition_consent === true,
               publicity_consent: settings.publicity_consent === true,
@@ -104,8 +111,16 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ error: 'Create your BaddieLink profile first.', state_label: 'Not set up yet' }, { status: 400 });
     }
 
-    const raw = body?.settings || {};
-    const categories = Array.isArray(raw.categories) ? raw.categories.filter((c: any) => SHOWCASE_CATEGORIES.includes(c)).slice(0, MAX_CATEGORIES) : [];
+    // Two write paths share this code: 'save' carries the whole discovery form,
+    // 'save_location' carries only the structured location (the onboarding step
+    // and Edit Profile use it, and it must not disturb discovery or consent
+    // settings the member made elsewhere).
+    const savingLocationOnly = action === 'save_location';
+    const raw = savingLocationOnly ? (body?.location || {}) : (body?.settings || {});
+
+    const categories = Array.isArray(raw.categories)
+      ? raw.categories.filter((c: any) => SHOWCASE_CATEGORIES.includes(c)).slice(0, MAX_CATEGORIES)
+      : (existing?.categories || []);
     const countryCode = raw.country_code ? normalizeCountryCode(raw.country_code) : (existing?.country_code || null);
     if (raw.country_code && !countryCode) {
       return Response.json({ error: 'Choose a country from the list.' }, { status: 400 });
@@ -113,7 +128,18 @@ export default async function (req: Request): Promise<Response> {
     const { city, cityKey } = normalizeCity(raw.city !== undefined ? raw.city : existing?.city);
     const { adminRegion, adminRegionKey } = normalizeRegionText(raw.admin_region !== undefined ? raw.admin_region : existing?.admin_region);
     const audienceMode = AUDIENCE_MODES.includes(raw.audience_mode) ? raw.audience_mode : (existing?.audience_mode || 'none');
-    const wantsOptIn = raw.discovery_opt_in === true;
+
+    // Visibility is 'private' until the member chooses otherwise, and a record
+    // that predates the three-way setting keeps exactly the visibility already
+    // chosen for it.
+    const locationVisibility = normalizeLocationVisibility(raw.location_visibility)
+      || (existing ? effectiveLocationVisibility(existing) : 'private');
+    const locationProblem = locationVisibilityProblem(locationVisibility, { countryCode, city });
+    if (locationProblem) return Response.json({ error: locationProblem }, { status: 400 });
+
+    const wantsOptIn = raw.discovery_opt_in === undefined
+      ? existing?.discovery_opt_in === true
+      : raw.discovery_opt_in === true;
 
     if (wantsOptIn && !countryCode) {
       return Response.json({ error: 'Add your country before turning on discovery.' }, { status: 400 });
@@ -121,6 +147,17 @@ export default async function (req: Request): Promise<Response> {
     if (wantsOptIn && restricted) {
       return Response.json({ error: 'Your account is not in good standing, so discovery cannot be switched on.' }, { status: 403 });
     }
+
+    // Interest in a future competition is a preference flag only. It never
+    // enrols anyone, creates no subscription and sends nothing.
+    const interestOn = raw.baddest_baddie_interest === undefined
+      ? existing?.baddest_baddie_interest === true
+      : raw.baddest_baddie_interest === true;
+
+    const locationChanged = countryCode !== (existing?.country_code || null)
+      || city !== (existing?.city || '')
+      || adminRegion !== (existing?.admin_region || '')
+      || locationVisibility !== (existing ? effectiveLocationVisibility(existing) : 'private');
 
     const wasApproved = existing?.showcase_status === SHOWCASE_STATUS.APPROVED;
     let status = existing?.showcase_status || SHOWCASE_STATUS.DRAFT;
@@ -142,20 +179,29 @@ export default async function (req: Request): Promise<Response> {
       region_keys: regionsForCountry(countryCode),
       city,
       city_key: cityKey,
-      city_visible: raw.city_visible !== false,
+      // Kept in sync with the three-way setting so older reads stay correct.
+      city_visible: locationVisibility === 'city',
+      location_visibility: locationVisibility,
+      location_source: !city && !adminRegion ? 'unset' : (raw.location_source === 'directory' ? 'directory' : 'manual'),
       admin_region: adminRegion,
       admin_region_key: adminRegionKey,
       audience_mode: audienceMode,
       discovery_opt_in: wantsOptIn,
       showcase_status: status,
-      competition_consent: raw.competition_consent === true,
-      publicity_consent: raw.publicity_consent === true,
+      competition_consent: savingLocationOnly ? existing?.competition_consent === true : raw.competition_consent === true,
+      publicity_consent: savingLocationOnly ? existing?.publicity_consent === true : raw.publicity_consent === true,
+      baddest_baddie_interest: interestOn,
     };
+
+    if (locationChanged) payload.location_updated_at = new Date().toISOString();
+    if (interestOn && existing?.baddest_baddie_interest !== true) payload.baddest_baddie_interest_at = new Date().toISOString();
 
     if (wantsOptIn && existing?.discovery_opt_in !== true) payload.showcase_consent_at = new Date().toISOString();
     if (!wantsOptIn) {
       payload.competition_enrolled = false;
-      payload.withdrawn_at = new Date().toISOString();
+      // Only a member who was actually in discovery can be recorded as having
+      // withdrawn: saving a location without ever opting in is not a withdrawal.
+      if (!savingLocationOnly || existing?.discovery_opt_in === true) payload.withdrawn_at = new Date().toISOString();
     }
 
     const saved = existing

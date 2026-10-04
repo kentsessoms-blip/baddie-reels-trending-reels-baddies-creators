@@ -211,23 +211,109 @@ export function isShowcaseEligible(showcase: any, profile: any) {
   return { eligible: true, reason: null };
 }
 
+// ===== Location visibility =====================================================
+// One authority for who may be placed where. A member is listed only at the
+// precision she authorised, and a private location is never disclosed through a
+// placement, a filter, a count or an API response.
+
+export const LOCATION_VISIBILITY = ['private', 'country', 'city'];
+
+export const LOCATION_VISIBILITY_LABELS: Record<string, string> = {
+  private: 'Keep my location private',
+  country: 'Show country only',
+  city: 'Show city and country',
+};
+
+// Precision required by each geographic scope. A continental grouping or a
+// country reveals no more than the country the member authorised, while a state
+// or city placement is more precise than "country only" and therefore needs the
+// city-and-country choice.
+export const GEO_SCOPE_MIN_VISIBILITY: Record<string, 'country' | 'city'> = {
+  country: 'country',
+  region: 'country',
+  state: 'city',
+  city: 'city',
+};
+
+export function isGeographicScope(scope: any): boolean {
+  return !!GEO_SCOPE_MIN_VISIBILITY[String(scope || '')];
+}
+
+export function effectiveLocationVisibility(row: any): 'private' | 'country' | 'city' {
+  const stored = String(row?.location_visibility || '').trim().toLowerCase();
+  if (LOCATION_VISIBILITY.includes(stored)) return stored as 'private' | 'country' | 'city';
+  // Records that predate the three-way setting keep exactly the visibility the
+  // member already consented to when opting in — a city that was shown stays
+  // shown, a country-only card stays country-only, and a record with no
+  // approved location at all is private. Nothing is hidden retroactively and
+  // nothing is exposed retroactively.
+  const hasCountry = !!(row?.country_code || row?.country);
+  if (!hasCountry) return 'private';
+  const cityShown = !!row?.city && row?.city_visible !== false;
+  return cityShown ? 'city' : 'country';
+}
+
+export function normalizeLocationVisibility(input: any): 'private' | 'country' | 'city' | null {
+  const value = String(input === null || input === undefined ? '' : input).trim().toLowerCase();
+  return LOCATION_VISIBILITY.includes(value) ? (value as 'private' | 'country' | 'city') : null;
+}
+
+// Validated on the server, never trusted from the client: showing a country
+// needs a country, and showing a city needs a city.
+export function locationVisibilityProblem(visibility: any, ctx: any): string | null {
+  const value = normalizeLocationVisibility(visibility) || 'private';
+  if (value === 'private') return null;
+  if (!ctx?.countryCode) return 'Choose your country before showing where you represent.';
+  if (value === 'city' && !ctx?.city) return 'Add the city you represent, or choose country only.';
+  return null;
+}
+
+// May this record be placed in this scope at all? Private locations never are,
+// and a country-only member never appears in a state or city placement.
+export function isGeographicallyEligible(row: any, scope: any): boolean {
+  const required = GEO_SCOPE_MIN_VISIBILITY[String(scope || '')];
+  if (!required) return true;
+  const visibility = effectiveLocationVisibility(row);
+  if (visibility === 'private') return false;
+  if (required === 'city') return visibility === 'city';
+  return true;
+}
+
+// The only location fields allowed to leave the server for a card.
+export function publicLocation(showcase: any) {
+  const visibility = effectiveLocationVisibility(showcase);
+  if (visibility === 'private') {
+    return { city: null, country: null, country_code: null, country_flag: '', region_keys: [], location_visibility: 'private' as const };
+  }
+  return {
+    city: visibility === 'city' ? (showcase?.city || null) : null,
+    country: showcase?.country || null,
+    country_code: showcase?.country_code || null,
+    country_flag: flagFor(showcase?.country_code),
+    region_keys: Array.isArray(showcase?.region_keys) ? showcase.region_keys : [],
+    location_visibility: visibility,
+  };
+}
+
 // The sanitized public projection. Only the fields an opted-in member is told
-// about ever leave the server: photo, name, handle, approved city/country,
-// categories, an authorized audience metric and (only in an open, authorized
-// competition) Baddie Votes. No email, phone, bio, gallery or raw analytics.
+// about ever leave the server: photo, name, handle, the location at the level
+// she authorised, categories, an authorized audience metric and (only in an
+// open, authorized competition) Baddie Votes. No email, phone, bio, gallery or
+// raw analytics.
 export function buildPublicCard({ showcase, profile, audience, votes }: any) {
-  const cityVisible = showcase?.city_visible !== false;
+  const location = publicLocation(showcase);
   return {
     id: showcase.id,
     username: showcase.username || profile?.username || '',
     display_name: showcase.display_name || profile?.display_name || '',
     photo_url: profile?.photo_url || showcase.photo_url || '',
     verified: showcase.verified === true,
-    city: cityVisible ? (showcase.city || null) : null,
-    country: showcase.country || null,
-    country_code: showcase.country_code || null,
-    country_flag: flagFor(showcase.country_code),
-    region_keys: Array.isArray(showcase.region_keys) ? showcase.region_keys : [],
+    city: location.city,
+    country: location.country,
+    country_code: location.country_code,
+    country_flag: location.country_flag,
+    region_keys: location.region_keys,
+    location_visibility: location.location_visibility,
     categories: Array.isArray(showcase.categories) ? showcase.categories : [],
     audience: audience || null,
     votes: votes || null,
