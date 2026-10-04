@@ -6,7 +6,7 @@ export default function useJosyln(path) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [allowance, setAllowance] = useState(null);
-  const send = async (text) => {
+  const send = async (text, onReply) => {
     if (busy || !text.trim()) return false;
     setBusy(true); setError('');
     try {
@@ -14,7 +14,9 @@ export default function useJosyln(path) {
       if (data.error) throw new Error(data.error);
       setMessages(old => [...old, { role: 'user', content: text }, { role: 'assistant', content: data.reply, draft: data.draft, support: data.support_offer, id: data.message_id }]);
       if (data.conversation_id) setConversation(data.conversation_id);
-      setAllowance(data.allowance); return true;
+      setAllowance(data.allowance);
+      if (typeof onReply === 'function') onReply(data);
+      return true;
     } catch (e) { setError(e.response?.data?.error || e.message || 'Unable to send. Please try again.'); return false; }
     finally { setBusy(false); }
   };

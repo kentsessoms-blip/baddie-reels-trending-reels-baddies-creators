@@ -4,6 +4,7 @@ import { Sparkles, MessageCircle, Nfc, LifeBuoy, UserPen, CreditCard, Share2, Qr
 import { useAuth } from '@/lib/AuthContext';
 import { Image } from '@/components/ui/image';
 import PublicProfileQr from '@/components/PublicProfileQr';
+import JasmineVoiceChat from '@/components/jasmine/JasmineVoiceChat';
 
 // Official Jasmine Baddie AI assistant landing page.
 // Scoped to the baddietap organization's /jasmine route only.
@@ -123,6 +124,8 @@ export default function JasmineAssistant() {
             </button>
           </div>
         </section>
+
+        <JasmineVoiceChat user={user} />
 
         {/* Starter actions */}
         <section className="mt-8" aria-label="Quick start">
