@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles, MessageCircle, Nfc, LifeBuoy, UserPen, CreditCard, Share2, QrCode, Check, ArrowLeft, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
+import { Image } from '@/components/ui/image';
 import PublicProfileQr from '@/components/PublicProfileQr';
 
 // Official Jasmine Baddie AI assistant landing page.
@@ -70,13 +71,17 @@ export default function JasmineAssistant() {
       <main className="max-w-md mx-auto px-5 pt-6 pb-20">
         {/* Hero — compact, above fold */}
         <section className="flex flex-col items-center text-center">
-          {/* Abstract AI avatar — J monogram + sparkles badge, not a real portrait */}
-          <div className="w-20 h-20 rounded-full grid place-items-center relative mx-auto" style={{ background: 'linear-gradient(135deg, #ec4899, #be185d)', boxShadow: '0 10px 36px rgba(236,72,153,0.4)' }}>
-            <span className="text-3xl font-black text-white leading-none">J</span>
-            <span className="absolute top-0 right-0 w-6 h-6 rounded-full bg-[#07070b] grid place-items-center border border-fuchsia-500/50" aria-hidden="true">
-              <Sparkles className="w-3.5 h-3.5 text-fuchsia-400" />
-            </span>
-          </div>
+          {/* Owner-supplied static portrait, used only on this official assistant page. */}
+          <Image
+            src="https://base44.app/api/apps/6ab041b4a106539f0880807e/files/mp/public/6ab041b4a106539f0880807e/5ae87830f_jasmine-owner-portrait.jpg"
+            alt="Jasmine, BaddieLink AI assistant persona"
+            width={128}
+            height={128}
+            originWidth={720}
+            originHeight={720}
+            fittingType="fit"
+            className="w-32 h-32 shrink-0 rounded-full overflow-hidden border-2 border-africa-pink object-contain"
+          />
 
           <h1 className="mt-4 text-2xl font-bold tracking-tight">Jasmine</h1>
           <p className="text-sm text-white/50 font-medium">@jasmine</p>
