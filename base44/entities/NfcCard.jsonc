@@ -2,6 +2,11 @@
   "name": "NfcCard",
   "type": "object",
   "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
     "card_code": {
       "type": "string"
     },
@@ -68,6 +73,37 @@
     "pin_locked_until": {
       "type": "string",
       "format": "date-time"
+    },
+    "registration_source": {
+      "type": "string",
+      "title": "Registration source",
+      "description": "pre_issued = issued by an admin with a private claim PIN; self_registered = a member registered a blank tag they own themselves. A self-registered card is not evidence of purchase, shipment or supplier fulfillment.",
+      "enum": [
+        "pre_issued",
+        "self_registered"
+      ],
+      "default": "pre_issued"
+    },
+    "programming_state": {
+      "type": "string",
+      "title": "Chip programming state",
+      "description": "url_ready = the permanent URL has been issued but the member has not confirmed a physical tap; user_confirmed = the member confirmed a tap test themselves (not independently verified by BaddieLink).",
+      "enum": [
+        "url_ready",
+        "user_confirmed"
+      ],
+      "default": "url_ready"
+    },
+    "user_confirmed_tap_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "User-confirmed tap at"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "title": "Idempotency key",
+      "description": "Client-supplied key so a repeated registration submission returns the same card instead of creating a duplicate.",
+      "maxLength": 80
     },
     "description": {
       "type": "string",

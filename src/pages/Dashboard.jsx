@@ -19,6 +19,7 @@ import AnalyticsDashboard from "@/components/analytics/AnalyticsDashboard";
 import ContactLeadsPanel from "@/components/ContactLeadsPanel";
 import FollowersPanel from "@/components/FollowersPanel";
 import GetFeaturedPanel from "@/components/dashboard/GetFeaturedPanel";
+import MyCardsPanel from "@/components/dashboard/MyCardsPanel";
 import PremiumTrialPanel from "@/components/PremiumTrialPanel";
 import { trialDaysLabel } from "@/lib/premiumTrialCopy";
 import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact, Heart, Sparkles } from "lucide-react";
@@ -30,7 +31,7 @@ export default function Dashboard() {
   const [loadError, setLoadError] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
-  const tab = ['profile', 'featured', 'links', 'analytics', 'contacts', 'followers', 'tools', 'theme', 'card', 'orders', 'pro'].includes(requestedTab) ? requestedTab : 'profile';
+  const tab = ['profile', 'featured', 'links', 'analytics', 'contacts', 'followers', 'tools', 'theme', 'card', 'mycards', 'orders', 'pro'].includes(requestedTab) ? requestedTab : 'profile';
   const [dirty, setDirty] = useState(false);
   const [profileDirty, setProfileDirty] = useState(false);
   const confirmLeave = useUnsavedNavigation(dirty || profileDirty);
@@ -148,6 +149,7 @@ export default function Dashboard() {
             { id: "tools", label: "BaddieLink tools", icon: QrCode },
             { id: "theme", label: "Theme", icon: Palette },
             { id: "card", label: "My BaddieLinks", icon: Nfc },
+            { id: "mycards", label: "My Cards", icon: Nfc },
             { id: "orders", label: "Orders", icon: Package },
             { id: "pro", label: "Billing", icon: CreditCard },
           ].map((t) => (
@@ -176,6 +178,7 @@ export default function Dashboard() {
           {tab === "followers" && <FollowersPanel profile={profile} />}
           {tab === "theme" && <ThemeStudio profile={editorProfile} onSaved={setProfile} onDirtyChange={setDirty} />}
           {tab === "pro" && <BillingPanel profile={profile} />}
+          {tab === "mycards" && <MyCardsPanel user={user} />}
           {tab === "card" && <><ConnectBaddieLink onConnected={() => setCardRefresh(n => n + 1)} /><CardBenefitPanel profile={profile} user={user} /><CardsManager key={cardRefresh} profile={profile} user={user} /></>}
           {tab === "orders" && <OrderTracker user={user} />}
           <PremiumTrialPanel

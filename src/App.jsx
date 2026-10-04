@@ -42,6 +42,7 @@ import CreateShort from './pages/CreateShort';
 import ShortDetail from './pages/ShortDetail';
 import JosylnLauncher from '@/components/josyln/JosylnLauncher';
 import Help from '@/pages/Help';
+import RegisterCard from './pages/RegisterCard';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -77,6 +78,7 @@ const AuthenticatedApp = () => {
       <Route path="/help" element={<Help />} />
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       <Route path="/terms-of-use" element={<TermsOfUse />} />
+      <Route path="/register-card" element={<RegisterCard />} />
       <Route path="/:username" element={<BaddieProfile />} />
       <Route path="/t/:code" element={<CardRedirect />} />
       <Route path="/short/:code" element={<ShortDetail />} />
