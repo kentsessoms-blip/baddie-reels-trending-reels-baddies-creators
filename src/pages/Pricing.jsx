@@ -45,7 +45,7 @@ export default function Pricing() {
           <p className="mt-3 text-3xl font-black" style={{ color: "var(--bt-rose)" }}>$0<span className="text-sm font-medium text-white/40"> /forever</span></p>
           <ul className="mt-5 space-y-2 text-sm text-white/70">
             <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> Profile at baddie.id/username</li>
-            <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> Social & website links</li>
+            <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> 5 active social links (unlimited during trial)</li>
             <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> Personal QR code</li>
             <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> Basic themes & customization</li>
             <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> NFC product connection</li>

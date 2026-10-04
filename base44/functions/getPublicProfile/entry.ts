@@ -1,7 +1,8 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 import { waitUntil } from 'base44:runtime';
 import { verifyAgeToken } from '../../shared/ageGate.ts';
-import { entitlementFor, applyEntitlement, restrictLinksForEntitlement } from '../../shared/premiumTrial.ts';
+import { entitlementFor, applyEntitlement } from '../../shared/premiumTrial.ts';
+import { restrictLinksForPublicOutput } from '../../shared/linkPolicy.ts';
 
 // Single server-side entry point for public profile reads.
 // Enforces the 18+ age gate at the data layer: age-restricted profiles return
@@ -60,7 +61,7 @@ export default async function(req: Request): Promise<Response> {
         restricted: false,
         owner: true,
         profile: entitledProfile,
-        links: isAdmin ? links : restrictLinksForEntitlement(links, entitlement),
+        links: isAdmin ? links : restrictLinksForPublicOutput(links, entitlement),
         testimonials: testimonials.filter((t: any) => t.status !== 'draft'),
       });
     }
@@ -89,7 +90,7 @@ export default async function(req: Request): Promise<Response> {
       return Response.json({
         restricted: false,
         profile: entitledProfile,
-        links: restrictLinksForEntitlement(links, entitlement),
+        links: restrictLinksForPublicOutput(links, entitlement),
         testimonials: testimonials.filter((t: any) => t.status !== 'draft'),
       });
     }
@@ -114,7 +115,7 @@ export default async function(req: Request): Promise<Response> {
     return Response.json({
       restricted: false,
       profile: entitledProfile,
-      links: restrictLinksForEntitlement(links, entitlement),
+      links: restrictLinksForPublicOutput(links, entitlement),
       testimonials: testimonials.filter((t: any) => t.status !== 'draft'),
     });
   } catch (error) {

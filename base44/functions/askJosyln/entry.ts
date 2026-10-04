@@ -224,6 +224,16 @@ export default async function (req: Request): Promise<Response> {
       ));
     }
 
+    // Free plan gets no AI. Trial and paid keep their current allowance.
+    if (!entitlement.premium && allowance.daily === 0) {
+      await recordEvent(base44, { type: 'limit_hit', user_id: user.id, detail: 'free_no_ai', description: 'Free plan has no AI allowance.' });
+      await bumpUsage(base44, user.id, { blocked_requests: 1, limit_hits: 1 });
+      return Response.json(limitNotice(
+        'free_no_ai',
+        `${config.assistant_name || JOSYLN_NAME} is a Premium feature. Upgrade to Premium to get AI help with your profile, bio, captions, and more.`
+      ));
+    }
+
     if (allowance.daily > 0 && usedToday >= allowance.daily) {
       await recordEvent(base44, { type: 'limit_hit', user_id: user.id, detail: 'daily_allowance', description: 'Daily assistant allowance reached.' });
       await bumpUsage(base44, user.id, { blocked_requests: 1, limit_hits: 1 });

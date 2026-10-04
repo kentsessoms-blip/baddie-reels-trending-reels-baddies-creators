@@ -224,13 +224,15 @@ export function toolsFor(config: any, isMember: boolean) {
 export function allowanceFor(entitlement: any, config: any) {
   const paid = !!entitlement?.premium;
   const paidEnabled = config?.paid_allowance_enabled === true;
+  // Free plan gets no AI: daily and monthly allowance are 0. Trial and paid
+  // keep their current allowance (free_daily_allowance / paid_daily_allowance).
   const daily = paid && paidEnabled
     ? Number(config?.paid_daily_allowance || 0)
-    : Number(config?.free_daily_allowance || 0);
+    : paid ? Number(config?.free_daily_allowance || 0) : 0;
   return {
     tier: paid ? (paidEnabled ? "paid" : "paid_pending") : "free",
     daily,
-    monthly: Number(config?.free_monthly_allowance || 0),
+    monthly: paid ? Number(config?.free_monthly_allowance || 0) : 0,
     paid_allowance_enabled: paidEnabled,
     quotas_approved: config?.quota_approved === true,
   };

@@ -172,7 +172,7 @@ export default function Dashboard() {
           {tab === "profile" && <TestimonialManager profile={profile} user={user} />}
           {tab === "featured" && <GetFeaturedPanel />}
           {tab === "tools" && <NfcToolsHub profile={profile} onUpgrade={() => setTab("pro")} />}
-          {tab === "links" && <LinkManager profileId={profile.id} profile={editorProfile} />}
+          {tab === "links" && <LinkManager profileId={profile.id} profile={editorProfile} entitlement={entitlement} />}
           {tab === "analytics" && <AnalyticsDashboard profile={profile} />}
           {tab === "contacts" && <ContactLeadsPanel profile={profile} />}
           {tab === "followers" && <FollowersPanel profile={profile} />}
