@@ -14,7 +14,7 @@
 
 import { ORGANIZATION_ID } from "./showcase.ts";
 
-export const JOSYLN_NAME = "Josyln";
+export const JOSYLN_NAME = "Jasmine";
 export const JOSYLN_ORG = ORGANIZATION_ID;
 // Bump only with a change existing callers can still honour.
 export const JOSYLN_CONTRACT_VERSION = "1.0.0";
@@ -204,7 +204,10 @@ export async function loadConfig(base44: any) {
     const rows = await base44.asServiceRole.entities.JosylnConfig.filter({ config_key: JOSYLN_CONFIG_KEY }, "-updated_date", 1);
     const row = (rows || [])[0];
     if (!row) return { ...DEFAULT_CONFIG, config_record_id: null };
-    return { ...DEFAULT_CONFIG, ...row, config_record_id: row.id };
+    const merged = { ...DEFAULT_CONFIG, ...row, config_record_id: row.id };
+    // Normalize the old assistant name to Jasmine without rewriting stored data.
+    if (merged.assistant_name === "Josyln") merged.assistant_name = "Jasmine";
+    return merged;
   } catch {
     // Fail closed: an unreadable config must not silently enable the assistant.
     return { ...DEFAULT_CONFIG, enabled: false, paused_reason: "Assistant configuration could not be read.", config_record_id: null };

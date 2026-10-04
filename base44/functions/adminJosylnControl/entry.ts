@@ -40,7 +40,7 @@ async function audit(base44: any, user: any, action: string, prior: string, next
         new_state: next,
         reason: String(reason || '').slice(0, 300),
       }),
-      description: `Josyln assistant: ${action}`,
+      description: `Jasmine assistant: ${action}`,
     });
   } catch {
     console.error('josyln audit write failed', action);
@@ -189,7 +189,7 @@ export default async function (req: Request): Promise<Response> {
         ? await base44.asServiceRole.entities.JosylnConfig.update(existingId, patch)
         : await base44.asServiceRole.entities.JosylnConfig.create(patch);
       await audit(base44, user, 'update_josyln_config', config.enabled ? 'enabled' : 'disabled', JSON.stringify(patch).slice(0, 300), body?.reason || '');
-      await recordEvent(base44, { type: 'config_change', user_id: user.id, detail: JSON.stringify(patch).slice(0, 300), description: 'Josyln configuration updated by an admin.' });
+      await recordEvent(base44, { type: 'config_change', user_id: user.id, detail: JSON.stringify(patch).slice(0, 300), description: 'Jasmine configuration updated by an admin.' });
       return Response.json({ config: saved });
     }
 

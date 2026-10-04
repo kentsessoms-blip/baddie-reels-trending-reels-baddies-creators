@@ -12,7 +12,7 @@ export default function JosylnBioReview({ onAccept }) {
   }, [key]);
   const clear = () => { sessionStorage.removeItem(key); setDraft(''); };
   if (!draft) return null;
-  return <section className="space-y-3 rounded-xl border border-border bg-card p-4 text-card-foreground" aria-label="Josyln bio preview">
+  return <section className="space-y-3 rounded-xl border border-border bg-card p-4 text-card-foreground" aria-label="Jasmine bio preview">
     <h3 className="font-semibold">AI-generated bio draft</h3><p className="whitespace-pre-wrap text-sm">{draft}</p>
     <p className="text-xs text-muted-foreground">Replace your unsaved bio with this draft? Nothing publishes until you choose Save Changes.</p>
     <div className="flex gap-2"><Button type="button" onClick={() => { onAccept(draft); clear(); }}>Replace editor bio</Button><Button type="button" variant="outline" onClick={clear}>Discard</Button></div>

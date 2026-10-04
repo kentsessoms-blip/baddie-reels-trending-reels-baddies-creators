@@ -136,7 +136,7 @@ export default async function (req: Request): Promise<Response> {
         conversation_id: conversation?.id || '',
         rating,
         detail: sanitizeText(body?.note, 400),
-        description: 'Member feedback on a Josyln answer.',
+        description: 'Member feedback on a Jasmine answer.',
       });
       return Response.json({ recorded: true });
 
@@ -165,7 +165,7 @@ export default async function (req: Request): Promise<Response> {
         user_email: user.email || '',
         user_name: user.full_name || '',
         profile_id: profile?.id || '',
-        subject: `Josyln handoff: ${summary.slice(0, 70)}`,
+        subject: `Jasmine handoff: ${summary.slice(0, 70)}`,
         message: [
           summary,
           '',
@@ -176,7 +176,7 @@ export default async function (req: Request): Promise<Response> {
         ].filter(Boolean).join('\n').slice(0, 8000),
         status: 'open',
         priority: 'normal',
-        description: 'Created from an approved Josyln support handoff.',
+        description: 'Created from an approved Jasmine support handoff.',
       });
 
       if (conversation) {
@@ -191,7 +191,7 @@ export default async function (req: Request): Promise<Response> {
         user_id: user.id,
         conversation_id: conversation?.id || '',
         detail: `ticket=${ticket.id}; transcript=${includeTranscript ? 'included' : 'not included'}`,
-        description: 'Member approved a Josyln support handoff.',
+        description: 'Member approved a Jasmine support handoff.',
         resolved: false,
       });
       await bumpUsage(base44, user.id, {});

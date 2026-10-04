@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
@@ -42,7 +43,7 @@ export default function BillingPanel({ profile }) {
       <div className="grid md:grid-cols-3 gap-3">
         {PLANS.map((plan) => <div key={plan.name} className="p-5 rounded-2xl bg-gradient-to-br from-fuchsia-600/15 to-purple-700/5 border border-white/10"><h3 className="font-bold">{plan.name}</h3><p className="text-xs text-emerald-300 mt-1">Yearly saves 20%</p><div className="space-y-2 mt-4">{[plan.monthly, plan.yearly].map(([sku, label]) => <Button key={sku} onClick={() => checkout(sku)} disabled={!!busy} className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500">{busy === sku ? <Loader2 className="w-4 h-4 animate-spin" /> : label}</Button>)}</div></div>)}
       </div>
-      <p className="text-xs text-white/40">Free requires no checkout.</p>
+      <p className="text-xs text-white/40">Free requires no checkout. Need help? <Link to="/help" className="underline">Support</Link></p>
     </div>
   );
 }
