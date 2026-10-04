@@ -21,6 +21,8 @@ import {
   validateContext,
   validateDraft,
   JOSYLN_TOOLS,
+  getUsageRow,
+  DEFAULT_CONFIG,
 } from '../../shared/josyln.ts';
 import { entitlementFor, findProfileForUser } from '../../shared/premiumTrial.ts';
 import {
@@ -165,6 +167,11 @@ export default async function (req: Request): Promise<Response> {
     // ---------------------------------------------------------------------
     // Members — server-derived identity, entitlement and allowances.
     // ---------------------------------------------------------------------
+    if (!config.config_record_id) {
+      await base44.asServiceRole.entities.JosylnConfig.upsert([{ ...DEFAULT_CONFIG }], { key: ['organization_id', 'config_key'] });
+      const stored = await loadConfig(base44);
+      Object.assign(config, stored);
+    }
     const entitlement = await entitlementFor(base44, { userId: user.id });
     const allowance = allowanceFor(entitlement, config);
     const profile = await findProfileForUser(base44, user.id);
@@ -194,11 +201,7 @@ export default async function (req: Request): Promise<Response> {
       }
     }
 
-    const dayUsage = await base44.asServiceRole.entities.JosylnUsage.filter(
-      { user_id: String(user.id) },
-      '-day',
-      1
-    ).then((rows) => (rows || [])[0] || null).catch(() => null);
+    const dayUsage = await getUsageRow(base44, user.id);
     const usedToday = Number(dayUsage?.requests || 0);
     const limitNotice = (reason: string, reply: string) => ({
       mode,
@@ -333,6 +336,8 @@ export default async function (req: Request): Promise<Response> {
       const latency = Date.now() - startedAt;
       const safe = guardOutput(reply, config);
       reply = safe.text || SAFE_REFUSAL;
+      if (draft && (!safe.safe || safe.flags.length)) { draft = null; contentKind = 'notice'; }
+      else if (draft) draft.content = reply;
       guardFlags = [...guardFlags, ...(safe.flags || [])];
 
       const assistant = await base44.asServiceRole.entities.JosylnMessage.create({
@@ -385,6 +390,13 @@ export default async function (req: Request): Promise<Response> {
         allowance: allowancePayload(allowance, usedToday + 1),
       });
     };
+
+    const requestedTool = ['build_profile', 'promote', 'guide_only_control'].includes(intent) || intent.startsWith('unavailable_') ? 'product_guidance' : intent;
+    if (!enabledTools.includes(requestedTool)) {
+      reply = 'That assistant capability is currently disabled. You can still reach a person through Help / Support.';
+      contentKind = 'notice';
+      return finish('blocked');
+    }
 
     // Deterministic paths — no provider call needed, and none is made.
     if (unavailable) {

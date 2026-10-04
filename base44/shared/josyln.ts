@@ -390,7 +390,7 @@ export async function loadApprovedKnowledge(base44: any, opts: { scope?: string;
   let rows: any[] = [];
   try {
     rows = await base44.asServiceRole.entities.JosylnKnowledge.filter(
-      { organization_id: JOSYLN_ORG, status: "approved", scope },
+      { organization_id: JOSYLN_ORG, status: "approved", scope: { $in: scope === 'member' ? ['public', 'member'] : [scope] }, site_key: opts.siteKey || 'baddielink' },
       "-priority",
       60
     );

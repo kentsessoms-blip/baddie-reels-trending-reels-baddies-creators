@@ -143,11 +143,12 @@ export default async function (req: Request): Promise<Response> {
     }
 
     if (action === 'escalate') {
+      if (body?.approved !== true) return Response.json({ error: 'Approve the support summary before creating a ticket.' }, { status: 400 });
       const conversation = await ownConversation(body?.conversation_id);
       const summary = sanitizeText(body?.summary, 1200);
       if (summary.length < 10) return Response.json({ error: 'Add a short summary for the support team.' }, { status: 400 });
 
-      const includeTranscript = body?.include_transcript !== false;
+      const includeTranscript = body?.include_transcript === true;
       let transcript = '';
       if (includeTranscript && conversation) {
         const rows = await base44.asServiceRole.entities.JosylnMessage.filter(
