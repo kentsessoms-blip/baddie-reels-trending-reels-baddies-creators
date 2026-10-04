@@ -10,8 +10,8 @@ export default async function(req: Request): Promise<Response> {
     const pin = String(body.pin || '').trim().toUpperCase();
     if (!/^[A-Z0-9]{6,24}$/.test(code) || !/^[A-F0-9]{32}$/.test(pin)) return Response.json({ error: 'Invalid code or PIN.' }, { status: 400 });
     const profiles = await base44.entities.BaddieProfile.filter({ created_by_id: user.id });
-    const profile = profiles[0];
-    if (!profile) return Response.json({ error: 'Create your BaddiePage before claiming.' }, { status: 409 });
+    const profile = body.profile_id ? profiles.find((p: any) => p.id === body.profile_id) : profiles[0];
+    if (!profile) return Response.json({ error: 'Choose a profile you own.' }, { status: 409 });
     const cards = await base44.asServiceRole.entities.NfcCard.filter({ card_code: code });
     const card = cards[0];
     const invalid = () => Response.json({ error: 'This BaddieLink cannot be claimed with that code and PIN.' }, { status: 403 });

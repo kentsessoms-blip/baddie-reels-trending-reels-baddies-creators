@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { Menu, X } from "lucide-react";
 
-const links = [["How It Works", "/#how-it-works"], ["Shop", "/#cards"], ["Pricing", "/pricing"], ["BaddieLink", "/#profile"], ["Register My Card", "/register-card"], ["Help / Support", "/help"]];
+const links = [["How It Works", "/#how-it-works"], ["Shop", "/#cards"], ["Pricing", "/pricing"], ["BaddieLink", "/#profile"], ["Activate Card", "/register-card"], ["Help / Support", "/help"]];
 
 export default function HomeNav() {
   const { isAuthenticated } = useAuth();

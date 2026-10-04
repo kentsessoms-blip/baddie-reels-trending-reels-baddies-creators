@@ -18,6 +18,8 @@ import AdminVerification from '@/components/admin/AdminVerification';
 import AdminSupport from '@/components/admin/AdminSupport';
 import AdminModeration from '@/components/admin/AdminModeration';
 import AdminNfcRegistry from '@/components/admin/AdminNfcRegistry';
+import AdminProvisionCard from '@/components/admin/AdminProvisionCard';
+import CardProvisioningOutput from '@/components/admin/CardProvisioningOutput';
 import AdminAuditLog from '@/components/admin/AdminAuditLog';
 import AdminAnalytics from '@/components/admin/AdminAnalytics';
 import AdminShorts from '@/components/admin/AdminShorts';
@@ -48,6 +50,7 @@ export default function Admin() {
   const [proofOrder, setProofOrder] = useState(null);
   const [view, setView] = useState(() => new URLSearchParams(window.location.search).get("tab") || "dashboard");
   const [memberCount, setMemberCount] = useState(null);
+  const [provisionResult, setProvisionResult] = useState(null);
 
   useEffect(() => {
     (async () => {
@@ -98,7 +101,7 @@ export default function Admin() {
     try {
       const { data } = await base44.functions.invoke('provisionBaddieLink', { order_id: o.id, nickname: '@' + o.handle });
       await reload();
-      window.alert(`Code: ${data.card.card_code}\nPermanent URL: ${data.tap_url}\nPRIVATE PIN (record now; print on separate packaging): ${data.pin}`);
+      setProvisionResult(data);
     } catch (e) { toast({ title: e.response?.data?.error || 'Failed to provision BaddieLink', variant: 'destructive' }); }
   };
 
@@ -174,6 +177,7 @@ export default function Admin() {
           <button onClick={() => setView("support")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "support" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Support</button>
           <button onClick={() => setView("moderation")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "moderation" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Moderation</button>
           <button onClick={() => setView("nfc")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "nfc" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>NFC Registry</button>
+          <button onClick={() => setView("provision")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "provision" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Provision Card</button>
           <button onClick={() => setView("orders")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "orders" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>All Orders</button>
           <button onClick={() => setView("fulfillment")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "fulfillment" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Fulfillment Queue</button>
           <button onClick={() => setView("digital-tap")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "digital-tap" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Digital Tap</button>
@@ -194,6 +198,7 @@ export default function Admin() {
         {view === "support" && <AdminSupport />}
         {view === "moderation" && <AdminModeration />}
         {view === "nfc" && <AdminNfcRegistry />}
+        {view === "provision" && <AdminProvisionCard />}
         {view === "analytics" && <AdminAnalytics />}
         {view === "audit" && <AdminAuditLog />}
         {view === "shorts" && <AdminShorts />}
@@ -204,6 +209,7 @@ export default function Admin() {
         {view === "profiles" && <AdminProfiles />}
         {view === 'baddielinks' && <AdminBaddieLinks />}
         {view === "orders" && <>
+        {provisionResult && <div className="mb-6"><CardProvisioningOutput result={provisionResult} onClose={() => setProvisionResult(null)} /></div>}
         <div className="mb-6 p-4 rounded-xl border border-white/10 bg-white/5 flex items-center gap-3">
           <Users className="w-5 h-5 text-fuchsia-400 shrink-0" />
           <div>

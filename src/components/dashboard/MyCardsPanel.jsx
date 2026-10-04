@@ -54,7 +54,7 @@ export default function MyCardsPanel({ user }) {
           <h2 className="font-semibold flex items-center gap-2"><Nfc className="w-5 h-5 text-fuchsia-400" /> My Cards</h2>
           <p className="text-sm text-white/60 mt-1">NFC cards you own. Change the target profile or pause a card without rewriting the chip.</p>
         </div>
-        <Link to="/register-card"><Button className="rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500"><Plus className="w-4 h-4" /> Register a card</Button></Link>
+        <Link to="/register-card"><Button className="rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500"><Plus className="w-4 h-4" /> Activate a card</Button></Link>
       </div>
 
       {cards === null ? (
@@ -63,7 +63,7 @@ export default function MyCardsPanel({ user }) {
         <div className="rounded-2xl border border-white/10 bg-white/5 p-8 text-center">
           <Nfc className="w-10 h-10 text-white/20 mx-auto" />
           <p className="text-white/50 text-sm mt-3">No cards yet. Register a blank NFC card you own to get a permanent link.</p>
-          <Link to="/register-card"><Button className="mt-4 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500"><Plus className="w-4 h-4" /> Register my card</Button></Link>
+          <Link to="/register-card"><Button className="mt-4 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500"><Plus className="w-4 h-4" /> Activate a card</Button></Link>
         </div>
       ) : (
         <div className="space-y-3">
