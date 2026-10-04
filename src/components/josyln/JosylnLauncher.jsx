@@ -11,9 +11,10 @@ export default function JosylnLauncher() {
   const { pathname } = useLocation();
   const { user, isLoadingAuth } = useAuth();
   const [open, setOpen] = useState(false);
+  const [pendingMessage, setPendingMessage] = useState('');
   const chat = useJosyln(pathname);
   useEffect(() => { chat.reset(); setOpen(false); }, [user?.id]);
-  useEffect(() => { const show = () => setOpen(true); window.addEventListener('open-josyln', show); return () => window.removeEventListener('open-josyln', show); }, []);
+  useEffect(() => { const show = (e) => { setOpen(true); if (e?.detail?.message) setPendingMessage(e.detail.message); }; window.addEventListener('open-josyln', show); return () => window.removeEventListener('open-josyln', show); }, []);
   if (isLoadingAuth) return null;
   const shortPage = /^\/shorts?(\/|$)/.test(pathname);
   return <Sheet open={open} onOpenChange={setOpen}>
@@ -26,7 +27,7 @@ export default function JosylnLauncher() {
       {!user && <p className="px-4 pt-3 text-xs text-muted-foreground">Guest help uses general answers only. <Link to="/login" className="underline">Sign in</Link> for your account.</p>}
       <JosylnMessages messages={chat.messages} busy={chat.busy} send={chat.send} minimize={() => setOpen(false)} />
       {chat.allowance?.quotas_approved && <p className="px-4 py-1 text-xs text-muted-foreground">{chat.allowance.remaining_today} messages left today. Resets at midnight UTC.</p>}
-      <JosylnComposer send={chat.send} busy={chat.busy} error={chat.error} />
+      <JosylnComposer send={chat.send} busy={chat.busy} error={chat.error} initialText={pendingMessage} />
     </SheetContent>
   </Sheet>;
 }

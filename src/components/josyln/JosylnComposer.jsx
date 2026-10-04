@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-export default function JosylnComposer({ send, busy, error }) {
-  const [text, setText] = useState('');
+export default function JosylnComposer({ send, busy, error, initialText }) {
+  const [text, setText] = useState(initialText || '');
+  useEffect(() => { if (initialText) setText(initialText); }, [initialText]);
   const submit = async (e) => { e.preventDefault(); if (await send(text)) setText(''); };
   return <form onSubmit={submit} className="space-y-2 border-t border-border p-4">
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
