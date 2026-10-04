@@ -40,6 +40,8 @@ import { launchCountries } from '@/components/africa/countryData';
 import Shorts from './pages/Shorts';
 import CreateShort from './pages/CreateShort';
 import ShortDetail from './pages/ShortDetail';
+import JosylnLauncher from '@/components/josyln/JosylnLauncher';
+import Help from '@/pages/Help';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -72,6 +74,7 @@ const AuthenticatedApp = () => {
       {floridaCities.map(city => <Route key={city.slug} path={`/florida/${city.slug}`} element={<FloridaCity city={city} />} />)}
       {launchCountries.map(country => <Route key={country.slug} path={`/${country.slug}`} element={<AfricaCountry country={country} />} />)}
       <Route path="/pricing" element={<Pricing />} />
+      <Route path="/help" element={<Help />} />
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       <Route path="/terms-of-use" element={<TermsOfUse />} />
       <Route path="/:username" element={<BaddieProfile />} />
@@ -104,6 +107,7 @@ function App() {
         <Router>
           <ScrollToTop />
           <AuthenticatedApp />
+          <JosylnLauncher />
         </Router>
         <Toaster />
       </QueryClientProvider>

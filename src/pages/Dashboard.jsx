@@ -125,6 +125,7 @@ export default function Dashboard() {
                 <ExternalLink className="w-3.5 h-3.5 mr-1" /> View
               </Button>
             </a>
+            <Link to="/help" className="px-3 py-2 text-sm underline">Help / Support</Link>
             <Button onClick={logout} variant="ghost" size="sm" className="text-white/50 hover:text-white"><LogOut className="w-4 h-4" /></Button>
           </div>
         </div>

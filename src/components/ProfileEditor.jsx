@@ -8,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/use-toast";
 import { Upload, Loader2, ShieldAlert } from "lucide-react";
 import ProfilePrivacyControls from "@/components/ProfilePrivacyControls";
+import JosylnBioReview from '@/components/josyln/JosylnBioReview';
 import AgeRestrictionControls from "@/components/AgeRestrictionControls";
 import ProfilePreview from '@/components/ProfilePreview';
 import BaddiePageExtras from '@/components/BaddiePageExtras';
@@ -162,6 +163,7 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
       </div>
 
       <div>
+        <JosylnBioReview onAccept={text => set('bio', text)} />
         <Label>Bio</Label>
         <Textarea value={form.bio || ""} onChange={(e) => set("bio", e.target.value)} rows={3} maxLength={BIO_MAX_LENGTH} className="bg-white/5 border-white/10 mt-1.5" />
         <p className="text-[11px] text-white/40 mt-1">{(form.bio || "").length}/{BIO_MAX_LENGTH} characters</p>

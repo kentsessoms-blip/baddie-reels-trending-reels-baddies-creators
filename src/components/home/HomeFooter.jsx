@@ -15,7 +15,7 @@ export default function HomeFooter() {
         <FooterGroup title="Explore" links={explore} />
         <FooterGroup title="Products" links={products} />
         <FooterGroup title="BaddieLink" links={[["Create Profile", isAuthenticated ? "/dashboard" : "/register"], ["Features", "/#identity"], ["Pricing", "/pricing"], ["Verified", "/#verified"], ["Login", isAuthenticated ? "/dashboard" : "/login"], ["Shorts", "/shorts"]]} />
-        <FooterGroup title="Company/Support" links={[["About", "/#how-it-works"], ["Help", "/#how-it-works"], ["Contact", null], ["Privacy", "/privacy-policy"], ["Terms", "/terms-of-use"]]} />
+        <FooterGroup title="Company/Support" links={[["About", "/#how-it-works"], ["Help", "/help"], ["Contact", "/help"], ["Privacy", "/privacy-policy"], ["Terms", "/terms-of-use"]]} />
       </div>
       <p className="mt-9 border-t border-background/15 pt-6 text-xs text-background/65">BaddieTap shares your BaddieLink. One ecosystem, one account, one profile.</p>
     </div>
