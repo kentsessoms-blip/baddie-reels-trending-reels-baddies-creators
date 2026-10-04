@@ -1,0 +1,124 @@
+{
+  "name": "JosylnConversation",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Member User ID",
+      "description": "Server-derived owner. Every read, write and delete is scoped to this id and the organization."
+    },
+    "site_key": {
+      "type": "string",
+      "title": "Site Key",
+      "default": "baddielink"
+    },
+    "surface": {
+      "type": "string",
+      "title": "Surface",
+      "default": "launcher"
+    },
+    "title": {
+      "type": "string",
+      "title": "Title",
+      "maxLength": 120
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "open",
+        "escalated",
+        "closed"
+      ],
+      "default": "open"
+    },
+    "context_kind": {
+      "type": "string",
+      "title": "Validated Page Context Kind",
+      "enum": [
+        "home",
+        "pricing",
+        "profile",
+        "dashboard",
+        "onboarding",
+        "signup",
+        "geography",
+        "shorts",
+        "order",
+        "other"
+      ],
+      "default": "other"
+    },
+    "page_context": {
+      "type": "string",
+      "title": "Validated Page Context (JSON)",
+      "maxLength": 500
+    },
+    "message_count": {
+      "type": "number",
+      "title": "Message Count",
+      "default": 0
+    },
+    "last_message_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Message At"
+    },
+    "retention_until": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Retained Until"
+    },
+    "escalated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Escalated At"
+    },
+    "ticket_id": {
+      "type": "string",
+      "title": "Support Ticket ID"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "user_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

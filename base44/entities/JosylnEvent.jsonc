@@ -1,0 +1,99 @@
+{
+  "name": "JosylnEvent",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "type": {
+      "type": "string",
+      "title": "Event Type",
+      "enum": [
+        "limit_hit",
+        "guard_blocked",
+        "provider_error",
+        "injection_blocked",
+        "tool_unavailable",
+        "escalation",
+        "feedback",
+        "guest_help",
+        "config_change"
+      ]
+    },
+    "conversation_id": {
+      "type": "string",
+      "title": "Conversation ID"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Member User ID (server-derived)"
+    },
+    "tool_id": {
+      "type": "string",
+      "title": "Tool ID",
+      "maxLength": 60
+    },
+    "detail": {
+      "type": "string",
+      "title": "Detail (redacted)",
+      "maxLength": 600
+    },
+    "rating": {
+      "type": "string",
+      "title": "Feedback Rating",
+      "enum": [
+        "helpful",
+        "not_helpful"
+      ]
+    },
+    "latency_ms": {
+      "type": "number",
+      "title": "Latency (ms)",
+      "default": 0
+    },
+    "resolved": {
+      "type": "boolean",
+      "title": "Resolved (escalations)",
+      "default": false
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "type"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

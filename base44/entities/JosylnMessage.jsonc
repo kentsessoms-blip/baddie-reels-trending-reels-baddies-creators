@@ -1,0 +1,159 @@
+{
+  "name": "JosylnMessage",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "conversation_id": {
+      "type": "string",
+      "title": "Conversation ID"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Member User ID (server-derived)"
+    },
+    "site_key": {
+      "type": "string",
+      "title": "Site Key",
+      "default": "baddielink"
+    },
+    "role": {
+      "type": "string",
+      "title": "Role",
+      "enum": [
+        "user",
+        "assistant"
+      ]
+    },
+    "content": {
+      "type": "string",
+      "title": "Content",
+      "maxLength": 6000
+    },
+    "content_kind": {
+      "type": "string",
+      "title": "Content Kind",
+      "enum": [
+        "text",
+        "draft",
+        "diagnostics",
+        "refusal",
+        "support",
+        "notice"
+      ],
+      "default": "text"
+    },
+    "intent": {
+      "type": "string",
+      "title": "Detected Intent",
+      "maxLength": 60
+    },
+    "tool_id": {
+      "type": "string",
+      "title": "Tool Used",
+      "maxLength": 60
+    },
+    "draft_kind": {
+      "type": "string",
+      "title": "Draft Kind",
+      "enum": [
+        "bio",
+        "caption",
+        "link_organization"
+      ]
+    },
+    "draft_content": {
+      "type": "string",
+      "title": "Draft Content (preview only, never auto-saved)",
+      "maxLength": 2500
+    },
+    "model": {
+      "type": "string",
+      "title": "Model",
+      "maxLength": 60
+    },
+    "latency_ms": {
+      "type": "number",
+      "title": "Latency (ms)",
+      "default": 0
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "ok",
+        "blocked",
+        "error",
+        "limit"
+      ],
+      "default": "ok"
+    },
+    "flags": {
+      "type": "string",
+      "title": "Guard Flags (JSON)",
+      "maxLength": 500
+    },
+    "knowledge_refs": {
+      "type": "array",
+      "title": "Knowledge Keys Used",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "request_id": {
+      "type": "string",
+      "title": "Client Request ID",
+      "description": "Idempotency key: a retried or duplicated send reuses the stored reply instead of counting or charging twice.",
+      "maxLength": 80
+    },
+    "provider_reported_cost_cents": {
+      "type": "number",
+      "title": "Provider-Reported Cost (cents)",
+      "description": "Zero means the managed AI reported no cost figure. Nothing here is an actual charge.",
+      "default": 0
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "conversation_id",
+    "user_id",
+    "role"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

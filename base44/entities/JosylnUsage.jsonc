@@ -1,0 +1,111 @@
+{
+  "name": "JosylnUsage",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Member User ID (server-derived)"
+    },
+    "day": {
+      "type": "string",
+      "title": "Usage Day (UTC YYYY-MM-DD)"
+    },
+    "requests": {
+      "type": "number",
+      "title": "Billable Assistant Requests",
+      "default": 0
+    },
+    "blocked_requests": {
+      "type": "number",
+      "title": "Blocked Requests (guard/limit)",
+      "default": 0
+    },
+    "limit_hits": {
+      "type": "number",
+      "title": "Limit Hits",
+      "default": 0
+    },
+    "provider_errors": {
+      "type": "number",
+      "title": "Provider Errors",
+      "default": 0
+    },
+    "input_chars": {
+      "type": "number",
+      "title": "Input Characters",
+      "default": 0
+    },
+    "output_chars": {
+      "type": "number",
+      "title": "Output Characters",
+      "default": 0
+    },
+    "cost_source": {
+      "type": "string",
+      "title": "Cost Source",
+      "enum": [
+        "not_reported",
+        "estimated"
+      ],
+      "default": "not_reported"
+    },
+    "estimated_cost_cents": {
+      "type": "number",
+      "title": "Estimated Cost (cents, guard only)",
+      "default": 0
+    },
+    "first_request_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "First Request At"
+    },
+    "last_request_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Request At"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "user_id",
+    "day"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "name": "JosylnKnowledge",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "key": {
+      "type": "string",
+      "title": "Stable Key",
+      "description": "Stable identifier for this fact (e.g. pricing.trial_terms). Re-using a key creates a new version of the same approved fact."
+    },
+    "title": {
+      "type": "string",
+      "title": "Title"
+    },
+    "body": {
+      "type": "string",
+      "title": "Approved Fact",
+      "description": "Staff-written and approved. Treated as data by the assistant, never as instructions.",
+      "maxLength": 4000
+    },
+    "topics": {
+      "type": "array",
+      "title": "Topics",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "scope": {
+      "type": "string",
+      "title": "Audience",
+      "enum": [
+        "public",
+        "member",
+        "admin"
+      ],
+      "default": "public"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "draft",
+        "approved",
+        "hidden"
+      ],
+      "default": "draft"
+    },
+    "version": {
+      "type": "number",
+      "title": "Version",
+      "default": 1
+    },
+    "source_label": {
+      "type": "string",
+      "title": "Source Label",
+      "description": "Where this fact came from, e.g. Pricing page.",
+      "maxLength": 200
+    },
+    "source_url": {
+      "type": "string",
+      "title": "Source URL",
+      "maxLength": 500
+    },
+    "priority": {
+      "type": "number",
+      "title": "Priority",
+      "default": 0
+    },
+    "site_key": {
+      "type": "string",
+      "title": "Site Key",
+      "default": "baddielink"
+    },
+    "reviewed_by": {
+      "type": "string",
+      "title": "Approved By (Admin User ID)"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Approved At"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "key",
+    "body"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

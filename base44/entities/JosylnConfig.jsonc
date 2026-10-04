@@ -1,0 +1,208 @@
+{
+  "name": "JosylnConfig",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "config_key": {
+      "type": "string",
+      "title": "Config Key",
+      "default": "josyln"
+    },
+    "enabled": {
+      "type": "boolean",
+      "title": "Assistant Enabled",
+      "default": true
+    },
+    "paused_reason": {
+      "type": "string",
+      "title": "Paused Reason",
+      "description": "Shown to members when the assistant is paused, so the pause is never silent.",
+      "maxLength": 300
+    },
+    "assistant_name": {
+      "type": "string",
+      "title": "Assistant Name (customer-facing spelling)",
+      "default": "Josyln"
+    },
+    "provider": {
+      "type": "string",
+      "title": "AI Provider",
+      "enum": [
+        "base44_managed"
+      ],
+      "default": "base44_managed"
+    },
+    "guest_help_enabled": {
+      "type": "boolean",
+      "title": "Guest Help Enabled (curated answers only)",
+      "description": "Guests receive approved knowledge answers without an account. Guest help never calls the AI provider and never reads account data.",
+      "default": true
+    },
+    "quota_approved": {
+      "type": "boolean",
+      "title": "Numerical Allowances Approved",
+      "description": "Stays false until the owner approves real allowance numbers. While false, the limits below are drafts and no allowance may be advertised as a plan benefit.",
+      "default": false
+    },
+    "quota_note": {
+      "type": "string",
+      "title": "Quota Blocker Note",
+      "default": "Draft limits. Not approved for advertising. Paid AI allowance is disabled pending owner sign-off.",
+      "maxLength": 300
+    },
+    "free_daily_allowance": {
+      "type": "number",
+      "title": "Draft Daily Allowance (free members)",
+      "default": 10
+    },
+    "free_monthly_allowance": {
+      "type": "number",
+      "title": "Draft Monthly Allowance (free members)",
+      "default": 100
+    },
+    "paid_daily_allowance": {
+      "type": "number",
+      "title": "Draft Daily Allowance (paid members)",
+      "default": 0
+    },
+    "paid_allowance_enabled": {
+      "type": "boolean",
+      "title": "Paid AI Allowance Enabled",
+      "description": "Disabled until the owner configures and approves larger paid allowances. Paid members fall back to the free allowance meanwhile, and no plan is silently changed.",
+      "default": false
+    },
+    "rate_per_minute": {
+      "type": "number",
+      "title": "Messages Per User Per Minute",
+      "default": 6
+    },
+    "max_concurrent": {
+      "type": "number",
+      "title": "Concurrent AI Requests Per User",
+      "default": 1
+    },
+    "max_input_chars": {
+      "type": "number",
+      "title": "Max Input Characters",
+      "default": 1000
+    },
+    "max_output_chars": {
+      "type": "number",
+      "title": "Max Output Characters",
+      "default": 4000
+    },
+    "max_messages_per_conversation": {
+      "type": "number",
+      "title": "Messages Per Conversation",
+      "default": 60
+    },
+    "monthly_request_cap": {
+      "type": "number",
+      "title": "Monthly Request Circuit Breaker (whole app)",
+      "default": 2000
+    },
+    "monthly_requests": {
+      "type": "number",
+      "title": "Requests This Period (server counted)",
+      "default": 0
+    },
+    "monthly_budget_cents": {
+      "type": "number",
+      "title": "Monthly Spend Guard (cents)",
+      "default": 0
+    },
+    "monthly_spend_cents": {
+      "type": "number",
+      "title": "Estimated Spend This Period (cents, guard only)",
+      "default": 0
+    },
+    "estimated_cost_per_request_cents": {
+      "type": "number",
+      "title": "Draft Estimated Cost Per Request (cents)",
+      "description": "Used only to trip the spend guard. Zero means the guard uses the request cap instead. This is an estimate, never a billing figure.",
+      "default": 0
+    },
+    "tools_enabled": {
+      "type": "array",
+      "title": "Permitted Tools",
+      "items": {
+        "type": "string",
+        "enum": [
+          "product_guidance",
+          "draft_bio",
+          "draft_caption",
+          "suggest_links",
+          "account_diagnostics",
+          "support_handoff"
+        ]
+      },
+      "default": [
+        "product_guidance",
+        "draft_bio",
+        "draft_caption",
+        "suggest_links",
+        "account_diagnostics",
+        "support_handoff"
+      ]
+    },
+    "retention_days": {
+      "type": "number",
+      "title": "Conversation Retention (days)",
+      "default": 90
+    },
+    "knowledge_version": {
+      "type": "number",
+      "title": "Approved Knowledge Version",
+      "default": 1
+    },
+    "site_links": {
+      "type": "string",
+      "title": "Verified Routing Destinations (JSON)",
+      "description": "JSON map of product key to a destination the owner has actually verified. An entry here is the only thing that makes Josyln route a member to another Baddie property.",
+      "default": "{}"
+    },
+    "site_links_verified_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Routing Destinations Last Verified"
+    },
+    "updated_by": {
+      "type": "string",
+      "title": "Last Updated By (Admin User ID)"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "config_key"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
