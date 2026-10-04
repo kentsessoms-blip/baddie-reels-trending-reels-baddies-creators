@@ -2,12 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles, MessageCircle, Nfc, LifeBuoy, UserPen, CreditCard, Share2, QrCode, Check, ArrowLeft, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
+import { Image } from '@/components/ui/image';
 import PublicProfileQr from '@/components/PublicProfileQr';
 
 // Official Jasmine Baddie AI assistant landing page.
 // Scoped to the baddietap organization's /jasmine route only.
 // Reuses the existing Josyln AI chat backend — no duplicate chatbot or account.
 const JASMINE_URL = 'https://baddielink.me/jasmine';
+// Durable, explicitly AI-generated fictional persona portrait for the official Jasmine assistant.
+const JASMINE_PORTRAIT_URL = 'https://media.base44.com/images/public/6a55b9e7ca2863b45c4f7bdf/dc84f0d5c_generated_image.png';
 
 const STARTERS = [
   { label: 'Help with my profile', icon: UserPen, message: 'Can you help me set up and improve my BaddieLink profile?' },
@@ -70,13 +73,16 @@ export default function JasmineAssistant() {
       <main className="max-w-md mx-auto px-5 pt-6 pb-20">
         {/* Hero — compact, above fold */}
         <section className="flex flex-col items-center text-center">
-          {/* Abstract AI avatar — J monogram + sparkles badge, not a real portrait */}
-          <div className="w-20 h-20 rounded-full grid place-items-center relative mx-auto" style={{ background: 'linear-gradient(135deg, #ec4899, #be185d)', boxShadow: '0 10px 36px rgba(236,72,153,0.4)' }}>
-            <span className="text-3xl font-black text-white leading-none">J</span>
-            <span className="absolute top-0 right-0 w-6 h-6 rounded-full bg-[#07070b] grid place-items-center border border-fuchsia-500/50" aria-hidden="true">
-              <Sparkles className="w-3.5 h-3.5 text-fuchsia-400" />
-            </span>
+          {/* AI-generated fictional persona portrait — not a real person */}
+          <div className="w-32 h-32 rounded-full relative mx-auto overflow-hidden" style={{ border: '2px solid #ec4899', boxShadow: '0 10px 36px rgba(236,72,153,0.4)' }}>
+            <Image
+              src={JASMINE_PORTRAIT_URL}
+              alt="Jasmine, fictional BaddieLink AI assistant"
+              fittingType="cover"
+              className="w-32 h-32 rounded-full object-cover"
+            />
           </div>
+          <p className="mt-2 text-[10px] text-white/35 tracking-wide">AI-generated portrait</p>
 
           <h1 className="mt-4 text-2xl font-bold tracking-tight">Jasmine</h1>
           <p className="text-sm text-white/50 font-medium">@jasmine</p>
@@ -196,7 +202,7 @@ export default function JasmineAssistant() {
           <p className="flex items-start gap-2 text-[12px] leading-relaxed text-white/55">
             <AlertCircle className="w-4 h-4 shrink-0 text-fuchsia-400/70 mt-0.5" />
             <span>
-              Jasmine provides general guidance and drafts. Suggestions need your approval before anything is saved. For account changes a real person can't make through chat, use <Link to="/help" className="text-fuchsia-400 font-semibold hover:underline focus:outline-none focus-visible:underline">support</Link>. {user ? '' : 'Sign in for help tied to your account.'}
+              Jasmine is an AI assistant, not a person. The portrait is AI-generated and fictional. Jasmine provides general guidance and drafts. Suggestions need your approval before anything is saved. For account changes a real person can't make through chat, use <Link to="/help" className="text-fuchsia-400 font-semibold hover:underline focus:outline-none focus-visible:underline">support</Link>. {user ? '' : 'Sign in for help tied to your account.'}
             </span>
           </p>
         </section>
