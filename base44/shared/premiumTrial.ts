@@ -20,7 +20,7 @@ export const TRIAL_ORG = "baddietap";
 // is_pro (Pro/VIP), so the trial maps to Baddie Pro. No new payment product,
 // no price change, no plan redefinition.
 export const TRIAL_PLAN = "pro";
-export const PAID_PLANS = ["basic", "pro", "vip"];
+export const PAID_PLANS = ["basic", "pro", "vip", "premium"];
 // Exactly the presets the app already locks to Pro/VIP (ThemeStudio).
 export const PREMIUM_THEME_PRESETS = ["neon", "luxury"];
 // Self-serve activation window: a new registration may start its trial from the
@@ -186,6 +186,12 @@ export async function entitlementFor(base44: any, opts: {
     plan_label: paid ? planLabel(paidPlan) : trialPremium ? "Premium trial (Baddie Pro)" : "Free",
     // Wallet passes stay gated on a purchased/comped plan.
     wallet_passes_included: WALLET_PASSES_INCLUDED,
+    // Personal AI: Premium (paid + trial) can configure and use a per-profile
+    // assistant. Free cannot. Trial AI text allowance is unchanged by this.
+    personal_ai: premium,
+    // Voice: 20 min (1200s) monthly shared per profile for Premium. 0 for Free.
+    // Voice is "Coming soon" until a provider is configured (VoiceConfig).
+    voice_minutes_monthly: premium ? 1200 : 0,
     eligible_for_trial: !trial && !paid,
     trial: state,
     profile_id: profile?.id || null,

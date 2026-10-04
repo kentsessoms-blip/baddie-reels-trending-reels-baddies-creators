@@ -1,0 +1,86 @@
+{
+  "name": "VoiceMinutePack",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "sku": {
+      "type": "string",
+      "title": "Product SKU"
+    },
+    "label": {
+      "type": "string",
+      "title": "Display label"
+    },
+    "minutes": {
+      "type": "number",
+      "title": "Minutes included"
+    },
+    "price_cents": {
+      "type": "number",
+      "title": "Price in cents (approved by owner)"
+    },
+    "currency": {
+      "type": "string",
+      "title": "Currency",
+      "default": "usd"
+    },
+    "status": {
+      "type": "string",
+      "title": "Pack status",
+      "description": "unavailable = not purchasable until exact prices, payment mapping and expiration/rollover terms are owner-approved and billing is validated. No pack is purchasable by default.",
+      "enum": [
+        "unavailable",
+        "available"
+      ],
+      "default": "unavailable"
+    },
+    "rollover": {
+      "type": "boolean",
+      "title": "Unused minutes roll over (owner-approved terms)",
+      "default": false
+    },
+    "expires_days": {
+      "type": "number",
+      "title": "Expiration in days from purchase"
+    },
+    "stripe_price_id": {
+      "type": "string",
+      "title": "Stripe Price ID (set when billing is configured)"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "sku",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

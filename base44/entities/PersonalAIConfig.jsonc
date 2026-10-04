@@ -1,0 +1,131 @@
+{
+  "name": "PersonalAIConfig",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Owner User ID (server-derived)"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "BaddieProfile ID"
+    },
+    "enabled": {
+      "type": "boolean",
+      "title": "Personal AI enabled for this profile",
+      "description": "Owner opt-in. Free profile owners cannot enable this; the server rejects it without a Premium entitlement.",
+      "default": false
+    },
+    "assistant_name": {
+      "type": "string",
+      "title": "Assistant display name",
+      "default": "Jasmine"
+    },
+    "approved_knowledge_keys": {
+      "type": "array",
+      "title": "Approved global knowledge keys",
+      "description": "Keys from JosylnKnowledge the assistant may cite for this profile. Empty means no global knowledge is used.",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "custom_faq": {
+      "type": "array",
+      "title": "Creator-approved FAQ pairs",
+      "description": "Owner-written Q&A the assistant may answer from. Drafts and private content are never ingestion sources.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "a": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      },
+      "default": []
+    },
+    "permitted_link_sources": {
+      "type": "array",
+      "title": "Link categories the assistant may route to",
+      "description": "The assistant only surfaces links in these categories. Routing is not completion of bookings, payments or purchases.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "social",
+          "contact",
+          "booking",
+          "store",
+          "payment",
+          "promo"
+        ]
+      },
+      "default": [
+        "social",
+        "contact"
+      ]
+    },
+    "voice_enabled": {
+      "type": "boolean",
+      "title": "Voice assistant enabled (requires provider configuration)",
+      "description": "Stays false until a voice provider is configured globally. The owner may opt in here, but voice remains 'Coming soon' until the provider is live.",
+      "default": false
+    },
+    "voice_provider_id": {
+      "type": "string",
+      "title": "Provider voice ID",
+      "description": "A provider voice ID only. Never voice cloning, never a celebrity or unlicensed voice. Empty means the default provider voice is used."
+    },
+    "updated_by": {
+      "type": "string",
+      "title": "Last Updated By (User ID)"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "user_id",
+    "profile_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "name": "VoiceAllowance",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "BaddieProfile ID"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Owner User ID"
+    },
+    "billing_period_start": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Billing period start (server clock)"
+    },
+    "billing_period_end": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Billing period end (aligned to paid subscription renewal)"
+    },
+    "seconds_included": {
+      "type": "number",
+      "title": "Included seconds this period (20 min = 1200s for Premium)",
+      "default": 1200
+    },
+    "seconds_purchased": {
+      "type": "number",
+      "title": "Purchased extra seconds this period (granted only after verified payment)",
+      "default": 0
+    },
+    "seconds_used": {
+      "type": "number",
+      "title": "Seconds consumed (atomic, server-side only)",
+      "default": 0
+    },
+    "reset_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Next reset date (aligned to billing period, never client clock)"
+    },
+    "last_session_id": {
+      "type": "string",
+      "title": "Last active session ID"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "profile_id",
+    "billing_period_start",
+    "billing_period_end"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

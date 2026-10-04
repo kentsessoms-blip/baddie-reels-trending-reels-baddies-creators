@@ -21,8 +21,9 @@ import FollowersPanel from "@/components/FollowersPanel";
 import GetFeaturedPanel from "@/components/dashboard/GetFeaturedPanel";
 import MyCardsPanel from "@/components/dashboard/MyCardsPanel";
 import PremiumTrialPanel from "@/components/PremiumTrialPanel";
+import PersonalAIPanel from "@/components/dashboard/PersonalAIPanel";
 import { trialDaysLabel } from "@/lib/premiumTrialCopy";
-import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact, Heart, Sparkles } from "lucide-react";
+import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact, Heart, Sparkles, Brain } from "lucide-react";
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
@@ -147,6 +148,7 @@ export default function Dashboard() {
             { id: "contacts", label: "Contacts", icon: Contact },
             { id: "followers", label: "Followers", icon: Heart },
             { id: "tools", label: "BaddieLink tools", icon: QrCode },
+            { id: "ai", label: "My AI Assistant", icon: Brain },
             { id: "theme", label: "Theme", icon: Palette },
             { id: "card", label: "My BaddieLinks", icon: Nfc },
             { id: "mycards", label: "My Cards", icon: Nfc },
@@ -172,6 +174,7 @@ export default function Dashboard() {
           {tab === "profile" && <TestimonialManager profile={profile} user={user} />}
           {tab === "featured" && <GetFeaturedPanel />}
           {tab === "tools" && <NfcToolsHub profile={profile} onUpgrade={() => setTab("pro")} />}
+          {tab === "ai" && <PersonalAIPanel profile={profile} entitlement={entitlement} />}
           {tab === "links" && <LinkManager profileId={profile.id} profile={editorProfile} entitlement={entitlement} />}
           {tab === "analytics" && <AnalyticsDashboard profile={profile} />}
           {tab === "contacts" && <ContactLeadsPanel profile={profile} />}

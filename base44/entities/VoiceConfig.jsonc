@@ -1,0 +1,96 @@
+{
+  "name": "VoiceConfig",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "config_key": {
+      "type": "string",
+      "title": "Config Key",
+      "default": "voice"
+    },
+    "voice_provider": {
+      "type": "string",
+      "title": "Voice Provider",
+      "description": "none = no provider configured; voice is 'Coming soon' and no session can start. base44_managed = the platform's managed TTS provider.",
+      "enum": [
+        "none",
+        "base44_managed"
+      ],
+      "default": "none"
+    },
+    "provider_configured": {
+      "type": "boolean",
+      "title": "Provider credentials configured",
+      "description": "Stays false until the owner verifies live voice provider credentials. While false, voice is 'Coming soon' and no session can start.",
+      "default": false
+    },
+    "voice_minutes_monthly": {
+      "type": "number",
+      "title": "Included voice seconds per profile per billing period (20 min = 1200s)",
+      "default": 1200
+    },
+    "session_max_seconds": {
+      "type": "number",
+      "title": "Max single session duration (seconds)",
+      "default": 600
+    },
+    "idle_timeout_seconds": {
+      "type": "number",
+      "title": "Idle timeout (seconds)",
+      "default": 120
+    },
+    "visitor_rate_per_minute": {
+      "type": "number",
+      "title": "Visitor sessions per minute (rate limit)",
+      "default": 6
+    },
+    "monthly_spend_cap_cents": {
+      "type": "number",
+      "title": "Monthly provider spend cap (cents, 0 = use session cap only)",
+      "default": 0
+    },
+    "monthly_spend_cents": {
+      "type": "number",
+      "title": "Estimated monthly spend (cents, guard only)",
+      "default": 0
+    },
+    "updated_by": {
+      "type": "string",
+      "title": "Last Updated By (Admin User ID)"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "config_key"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

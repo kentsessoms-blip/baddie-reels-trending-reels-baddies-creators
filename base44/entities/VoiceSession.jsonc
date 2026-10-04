@@ -1,0 +1,124 @@
+{
+  "name": "VoiceSession",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "Host profile ID"
+    },
+    "host_user_id": {
+      "type": "string",
+      "title": "Host owner user ID"
+    },
+    "visitor_user_id": {
+      "type": "string",
+      "title": "Visitor user ID (authenticated)"
+    },
+    "visitor_session": {
+      "type": "string",
+      "title": "Visitor session ID (rate/abuse control)"
+    },
+    "status": {
+      "type": "string",
+      "title": "Session status",
+      "enum": [
+        "reserved",
+        "active",
+        "ended",
+        "denied",
+        "failed"
+      ],
+      "default": "reserved"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Session started at (server clock)"
+    },
+    "ended_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Session ended at (server clock)"
+    },
+    "duration_seconds": {
+      "type": "number",
+      "title": "Billable duration (server-reconciled, not browser timer)",
+      "default": 0
+    },
+    "reserved_seconds": {
+      "type": "number",
+      "title": "Seconds reserved at start (atomic reservation)",
+      "default": 0
+    },
+    "idle_timeout": {
+      "type": "boolean",
+      "title": "Ended due to idle timeout",
+      "default": false
+    },
+    "end_reason": {
+      "type": "string",
+      "title": "End reason",
+      "enum": [
+        "normal",
+        "idle",
+        "quota_exhausted",
+        "session_limit",
+        "visitor_disconnected",
+        "provider_error",
+        "admin_ended"
+      ],
+      "default": "normal"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "title": "Idempotency key (duplicate starts/ends return the same session)",
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "profile_id",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.host_user_id": "{{user.id}}"
+        },
+        {
+          "data.visitor_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -8,6 +8,10 @@
 // `price_id` field to each plan and use it in createCheckoutSession.
 
 export const SUBSCRIPTION_PLANS = {
+  // New customer-facing Premium plan: $10/month with AI text + Personal AI.
+  // Legacy plans (basic/pro/vip) are grandfathered — existing subscribers keep
+  // their plan and its features. New customers see Free + Premium only.
+  premium_monthly: { sku: "premium_monthly", plan: "premium", interval: "month", amount: 1000, name: "BaddieLink Premium — Monthly" },
   basic_monthly: { sku: "basic_monthly", plan: "basic", interval: "month", amount: 500, name: "Baddie Basic — Monthly" },
   basic_yearly: { sku: "basic_yearly", plan: "basic", interval: "year", amount: 4800, name: "Baddie Basic — Yearly" },
   pro_monthly: { sku: "pro_monthly", plan: "pro", interval: "month", amount: 900, name: "Baddie Pro — Monthly" },
@@ -25,6 +29,7 @@ export const BADDIE_TAP_CARD_TEMPLATE = "baddie-tap-card";
 
 export const PLAN_LABELS = {
   free: "Free",
+  premium: "BaddieLink Premium",
   basic: "Baddie Basic",
   pro: "Baddie Pro",
   vip: "Baddie VIP",
