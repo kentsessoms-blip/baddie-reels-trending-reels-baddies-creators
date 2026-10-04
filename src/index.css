@@ -654,3 +654,26 @@
   .shorts-scroll { scroll-behavior:auto; }
   .shorts-rail-btn { transition:none; }
 }
+
+/* ===== BaddieLink scrolling creator showcase ===== */
+.showcase-scroller { display:flex; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity; }
+.showcase-scroller:focus-visible { outline:2px solid #ff27ad; outline-offset:4px; }
+.showcase-track { display:flex; align-items:stretch; padding:2px 0 12px; will-change:transform; }
+.showcase-track-animated { animation-name:showcase-scroll; animation-timing-function:linear; animation-iteration-count:infinite; }
+.showcase-track-paused { animation-play-state:paused; }
+/* Each item carries its own right margin so the track width is exactly twice
+   one half, which makes translateX(-50%) a pixel-perfect seamless loop. */
+.showcase-item { margin-right:16px; scroll-snap-align:start; }
+.showcase-card-size { width:246px; }
+@keyframes showcase-scroll { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+@media (max-width:640px) {
+  .showcase-card-size { width:204px; }
+  .showcase-item { margin-right:12px; }
+}
+@media (max-width:380px) {
+  .showcase-card-size { width:178px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .showcase-track-animated { animation:none !important; }
+  .showcase-scroller { scroll-snap-type:none; }
+}

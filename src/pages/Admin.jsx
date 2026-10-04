@@ -3,10 +3,9 @@ import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/use-toast";
-import { Loader2, Search, Package, Truck, CheckCircle2, ChevronRight, ChevronLeft, ExternalLink, ShieldCheck, Nfc, Eye, Users } from "lucide-react";
+import { Loader2, Search, Truck, ChevronRight, ChevronLeft, ExternalLink, ShieldCheck, Nfc, Eye, Users } from "lucide-react";
 import AdminProofViewer from "@/components/AdminProofViewer";
 import FulfillmentQueue from "@/components/FulfillmentQueue";
 import DigitalTapAdmin from "@/components/DigitalTapAdmin";
@@ -22,6 +21,7 @@ import AdminNfcRegistry from '@/components/admin/AdminNfcRegistry';
 import AdminAuditLog from '@/components/admin/AdminAuditLog';
 import AdminAnalytics from '@/components/admin/AdminAnalytics';
 import AdminShorts from '@/components/admin/AdminShorts';
+import AdminShowcase from '@/components/admin/AdminShowcase';
 import AdminWalletTest from '@/components/admin/AdminWalletTest';
 import AdminGoogleWalletTest from '@/components/admin/AdminGoogleWalletTest';
 import { getTemplate } from "@/lib/cardCatalog";
@@ -170,6 +170,7 @@ export default function Admin() {
           <button onClick={() => setView("dashboard")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "dashboard" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Dashboard</button>
           <button onClick={() => setView("users")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "users" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Users</button>
           <button onClick={() => setView("verification")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "verification" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Verification</button>
+          <button onClick={() => setView("showcase")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "showcase" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Discovery</button>
           <button onClick={() => setView("support")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "support" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Support</button>
           <button onClick={() => setView("moderation")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "moderation" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Moderation</button>
           <button onClick={() => setView("nfc")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "nfc" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>NFC Registry</button>
@@ -196,6 +197,7 @@ export default function Admin() {
         {view === "analytics" && <AdminAnalytics />}
         {view === "audit" && <AdminAuditLog />}
         {view === "shorts" && <AdminShorts />}
+        {view === "showcase" && <AdminShowcase />}
         {view === "fulfillment" && <FulfillmentQueue orders={orders} onReload={reload} />}
         {view === "digital-tap" && <DigitalTapAdmin />}
         {view === "memberships" && <AdminMemberships />}

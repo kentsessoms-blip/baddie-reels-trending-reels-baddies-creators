@@ -1,0 +1,290 @@
+{
+  "name": "ShowcaseProfile",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Member User ID (universal account owner)"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "BaddieProfile ID"
+    },
+    "username": {
+      "type": "string",
+      "title": "Username snapshot"
+    },
+    "display_name": {
+      "type": "string",
+      "title": "Display name snapshot"
+    },
+    "photo_url": {
+      "type": "string",
+      "title": "Profile photo snapshot"
+    },
+    "discovery_opt_in": {
+      "type": "boolean",
+      "title": "Member opted in to discovery and promotional features",
+      "description": "Unchecked by default for every existing and new account. Opt-in only authorizes the sanctioned promotional fields below.",
+      "default": false
+    },
+    "showcase_status": {
+      "type": "string",
+      "title": "Showcase review status (admin-controlled)",
+      "enum": [
+        "draft",
+        "pending_review",
+        "approved",
+        "hidden",
+        "suspended"
+      ],
+      "default": "draft"
+    },
+    "categories": {
+      "type": "array",
+      "title": "Showcase categories (extensible)",
+      "items": {
+        "type": "string",
+        "enum": [
+          "creator",
+          "model",
+          "entrepreneur",
+          "artist",
+          "influencer",
+          "business_owner",
+          "other"
+        ]
+      },
+      "default": []
+    },
+    "country_code": {
+      "type": "string",
+      "title": "ISO 3166-1 alpha-2 country code"
+    },
+    "country": {
+      "type": "string",
+      "title": "Country name"
+    },
+    "region_keys": {
+      "type": "array",
+      "title": "Geographic region grouping keys (overlaps are explicit)",
+      "items": {
+        "type": "string",
+        "enum": [
+          "usa",
+          "africa",
+          "europe",
+          "asia",
+          "latin_america",
+          "caribbean",
+          "oceania"
+        ]
+      },
+      "default": []
+    },
+    "admin_region": {
+      "type": "string",
+      "title": "State / province / administrative region (display)",
+      "maxLength": 80
+    },
+    "admin_region_key": {
+      "type": "string",
+      "title": "State / province key (lowercase, for exact matching)",
+      "maxLength": 80
+    },
+    "city": {
+      "type": "string",
+      "title": "City (member supplied, never derived from GPS)",
+      "maxLength": 80
+    },
+    "city_key": {
+      "type": "string",
+      "title": "City key (lowercase, for exact matching)",
+      "maxLength": 80
+    },
+    "city_visible": {
+      "type": "boolean",
+      "title": "Show city publicly (country can still be shown)",
+      "default": true
+    },
+    "audience_mode": {
+      "type": "string",
+      "title": "Audience metric mode (authorized provider data only)",
+      "enum": [
+        "none",
+        "largest",
+        "combined"
+      ],
+      "default": "none"
+    },
+    "audience_value": {
+      "type": "number",
+      "title": "Cached audience value (server-computed, never self-entered)",
+      "default": 0
+    },
+    "audience_provider": {
+      "type": "string",
+      "title": "Provider behind the cached audience value"
+    },
+    "audience_label": {
+      "type": "string",
+      "title": "Metric label",
+      "enum": [
+        "followers",
+        "subscribers"
+      ]
+    },
+    "audience_updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Audience value last refreshed"
+    },
+    "votes_total": {
+      "type": "number",
+      "title": "Baddie Votes (first-party, competition-scoped)",
+      "default": 0
+    },
+    "competition_enrolled": {
+      "type": "boolean",
+      "title": "Enrolled in the active authorized competition",
+      "default": false
+    },
+    "competition_key": {
+      "type": "string",
+      "title": "Competition the votes belong to"
+    },
+    "rank_position": {
+      "type": "number",
+      "title": "Current verified position (only when a real ranking exists)"
+    },
+    "verified": {
+      "type": "boolean",
+      "title": "Identity verification badge (admin substantiated only)",
+      "default": false
+    },
+    "featured": {
+      "type": "boolean",
+      "title": "Admin featured",
+      "default": false
+    },
+    "pinned": {
+      "type": "boolean",
+      "title": "Admin pinned to the front of showcases",
+      "default": false
+    },
+    "display_order": {
+      "type": "number",
+      "title": "Admin display order (higher shows first)",
+      "default": 0
+    },
+    "college_id": {
+      "type": "string",
+      "title": "College / HBCU directory id (separate membership evidence)"
+    },
+    "college_name": {
+      "type": "string",
+      "title": "College / HBCU name"
+    },
+    "college_verified": {
+      "type": "boolean",
+      "title": "College membership verified",
+      "description": "Never inferred from city text. Requires separate membership evidence.",
+      "default": false
+    },
+    "showcase_consent_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Discoverability consent given at"
+    },
+    "competition_consent": {
+      "type": "boolean",
+      "title": "Competition entry consent (separate from showcase consent)",
+      "default": false
+    },
+    "publicity_consent": {
+      "type": "boolean",
+      "title": "Publicity use consent (separate from showcase consent)",
+      "default": false
+    },
+    "withdrawn_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Consent withdrawn at"
+    },
+    "reviewed_by": {
+      "type": "string",
+      "title": "Reviewed by (admin user id)"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Reviewed at"
+    },
+    "review_note": {
+      "type": "string",
+      "title": "Review note",
+      "maxLength": 300
+    },
+    "suspended_reason": {
+      "type": "string",
+      "title": "Suspension reason",
+      "maxLength": 300
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "user_id",
+    "profile_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "$and": [
+            {
+              "data.discovery_opt_in": true
+            },
+            {
+              "data.showcase_status": "approved"
+            },
+            {
+              "data.organization_id": "baddietap"
+            }
+          ]
+        },
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

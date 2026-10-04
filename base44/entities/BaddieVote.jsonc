@@ -1,0 +1,93 @@
+{
+  "name": "BaddieVote",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "competition_key": {
+      "type": "string",
+      "title": "Competition key"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "BaddieProfile ID (vote target)"
+    },
+    "username": {
+      "type": "string",
+      "title": "Username snapshot"
+    },
+    "showcase_profile_id": {
+      "type": "string",
+      "title": "ShowcaseProfile ID"
+    },
+    "voter_user_id": {
+      "type": "string",
+      "title": "Voter User ID (authenticated accounts only)"
+    },
+    "dedupe_key": {
+      "type": "string",
+      "title": "Uniqueness key",
+      "description": "competition_key:profile_id:voter_user_id \u2014 one valid vote per voter per entrant."
+    },
+    "status": {
+      "type": "string",
+      "title": "Vote status",
+      "enum": [
+        "valid",
+        "void",
+        "suspected_abuse"
+      ],
+      "default": "valid"
+    },
+    "weight": {
+      "type": "number",
+      "title": "Bounded weight used by ranking",
+      "default": 1
+    },
+    "source": {
+      "type": "string",
+      "title": "Surface the vote came from",
+      "maxLength": 60
+    },
+    "note": {
+      "type": "string",
+      "title": "Review note",
+      "maxLength": 300
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "competition_key",
+    "profile_id",
+    "dedupe_key"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

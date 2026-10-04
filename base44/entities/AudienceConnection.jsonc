@@ -1,0 +1,131 @@
+{
+  "name": "AudienceConnection",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Member User ID"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "BaddieProfile ID"
+    },
+    "provider": {
+      "type": "string",
+      "title": "Provider",
+      "enum": [
+        "instagram",
+        "tiktok",
+        "youtube",
+        "x",
+        "twitch",
+        "facebook",
+        "other"
+      ]
+    },
+    "metric_label": {
+      "type": "string",
+      "title": "Metric label",
+      "enum": [
+        "followers",
+        "subscribers"
+      ],
+      "default": "followers"
+    },
+    "connection_status": {
+      "type": "string",
+      "title": "Connection status",
+      "enum": [
+        "not_connected",
+        "pending",
+        "connected",
+        "expired",
+        "error",
+        "unsupported"
+      ],
+      "default": "not_connected"
+    },
+    "authorized": {
+      "type": "boolean",
+      "title": "Authorized through the provider's official API",
+      "description": "Only a connection authorized under the provider's terms may publish a count.",
+      "default": false
+    },
+    "consent_granted": {
+      "type": "boolean",
+      "title": "Member consented to display this audience metric",
+      "default": false
+    },
+    "provider_account_id": {
+      "type": "string",
+      "title": "Provider account id"
+    },
+    "provider_account_name": {
+      "type": "string",
+      "title": "Provider account handle or name"
+    },
+    "follower_count": {
+      "type": "number",
+      "title": "Followers / subscribers (null until an authorized fetch succeeds \u2014 never self-entered)"
+    },
+    "fetched_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Fetched at"
+    },
+    "last_error": {
+      "type": "string",
+      "title": "Last error",
+      "maxLength": 300
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes",
+      "maxLength": 300
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "user_id",
+    "profile_id",
+    "provider"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "name": "ShowcaseConfig",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "config_key": {
+      "type": "string",
+      "title": "Config key",
+      "default": "showcase"
+    },
+    "showcase_enabled": {
+      "type": "boolean",
+      "title": "Creator showcase enabled (master switch)",
+      "default": true
+    },
+    "trending_enabled": {
+      "type": "boolean",
+      "title": "Trending enabled",
+      "default": true
+    },
+    "audience_metrics_enabled": {
+      "type": "boolean",
+      "title": "Publish authorized audience metrics",
+      "default": true
+    },
+    "college_collections_enabled": {
+      "type": "boolean",
+      "title": "College / HBCU collections open",
+      "description": "Stays false until verified membership evidence exists for the collection.",
+      "default": false
+    },
+    "competition_state": {
+      "type": "string",
+      "title": "Competition state",
+      "enum": [
+        "closed",
+        "coming_soon",
+        "open"
+      ],
+      "default": "closed"
+    },
+    "voting_open": {
+      "type": "boolean",
+      "title": "Public voting open",
+      "description": "Must stay false until eligibility, dates, verification, moderation and terms are finalised.",
+      "default": false
+    },
+    "public_leaderboard_enabled": {
+      "type": "boolean",
+      "title": "Publish a public ranking",
+      "default": false
+    },
+    "competition_key": {
+      "type": "string",
+      "title": "Active competition key",
+      "default": "baddest_baddie"
+    },
+    "competition_starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Competition starts at"
+    },
+    "competition_ends_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Competition ends at"
+    },
+    "competition_terms_url": {
+      "type": "string",
+      "title": "Competition terms URL"
+    },
+    "baddestbaddie_url": {
+      "type": "string",
+      "title": "External competition destination",
+      "default": "https://baddestbaddie.com"
+    },
+    "competition_entry_enabled": {
+      "type": "boolean",
+      "title": "External competition entry link enabled",
+      "description": "Only switch on after the destination is verified operational and the terms/eligibility are live.",
+      "default": false
+    },
+    "min_trending_signals": {
+      "type": "number",
+      "title": "Minimum recent signals before trending is shown",
+      "default": 5
+    },
+    "trending_window_days": {
+      "type": "number",
+      "title": "Trending window (days)",
+      "default": 7
+    },
+    "updated_by": {
+      "type": "string",
+      "title": "Last updated by (admin user id)"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "config_key"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

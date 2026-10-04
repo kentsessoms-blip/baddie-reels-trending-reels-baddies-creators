@@ -3,8 +3,6 @@ import { Link, Navigate, useSearchParams } from "react-router-dom";
 import useUnsavedNavigation from '@/components/dashboard/useUnsavedNavigation';
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/use-toast";
 import ProfileEditor from "@/components/ProfileEditor";
 import TestimonialManager from "@/components/TestimonialManager";
@@ -20,9 +18,10 @@ import NfcToolsHub from "@/components/NfcToolsHub";
 import AnalyticsDashboard from "@/components/analytics/AnalyticsDashboard";
 import ContactLeadsPanel from "@/components/ContactLeadsPanel";
 import FollowersPanel from "@/components/FollowersPanel";
+import GetFeaturedPanel from "@/components/dashboard/GetFeaturedPanel";
 import PremiumTrialPanel from "@/components/PremiumTrialPanel";
 import { trialDaysLabel } from "@/lib/premiumTrialCopy";
-import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact, Heart } from "lucide-react";
+import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact, Heart, Sparkles } from "lucide-react";
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
@@ -31,7 +30,7 @@ export default function Dashboard() {
   const [loadError, setLoadError] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
-  const tab = ['profile', 'links', 'analytics', 'contacts', 'followers', 'tools', 'theme', 'card', 'orders', 'pro'].includes(requestedTab) ? requestedTab : 'profile';
+  const tab = ['profile', 'featured', 'links', 'analytics', 'contacts', 'followers', 'tools', 'theme', 'card', 'orders', 'pro'].includes(requestedTab) ? requestedTab : 'profile';
   const [dirty, setDirty] = useState(false);
   const [profileDirty, setProfileDirty] = useState(false);
   const confirmLeave = useUnsavedNavigation(dirty || profileDirty);
@@ -140,6 +139,7 @@ export default function Dashboard() {
         <nav className="flex lg:flex-col gap-1 overflow-x-auto">
           {[
             { id: "profile", label: "Baddie Profile", icon: User },
+            { id: "featured", label: "Get Featured", icon: Sparkles },
             { id: "links", label: "Links", icon: Link2 },
             { id: "analytics", label: "Analytics", icon: BarChart3 },
             { id: "contacts", label: "Contacts", icon: Contact },
@@ -167,6 +167,7 @@ export default function Dashboard() {
         <div className="min-w-0 space-y-6">
           <MemberActions profile={profile} user={user} entitlement={entitlement} />
           {tab === "profile" && <TestimonialManager profile={profile} user={user} />}
+          {tab === "featured" && <GetFeaturedPanel />}
           {tab === "tools" && <NfcToolsHub profile={profile} onUpgrade={() => setTab("pro")} />}
           {tab === "links" && <LinkManager profileId={profile.id} profile={editorProfile} />}
           {tab === "analytics" && <AnalyticsDashboard profile={profile} />}

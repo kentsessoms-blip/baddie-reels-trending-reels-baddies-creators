@@ -10,6 +10,7 @@ import AfricaReferenceFooter from '@/components/africa/AfricaReferenceFooter';
 import AfricaCountryConnectHero from '@/components/africa/AfricaCountryConnectHero';
 import AfricaCountryConnectCity from '@/components/africa/AfricaCountryConnectCity';
 import { countryConnectContent } from '@/components/africa/countryConnectContent';
+import CountryShowcaseSection from '@/components/showcase/CountryShowcaseSection';
 
 export default function AfricaCountry({ country }) {
   const content = countryConnectContent[country.slug];
@@ -19,6 +20,7 @@ export default function AfricaCountry({ country }) {
     <main>
       <AfricaCountryConnectHero country={country} content={content} />
       <AfricaCountryConnectCity country={country} content={content} />
+      <CountryShowcaseSection countryName={country.name} />
       <AfricaReferenceConnect />
       <AfricaReferenceRegions />
     </main>
@@ -43,6 +45,7 @@ export default function AfricaCountry({ country }) {
           <div className="flex flex-wrap gap-3 mt-8"><Link to="/register" className="rounded-full bg-[#ff27ad] px-7 py-3 font-bold hover:bg-[#ff42ba]">Create Free Profile</Link><Link to="/pricing" className="rounded-full border border-white/30 px-7 py-3 font-bold hover:bg-white/10">View pricing</Link></div>
         </div>
       </section>
+      <CountryShowcaseSection countryName={country.name} />
       <AfricaRegions />
     </main>
     <footer className="border-t border-white/10 px-4 sm:px-8 py-8 text-sm text-[#b8aeb7] flex flex-wrap gap-5 justify-between"><Link to="/africa" className="hover:text-white">← BaddieLink Africa</Link><div className="flex gap-5"><Link to="/privacy-policy" className="hover:text-white">Privacy Policy</Link><Link to="/terms-of-use" className="hover:text-white">Terms of Use</Link></div></footer>
