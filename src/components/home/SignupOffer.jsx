@@ -10,12 +10,12 @@ export default function SignupOffer() {
     <div className="signup-offer">
       <div className="signup-offer-row">
         <div className="signup-offer-col">
-          <Link to="/register" className="bt-pill bt-large bt-primary-cta">Try Premium Free</Link>
-          <p className="signup-offer-disclosure">Free for 14 days. Premium is $10/month after the trial.</p>
+          <Link to="/register" className="bt-pill bt-large bt-primary-cta">Try Premium <strong className="text-signup-free font-black">Free</strong></Link>
+          <p className="signup-offer-disclosure"><strong className="text-signup-free font-black">Free</strong> for 14 days. Premium is $10/month after the trial.</p>
         </div>
         <div className="signup-offer-col">
-          <Link to="/register" className="bt-outline bt-large">Sign Up Free</Link>
-          <p className="signup-offer-subtext">Choose the Free plan.</p>
+          <Link to="/register" className="bt-outline bt-large">Sign Up <strong className="text-signup-free font-black">Free</strong></Link>
+          <p className="signup-offer-subtext">Choose the <strong className="text-signup-free font-black">Free</strong> plan.</p>
         </div>
       </div>
       <Link to="/pricing" className="signup-offer-compare">Compare plans</Link>

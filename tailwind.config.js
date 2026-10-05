@@ -22,6 +22,7 @@ module.exports = {
 			'florida-hot': 'hsl(var(--florida-hot) / <alpha-value>)',
 			'florida-purple': 'hsl(var(--florida-purple) / <alpha-value>)',
 			'florida-blush': 'hsl(var(--florida-blush) / <alpha-value>)',
+			'signup-free': 'hsl(var(--signup-free) / <alpha-value>)',
 			'vegas-night': 'hsl(var(--vegas-night) / <alpha-value>)',
 			'vegas-wine': 'hsl(var(--vegas-wine) / <alpha-value>)',
 			'vegas-red': 'hsl(var(--vegas-red) / <alpha-value>)',
