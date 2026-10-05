@@ -44,6 +44,7 @@ import JosylnLauncher from '@/components/josyln/JosylnLauncher';
 import Help from '@/pages/Help';
 import RegisterCard from './pages/RegisterCard';
 import JasmineAssistant from './pages/JasmineAssistant';
+import HBCUBaddies from '@/pages/HBCUBaddies';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -64,6 +65,7 @@ const AuthenticatedApp = () => {
       <Route path="/" element={['baddie.miami', 'www.baddie.miami'].includes(window.location.hostname) ? <Navigate to="/florida/miami" replace /> : <Home />} />
       <Route path="/europe" element={<BaddiesEurope />} />
       <Route path="/africa" element={<BaddiesAfrica />} />
+      <Route path="/hbcu-baddies" element={<HBCUBaddies />} />
       <Route path="/asia" element={<BaddiesAsia />} />
       <Route path="/south-america" element={<BaddiesSouthAmerica />} />
       <Route path="/tap" element={<BaddieTap />} />

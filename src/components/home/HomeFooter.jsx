@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import FooterGroup from "@/components/home/FooterGroup";
 
-const explore = [["HBCU Baddies", null], ["College Baddies", null], ["Africa", "/africa"], ["Europe", "/europe"], ["Asia", "/asia"], ["Florida", "/florida"], ["New York", "/new-york"], ["Texas", "/texas"], ["South America", "/south-america"], ["California", "/california"], ["Vegas", "/vegas"], ["DPW", "/dpw"]];
+const explore = [["HBCU Baddies", "/hbcu-baddies"], ["College Baddies", null], ["Africa", "/africa"], ["Europe", "/europe"], ["Asia", "/asia"], ["Florida", "/florida"], ["New York", "/new-york"], ["Texas", "/texas"], ["South America", "/south-america"], ["California", "/california"], ["Vegas", "/vegas"], ["DPW", "/dpw"]];
 const products = [["NFC Keychains", "/#keychains"], ["NFC Tap Stickers", "/#nfc-sticker"], ["Phone-to-Phone Tap", "/#phone-tap"], ["QR Codes", "/#qr-code"], ["Custom NFC Products", "/order"]];
 
 export default function HomeFooter() {
