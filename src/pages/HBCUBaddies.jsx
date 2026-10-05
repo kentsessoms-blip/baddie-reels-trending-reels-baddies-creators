@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import HBCUNav from '@/components/hbcu/HBCUNav';
 import HBCUHero from '@/components/hbcu/HBCUHero';
 import HBCUFeatures from '@/components/hbcu/HBCUFeatures';
+import HBCUPhonePreview from '@/components/hbcu/HBCUPhonePreview';
 import HBCUSchools from '@/components/hbcu/HBCUSchools';
 import HBCUCreators from '@/components/hbcu/HBCUCreators';
 import HBCUBusiness from '@/components/hbcu/HBCUBusiness';
@@ -20,5 +21,5 @@ export default function HBCUBaddies() {
     setSchool(value);
     document.getElementById('baddies')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
   };
-  return <div className="hb-page"><HBCUNav /><main><HBCUHero /><div className="hb-content"><HBCUFeatures /><HBCUSchools selected={school} onSelect={selectSchool} /><div className="hb-middle-grid"><HBCUCreators school={school} /><HBCUBusiness /></div><HBCUCampusCards /></div></main><HBCUFooter /></div>;
+  return <div className="hb-page"><HBCUNav /><main><HBCUHero /><div className="hb-content"><HBCUFeatures /><HBCUPhonePreview /><HBCUSchools selected={school} onSelect={selectSchool} /><div className="hb-middle-grid"><HBCUCreators school={school} /><HBCUBusiness /></div><HBCUCampusCards /></div></main><HBCUFooter /></div>;
 }
