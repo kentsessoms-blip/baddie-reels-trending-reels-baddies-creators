@@ -176,13 +176,22 @@ export default async function (req: Request): Promise<Response> {
     const profileById: Record<string, any> = {};
     for (const p of profiles) profileById[p.id] = p;
 
+    // Real internal BaddieLink follower counts for the trending page too.
+    const followAgg = profileIds.length
+      ? await base44.asServiceRole.entities.Follow.aggregate({ query: { profile_id: { $in: profileIds } }, groupBy: 'profile_id' }).catch(() => null)
+      : null;
+    const followsByProfile: Record<string, number> = {};
+    for (const r of (followAgg?.rows || [])) {
+      followsByProfile[r.profile_id] = Number(r.count || 0);
+    }
+
     const items: any[] = [];
     for (const row of snapshotRows) {
       if (items.length >= limit) break;
       const showcase = showcaseByProfile[row.profile_id];
       if (!showcase) continue;
       if (!isShowcaseEligible(showcase, profileById[row.profile_id]).eligible) continue;
-      const card = buildPublicCard({ showcase, profile: profileById[row.profile_id], audience: null, votes: null });
+      const card = buildPublicCard({ showcase, profile: profileById[row.profile_id], audience: null, votes: null, baddielink_followers: followsByProfile[row.profile_id] || 0 });
       items.push({ ...card, trending: { score: row.score, reasons: row.reasons || ['Recent activity'], window_days: windowDays } });
     }
 

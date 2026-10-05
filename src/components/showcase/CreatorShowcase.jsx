@@ -112,7 +112,7 @@ export default function CreatorShowcase({
             <div key={copy} className="flex" aria-hidden={copy === 1 ? 'true' : undefined}>
               {loopItems.map((card) => (
                 <div key={`${copy}-${card.id}`} className="showcase-item showcase-card-size">
-                  <ShowcaseCreatorCard card={card} tabIndex={copy === 1 ? -1 : undefined} />
+                  <ShowcaseCreatorCard card={card} tabIndex={copy === 1 ? -1 : undefined} competition={feed.data?.competition} />
                 </div>
               ))}
             </div>

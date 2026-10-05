@@ -35,6 +35,7 @@ export default function TrendingShowcase() {
                 card={card}
                 trendingReasons={card.trending?.reasons}
                 rank={card.votes?.rank || null}
+                competition={feed.data?.competition}
               />
             ))}
           </div>

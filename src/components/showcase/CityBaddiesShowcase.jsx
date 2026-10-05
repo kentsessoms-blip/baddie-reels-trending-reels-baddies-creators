@@ -117,7 +117,7 @@ export default function CityBaddiesShowcase() {
               {feed.items.map((card) => (
                 <li key={card.id} className="showcase-item showcase-card-size">
                   <div className="flex h-full flex-col gap-2">
-                    <ShowcaseCreatorCard card={card} rank={card.votes?.rank || null} />
+                    <ShowcaseCreatorCard card={card} rank={card.votes?.rank || null} competition={feed.data?.competition} />
                     <button
                       type="button"
                       disabled={!votingOpen}

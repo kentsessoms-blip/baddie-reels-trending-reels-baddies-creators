@@ -242,6 +242,16 @@ export default async function (req: Request): Promise<Response> {
       };
     };
 
+    // Real internal BaddieLink follower counts — counted from the Follow entity,
+    // not a self-entered or external number. One aggregate call for the whole page.
+    const followAgg = pageProfileIds.length
+      ? await base44.asServiceRole.entities.Follow.aggregate({ query: { profile_id: { $in: pageProfileIds } }, groupBy: 'profile_id' }).catch(() => null)
+      : null;
+    const followsByProfile: Record<string, number> = {};
+    for (const r of (followAgg?.rows || [])) {
+      followsByProfile[r.profile_id] = Number(r.count || 0);
+    }
+
     const competition = publicCompetitionState(config);
     const votesFor = (row: any) => {
       if (!competition.voting_open) return null;
@@ -260,6 +270,7 @@ export default async function (req: Request): Promise<Response> {
         profile: profileById[row.profile_id],
         audience: audienceFor(row),
         votes: votesFor(row),
+        baddielink_followers: followsByProfile[row.profile_id] || 0,
       })
     );
 

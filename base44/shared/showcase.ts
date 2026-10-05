@@ -300,7 +300,7 @@ export function publicLocation(showcase: any) {
 // she authorised, categories, an authorized audience metric and (only in an
 // open, authorized competition) Baddie Votes. No email, phone, bio, gallery or
 // raw analytics.
-export function buildPublicCard({ showcase, profile, audience, votes }: any) {
+export function buildPublicCard({ showcase, profile, audience, votes, baddielink_followers }: any) {
   const location = publicLocation(showcase);
   return {
     id: showcase.id,
@@ -317,6 +317,7 @@ export function buildPublicCard({ showcase, profile, audience, votes }: any) {
     categories: Array.isArray(showcase.categories) ? showcase.categories : [],
     audience: audience || null,
     votes: votes || null,
+    baddielink_followers: Number(baddielink_followers) || 0,
     profile_url: showcase.username ? `/${showcase.username}` : null,
   };
 }
