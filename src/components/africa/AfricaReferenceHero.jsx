@@ -18,7 +18,7 @@ export default function AfricaReferenceHero() {
       <div className="absolute inset-0 bg-gradient-to-r from-africa-paper via-africa-paper/80 to-africa-paper/5 md:via-africa-paper/35" />
       <div className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-20 flex flex-col md:flex-row md:items-center md:justify-between gap-8 min-h-[690px] md:min-h-[610px]">
         <div className="relative z-10 max-w-md md:max-w-[42%]">
-          <p className="text-africa-pink text-xs font-extrabold tracking-[0.22em] uppercase mb-3">Tap That Bio for Baddies in Africa</p>
+          <p className="text-africa-pink text-xs font-extrabold tracking-[0.22em] uppercase mb-3">Link to Bio For African Baddies</p>
           <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[0.94]">Baddies in <span className="text-africa-pink">Africa</span></h1>
           <p className="mt-5 text-base md:text-lg font-medium leading-snug max-w-sm">Discover, follow, and connect with creators across Africa. Your links, your world — all in one place.</p>
           <div className="flex flex-wrap gap-3 mt-7"><Link to="/register" className="rounded-full bg-africa-pink text-africa-paper font-bold px-6 py-3 text-sm hover:opacity-90">Join Baddies.Africa →</Link><Link to="/africa#featured" className="rounded-full border border-africa-ink px-6 py-3 text-sm font-bold hover:bg-africa-ink hover:text-africa-paper">Explore Creators</Link></div>

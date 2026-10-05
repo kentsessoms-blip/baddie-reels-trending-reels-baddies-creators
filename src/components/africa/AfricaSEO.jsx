@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const title = "Tap That Bio for Baddies in Africa | Baddies.Africa";
+const title = "Link to Bio For African Baddies | Baddies.Africa";
 const description = "Discover Baddies in Africa. Create your link-in-bio profile, share socials with NFC and QR codes, and connect with African creators on Baddies.Africa.";
 const AFRICAN_COUNTRIES = ['Nigeria', 'Ghana', 'Kenya', 'South Africa', 'Egypt', 'Morocco', 'Ethiopia', 'Tanzania', 'Uganda', 'Rwanda', 'Senegal', 'Côte d’Ivoire', 'Cameroon', 'Algeria', 'Tunisia', 'Libya', 'Sudan', 'Somalia', 'Mauritania', 'Mali', 'Burkina Faso', 'Niger', 'Chad', 'Democratic Republic of the Congo', 'Republic of the Congo', 'Gabon', 'Angola', 'Namibia', 'Botswana', 'Zimbabwe', 'Zambia', 'Malawi', 'Mozambique', 'Madagascar', 'Mauritius', 'Lesotho', 'Eswatini', 'The Gambia', 'Guinea', 'Sierra Leone', 'Liberia', 'Togo', 'Benin', 'Burundi', 'Djibouti', 'Eritrea', 'Sao Tome and Principe', 'Equatorial Guinea', 'Comoros', 'Seychelles', 'Guinea-Bissau', 'Central African Republic', 'South Sudan'];
 const url = "https://baddietap.base44.app/africa";
