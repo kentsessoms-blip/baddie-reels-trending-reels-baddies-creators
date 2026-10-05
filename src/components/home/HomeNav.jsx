@@ -1,32 +1,41 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "@/lib/AuthContext";
 import { Menu, X } from "lucide-react";
-import "@/components/home/HomeNavSignup.css";
+import { useAuth } from "@/lib/AuthContext";
+import BaddieLinkWordmark from "@/components/home/BaddieLinkWordmark";
+import "@/components/home/bl-nav.css";
 
-// Simplified navigation around actual functioning destinations.
-// Shorts and AI link to real routes; voice/Shorts are labeled coming soon
-// on their pages. No invented Agencies product or duplicate accounts.
-const links = [["How It Works", "/#how-it-works"], ["Features", "/#features"], ["Pricing", "/pricing"], ["Shorts", "/shorts"], ["AI Assistant", "/jasmine"], ["Tap", "/#tap-offer"]];
+// Section links on the homepage plus a real Shop destination (/tap, the
+// separate BaddieTap hardware page). One primary Start Free CTA.
+const LINKS = [["Profile", "/#profile"], ["AI", "/#ai"], ["Shorts", "/#shorts"], ["Pricing", "/#pricing"], ["Shop", "/tap"]];
 
 export default function HomeNav() {
   const { isAuthenticated } = useAuth();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  return <header className="bt-nav">
-    <div className="bt-nav-brand-signup">
-      <Link className="bt-nav-wordmark" to="/">BaddieLink<sup>™</sup></Link>
-      <Link className="bt-pill bt-nav-signup" to="/register">Start&nbsp;<strong className="text-signup-free font-black">Free</strong></Link>
-    </div>
-    <nav aria-label="Main navigation">{links.map(([label, href]) => <Link key={label} to={href}>{label}</Link>)}</nav>
-    <div className="bt-nav-actions">
-      <button type="button" className="bt-nav-toggle" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(v => !v)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
-      <Link to={isAuthenticated ? "/dashboard" : "/login"} className="bt-login">{isAuthenticated ? "My Account" : "Login"}</Link>
-    </div>
-    {open && <nav className="bt-nav-mobile" aria-label="Mobile navigation">
-      {links.map(([label, href]) => <Link key={label} to={href} onClick={close}>{label}</Link>)}
-      <Link to={isAuthenticated ? "/dashboard" : "/login"} onClick={close}>{isAuthenticated ? "My Account" : "Login"}</Link>
-      <Link to={isAuthenticated ? "/dashboard" : "/register"} className="bt-pill bt-nav-mobile-cta" onClick={close}>{isAuthenticated ? 'My Account' : <>Start&nbsp;<strong className="text-signup-free font-black">Free</strong></>}</Link>
-    </nav>}
-  </header>;
+  const [accountLabel, accountTo] = isAuthenticated ? ["My account", "/dashboard"] : ["Log in", "/login"];
+
+  return (
+    <header className="bl-nav">
+      <div className="bl-nav-inner">
+        <BaddieLinkWordmark />
+        <nav className="bl-nav-links" aria-label="Main">
+          {LINKS.map(([label, to]) => <Link key={label} to={to}>{label}</Link>)}
+        </nav>
+        <div className="bl-nav-actions">
+          <Link to={accountTo} className="bl-nav-login">{accountLabel}</Link>
+          {!isAuthenticated && <Link to="/register" className="bl-cta">Start Free</Link>}
+          <button type="button" className="bl-nav-menu-btn" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="bl-nav-sheet" onClick={() => setOpen((v) => !v)}>
+            {open ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
+      </div>
+      {open && (
+        <nav id="bl-nav-sheet" className="bl-nav-sheet" aria-label="Mobile">
+          {LINKS.map(([label, to]) => <Link key={label} to={to} onClick={close}>{label}</Link>)}
+          <Link to={accountTo} onClick={close}>{accountLabel}</Link>
+        </nav>
+      )}
+    </header>
+  );
 }

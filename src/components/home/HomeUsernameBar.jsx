@@ -11,21 +11,19 @@ const RESERVED = new Set([
   "forgotpassword", "resetpassword", "settings", "account", "help", "support", "about",
   "terms", "privacy", "search", "pricing", "cards", "analytics", "billing", "blog",
   "contact", "oauthconsent", "home", "www", "baddie", "baddietap", "europe", "jasmine",
-  "shorts", "admin", "tap", "florida", "vegas", "newyork", "california", "texas", "africa", "asia"
+  "shorts", "tap", "florida", "vegas", "newyork", "california", "texas", "africa", "asia"
 ]);
 
-function normalize(v) {
-  return String(v || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
-}
+const normalize = (v) => String(v || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
 
-// Non-reserving username chooser. For authenticated visitors, checks real
-// availability via the existing checkUsername function. For anonymous visitors,
-// validates format only — final availability is confirmed during onboarding.
+// Non-reserving username chooser. Signed-in visitors get a real availability
+// check; anonymous visitors get format checks only and availability is
+// confirmed during signup. Nothing is reserved or created from here.
 export default function HomeUsernameBar() {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [raw, setRaw] = useState("");
-  const [status, setStatus] = useState(null); // null | 'checking' | 'available' | 'taken' | 'reserved' | 'invalid'
+  const [status, setStatus] = useState(null); // null | checking | available | taken | reserved | invalid
   const [message, setMessage] = useState("");
   const username = normalize(raw);
 
@@ -55,43 +53,37 @@ export default function HomeUsernameBar() {
     return () => clearTimeout(timer);
   }, [username, isAuthenticated, validate]);
 
-  const canSubmit = username.length >= 2 && username.length <= 30 && !RESERVED.has(username) && status !== "taken" && status !== "reserved" && status !== "invalid" && status !== "checking";
+  const blocked = ["taken", "reserved", "invalid", "checking"].includes(status);
+  const bad = ["taken", "reserved", "invalid"].includes(status);
 
-  const submit = () => {
-    if (!username) return;
-    sessionStorage.setItem("baddielink_username", username);
+  const submit = (e) => {
+    e.preventDefault();
+    if (blocked) return;
+    if (username) sessionStorage.setItem("baddielink_username", username);
     navigate(isAuthenticated ? "/onboarding" : "/register");
   };
 
   return (
-    <div className="cine-username-wrap">
-      <div className="cine-username-bar">
-        <span className="cine-username-prefix">baddielink.me/</span>
-        <input
-          className="cine-username-input"
-          type="text"
-          placeholder="yourname"
-          value={raw}
-          onChange={(e) => setRaw(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && canSubmit && submit()}
-          aria-label="Choose your BaddieLink username"
-          maxLength={30}
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-        />
-        <button className="cine-username-cta" onClick={submit} disabled={!canSubmit} aria-label="Start free with this username">
-          {status === "checking" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
-          Start Free
+    <form className="bl-claim" onSubmit={submit} noValidate>
+      <div className="bl-claim-form">
+        <label className="bl-claim-field" htmlFor="bl-claim-input">
+          <span className="bl-claim-prefix" aria-hidden="true">baddielink.me/</span>
+          <input id="bl-claim-input" className="bl-claim-input" type="text" placeholder="yourname" value={raw}
+            onChange={(e) => setRaw(e.target.value)} aria-label="Choose your BaddieLink username" aria-describedby="bl-claim-hint"
+            maxLength={30} autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="go" />
+        </label>
+        <button type="submit" className="bl-claim-btn" disabled={blocked}>
+          {status === "checking" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+          Start Free <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
-      <p className={`cine-username-hint ${status === "available" ? "ok" : status && status !== "checking" ? "bad" : ""}`}>
-        {status === "available" && <><Check className="inline h-3 w-3 mr-1" />{message}</>}
+      <p id="bl-claim-hint" className={`bl-claim-hint ${status === "available" ? "ok" : bad ? "bad" : ""}`} aria-live="polite">
+        {status === "available" && <><Check className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />{message}</>}
         {status === "checking" && "Checking…"}
-        {(status === "taken" || status === "reserved" || status === "invalid") && <><X className="inline h-3 w-3 mr-1" />{message}</>}
-        {!status && !isAuthenticated && username.length >= 2 && "Availability confirmed at signup."}
-        {!status && !username && "Choose your username. No credit card needed."}
+        {bad && <><X className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />{message}</>}
+        {!status && username.length >= 2 && !isAuthenticated && "Looks good. Availability is confirmed when you sign up."}
+        {!status && !username && "Pick your username. Free forever, no card needed."}
       </p>
-    </div>
+    </form>
   );
 }

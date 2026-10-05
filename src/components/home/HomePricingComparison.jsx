@@ -1,52 +1,47 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Check, X } from "lucide-react";
+import { Check, Clock } from "lucide-react";
 
-// Truthful Free vs Premium comparison. Free is permanent with 5 active links
-// and no AI. Premium is $10/month. Voice is "Coming soon" — never sold as live.
-// 14-day trial rules are preserved; trial AI is not advertised (entitlement
-// undecided). No fabricated statistics.
-const FREE = ["5 active social links", "Custom profile + photo + bio", "QR code for sharing", "Basic analytics", "Permanent — no card needed"];
-const PREMIUM = ["Unlimited active links", "Personal AI text assistant (Jasmine)", "Custom themes & presets", "Detailed analytics", "Priority support", "Voice assistant — coming soon"];
+// Compact, truthful comparison. Free is permanent with no AI. Premium is $10/mo.
+// Personal AI and voice are not live, so they are listed as coming soon.
+const FREE = [["5 active social links (extras stay saved)"], ["Profile photo, bio and themes"], ["QR code"], ["Analytics"]];
+const PREMIUM = [["Unlimited active links"], ["Neon and Luxury theme presets"], ["Personal AI assistant", true], ["Voice", true]];
+const TRIAL = "14-day Premium trial: no card, no automatic charges and no subscription created. You keep your Free profile when it ends.";
+
+function Plan({ name, note, price, items, cta, featured, fine }) {
+  return (
+    <div className={`flex flex-col rounded-[28px] border p-7 sm:p-9 ${featured ? "border-bl-pink/50 bg-gradient-to-b from-bl-pink/10 to-bl-panel" : "border-bl-ivory/10 bg-bl-panel"}`}>
+      <div className="flex items-baseline justify-between gap-3"><h3 className="text-lg font-bold">{name}</h3><p className="text-sm text-bl-ivory/60">{note}</p></div>
+      <p className="mt-4 text-5xl font-extrabold tracking-tight">{price}<span className="ml-1 text-base font-medium text-bl-ivory/55">/month</span></p>
+      <ul className="mt-6 flex-1 space-y-3">
+        {items.map(([text, soon]) => (
+          <li key={text} className={`flex items-start gap-3 text-sm ${soon ? "text-bl-ivory/60" : "text-bl-ivory/85"}`}>
+            {soon ? <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> : <Check className="mt-0.5 h-4 w-4 shrink-0 text-bl-pink" aria-hidden="true" />}
+            {text}{soon && <span className="text-xs font-semibold uppercase tracking-wide">· Coming soon</span>}
+          </li>
+        ))}
+      </ul>
+      <Link to="/register" className={`mt-8 flex min-h-[48px] items-center justify-center rounded-full text-sm font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-bl-pink focus-visible:ring-offset-2 focus-visible:ring-offset-bl-ink ${featured ? "bg-bl-pink text-bl-ink hover:bg-bl-ivory" : "border border-bl-ivory/25 hover:border-bl-ivory/60"}`}>{cta}</Link>
+      {fine && <p className="mt-3 text-xs leading-relaxed text-bl-ivory/60">{fine}</p>}
+    </div>
+  );
+}
 
 export default function HomePricingComparison() {
   return (
-    <section className="px-6 py-20 bg-[#08080a] border-t border-white/8" id="pricing">
-      <div className="mx-auto max-w-4xl">
-        <p className="text-center text-xs font-bold uppercase tracking-[.22em] text-[#c990a6]">Pricing</p>
-        <h2 className="mt-3 text-center font-heading text-3xl font-bold text-white sm:text-4xl">Free forever. Premium when you're ready.</h2>
-        <div className="mt-12 grid gap-5 sm:grid-cols-2">
-          {/* Free */}
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-7">
-            <h3 className="text-lg font-bold text-white">Free</h3>
-            <p className="mt-1 text-sm text-white/50">Everything to get started.</p>
-            <p className="mt-5 text-4xl font-bold text-white">$0<span className="text-base font-normal text-white/40">/mo</span></p>
-            <Link to="/register" className="mt-5 block rounded-full border border-white/20 py-3 text-center text-sm font-bold text-white transition hover:border-white/40">Start Free</Link>
-            <ul className="mt-6 space-y-2.5">
-              {FREE.map((f) => (
-                <li key={f} className="flex items-start gap-2.5 text-sm text-white/70"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />{f}</li>
-              ))}
-              <li className="flex items-start gap-2.5 text-sm text-white/40"><X className="mt-0.5 h-4 w-4 shrink-0 text-white/30" />Personal AI assistant</li>
-            </ul>
+    <section id="pricing" className="border-t border-bl-ivory/10 px-5 py-20 sm:px-8 lg:py-28">
+      <div className="mx-auto max-w-[1280px] lg:px-8">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[.2em] text-bl-pink">Pricing</p>
+            <h2 className="mt-4 text-4xl font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-5xl">Free forever.<br />Premium when you're ready.</h2>
           </div>
-          {/* Premium */}
-          <div className="relative rounded-2xl border border-fuchsia-500/30 bg-gradient-to-b from-fuchsia-500/8 to-transparent p-7">
-            <span className="absolute -top-3 left-7 rounded-full bg-fuchsia-500 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-white">14-day trial</span>
-            <h3 className="text-lg font-bold text-white">Premium</h3>
-            <p className="mt-1 text-sm text-white/50">Unlock your AI assistant and everything.</p>
-            <p className="mt-5 text-4xl font-bold text-white">$10<span className="text-base font-normal text-white/40">/mo</span></p>
-            <Link to="/register" className="mt-5 block rounded-full bg-fuchsia-500 py-3 text-center text-sm font-bold text-white transition hover:bg-fuchsia-400">Try Premium Free</Link>
-            <p className="mt-2 text-center text-xs text-white/45">Free for 14 days. No card required. $10/month after.</p>
-            <ul className="mt-6 space-y-2.5">
-              {PREMIUM.map((f) => (
-                <li key={f} className="flex items-start gap-2.5 text-sm text-white/80"><Check className="mt-0.5 h-4 w-4 shrink-0 text-fuchsia-400" />{f}</li>
-              ))}
-            </ul>
-          </div>
+          <Link to="/pricing" className="self-start text-sm font-semibold underline decoration-bl-pink underline-offset-4 hover:text-bl-pink lg:self-end">Compare all plans</Link>
         </div>
-        <p className="mt-6 text-center text-sm text-white/45">
-          <Link to="/pricing" className="font-semibold text-fuchsia-300 hover:underline">Compare all plans</Link>
-        </p>
+        <div className="mt-12 grid gap-5 md:grid-cols-2">
+          <Plan name="Free" note="Permanent" price="$0" items={FREE} cta="Start Free" />
+          <Plan name="Premium" note="Optional" price="$10" items={PREMIUM} cta="Try Premium free" featured fine={TRIAL} />
+        </div>
       </div>
     </section>
   );

@@ -1,4 +1,5 @@
 /** @type {import('tailwindcss').Config} */
+// BaddieLink homepage tokens: bl-ink, bl-panel, bl-pink, bl-pink-deep, bl-ivory, bl-violet
 module.exports = {
     darkMode: ["class"],
     content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
@@ -23,6 +24,12 @@ module.exports = {
 			'florida-purple': 'hsl(var(--florida-purple) / <alpha-value>)',
 			'florida-blush': 'hsl(var(--florida-blush) / <alpha-value>)',
 			'signup-free': 'hsl(var(--signup-free) / <alpha-value>)',
+			'bl-ink': 'hsl(var(--bl-ink) / <alpha-value>)',
+			'bl-panel': 'hsl(var(--bl-panel) / <alpha-value>)',
+			'bl-pink': 'hsl(var(--bl-pink) / <alpha-value>)',
+			'bl-pink-deep': 'hsl(var(--bl-pink-deep) / <alpha-value>)',
+			'bl-ivory': 'hsl(var(--bl-ivory) / <alpha-value>)',
+			'bl-violet': 'hsl(var(--bl-violet) / <alpha-value>)',
 			'vegas-night': 'hsl(var(--vegas-night) / <alpha-value>)',
 			'vegas-wine': 'hsl(var(--vegas-wine) / <alpha-value>)',
 			'vegas-red': 'hsl(var(--vegas-red) / <alpha-value>)',

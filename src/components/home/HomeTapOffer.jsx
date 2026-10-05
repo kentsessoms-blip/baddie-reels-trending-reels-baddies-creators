@@ -1,35 +1,29 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Nfc, AlertCircle } from "lucide-react";
+import { Nfc } from "lucide-react";
 
-// Forthcoming phone tap offer — Kent's direction: a free generic NFC phone
-// sticker with $1.50 postage/handling. Supplier verification, mailing sample,
-// programming and shipping checks remain unverified. No order/payment button
-// is enabled. The separate approved prepaid hardware benefit (included card
-// with qualifying plans) is preserved at /order — not replaced by this offer.
+// Secondary phone-tap offer. Fulfillment checks are not complete, so it is
+// labeled coming soon and ordering stays disabled. Cards/keychains are a
+// separate optional purchase, and the prepaid included-card benefit stays at /order.
 export default function HomeTapOffer() {
   return (
-    <section className="px-6 py-20 bg-[#050505] border-t border-white/8" id="tap-offer">
-      <div className="mx-auto max-w-3xl">
-        <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-8 text-center">
-          <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-white/5 border border-white/10 text-[#c990a6]">
-            <Nfc className="h-6 w-6" />
+    <section id="tap-offer" className="px-5 pb-20 sm:px-8 lg:pb-28">
+      <div className="mx-auto max-w-[1280px] lg:px-8">
+        <div className="flex flex-col gap-6 rounded-[28px] border border-bl-ivory/10 bg-bl-panel p-6 sm:p-8 lg:flex-row lg:items-center lg:gap-10 lg:p-10">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-bl-ivory/15 text-bl-pink"><Nfc className="h-6 w-6" aria-hidden="true" /></span>
+          <div className="flex-1">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="text-xl font-bold tracking-tight">Free NFC phone sticker</h2>
+              <span className="rounded-full bg-bl-ivory/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-bl-ivory/70">Coming soon</span>
+            </div>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-bl-ivory/68">Choose a free generic sticker that opens your BaddieLink with a tap, for $1.50 postage and handling when it launches. Tap support depends on the phone.</p>
           </div>
-          <span className="mt-4 inline-block rounded-full bg-white/8 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-white/50">Forthcoming</span>
-          <h2 className="mt-3 text-2xl font-bold text-white">Free NFC phone sticker</h2>
-          <p className="mt-2 text-sm leading-relaxed text-white/55 max-w-md mx-auto">
-            A generic NFC sticker that opens your BaddieLink when someone taps their phone to it. Proposed postage & handling: <strong className="text-white/75">$1.50</strong>.
-          </p>
-          <div className="mt-5 flex items-start justify-center gap-2 rounded-xl border border-amber-400/20 bg-amber-400/5 px-4 py-3 text-left">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300/80" />
-            <p className="text-xs leading-relaxed text-amber-100/70">
-              Supplier verification, mailing sample, chip programming, and shipping checks are still in progress. Ordering and payment are not available until these pass.
-            </p>
+          <div className="flex flex-col gap-2.5 sm:flex-row">
+            <button type="button" disabled className="min-h-[44px] cursor-not-allowed rounded-full bg-bl-ivory/10 px-5 text-sm font-semibold text-bl-ivory/60">Ordering opens soon</button>
+            <Link to="/tap" className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-bl-ivory/25 px-5 text-sm font-semibold transition-colors hover:border-bl-ivory/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-bl-pink">Cards &amp; keychains</Link>
           </div>
-          <p className="mt-5 text-xs text-white/40">
-            Already have a qualifying plan? <Link to="/order" className="font-semibold text-fuchsia-300 hover:underline">View included card options</Link>
-          </p>
         </div>
+        <p className="mt-4 px-2 text-xs text-bl-ivory/60">Have a qualifying prepaid plan? <Link to="/order" className="font-semibold text-bl-ivory underline decoration-bl-pink underline-offset-4">See included card options</Link></p>
       </div>
     </section>
   );

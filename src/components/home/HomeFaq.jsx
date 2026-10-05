@@ -1,40 +1,39 @@
 import React, { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Plus } from "lucide-react";
 
 const FAQS = [
-  { q: "What is a BaddieLink?", a: "A BaddieLink is your one smart link. It holds your socials, contact, store, booking, and payment links in one profile. Visitors tap or scan and see everything you do." },
-  { q: "Is Free really free?", a: "Yes. Free is permanent. You get 5 active social links, a custom profile, a QR code, and basic analytics. No credit card needed, ever." },
-  { q: "What does Premium include?", a: "Premium is $10/month. You get unlimited active links, a personal AI text assistant (Jasmine), custom themes, detailed analytics, and priority support. Voice is coming soon." },
-  { q: "Do I need an NFC card?", a: "No. Your BaddieLink works as a link and QR code. NFC cards, stickers, and keychains are optional hardware that make sharing faster in person." },
-  { q: "What is Jasmine?", a: "Jasmine is your personal AI assistant. With Premium, she answers visitor questions from what you approve and routes them to your links. She's an AI, not a person." },
-  { q: "Is my profile private?", a: "Your profile starts public so people can find you. You can change visibility anytime in your dashboard settings. Your data is never sold." },
+  { q: "What is BaddieLink?", a: "Your link in bio: one profile for your socials, content, shop, booking, payment and contact links. Share it by link, QR code or an optional tap." },
+  { q: "Is Free really free?", a: "Yes. Free is permanent: 5 active social links, your profile, a QR code and analytics. No card needed. Extra links stay saved and hidden until you upgrade." },
+  { q: "What does Premium include?", a: "Premium is $10/month: unlimited active links and the Neon and Luxury theme presets. Your own personal AI assistant and voice are coming soon and are not live yet." },
+  { q: "How does the 14-day trial work?", a: "No credit card, no automatic charges and no subscription created. When the 14 days end you keep your Free profile and upgrade only if you choose to. The trial is software only." },
+  { q: "Do I need an NFC card?", a: "No. Your BaddieLink works as a link and a QR code. Cards, keychains and stickers are optional extras for sharing in person, and tap support depends on the phone." },
+  { q: "Who is Jasmine?", a: "Jasmine is BaddieLink's AI help assistant for profile, card and account questions. She is an AI, not a person. For anything she can't handle, you can reach real support." },
+  { q: "Is my profile private?", a: "Profiles are public by default so people can find you. You can make yours private or pause it anytime from your dashboard, and private profiles are kept out of search engines." },
 ];
 
 export default function HomeFaq() {
   const [open, setOpen] = useState(null);
   return (
-    <section className="px-6 py-20 bg-[#08080a] border-t border-white/8" id="faq">
-      <div className="mx-auto max-w-2xl">
-        <p className="text-center text-xs font-bold uppercase tracking-[.22em] text-[#c990a6]">FAQ</p>
-        <h2 className="mt-3 text-center font-heading text-3xl font-bold text-white sm:text-4xl">Questions, answered</h2>
-        <div className="mt-10 space-y-3">
+    <section id="faq" className="border-t border-bl-ivory/10 px-5 py-20 sm:px-8 lg:py-28">
+      <div className="mx-auto grid max-w-[1280px] gap-10 lg:grid-cols-12 lg:px-8">
+        <div className="lg:col-span-4">
+          <p className="text-xs font-semibold uppercase tracking-[.2em] text-bl-pink">FAQ</p>
+          <h2 className="mt-4 text-4xl font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-5xl">Questions, answered.</h2>
+          <p className="mt-5 text-sm text-bl-ivory/65">Still stuck? <Link to="/help" className="font-semibold text-bl-ivory underline decoration-bl-pink underline-offset-4">Get support</Link></p>
+        </div>
+        <div className="border-b border-bl-ivory/10 lg:col-span-8">
           {FAQS.map((item, i) => (
-            <div key={i} className="rounded-2xl border border-white/10 bg-white/[0.03] overflow-hidden">
-              <button
-                onClick={() => setOpen(open === i ? null : i)}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400"
-                aria-expanded={open === i}
-              >
-                <span className="text-sm font-semibold text-white">{item.q}</span>
-                <ChevronDown className={`h-4 w-4 shrink-0 text-white/50 transition-transform ${open === i ? "rotate-180" : ""}`} />
+            <div key={item.q} className="border-t border-bl-ivory/10">
+              <button type="button" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i} aria-controls={`bl-faq-${i}`}
+                className="flex w-full items-center justify-between gap-6 py-5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-bl-pink">
+                <span className="text-base font-semibold sm:text-lg">{item.q}</span>
+                <Plus className={`h-5 w-5 shrink-0 text-bl-pink transition-transform motion-reduce:transition-none ${open === i ? "rotate-45" : ""}`} aria-hidden="true" />
               </button>
-              {open === i && <p className="px-5 pb-4 text-sm leading-relaxed text-white/60">{item.a}</p>}
+              {open === i && <p id={`bl-faq-${i}`} className="max-w-2xl pb-6 text-[15px] leading-relaxed text-bl-ivory/72">{item.a}</p>}
             </div>
           ))}
         </div>
-        <p className="mt-8 text-center text-sm text-white/50">
-          Still have questions? <a href="/help" className="font-semibold text-fuchsia-300 hover:underline">Get support</a>
-        </p>
       </div>
     </section>
   );

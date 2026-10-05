@@ -52,6 +52,12 @@
     --hb-gold: 40 88% 65%;
     --hb-muted: 270 8% 72%;
     --signup-free: 50 100% 50%;
+    --bl-ink: 240 20% 4%;
+    --bl-panel: 240 16% 7%;
+    --bl-pink: 330 100% 59%;
+    --bl-pink-deep: 330 85% 42%;
+    --bl-ivory: 35 40% 94%;
+    --bl-violet: 262 83% 58%;
     --vegas-night: 348 36% 6%;
     --vegas-wine: 350 48% 13%;
     --vegas-red: 351 78% 47%;
@@ -86,6 +92,12 @@
     --hb-gold: 40 88% 65%;
     --hb-muted: 270 8% 72%;
     --signup-free: 50 100% 50%;
+    --bl-ink: 240 20% 4%;
+    --bl-panel: 240 16% 7%;
+    --bl-pink: 330 100% 59%;
+    --bl-pink-deep: 330 85% 42%;
+    --bl-ivory: 35 40% 94%;
+    --bl-violet: 262 83% 58%;
     --vegas-night: 348 36% 6%;
     --vegas-wine: 350 48% 13%;
     --vegas-red: 351 78% 47%;
@@ -153,6 +165,7 @@
   .bc-fade, .bc-slide-up, .bc-zoom, .bc-bounce { animation: none !important; }
 }
 
+/* BaddieLink homepage tokens (--bl-*) are defined in :root/.dark above. */
 /* ===== Baddie.Cards Home — Reference Recreation ===== */
 .bc-home { min-height: 100vh; overflow-x: hidden; background: #030303; color: #fff; font-family: Arial, Helvetica, sans-serif; }
 .bc-home * { box-sizing: border-box; }

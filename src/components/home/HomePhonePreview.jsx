@@ -1,37 +1,37 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Sparkles, Instagram, Music2, Youtube, MessageCircle } from "lucide-react";
+import { Sparkles, MessageCircle, Share2, QrCode, UserPen, Nfc } from "lucide-react";
+import { Image } from "@/components/ui/image";
 
-// Floating phone preview — clearly labeled "Preview". Shows an illustrative
-// BaddieLink profile using the owner-supplied Jasmine portrait. No fabricated
-// follower counts, verification badges, or likes. Voice is honestly labeled
-// "Coming soon". The "Meet Jasmine" link routes to the real /jasmine route.
+// HTML preview of the real public /jasmine page (BaddieLink's AI assistant
+// persona, using the portrait already published there). Not a member profile:
+// no followers, likes, badges, messages or stats. The device links to /jasmine.
 const JASMINE_PORTRAIT = "https://base44.app/api/apps/6ab041b4a106539f0880807e/files/mp/public/6ab041b4a106539f0880807e/5ae87830f_jasmine-owner-portrait.jpg";
+const TILES = [[UserPen, "Help with my profile"], [Sparkles, "Write my bio"], [Nfc, "Activate my card"]];
 
 export default function HomePhonePreview() {
   return (
-    <div className="cine-phone-wrap">
-      <span className="cine-phone-label">Preview</span>
-      <div className="cine-phone">
-        <div className="cine-phone-notch" />
-        <div className="cine-phone-screen">
-          <div className="cine-phone-avatar">
-            <img src={JASMINE_PORTRAIT} alt="Jasmine profile preview" loading="lazy" />
+    <figure className="bl-device-wrap">
+      <Link to="/jasmine" className="bl-device" aria-label="Open Jasmine, BaddieLink's AI assistant page">
+        <div className="bl-device-frame">
+          <div className="bl-screen">
+            <span className="bl-island" aria-hidden="true" />
+            <p className="bl-screen-url">baddielink.me/jasmine</p>
+            <Image src={JASMINE_PORTRAIT} alt="" className="bl-screen-avatar" />
+            <p className="bl-screen-name">Jasmine</p>
+            <p className="bl-screen-handle">@jasmine</p>
+            <span className="bl-screen-pill"><Sparkles aria-hidden="true" />Baddie AI Assistant</span>
+            <p className="bl-screen-bio">Help with your BaddieLink profile, card and account.</p>
+            <span className="bl-screen-primary"><MessageCircle aria-hidden="true" />Ask Jasmine</span>
+            <div className="bl-screen-row"><span><Share2 aria-hidden="true" />Share</span><span><QrCode aria-hidden="true" />QR</span></div>
+            <div className="bl-screen-tiles">
+              {TILES.map(([Icon, label]) => <span key={label}><Icon aria-hidden="true" />{label}</span>)}
+            </div>
+            <p className="bl-screen-foot">AI assistant · not a real person</p>
           </div>
-          <p className="cine-phone-name">Jasmine</p>
-          <p className="cine-phone-handle">@jasmine</p>
-          <span className="cine-phone-badge"><Sparkles className="h-3 w-3" /> Baddie AI Assistant</span>
-          <div className="cine-phone-links">
-            <div className="cine-phone-link"><Instagram className="h-4 w-4" /> Instagram</div>
-            <div className="cine-phone-link"><Music2 className="h-4 w-4" /> TikTok</div>
-            <div className="cine-phone-link"><Youtube className="h-4 w-4" /> YouTube</div>
-          </div>
-          <Link to="/jasmine" className="cine-phone-ai">
-            <MessageCircle className="h-4 w-4" /> Meet Jasmine
-          </Link>
-          <p className="cine-phone-voice"><strong>Voice</strong> · Coming soon</p>
         </div>
-      </div>
-    </div>
+      </Link>
+      <figcaption className="bl-device-caption">Preview of our AI assistant's page</figcaption>
+    </figure>
   );
 }
