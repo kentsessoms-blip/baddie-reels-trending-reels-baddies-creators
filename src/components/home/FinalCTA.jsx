@@ -1,9 +1,9 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import SignupOffer from "@/components/home/SignupOffer";
 
 export default function FinalCTA() {
   return <section className="bt-final-cta">
     <p className="bt-kicker">READY TO CONNECT?</p><h2>CREATE YOUR BADDIELINK<br /><span>AND START CONNECTING.</span></h2>
-    <div><Link to="/register" className="bt-pill bt-large">Create Free Profile</Link></div>
+    <SignupOffer />
   </section>;
 }

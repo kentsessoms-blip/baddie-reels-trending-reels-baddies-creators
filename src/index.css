@@ -407,6 +407,26 @@
 .bt-primary-cta { min-height:58px; padding-inline:34px; font-size:15px; }
 .bt-no-app { display:flex; align-items:center; gap:12px; margin-top:18px!important; font-size:12px!important; text-transform:uppercase; letter-spacing:1px; }
 .bt-no-app strong { color:var(--bt-pink); }.bt-no-app span { color:var(--bt-soft); }
+.bt-no-app-link { color:var(--bt-rose); font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.bt-no-app-link:hover { color:var(--bt-pink); }
+
+/* Homepage signup offer (hero + final CTA) */
+.signup-offer { display:flex; flex-direction:column; gap:14px; margin-top:28px; }
+.signup-offer-row { display:flex; flex-wrap:wrap; gap:16px 22px; align-items:flex-start; }
+.signup-offer-col { display:flex; flex-direction:column; gap:8px; min-width:0; }
+.signup-offer-col .bt-pill, .signup-offer-col .bt-outline { min-width:230px; }
+.signup-offer-disclosure { margin:0; color:var(--bt-soft); font-size:12px; line-height:1.5; max-width:250px; font-weight:500; }
+.signup-offer-subtext { margin:0; color:var(--bt-soft); font-size:12px; line-height:1.5; font-weight:500; }
+.signup-offer-compare { align-self:flex-start; font-size:12px; font-weight:700; color:var(--bt-rose); text-decoration:underline; text-underline-offset:3px; }
+.signup-offer-compare:hover { color:var(--bt-pink); }
+.bt-final-cta .signup-offer { align-items:center; }
+.bt-final-cta .signup-offer-row { justify-content:center; }
+.bt-final-cta .signup-offer-compare { align-self:center; }
+@media (max-width:640px) {
+  .signup-offer-row { flex-direction:column; gap:18px; }
+  .signup-offer-col .bt-pill, .signup-offer-col .bt-outline { width:100%; min-width:0; }
+  .signup-offer-disclosure, .signup-offer-subtext { max-width:none; }
+}
 .bt-socials { min-height:70px; gap:0; justify-content:center; flex-wrap:wrap; }
 .bt-socials span { display:inline; padding:0 12px; border-right:1px solid #ff27ad66; font-size:12px; font-weight:700; }
 .bt-socials span:last-child { border-right:0; }
