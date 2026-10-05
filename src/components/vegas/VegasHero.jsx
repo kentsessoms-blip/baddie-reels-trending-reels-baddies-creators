@@ -5,7 +5,7 @@ export const vegasHeroImage = 'https://media.base44.com/images/public/6ab041b4a1
 
 export default function VegasHero() {
   return <div className="vg-hero">
-    <Image src={vegasHeroImage} alt="Vegas BaddieLink artwork featuring creators, neon Las Vegas landmarks, and a profile phone" fittingType="fill" focalPointX={0.65} focalPointY={0.35} loading="eager" className="vg-hero-image" />
+    <Image src={vegasHeroImage} alt="Vegas BaddieLink artwork featuring creators, neon Las Vegas landmarks, and a profile phone" fittingType="fit" originWidth={1024} originHeight={1536} loading="eager" fetchPriority="high" className="vg-hero-image" />
     <div className="vg-hero-shade opacity-30" />
     <div className="vg-hero-copy">
       <p className="vg-kicker">BaddieLink Vegas · All sleaze. No apologies.</p>
