@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { Menu, X } from "lucide-react";
+import "@/components/home/HomeNavSignup.css";
 
 const links = [["How It Works", "/#how-it-works"], ["Shop", "/#cards"], ["Pricing", "/pricing"], ["BaddieLink", "/#profile"], ["Activate Card", "/register-card"], ["Help / Support", "/help"]];
 
@@ -10,11 +11,14 @@ export default function HomeNav() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   return <header className="bt-nav">
-    <Link className="bt-nav-wordmark" to="/">BaddieTap<sup>™</sup></Link>
+    <div className="bt-nav-brand-signup">
+      <Link className="bt-nav-wordmark" to="/">BaddieTap<sup>™</sup></Link>
+      <Link className="bt-pill bt-nav-signup" to="/register">Sign Up&nbsp;<strong className="text-signup-free font-black">Free</strong></Link>
+    </div>
     <nav aria-label="Main navigation">{links.map(([label, href]) => <Link key={label} to={href}>{label}</Link>)}</nav>
     <div className="bt-nav-actions">
       <button type="button" className="bt-nav-toggle" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(v => !v)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
-      <Link to={isAuthenticated ? "/dashboard" : "/login"} className="bt-login">{isAuthenticated ? "My Account" : "Login"}</Link><Link to={isAuthenticated ? "/dashboard" : "/register"} className="bt-pill">Get Started</Link>
+      <Link to={isAuthenticated ? "/dashboard" : "/login"} className="bt-login">{isAuthenticated ? "My Account" : "Login"}</Link>
     </div>
     {open && <nav className="bt-nav-mobile" aria-label="Mobile navigation">
       {links.map(([label, href]) => <Link key={label} to={href} onClick={close}>{label}</Link>)}

@@ -1,0 +1,6 @@
+.bt-nav-brand-signup { display:flex; align-items:center; gap:16px; min-width:0; }
+.bt-nav .bt-nav-signup { white-space:nowrap; padding-inline:18px; }
+@media (max-width:640px) {
+  .bt-nav-brand-signup { gap:10px; }
+  .bt-nav .bt-nav-signup { padding-inline:12px; min-height:40px; font-size:11px; }
+}
