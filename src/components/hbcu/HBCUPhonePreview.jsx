@@ -17,7 +17,7 @@ export default function HBCUPhonePreview() {
       <div className="hb-bio-screen">
         <div className="hb-bio-speaker" aria-hidden="true" />
         <p className="hb-bio-label">HBCU BADDIES</p>
-        <Image src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/72eaded19_generated_image.png" alt="Illustrative campus creator profile photo" focalPointX={0.8} focalPointY={0.3} className="hb-bio-avatar" />
+        <Image src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/72eaded19_generated_image.png" alt="Illustrative campus creator profile photo" focalPointX={0.8} focalPointY={0.3} className="hb-bio-avatar overflow-hidden rounded-full" />
         <h3>@yourname</h3>
         <p className="hb-bio-campus">Representing My HBCU</p>
         <p className="hb-bio-description">Campus life. Creator energy. My world.</p>
