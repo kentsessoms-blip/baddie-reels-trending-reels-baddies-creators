@@ -4,7 +4,10 @@ import { useAuth } from "@/lib/AuthContext";
 import { Menu, X } from "lucide-react";
 import "@/components/home/HomeNavSignup.css";
 
-const links = [["How It Works", "/#how-it-works"], ["Shop", "/#cards"], ["Pricing", "/pricing"], ["BaddieLink", "/#profile"], ["Activate Card", "/register-card"], ["Help / Support", "/help"]];
+// Simplified navigation around actual functioning destinations.
+// Shorts and AI link to real routes; voice/Shorts are labeled coming soon
+// on their pages. No invented Agencies product or duplicate accounts.
+const links = [["How It Works", "/#how-it-works"], ["Features", "/#features"], ["Pricing", "/pricing"], ["Shorts", "/shorts"], ["AI Assistant", "/jasmine"], ["Tap", "/#tap-offer"]];
 
 export default function HomeNav() {
   const { isAuthenticated } = useAuth();
@@ -12,8 +15,8 @@ export default function HomeNav() {
   const close = () => setOpen(false);
   return <header className="bt-nav">
     <div className="bt-nav-brand-signup">
-      <Link className="bt-nav-wordmark" to="/">BaddieTap<sup>™</sup></Link>
-      <Link className="bt-pill bt-nav-signup" to="/register">Sign Up&nbsp;<strong className="text-signup-free font-black">Free</strong></Link>
+      <Link className="bt-nav-wordmark" to="/">BaddieLink<sup>™</sup></Link>
+      <Link className="bt-pill bt-nav-signup" to="/register">Start&nbsp;<strong className="text-signup-free font-black">Free</strong></Link>
     </div>
     <nav aria-label="Main navigation">{links.map(([label, href]) => <Link key={label} to={href}>{label}</Link>)}</nav>
     <div className="bt-nav-actions">
@@ -23,7 +26,7 @@ export default function HomeNav() {
     {open && <nav className="bt-nav-mobile" aria-label="Mobile navigation">
       {links.map(([label, href]) => <Link key={label} to={href} onClick={close}>{label}</Link>)}
       <Link to={isAuthenticated ? "/dashboard" : "/login"} onClick={close}>{isAuthenticated ? "My Account" : "Login"}</Link>
-      <Link to={isAuthenticated ? "/dashboard" : "/register"} className="bt-pill bt-nav-mobile-cta" onClick={close}>{isAuthenticated ? 'My Account' : <>Sign Up&nbsp;<strong className="text-signup-free font-black">Free</strong></>}</Link>
+      <Link to={isAuthenticated ? "/dashboard" : "/register"} className="bt-pill bt-nav-mobile-cta" onClick={close}>{isAuthenticated ? 'My Account' : <>Start&nbsp;<strong className="text-signup-free font-black">Free</strong></>}</Link>
     </nav>}
   </header>;
 }
