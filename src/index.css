@@ -608,6 +608,13 @@
   .vg-place h3 { margin-top:16px; }
   .vg-footer { padding:27px 22px; }
 }
+/* Keep tablet hero copy separate from the lettering in the uploaded artwork. */
+@media (min-width:641px) and (max-width:1100px) {
+  .vg-hero { display:flex; flex-direction:column; align-items:stretch; min-height:0; background:hsl(var(--vegas-night)); }
+  .vg-hero-image { position:relative; inset:auto; z-index:0; width:100%; height:auto; aspect-ratio:2 / 3; }
+  .vg-hero-shade { display:none; }
+  .vg-hero-copy { width:100%; padding:36px 24px; }
+}
 @media(prefers-reduced-motion:reduce) { .vg-page *, .vg-page *::before, .vg-page *::after { animation:none!important; transition:none!important; } }
 
 /* ===== Mobile nav menu + Pricing discoverability ===== */
