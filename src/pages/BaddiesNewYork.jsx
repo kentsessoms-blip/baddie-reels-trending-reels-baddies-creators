@@ -1,4 +1,5 @@
 import React from 'react';
+import LandingSignupHeader from '@/components/LandingSignupHeader';
 import { Link } from 'react-router-dom';
 import { Image } from '@/components/ui/image';
 import NewYorkSEO from '@/components/newyork/NewYorkSEO';
@@ -10,6 +11,7 @@ const newYorkArtwork = 'https://media.base44.com/images/public/6ab041b4a106539f0
 export default function BaddiesNewYork() {
   return <div className="min-h-screen bg-[#08050a] text-white">
     <NewYorkSEO />
+    <LandingSignupHeader />
     <main>
       <section aria-label="Baddies New York" className="mx-auto max-w-[1600px]">
         <h1 className="sr-only">Baddie New York — One tap. One profile. All your links.</h1>

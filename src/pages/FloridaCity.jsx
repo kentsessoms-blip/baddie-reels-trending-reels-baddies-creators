@@ -1,4 +1,5 @@
 import React from 'react';
+import LandingSignupButton from '@/components/LandingSignupButton';
 import { Link } from 'react-router-dom';
 import { Image } from '@/components/ui/image';
 import FloridaSEO from '@/components/florida/FloridaSEO';
@@ -9,7 +10,7 @@ export default function FloridaCity({ city }) {
     <FloridaSEO city={city} />
     <header className="border-b border-white/10 px-5 py-4 sm:px-8"><nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4" aria-label="Florida city navigation">
       <Link to="/florida" className="font-serif text-xl font-bold">Baddie Florida</Link>
-      <Link to="/register" className="rounded-full bg-pink-500 px-5 py-2.5 text-sm font-bold text-black hover:bg-pink-400">Create Free Profile</Link>
+      <LandingSignupButton />
     </nav></header>
     <main className="mx-auto max-w-6xl px-5 pb-20 pt-12 sm:px-8 sm:pt-16">
       <p className="text-xs font-bold uppercase tracking-[0.3em] text-pink-300">Baddie Florida · {city.name}</p>

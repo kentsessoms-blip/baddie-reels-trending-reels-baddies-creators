@@ -1,4 +1,5 @@
 import React from 'react';
+import LandingSignupHeader from '@/components/LandingSignupHeader';
 import { Link } from 'react-router-dom';
 import { Image } from '@/components/ui/image';
 import TexasSEO from '@/components/texas/TexasSEO';
@@ -9,6 +10,7 @@ const artwork = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e
 export default function BaddiesTexas() {
   return <div className="min-h-screen bg-background text-foreground">
     <TexasSEO />
+    <LandingSignupHeader />
     <main>
       <section aria-label="BaddieTap Texas" className="mx-auto max-w-[1600px]">
         <h1 className="sr-only">BaddieTap Texas — One Tap. One Profile. All Your Links.</h1>

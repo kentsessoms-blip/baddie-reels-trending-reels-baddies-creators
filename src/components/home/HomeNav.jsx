@@ -23,7 +23,7 @@ export default function HomeNav() {
     {open && <nav className="bt-nav-mobile" aria-label="Mobile navigation">
       {links.map(([label, href]) => <Link key={label} to={href} onClick={close}>{label}</Link>)}
       <Link to={isAuthenticated ? "/dashboard" : "/login"} onClick={close}>{isAuthenticated ? "My Account" : "Login"}</Link>
-      <Link to={isAuthenticated ? "/dashboard" : "/register"} className="bt-pill bt-nav-mobile-cta" onClick={close}>Get Started</Link>
+      <Link to={isAuthenticated ? "/dashboard" : "/register"} className="bt-pill bt-nav-mobile-cta" onClick={close}>{isAuthenticated ? 'My Account' : <>Sign Up&nbsp;<strong className="text-signup-free font-black">Free</strong></>}</Link>
     </nav>}
   </header>;
 }

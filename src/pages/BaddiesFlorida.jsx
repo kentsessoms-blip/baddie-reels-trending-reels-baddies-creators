@@ -1,4 +1,5 @@
 import React from 'react';
+import LandingSignupButton from '@/components/LandingSignupButton';
 import { Link } from 'react-router-dom';
 import { Image } from '@/components/ui/image';
 import FloridaSEO from '@/components/florida/FloridaSEO';
@@ -14,7 +15,7 @@ export default function BaddiesFlorida() {
     <header className="border-b border-white/10 px-5 py-4 sm:px-8">
       <nav aria-label="Florida navigation" className="mx-auto flex max-w-7xl flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <Link to="/" className="font-serif text-2xl font-bold tracking-tight">Baddie<span className="text-pink-400 italic">Tap</span></Link>
-        <div className="flex flex-wrap items-center gap-4 text-sm font-semibold"><a href="#explore" className="hover:text-pink-300">Explore Florida</a><Link to="/pricing" className="hover:text-pink-300">Pricing</Link><Link to="/register" className="rounded-full bg-pink-500 px-5 py-2.5 text-black hover:bg-pink-400">Create Free Profile</Link></div>
+        <div className="flex flex-wrap items-center gap-4 text-sm font-semibold"><a href="#explore" className="hover:text-pink-300">Explore Florida</a><Link to="/pricing" className="hover:text-pink-300">Pricing</Link><LandingSignupButton /></div>
       </nav>
     </header>
     <main>

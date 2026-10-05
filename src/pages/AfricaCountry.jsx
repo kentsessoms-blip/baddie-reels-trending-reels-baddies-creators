@@ -1,4 +1,5 @@
 import React from 'react';
+import LandingSignupButton from '@/components/LandingSignupButton';
 import { Link } from 'react-router-dom';
 import { Image } from '@/components/ui/image';
 import AfricaCountrySEO from '@/components/africa/AfricaCountrySEO';
@@ -31,7 +32,7 @@ export default function AfricaCountry({ country }) {
     <header className="border-b border-white/10 bg-[#0a070c] px-4 sm:px-8 py-4">
       <nav aria-label="Country navigation" className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
         <Link to="/africa" className="font-serif text-2xl font-bold">Baddie<span className="italic text-[#ff27ad]">Link</span> <span className="text-sm font-sans font-medium">Africa 🌍</span></Link>
-        <div className="flex items-center gap-4 text-sm"><Link to="/africa#regions" className="hover:text-[#ff80cc]">All countries</Link><Link to="/pricing" className="hover:text-[#ff80cc]">View pricing</Link><Link to="/register" className="rounded-full bg-[#ff27ad] px-4 py-2 font-bold">Create Free Profile</Link></div>
+        <div className="flex flex-wrap items-center gap-4 text-sm"><Link to="/africa#regions" className="hover:text-[#ff80cc]">All countries</Link><Link to="/pricing" className="hover:text-[#ff80cc]">View pricing</Link><LandingSignupButton /></div>
       </nav>
     </header>
     <main>

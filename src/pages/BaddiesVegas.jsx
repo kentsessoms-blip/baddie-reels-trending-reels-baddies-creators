@@ -1,4 +1,5 @@
 import React from 'react';
+import LandingSignupButton from '@/components/LandingSignupButton';
 import { Link } from 'react-router-dom';
 import VegasSEO from '@/components/vegas/VegasSEO';
 import VegasExplore from '@/components/vegas/VegasExplore';
@@ -11,7 +12,7 @@ export default function BaddiesVegas() {
     <header className="vg-header">
       <nav aria-label="Vegas navigation" className="vg-nav">
         <Link to="/" className="vg-brand">Baddie<em>Tap</em></Link>
-        <div className="vg-nav-links"><a href="#explore">Explore Vegas</a><Link to="/pricing">Pricing</Link><Link to="/register" className="vg-button">Create Free Profile</Link></div>
+        <div className="vg-nav-links"><a href="#explore">Explore Vegas</a><Link to="/pricing">Pricing</Link><LandingSignupButton /></div>
       </nav>
     </header>
     <main>

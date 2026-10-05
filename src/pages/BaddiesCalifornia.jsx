@@ -1,4 +1,5 @@
 import React from 'react';
+import LandingSignupHeader from '@/components/LandingSignupHeader';
 import { Link } from 'react-router-dom';
 import { Image } from '@/components/ui/image';
 import CaliforniaSEO from '@/components/california/CaliforniaSEO';
@@ -10,6 +11,7 @@ const artwork = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e
 export default function BaddiesCalifornia() {
   return <div className="min-h-screen bg-background text-foreground">
     <CaliforniaSEO />
+    <LandingSignupHeader />
     <main>
       <section aria-label="Baddies of California" className="mx-auto max-w-[1600px]">
         <div className="relative min-h-[460px] w-full overflow-hidden bg-black text-white sm:min-h-0 sm:aspect-[1024/516]">

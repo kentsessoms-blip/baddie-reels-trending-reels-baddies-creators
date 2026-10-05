@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
+import LandingSignupButton from '@/components/LandingSignupButton';
 import { Globe, ChevronDown } from "lucide-react";
 
 export default function AsiaNav() {
@@ -19,7 +20,7 @@ export default function AsiaNav() {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#0a070c]/95 backdrop-blur-md border-b border-white/10 px-4 md:px-8 py-3 transition-all">
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
 
         <Link to="/asia" className="flex flex-col group leading-none">
           <div className="flex items-center gap-1">
@@ -89,21 +90,8 @@ export default function AsiaNav() {
             <ChevronDown className="w-3 h-3 opacity-60" />
           </div>
 
-          {isAuthenticated ? (
-            <Link
-              to="/dashboard"
-              className="inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-bold text-white bg-[#ff27ad] hover:bg-[#ff42ba] shadow-[0_4px_18px_rgba(255,39,173,0.4)] transition-all"
-            >
-              Dashboard
-            </Link>
-          ) : (
-            <Link
-              to="/register"
-              className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full text-xs font-bold text-white bg-[#ff27ad] hover:bg-[#ff47be] hover:scale-[1.02] shadow-[0_4px_20px_rgba(255,39,173,0.45)] transition-all"
-            >
-              Join Now <span className="text-sm">→</span>
-            </Link>
-          )}
+          {isAuthenticated && <Link to="/dashboard" className="hidden sm:inline-flex text-xs font-bold">Dashboard</Link>}
+          <LandingSignupButton />
         </div>
 
       </div>
