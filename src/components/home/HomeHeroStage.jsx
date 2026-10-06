@@ -6,13 +6,13 @@ import HomePhonePreview from "@/components/home/HomePhonePreview";
 // Generated editorial brand artwork, not a real member: decorative only, with
 // no name, handle or activity attached. Served resized/WebP by the Image
 // component; the CSS panel background is the static fallback.
-const HERO_ART = "https://media.base44.com/images/public/6a55b9e7ca2863b45c4f7bdf/7771d0734_generated_image.png";
+const HERO_ART = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/9ad73d43e_generated_image.png";
 
 export default function HomeHeroStage() {
   return (
     <div className="bl-stage">
       <div className="bl-photo" aria-hidden="true">
-        <Image src={HERO_ART} alt="" fittingType="fill" focalPointX={0.74} focalPointY={0.28} quality={80} loading="eager" fetchpriority="high" className="bl-photo-img" />
+        <Image src={HERO_ART} alt="" fittingType="fill" focalPointX={0.68} focalPointY={0.25} quality={80} loading="eager" fetchpriority="high" className="bl-photo-img" />
       </div>
       <div className="bl-stage-device">
         <HomePhonePreview />
