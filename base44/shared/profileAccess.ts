@@ -34,6 +34,38 @@ export function timingSafeEqualStr(a: string, b: string): boolean {
   return diff === 0;
 }
 
+export const DEFAULT_ORGANIZATION_ID = "baddietap";
+
+// A profile is only served inside its own organization. Legacy records with
+// no organization_id belong to the default organization.
+export function profileOrgOk(profile: any, org: string = DEFAULT_ORGANIZATION_ID): boolean {
+  return !!profile && (!profile.organization_id || profile.organization_id === org);
+}
+
+// Usernames are unique by contract, but a direct API create could plant a
+// duplicate. The oldest in-organization profile always owns the handle, so a
+// later duplicate can never take over an existing profile URL.
+export function pickCanonicalProfile(profiles: any[] | null, org: string = DEFAULT_ORGANIZATION_ID): any | null {
+  const inOrg = (profiles || []).filter((p) => profileOrgOk(p, org));
+  inOrg.sort((a, b) =>
+    String(a.created_date || "").localeCompare(String(b.created_date || "")) || String(a.id).localeCompare(String(b.id)));
+  return inOrg[0] || null;
+}
+
+// Create RLS on links can only check WHO wrote a record, not whose profile_id
+// it names. A record is shown on a profile only when the profile owner (or a
+// trusted admin) wrote it.
+export function authoredByProfileOwner(record: any, profile: any, trustedAuthorIds: Set<string> = new Set()): boolean {
+  const author = record?.created_by_id;
+  if (!author || !profile?.created_by_id) return false;
+  return author === profile.created_by_id || trustedAuthorIds.has(author);
+}
+
+// Competition entries belong to the member recorded server-side in user_id.
+export function entryOwnedBy(entry: any, userId: string): boolean {
+  return !!entry && !!userId && entry.user_id === userId;
+}
+
 export function isLinkGated(link: any): boolean {
   return !!link?.access_level && link.access_level !== "public";
 }

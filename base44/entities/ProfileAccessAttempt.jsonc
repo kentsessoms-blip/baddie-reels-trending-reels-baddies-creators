@@ -1,0 +1,55 @@
+{
+  "name": "ProfileAccessAttempt",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "title": "Profile ID"
+    },
+    "failures": {
+      "type": "number",
+      "title": "Wrong passwords in the current window",
+      "default": 0
+    },
+    "window_started_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Window started at"
+    },
+    "locked_until": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Password entry locked until"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "profile_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

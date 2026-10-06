@@ -7,6 +7,11 @@
       "title": "Admin Action",
       "description": "The admin action performed, e.g. set_tier, suspend, unsuspend, delete"
     },
+    "actor_user_id": {
+      "type": "string",
+      "title": "Acting Admin User ID",
+      "description": "Server-derived id of the admin who performed the action."
+    },
     "target_user_id": {
       "type": "string",
       "title": "Target User ID"
