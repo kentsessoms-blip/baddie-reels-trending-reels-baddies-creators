@@ -3,6 +3,8 @@ import { sha256Hex } from '../../shared/competition.ts';
 import { decideAccess, timingSafeEqualStr } from '../../shared/profileAccess.ts';
 import { issueGrant } from '../../shared/accessGrant.ts';
 import { getGrantSecret } from '../../shared/accessKey.ts';
+import { findProfileByUsername } from '../../shared/profileLookup.ts';
+import { isThrottled, failurePatch } from '../../shared/accessThrottle.ts';
 
 // Server-side private-profile access verification.
 // The stored profile_password is NEVER sent to the browser. Returns only
@@ -26,8 +28,7 @@ export default async function(req: Request): Promise<Response> {
     let viewer: any = null;
     try { viewer = await base44.auth.me(); } catch { viewer = null; }
 
-    const found = await base44.asServiceRole.entities.BaddieProfile.filter({ username });
-    const profile = found[0];
+    const profile = await findProfileByUsername(base44, username);
     if (!profile) return Response.json({ error: 'not_found' }, { status: 404 });
 
     const access = decideAccess({ profile, viewer, grantOk: false });
@@ -41,6 +42,9 @@ export default async function(req: Request): Promise<Response> {
       // Not locked for this viewer (public, or approved email on a private profile).
       reason = 'approved_email';
     } else if (submittedPassword && profile.profile_password) {
+      const attempts = await base44.asServiceRole.entities.ProfileAccessAttempt.filter({ profile_id: profile.id }, '-created_date', 1);
+      const attemptRow = attempts[0];
+      if (isThrottled(attemptRow)) return Response.json({ granted: false, error: 'too_many_attempts' }, { status: 429 });
       const stored = String(profile.profile_password);
       let matched = false;
       if (looksLikeHash(stored)) {
@@ -49,7 +53,13 @@ export default async function(req: Request): Promise<Response> {
       } else {
         matched = timingSafeEqualStr(submittedPassword, stored);
       }
-      if (matched) reason = 'password';
+      if (matched) {
+        reason = 'password';
+      } else if (attemptRow) {
+        await base44.asServiceRole.entities.ProfileAccessAttempt.update(attemptRow.id, failurePatch(attemptRow));
+      } else {
+        await base44.asServiceRole.entities.ProfileAccessAttempt.create({ profile_id: profile.id, ...failurePatch(null) });
+      }
     }
 
     if (!reason) return Response.json({ granted: false }, { status: 403 });

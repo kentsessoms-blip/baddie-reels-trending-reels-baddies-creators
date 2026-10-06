@@ -7,6 +7,7 @@ import { safeProfileProjection, safeLinksProjection, minimalProfileProjection } 
 import { decideAccess } from '../../shared/profileAccess.ts';
 import { verifyGrant } from '../../shared/accessGrant.ts';
 import { getGrantSecret } from '../../shared/accessKey.ts';
+import { findProfileByUsername, keepProfileAuthored } from '../../shared/profileLookup.ts';
 
 // Single server-side entry point for public profile reads.
 // Direct entity reads of BaddieProfile/BaddieLink are owner/admin only (RLS), so
@@ -24,8 +25,7 @@ export default async function(req: Request): Promise<Response> {
     const deviceType = body?.device_type || 'mobile';
     if (!username) return Response.json({ error: 'missing_username' }, { status: 400 });
 
-    const found = await base44.asServiceRole.entities.BaddieProfile.filter({ username });
-    const profile = found[0];
+    const profile = await findProfileByUsername(base44, username);
     if (!profile) return Response.json({ error: 'not_found' }, { status: 404 });
 
     const entitlement = await entitlementFor(base44, { userId: profile.created_by_id, profile });
@@ -71,10 +71,12 @@ export default async function(req: Request): Promise<Response> {
       }
     }
 
-    const [links, testimonials] = await Promise.all([
+    const [rawLinks, rawTestimonials] = await Promise.all([
       base44.asServiceRole.entities.BaddieLink.filter({ profile_id: profile.id }, 'order', 200),
       base44.asServiceRole.entities.Testimonial.filter({ profile_id: profile.id, pinned: true }, 'order', 50),
     ]);
+    const links = await keepProfileAuthored(base44, profile, rawLinks);
+    const testimonials = (rawTestimonials || []).filter((t: any) => t.owner_id === profile.created_by_id);
     waitUntil(base44.asServiceRole.entities.ProfileVisit.create({
       profile_id: profile.id,
       owner_id: profile.created_by_id,
