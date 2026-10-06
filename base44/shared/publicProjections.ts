@@ -110,6 +110,13 @@ export function safeLinkProjection(link: any): any {
   for (const key of VISITOR_LINK_FIELDS) {
     if (key in link) out[key] = link[key];
   }
+  // Password / subscriber links: the destination is withheld until the server
+  // unlocks it (unlockProtectedLink). The visitor only learns that it is locked.
+  if (link.access_level && link.access_level !== "public") {
+    delete out.url;
+    delete out.promo_button_url;
+    out.locked = true;
+  }
   // Never expose access_password or subscriber_emails to visitors.
   // access_level is kept so the UI knows a link is gated, but the secret is not.
   return out;
