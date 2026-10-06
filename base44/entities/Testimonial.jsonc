@@ -76,25 +76,6 @@
     "read": {
       "$or": [
         {
-          "$and": [
-            {
-              "data.pinned": true
-            },
-            {
-              "$or": [
-                {
-                  "data.status": "published"
-                },
-                {
-                  "data.status": {
-                    "$exists": false
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
           "data.owner_id": "{{user.id}}"
         },
         {
