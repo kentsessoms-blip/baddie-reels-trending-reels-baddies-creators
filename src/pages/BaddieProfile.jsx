@@ -21,6 +21,7 @@ import AgeGateInterstitial from "@/components/AgeGateInterstitial";
 import PublicProfileQr from "@/components/PublicProfileQr";
 import FollowButton from "@/components/FollowButton";
 import AdultsOnlyOverlay from "@/components/AdultsOnlyOverlay";
+import PrivateGate from "@/components/PrivateGate";
 import { Switch } from "@/components/ui/switch";
 import { detectPlatform, detectDevice } from "@/lib/platforms";
 import { smartOrderLinks } from "@/lib/smartOrder";
@@ -213,20 +214,7 @@ export default function BaddieProfile() {
   }
 
   if (ageGate?.restricted && ageGate?.private) {
-    return (
-      <div className="min-h-screen grid place-items-center text-white px-6" style={{ background: `radial-gradient(120% 80% at 50% 0%, ${(ageGate.profile.theme_color || "#ec4899")}22, transparent 60%), linear-gradient(180deg,#0c0c14,#07070b)` }}>
-        <div className="w-full max-w-sm text-center">
-          <div className="w-20 h-20 rounded-full mx-auto bg-gradient-to-br from-fuchsia-500 to-pink-500 grid place-items-center text-2xl font-bold ring-4 ring-white/10 shadow-lg shadow-fuchsia-500/20">
-            {ageGate.profile.display_name?.[0]?.toUpperCase()}
-          </div>
-          <h1 className="mt-4 text-xl font-bold flex items-center justify-center gap-1.5">
-            {ageGate.profile.display_name} <Lock className="w-4 h-4 text-white/40" />
-          </h1>
-          <p className="text-white/50 text-sm mt-1">This profile is private. Sign in with an approved email to view it.</p>
-          {!viewer && <button onClick={() => base44.auth.redirectToLogin(window.location.href)} className="mt-5 w-full py-3 rounded-xl border border-white/15 font-semibold transition hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400">Sign in to request access</button>}
-        </div>
-      </div>
-    );
+    return <PrivateGate profile={ageGate.profile} viewer={viewer} onGranted={() => window.location.reload()} />;
   }
 
   const visibility = profile.visibility || (profile.is_private ? "private" : "public");
@@ -245,8 +233,13 @@ export default function BaddieProfile() {
     );
   }
 
-  // Private gate
+  // Private gate (fallback) — server-side password verification via PrivateGate.
   if (visibility === "private" && !unlocked) {
+    return <PrivateGate profile={profile} viewer={viewer} onGranted={() => window.location.reload()} />;
+  }
+
+  // Legacy private gate block removed — replaced by PrivateGate above.
+  if (false && visibility === "private" && !unlocked) {
     return (
       <div className="min-h-screen grid place-items-center text-white px-6" style={{ background: `radial-gradient(120% 80% at 50% 0%, ${profile.theme_color || "#ec4899"}22, transparent 60%), linear-gradient(180deg,#0c0c14,#07070b)` }}>
         <div className="w-full max-w-sm text-center">

@@ -55,11 +55,13 @@ export default async function (req: Request): Promise<Response> {
         return Response.json({ error: 'This round is for a different city.' }, { status: 400 });
       }
 
-      // Member's own BaddieProfile (RLS allows owner read).
+      // Member's OWN BaddieProfile — scoped to organization_id AND authenticated
+      // ownership. Never the first organization profile. A member cannot enter
+      // using another member's profile or photo.
       const profRes = await base44.entities.BaddieProfile.filter(
-        { organization_id: ORGANIZATION_ID }, { limit: 5, sort: '-created_date' }
+        { organization_id: ORGANIZATION_ID, created_by_id: user.id }, { limit: 5, sort: '-created_date' }
       );
-      const profile = (profRes.items || []).find((p) => true);
+      const profile = (profRes.items || [])[0];
       if (!profile) return Response.json({ error: 'Create your BaddieLink profile first.' }, { status: 404 });
 
       // One entry per round per member.

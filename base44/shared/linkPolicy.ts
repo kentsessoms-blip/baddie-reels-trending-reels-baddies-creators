@@ -32,19 +32,32 @@ export function entitlementHiddenSocialIds(links: any[] | null, entitlement: any
 }
 
 // Public output filter: removes entitlement-hidden social links AND manually
-// disabled links, then chains the existing promo/subtitle restriction.
-// This is the single function every public/card/QR read path must call.
+// disabled links, then chains the existing promo/subtitle restriction, and
+// finally strips security fields (access_password, subscriber_emails) so they
+// are never sent to a visitor. This is the single function every public/card/QR
+// read path must call.
 export function restrictLinksForPublicOutput(links: any[] | null, entitlement: any): any[] {
   const list = links || [];
   // Manual visibility: respect enabled=false for everyone (owner and visitor).
   const visible = list.filter((l: any) => l.enabled !== false);
+  let result: any[];
   if (entitlement?.premium) {
-    return restrictLinksForEntitlement(visible, entitlement);
+    result = restrictLinksForEntitlement(visible, entitlement);
+  } else {
+    // Non-premium: cap social links to first 5 by owner-defined order.
+    const hiddenIds = entitlementHiddenSocialIds(visible, entitlement);
+    const capped = visible.filter((l: any) => !hiddenIds.has(l.id));
+    result = restrictLinksForEntitlement(capped, entitlement);
   }
-  // Non-premium: cap social links to first 5 by owner-defined order.
-  const hiddenIds = entitlementHiddenSocialIds(visible, entitlement);
-  const capped = visible.filter((l: any) => !hiddenIds.has(l.id));
-  return restrictLinksForEntitlement(capped, entitlement);
+  // Strip security fields from every link before returning. access_level is
+  // kept so the UI knows a link is gated, but the secret and subscriber list
+  // are never exposed to visitors.
+  return result.map((l: any) => {
+    const safe = { ...l };
+    delete safe.access_password;
+    delete safe.subscriber_emails;
+    return safe;
+  });
 }
 
 // Dashboard helper: count active (enabled, within cap) social links.

@@ -3,6 +3,7 @@ import { waitUntil } from 'base44:runtime';
 import { verifyAgeToken } from '../../shared/ageGate.ts';
 import { entitlementFor, applyEntitlement } from '../../shared/premiumTrial.ts';
 import { restrictLinksForPublicOutput } from '../../shared/linkPolicy.ts';
+import { safeProfileProjection, safeLinksProjection, minimalProfileProjection } from '../../shared/publicProjections.ts';
 
 // Single server-side entry point for public profile reads.
 // Enforces the 18+ age gate at the data layer: age-restricted profiles return
@@ -10,16 +11,7 @@ import { restrictLinksForPublicOutput } from '../../shared/linkPolicy.ts';
 // token is presented (or the visitor is the owner / an admin). Direct entity
 // reads are also blocked by RLS, so this function is the only way for a visitor
 // to reach profile body, links, media, or contact details.
-function minimalProfile(p: any) {
-  return {
-    id: p.id,
-    username: p.username,
-    display_name: p.display_name,
-    visibility: p.visibility || (p.is_private ? 'private' : 'public'),
-    is_age_restricted: !!p.is_age_restricted,
-    requires_verified_age: !!p.requires_verified_age,
-  };
-}
+// minimalProfile is now provided by publicProjections.ts — single source.
 
 export default async function(req: Request): Promise<Response> {
   try {
@@ -51,7 +43,7 @@ export default async function(req: Request): Promise<Response> {
     const visibility = profile.visibility || (profile.is_private ? 'private' : 'public');
     const ageRestricted = !!profile.is_age_restricted;
 
-    // Owner and admin always see the full profile.
+    // Owner and admin always see the full profile (their own records via RLS).
     if (isOwner || isAdmin) {
       const [links, testimonials] = await Promise.all([
         base44.asServiceRole.entities.BaddieLink.filter({ profile_id: profile.id }, 'order', 200),
@@ -66,15 +58,18 @@ export default async function(req: Request): Promise<Response> {
       });
     }
 
+    // Approved-email viewers get the safe projection — never the raw profile.
+    // Password-based access is verified by verifyProfileAccess, not here.
+
     // Age-restricted profiles: self-attestation required (or verified-age block).
     if (ageRestricted) {
       if (profile.requires_verified_age) {
         // Self-attestation is intentionally insufficient for this profile.
-        return Response.json({ restricted: true, requires_verified_age: true, profile: minimalProfile(profile) });
+        return Response.json({ restricted: true, requires_verified_age: true, profile: minimalProfileProjection(profile) });
       }
       const attested = await verifyAgeToken(ageToken, profile.id);
       if (!attested) {
-        return Response.json({ restricted: true, profile: minimalProfile(profile) });
+        return Response.json({ restricted: true, profile: minimalProfileProjection(profile) });
       }
       const [links, testimonials] = await Promise.all([
         base44.asServiceRole.entities.BaddieLink.filter({ profile_id: profile.id }, 'order', 200),
@@ -89,16 +84,16 @@ export default async function(req: Request): Promise<Response> {
       }).catch(() => {}));
       return Response.json({
         restricted: false,
-        profile: entitledProfile,
-        links: restrictLinksForPublicOutput(links, entitlement),
+        profile: safeProfileProjection(entitledProfile, entitlement),
+        links: safeLinksProjection(restrictLinksForPublicOutput(links, entitlement)),
         testimonials: testimonials.filter((t: any) => t.status !== 'draft'),
       });
     }
 
     // Non-age-restricted profiles: preserve existing visibility behavior.
-    if (visibility === 'paused') return Response.json({ restricted: true, paused: true, profile: minimalProfile(profile) });
+    if (visibility === 'paused') return Response.json({ restricted: true, paused: true, profile: minimalProfileProjection(profile) });
     if (visibility === 'private' && !isApproved) {
-      return Response.json({ restricted: true, private: true, profile: minimalProfile(profile) });
+      return Response.json({ restricted: true, private: true, profile: minimalProfileProjection(profile) });
     }
 
     const [links, testimonials] = await Promise.all([
@@ -114,8 +109,8 @@ export default async function(req: Request): Promise<Response> {
     }).catch(() => {}));
     return Response.json({
       restricted: false,
-      profile: entitledProfile,
-      links: restrictLinksForPublicOutput(links, entitlement),
+      profile: safeProfileProjection(entitledProfile, entitlement),
+      links: safeLinksProjection(restrictLinksForPublicOutput(links, entitlement)),
       testimonials: testimonials.filter((t: any) => t.status !== 'draft'),
     });
   } catch (error) {

@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 import { entitlementFor, PREMIUM_THEME_PRESETS } from '../../shared/premiumTrial.ts';
+import { sha256Hex } from '../../shared/competition.ts';
 
 // Single server-side entry point for BaddieProfile UPDATES.
 // - Auth + ownership enforced: caller must own the profile or be admin.
@@ -58,6 +59,21 @@ export default async function(req: Request): Promise<Response> {
       }
       if (['video_url','music_url','store_url','tip_url'].includes(k) && v && (typeof v !== 'string' || v.length > 500 || !/^https:\/\//.test(v))) return Response.json({ error: 'Links must start with https://.' }, { status: 400 });
       clean[k] = k === "bio" ? sanitizeBio(v) : v;
+    }
+    // Hash profile_password server-side before storing. Never store plaintext.
+    // If the incoming value is already a 64-char hex hash (from a previous save
+    // being round-tripped through the editor), skip re-hashing — it's unchanged.
+    // If it's plaintext or empty, hash it (or clear it).
+    if (clean.profile_password !== undefined) {
+      const pw = String(clean.profile_password || "");
+      const isHash = /^[0-9a-f]{64}$/i.test(pw);
+      if (!pw) {
+        clean.profile_password = "";
+      } else if (!isHash) {
+        const salt = `profile:${profileId}`;
+        clean.profile_password = await sha256Hex(salt + ':' + pw);
+      }
+      // If isHash, leave it as-is (unchanged from previous save).
     }
     // Server-side premium enforcement on the profile write path: premium-only
     // theme presets are ignored unless the owner has an active entitlement
