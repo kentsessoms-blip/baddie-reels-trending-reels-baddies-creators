@@ -1,0 +1,54 @@
+{
+  "name": "ProfileAccessKey",
+  "type": "object",
+  "properties": {
+    "purpose": {
+      "type": "string",
+      "title": "Purpose",
+      "default": "profile_grant"
+    },
+    "secret": {
+      "type": "string",
+      "title": "Signing secret (server only)",
+      "rls": {
+        "read": false,
+        "write": false
+      }
+    },
+    "active": {
+      "type": "boolean",
+      "title": "Active (set false to revoke every grant signed with this key)",
+      "default": true
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "secret"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
