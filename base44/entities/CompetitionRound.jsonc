@@ -1,0 +1,221 @@
+{
+  "name": "CompetitionRound",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "round_key": {
+      "type": "string",
+      "title": "Round key",
+      "description": "Stable unique key, e.g. nc-charlotte-2026 or nc-state-final-2026."
+    },
+    "competition_key": {
+      "type": "string",
+      "title": "Competition key",
+      "default": "baddest_baddie"
+    },
+    "round_type": {
+      "type": "string",
+      "title": "Round type",
+      "enum": [
+        "city",
+        "state_final",
+        "national"
+      ],
+      "default": "city"
+    },
+    "parent_round_id": {
+      "type": "string",
+      "title": "Parent round id (state final for city rounds)"
+    },
+    "state_code": {
+      "type": "string",
+      "title": "State code",
+      "maxLength": 8
+    },
+    "state_name": {
+      "type": "string",
+      "title": "State name",
+      "maxLength": 80
+    },
+    "city_key": {
+      "type": "string",
+      "title": "City key",
+      "maxLength": 80
+    },
+    "city_name": {
+      "type": "string",
+      "title": "City name",
+      "maxLength": 80
+    },
+    "title": {
+      "type": "string",
+      "title": "Title",
+      "maxLength": 160
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "draft",
+        "entry_open",
+        "voting_open",
+        "judging",
+        "closed",
+        "archived"
+      ],
+      "default": "draft"
+    },
+    "entry_starts_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "entry_ends_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voting_starts_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voting_ends_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "judging_starts_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "judging_ends_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "advancement_count": {
+      "type": "number",
+      "title": "Entries advancing to parent round",
+      "default": 0
+    },
+    "eligibility_min_age": {
+      "type": "number",
+      "title": "Minimum age",
+      "default": 18
+    },
+    "eligibility_require_phone_verified": {
+      "type": "boolean",
+      "title": "Voters must be phone-verified",
+      "default": true
+    },
+    "eligibility_require_premium": {
+      "type": "boolean",
+      "title": "Require Premium (DRAFT, must stay false until legal review)",
+      "default": false
+    },
+    "one_ballot_per_identity": {
+      "type": "boolean",
+      "title": "One ballot per verified identity per round",
+      "default": true
+    },
+    "public_vote_enabled": {
+      "type": "boolean",
+      "title": "Public voting enabled",
+      "default": false
+    },
+    "judge_scoring_enabled": {
+      "type": "boolean",
+      "title": "Judge scoring enabled",
+      "default": false
+    },
+    "awards_enabled": {
+      "type": "boolean",
+      "title": "Awards enabled",
+      "default": false
+    },
+    "scoring_weights": {
+      "type": "string",
+      "title": "Scoring weights (JSON)",
+      "default": "{\"public_vote\":0.5,\"judge\":0.5}"
+    },
+    "judging_criteria": {
+      "type": "string",
+      "title": "Judging criteria (JSON array)",
+      "default": "[{\"key\":\"style\",\"label\":\"Style\",\"weight\":0.34,\"max\":100},{\"key\":\"creativity\",\"label\":\"Profile creativity\",\"weight\":0.33,\"max\":100},{\"key\":\"personality\",\"label\":\"Personality / content\",\"weight\":0.33,\"max\":100}]"
+    },
+    "tie_breaker": {
+      "type": "string",
+      "title": "Tie-breaker order (JSON array of keys)",
+      "default": "[\"combined_score\",\"public_vote_count\",\"judge_score_total\"]"
+    },
+    "city_advancement_rule": {
+      "type": "string",
+      "title": "City advancement rule (draft text for owner approval)",
+      "maxLength": 1000
+    },
+    "legal_review_status": {
+      "type": "string",
+      "title": "Legal review status",
+      "enum": [
+        "none",
+        "pending",
+        "complete"
+      ],
+      "default": "none"
+    },
+    "legal_review_evidence": {
+      "type": "string",
+      "title": "Legal review / approval evidence",
+      "maxLength": 2000
+    },
+    "launch_authorized": {
+      "type": "boolean",
+      "title": "Launch authorized by owner",
+      "default": false
+    },
+    "launch_authorized_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "launch_authorized_by": {
+      "type": "string",
+      "title": "Launch authorized by (user id)"
+    },
+    "updated_by": {
+      "type": "string",
+      "title": "Last updated by (admin user id)"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "round_key",
+    "round_type",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

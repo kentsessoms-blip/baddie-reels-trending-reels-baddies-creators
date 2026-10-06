@@ -1,0 +1,85 @@
+{
+  "name": "CompetitionAuditEvent",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "actor_user_id": {
+      "type": "string",
+      "title": "Actor user id"
+    },
+    "actor_role": {
+      "type": "string",
+      "title": "Actor role",
+      "enum": [
+        "admin",
+        "judge",
+        "member",
+        "system"
+      ],
+      "default": "system"
+    },
+    "action": {
+      "type": "string",
+      "title": "Action",
+      "maxLength": 60
+    },
+    "target_type": {
+      "type": "string",
+      "title": "Target type",
+      "maxLength": 60
+    },
+    "target_id": {
+      "type": "string",
+      "title": "Target id"
+    },
+    "outcome": {
+      "type": "string",
+      "title": "Outcome",
+      "enum": [
+        "success",
+        "denied"
+      ],
+      "default": "success"
+    },
+    "detail": {
+      "type": "string",
+      "title": "Detail (redacted, no secrets/PII)",
+      "maxLength": 600
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "action",
+    "outcome"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

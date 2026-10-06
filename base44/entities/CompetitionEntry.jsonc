@@ -1,0 +1,213 @@
+{
+  "name": "CompetitionEntry",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "round_id": {
+      "type": "string",
+      "title": "Competition round id"
+    },
+    "competition_key": {
+      "type": "string",
+      "title": "Competition key",
+      "default": "baddest_baddie"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Member user id (server-derived)"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "BaddieProfile id"
+    },
+    "username": {
+      "type": "string",
+      "title": "Username snapshot",
+      "maxLength": 80
+    },
+    "display_name": {
+      "type": "string",
+      "title": "Display name snapshot",
+      "maxLength": 120
+    },
+    "photo_url": {
+      "type": "string",
+      "title": "Consented profile photo"
+    },
+    "state_code": {
+      "type": "string",
+      "title": "State code",
+      "maxLength": 8
+    },
+    "state_name": {
+      "type": "string",
+      "title": "State name",
+      "maxLength": 80
+    },
+    "city_key": {
+      "type": "string",
+      "title": "City key",
+      "maxLength": 80
+    },
+    "city_name": {
+      "type": "string",
+      "title": "City name",
+      "maxLength": 80
+    },
+    "contest_bio": {
+      "type": "string",
+      "title": "Contest bio (consented, separate from private profile bio)",
+      "maxLength": 500
+    },
+    "consented_fields": {
+      "type": "array",
+      "title": "Fields the entrant consented to show publicly",
+      "items": {
+        "type": "string",
+        "enum": [
+          "display_name",
+          "photo_url",
+          "city",
+          "state",
+          "contest_bio",
+          "username"
+        ]
+      },
+      "default": [
+        "display_name",
+        "photo_url",
+        "city",
+        "state",
+        "contest_bio"
+      ]
+    },
+    "competition_consent": {
+      "type": "boolean",
+      "title": "Opted in to competition visibility",
+      "default": false
+    },
+    "publicity_consent": {
+      "type": "boolean",
+      "title": "Publicity use consent",
+      "default": false
+    },
+    "status": {
+      "type": "string",
+      "title": "Entry status",
+      "enum": [
+        "draft",
+        "submitted",
+        "approved",
+        "rejected",
+        "disqualified",
+        "withdrawn"
+      ],
+      "default": "draft"
+    },
+    "submitted_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reviewed_by": {
+      "type": "string",
+      "title": "Reviewed by (admin user id)"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "review_note": {
+      "type": "string",
+      "title": "Review note",
+      "maxLength": 300
+    },
+    "disqualified_reason": {
+      "type": "string",
+      "title": "Disqualification reason",
+      "maxLength": 300
+    },
+    "public_vote_count": {
+      "type": "number",
+      "title": "Verified public votes (server-computed)",
+      "default": 0
+    },
+    "judge_score_total": {
+      "type": "number",
+      "title": "Normalized judge total (0-100, server-computed)",
+      "default": 0
+    },
+    "combined_score": {
+      "type": "number",
+      "title": "Combined score (server-computed)",
+      "default": 0
+    },
+    "rank_position": {
+      "type": "number",
+      "title": "Rank position (only when a real ranking exists)"
+    },
+    "advanced": {
+      "type": "boolean",
+      "title": "Advanced to parent round",
+      "default": false
+    },
+    "appeal_status": {
+      "type": "string",
+      "title": "Appeal status",
+      "enum": [
+        "none",
+        "open",
+        "resolved"
+      ],
+      "default": "none"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "round_id",
+    "user_id",
+    "profile_id",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /baddest-baddie/
 Sitemap: https://baddietap.base44.app/sitemap.xml

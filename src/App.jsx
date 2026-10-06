@@ -45,6 +45,12 @@ import Help from '@/pages/Help';
 import RegisterCard from './pages/RegisterCard';
 import JasmineAssistant from './pages/JasmineAssistant';
 import HBCUBaddies from '@/pages/HBCUBaddies';
+import BaddestBaddie from '@/pages/baddestbaddie/BaddestBaddie';
+import BBEnter from '@/pages/baddestbaddie/BBEnter';
+import BBVote from '@/pages/baddestbaddie/BBVote';
+import BBLeaderboard from '@/pages/baddestbaddie/BBLeaderboard';
+import BBEntry from '@/pages/baddestbaddie/BBEntry';
+import BBAdmin from '@/pages/baddestbaddie/BBAdmin';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -83,6 +89,9 @@ const AuthenticatedApp = () => {
       <Route path="/terms-of-use" element={<TermsOfUse />} />
       <Route path="/register-card" element={<RegisterCard />} />
       <Route path="/jasmine" element={<JasmineAssistant />} />
+      <Route path="/baddest-baddie" element={<BaddestBaddie />} />
+      <Route path="/baddest-baddie/leaderboard/:roundId" element={<BBLeaderboard />} />
+      <Route path="/baddest-baddie/entry/:entryId" element={<BBEntry />} />
       <Route path="/:username" element={<BaddieProfile />} />
       <Route path="/t/:code" element={<CardRedirect />} />
       <Route path="/short/:code" element={<ShortDetail />} />
@@ -97,6 +106,9 @@ const AuthenticatedApp = () => {
         <Route path="/order/success" element={<OrderSuccess />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/baddest-baddie/enter" element={<BBEnter />} />
+        <Route path="/baddest-baddie/vote/:roundId" element={<BBVote />} />
+        <Route path="/admin/baddest-baddie" element={<BBAdmin />} />
         <Route path="/shorts/create" element={<CreateShort />} />
       </Route>
       <Route path="*" element={<PageNotFound />} />

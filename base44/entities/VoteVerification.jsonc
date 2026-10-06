@@ -1,0 +1,100 @@
+{
+  "name": "VoteVerification",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "round_id": {
+      "type": "string",
+      "title": "Round id"
+    },
+    "voter_user_id": {
+      "type": "string",
+      "title": "Voter user id (server-derived)"
+    },
+    "phone_number_hash": {
+      "type": "string",
+      "title": "Hashed phone number"
+    },
+    "code_hash": {
+      "type": "string",
+      "title": "Salted SHA-256 of 6-digit code"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "pending",
+        "verified",
+        "expired",
+        "failed"
+      ],
+      "default": "pending"
+    },
+    "attempts": {
+      "type": "number",
+      "title": "Verify attempts",
+      "default": 0
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "test_code_plain": {
+      "type": "string",
+      "title": "Plain code (ONLY set in test_mode for QA; empty otherwise)"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "round_id",
+    "voter_user_id",
+    "code_hash",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "name": "JudgeScore",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "round_id": {
+      "type": "string",
+      "title": "Round id"
+    },
+    "entry_id": {
+      "type": "string",
+      "title": "Entry id"
+    },
+    "judge_user_id": {
+      "type": "string",
+      "title": "Judge user id (server-derived)"
+    },
+    "criterion_scores": {
+      "type": "string",
+      "title": "Criterion scores (JSON {key:number})",
+      "default": "{}"
+    },
+    "total_normalized": {
+      "type": "number",
+      "title": "Normalized total (0-100, server-computed)",
+      "default": 0
+    },
+    "conflict_of_interest_declared": {
+      "type": "boolean",
+      "title": "Conflict of interest declared",
+      "default": false
+    },
+    "conflict_detail": {
+      "type": "string",
+      "title": "Conflict detail",
+      "maxLength": 300
+    },
+    "recused": {
+      "type": "boolean",
+      "title": "Recused from this entry",
+      "default": false
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "draft",
+        "submitted"
+      ],
+      "default": "draft"
+    },
+    "submitted_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "round_id",
+    "entry_id",
+    "judge_user_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "name": "CompetitionBallot",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "round_id": {
+      "type": "string",
+      "title": "Round id"
+    },
+    "entry_id": {
+      "type": "string",
+      "title": "Entry id"
+    },
+    "competition_key": {
+      "type": "string",
+      "title": "Competition key",
+      "default": "baddest_baddie"
+    },
+    "voter_user_id": {
+      "type": "string",
+      "title": "Voter user id (server-derived)"
+    },
+    "dedupe_key": {
+      "type": "string",
+      "title": "Uniqueness key (org:round:voter)",
+      "maxLength": 120
+    },
+    "phone_verified": {
+      "type": "boolean",
+      "title": "Voter phone-verified for this ballot",
+      "default": false
+    },
+    "phone_number_hash": {
+      "type": "string",
+      "title": "Hashed phone number (abuse analysis only)"
+    },
+    "status": {
+      "type": "string",
+      "title": "Ballot status",
+      "enum": [
+        "valid",
+        "flagged",
+        "void",
+        "suspected_abuse"
+      ],
+      "default": "valid"
+    },
+    "weight": {
+      "type": "number",
+      "title": "Bounded weight",
+      "default": 1
+    },
+    "source": {
+      "type": "string",
+      "title": "Surface",
+      "maxLength": 60
+    },
+    "ip_hash": {
+      "type": "string",
+      "title": "Hashed ip (abuse analysis only)"
+    },
+    "flagged_reason": {
+      "type": "string",
+      "title": "Flagged reason",
+      "maxLength": 300
+    },
+    "reviewed": {
+      "type": "boolean",
+      "title": "Fraud-reviewed",
+      "default": false
+    },
+    "reviewed_by": {
+      "type": "string",
+      "title": "Reviewed by (admin user id)"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "appeal_id": {
+      "type": "string",
+      "title": "Linked appeal id"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "title": "Idempotency key",
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "round_id",
+    "entry_id",
+    "voter_user_id",
+    "dedupe_key",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

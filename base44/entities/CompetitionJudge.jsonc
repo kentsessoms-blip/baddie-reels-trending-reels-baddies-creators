@@ -1,0 +1,94 @@
+{
+  "name": "CompetitionJudge",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "judge_user_id": {
+      "type": "string",
+      "title": "Judge user id"
+    },
+    "judge_email": {
+      "type": "string",
+      "title": "Judge email"
+    },
+    "scope_type": {
+      "type": "string",
+      "title": "Scope type",
+      "enum": [
+        "global",
+        "state",
+        "round"
+      ],
+      "default": "global"
+    },
+    "scope_state_code": {
+      "type": "string",
+      "title": "Scope state code",
+      "maxLength": 8
+    },
+    "scope_round_id": {
+      "type": "string",
+      "title": "Scope round id"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "active",
+        "recused",
+        "revoked"
+      ],
+      "default": "active"
+    },
+    "assigned_by": {
+      "type": "string",
+      "title": "Assigned by (admin user id)"
+    },
+    "assigned_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "judge_user_id",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.judge_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

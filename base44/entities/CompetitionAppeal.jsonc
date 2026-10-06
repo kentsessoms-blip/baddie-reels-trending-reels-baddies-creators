@@ -1,0 +1,103 @@
+{
+  "name": "CompetitionAppeal",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "appeal_type": {
+      "type": "string",
+      "title": "Appeal type",
+      "enum": [
+        "ballot_flag",
+        "disqualification",
+        "result"
+      ]
+    },
+    "ballot_id": {
+      "type": "string",
+      "title": "Linked ballot id"
+    },
+    "entry_id": {
+      "type": "string",
+      "title": "Linked entry id"
+    },
+    "round_id": {
+      "type": "string",
+      "title": "Linked round id"
+    },
+    "appellant_user_id": {
+      "type": "string",
+      "title": "Appellant user id (server-derived)"
+    },
+    "reason": {
+      "type": "string",
+      "title": "Reason",
+      "maxLength": 1000
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "open",
+        "under_review",
+        "resolved_uphold",
+        "resolved_overturn",
+        "rejected"
+      ],
+      "default": "open"
+    },
+    "resolution_note": {
+      "type": "string",
+      "title": "Resolution note",
+      "maxLength": 1000
+    },
+    "resolved_by": {
+      "type": "string",
+      "title": "Resolved by (admin user id)"
+    },
+    "resolved_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "appeal_type",
+    "appellant_user_id",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

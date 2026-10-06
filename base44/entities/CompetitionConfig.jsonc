@@ -1,0 +1,146 @@
+{
+  "name": "CompetitionConfig",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "config_key": {
+      "type": "string",
+      "title": "Config key",
+      "default": "baddest_baddie"
+    },
+    "competition_enabled": {
+      "type": "boolean",
+      "title": "Competition enabled (master switch)",
+      "default": false
+    },
+    "public_status_message": {
+      "type": "string",
+      "title": "Public status message",
+      "default": "Competition in development"
+    },
+    "phone_verification_provider": {
+      "type": "string",
+      "title": "Phone verification provider",
+      "enum": [
+        "none",
+        "telnyx",
+        "test"
+      ],
+      "default": "none"
+    },
+    "telnyx_configured": {
+      "type": "boolean",
+      "title": "Telnyx credentials configured",
+      "default": false
+    },
+    "test_mode": {
+      "type": "boolean",
+      "title": "Test mode (returns codes to tester; never for production)",
+      "default": false
+    },
+    "proposed_membership_price_cents": {
+      "type": "number",
+      "title": "Proposed $5 membership price (DRAFT, not enabled)",
+      "default": 500
+    },
+    "proposed_membership_price_note": {
+      "type": "string",
+      "title": "Proposed membership price note",
+      "default": "Draft only. Legality of a membership-required prize competition is unresolved. Not enabled."
+    },
+    "proposed_prize_description": {
+      "type": "string",
+      "title": "Proposed prize description (draft)",
+      "default": "State-level iPhone (draft, not launched)"
+    },
+    "proposed_prize_value_cents": {
+      "type": "number",
+      "title": "Proposed prize value (draft)",
+      "default": 0
+    },
+    "paid_entry_gating_enabled": {
+      "type": "boolean",
+      "title": "Paid entry gating enabled (must stay false until legal review)",
+      "default": false
+    },
+    "default_scoring_weights": {
+      "type": "string",
+      "title": "Default scoring weights (JSON)",
+      "default": "{\"public_vote\":0.5,\"judge\":0.5}"
+    },
+    "default_judging_criteria": {
+      "type": "string",
+      "title": "Default judging criteria (JSON)"
+    },
+    "default_tie_breaker": {
+      "type": "string",
+      "title": "Default tie-breaker (JSON)"
+    },
+    "legal_review_status": {
+      "type": "string",
+      "title": "Legal review status",
+      "enum": [
+        "none",
+        "pending",
+        "complete"
+      ],
+      "default": "none"
+    },
+    "legal_review_evidence": {
+      "type": "string",
+      "title": "Legal review / approval evidence",
+      "maxLength": 2000
+    },
+    "launch_authorized": {
+      "type": "boolean",
+      "title": "Launch authorized by owner",
+      "default": false
+    },
+    "launch_authorized_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "launch_authorized_by": {
+      "type": "string",
+      "title": "Launch authorized by (user id)"
+    },
+    "updated_by": {
+      "type": "string",
+      "title": "Last updated by (admin user id)"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "config_key"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
