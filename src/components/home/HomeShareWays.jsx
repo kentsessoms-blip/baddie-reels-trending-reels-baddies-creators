@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import { Link2, QrCode, Nfc } from "lucide-react";
 import { Image } from "@/components/ui/image";
 
-// Generated editorial artwork (not real members), used purely as atmosphere.
-const SHARE_ART = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/1449768b7_generated_image.png";
+import { JASMINE_ART } from "@/components/home/jasmineArt";
+
+// Kent's approved Jasmine artwork (AI assistant persona, not a member).
+const SHARE_ART = JASMINE_ART;
 const WAYS = [
   { Icon: Link2, title: "Link in bio", body: "Add baddielink.me/yourname to Instagram, TikTok or anywhere you post." },
   { Icon: QrCode, title: "QR code", body: "Every profile comes with a QR code to show on your phone or print." },
@@ -16,7 +18,7 @@ export default function HomeShareWays() {
     <section id="share" className="px-4 py-4 sm:px-8 lg:py-8">
       <div className="mx-auto grid max-w-[1280px] overflow-hidden rounded-[36px] bg-bl-ivory text-bl-ink lg:grid-cols-12">
         <div className="relative aspect-[4/3] lg:col-span-5 lg:aspect-auto lg:min-h-[600px]">
-          <Image src={SHARE_ART} alt="Editorial artwork of two people sharing profiles phone to phone" fittingType="fill" focalPointX={0.5} focalPointY={0.45} quality={80} className="absolute inset-0 h-full w-full" />
+          <Image src={SHARE_ART} alt="Jasmine, BaddieLink's AI assistant, in pink and black satin with a neon crown" fittingType="fill" focalPointX={0.75} focalPointY={0.3} quality={80} className="absolute inset-0 h-full w-full" />
         </div>
         <div className="p-8 sm:p-12 lg:col-span-7 lg:p-16">
           <p className="text-xs font-bold uppercase tracking-[.2em] text-bl-pink-deep">Share it your way</p>
