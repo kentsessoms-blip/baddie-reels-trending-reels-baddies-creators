@@ -405,49 +405,6 @@
     "read": {
       "$or": [
         {
-          "$and": [
-            {
-              "data.visibility": "public"
-            },
-            {
-              "data.is_age_restricted": {
-                "$ne": true
-              }
-            }
-          ]
-        },
-        {
-          "$and": [
-            {
-              "data.visibility": {
-                "$exists": false
-              }
-            },
-            {
-              "data.is_private": {
-                "$ne": true
-              }
-            },
-            {
-              "data.is_age_restricted": {
-                "$ne": true
-              }
-            }
-          ]
-        },
-        {
-          "$and": [
-            {
-              "data.approved_emails": "{{user.email}}"
-            },
-            {
-              "data.is_age_restricted": {
-                "$ne": true
-              }
-            }
-          ]
-        },
-        {
           "created_by_id": "{{user.id}}"
         },
         {
