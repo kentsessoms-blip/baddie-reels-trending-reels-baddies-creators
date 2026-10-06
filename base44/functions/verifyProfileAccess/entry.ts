@@ -1,21 +1,15 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { sha256Hex } from '../../shared/competition.ts';
+import { decideAccess, timingSafeEqualStr } from '../../shared/profileAccess.ts';
+import { issueGrant } from '../../shared/accessGrant.ts';
+import { getGrantSecret } from '../../shared/accessKey.ts';
 
 // Server-side private-profile access verification.
-//
-// Replaces the former client-side plaintext-password comparison. The stored
-// profile_password is NEVER sent to the browser. This function reads it
-// server-side, compares (supporting legacy plaintext and new salted hashes),
-// and returns only { granted: boolean } — never the password or its hash.
-//
-// Access is granted when:
-//   - the viewer is the profile owner, OR
-//   - the viewer is an admin, OR
-//   - the viewer's authenticated email is in approved_emails, OR
-//   - the submitted password matches the stored password/hash.
-//
-// Authentication is required: approved-email access binds to the authenticated
-// session identity, not a client-provided email.
+// The stored profile_password is NEVER sent to the browser. Returns only
+// { granted, access_grant?, expires_at? }. A grant is a signed, profile-bound,
+// short-lived token that unlocks the VISITOR projection only (no ownership).
+// Owners/admins are told they have access but receive no grant: they read their
+// own data directly.
 
 function looksLikeHash(v: string): boolean {
   return typeof v === "string" && v.length === 64 && /^[0-9a-f]{64}$/i.test(v);
@@ -26,7 +20,7 @@ export default async function(req: Request): Promise<Response> {
     const base44 = createClientFromRequest(req);
     const body = await req.json().catch(() => ({}));
     const username = String(body?.username || '').trim().replace(/^@/, '').toLowerCase();
-    const submittedPassword = String(body?.password || '');
+    const submittedPassword = String(body?.password || '').slice(0, 200);
     if (!username) return Response.json({ error: 'missing_username' }, { status: 400 });
 
     let viewer: any = null;
@@ -36,31 +30,33 @@ export default async function(req: Request): Promise<Response> {
     const profile = found[0];
     if (!profile) return Response.json({ error: 'not_found' }, { status: 404 });
 
-    const isOwner = viewer?.id === profile.created_by_id;
-    const isAdmin = viewer?.role === 'admin';
-    const isApproved = viewer?.email && (profile.approved_emails || []).includes(viewer.email.toLowerCase());
-
-    if (isOwner || isAdmin || isApproved) {
-      return Response.json({ granted: true, reason: isOwner ? 'owner' : isAdmin ? 'admin' : 'approved_email' });
+    const access = decideAccess({ profile, viewer, grantOk: false });
+    if (access === 'owner' || access === 'admin') {
+      return Response.json({ granted: true, reason: access });
     }
+    if (access === 'paused') return Response.json({ granted: false }, { status: 403 });
 
-    // Password verification (server-side only).
-    if (submittedPassword && profile.profile_password) {
+    let reason = '';
+    if (access === 'open') {
+      // Not locked for this viewer (public, or approved email on a private profile).
+      reason = 'approved_email';
+    } else if (submittedPassword && profile.profile_password) {
       const stored = String(profile.profile_password);
       let matched = false;
       if (looksLikeHash(stored)) {
-        // New salted hash format.
-        const salt = `profile:${profile.id}`;
-        const candidate = await sha256Hex(salt + ':' + submittedPassword);
-        matched = candidate === stored;
+        const candidate = await sha256Hex(`profile:${profile.id}:${submittedPassword}`);
+        matched = timingSafeEqualStr(candidate, stored.toLowerCase());
       } else {
-        // Legacy plaintext — compare, then mark for re-hash on next save.
-        matched = submittedPassword === stored;
+        matched = timingSafeEqualStr(submittedPassword, stored);
       }
-      if (matched) return Response.json({ granted: true, reason: 'password' });
+      if (matched) reason = 'password';
     }
 
-    return Response.json({ granted: false }, { status: 403 });
+    if (!reason) return Response.json({ granted: false }, { status: 403 });
+
+    const secret = await getGrantSecret(base44);
+    const grant = await issueGrant(secret, profile);
+    return Response.json({ granted: true, reason, access_grant: grant.token, expires_at: grant.expires_at });
   } catch (error) {
     return Response.json({ error: 'Unable to verify access.' }, { status: 500 });
   }

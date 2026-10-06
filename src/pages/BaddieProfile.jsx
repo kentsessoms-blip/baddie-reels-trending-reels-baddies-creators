@@ -51,8 +51,6 @@ export default function BaddieProfile() {
   const [testimonials, setTestimonials] = useState([]);
   const [loading, setLoading] = useState(true);
   const [unlocked, setUnlocked] = useState(false);
-  const [pwInput, setPwInput] = useState("");
-  const [pwError, setPwError] = useState("");
   const [viewer, setViewer] = useState(null);
   const [copied, setCopied] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
@@ -69,6 +67,7 @@ export default function BaddieProfile() {
         const res = await base44.functions.invoke("getPublicProfile", {
           username,
           age_token: token,
+          access_grant: sessionStorage.getItem(`baddie_grant_${username.toLowerCase()}`) || "",
           source: ["nfc", "qr"].includes(visitSource) ? visitSource : "direct",
           device_type: detectDevice(),
           referrer: document.referrer || "direct",
@@ -234,40 +233,8 @@ export default function BaddieProfile() {
   }
 
   // Private gate (fallback) — server-side password verification via PrivateGate.
-  if (visibility === "private" && !unlocked) {
+  if (visibility === "private" && !unlocked && !isOwner) {
     return <PrivateGate profile={profile} viewer={viewer} onGranted={() => window.location.reload()} />;
-  }
-
-  // Legacy private gate block removed — replaced by PrivateGate above.
-  if (false && visibility === "private" && !unlocked) {
-    return (
-      <div className="min-h-screen grid place-items-center text-white px-6" style={{ background: `radial-gradient(120% 80% at 50% 0%, ${profile.theme_color || "#ec4899"}22, transparent 60%), linear-gradient(180deg,#0c0c14,#07070b)` }}>
-        <div className="w-full max-w-sm text-center">
-          <div className="w-20 h-20 rounded-full mx-auto bg-gradient-to-br from-fuchsia-500 to-pink-500 grid place-items-center text-2xl font-bold ring-4 ring-white/10 shadow-lg shadow-fuchsia-500/20">
-            {profile.display_name?.[0]?.toUpperCase()}
-          </div>
-          <h1 className="mt-4 text-xl font-bold flex items-center justify-center gap-1.5">
-            {profile.display_name} <Lock className="w-4 h-4 text-white/40" />
-          </h1>
-          <p className="text-white/50 text-sm mt-1">This profile is private. Sign in with an approved email{profile.profile_password ? " or enter the password" : ""}.</p>
-          {!viewer && <button onClick={() => base44.auth.redirectToLogin(window.location.href)} className="mt-5 w-full py-3 rounded-xl border border-white/15 font-semibold transition hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400">Sign in to request access</button>}
-          {profile.profile_password && <form
-            className="mt-6 space-y-3"
-            onSubmit={(e) => { e.preventDefault(); if (pwInput === profile.profile_password) { setUnlocked(true); setPwError(""); } else { setPwError("Wrong password"); } }}
-          >
-            <input
-              type="password"
-              value={pwInput}
-              onChange={(e) => setPwInput(e.target.value)}
-              placeholder="Password"
-              className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-white placeholder:text-white/30 focus:outline-none focus:border-fuchsia-500 focus-visible:ring-2 focus-visible:ring-fuchsia-400"
-            />
-            {pwError && <p className="text-red-400 text-sm">{pwError}</p>}
-            <button type="submit" className="w-full py-3 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 font-semibold transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400">Unlock</button>
-          </form>}
-        </div>
-      </div>
-    );
   }
 
   if (profile.adults_only && !adultsUnlocked) {
@@ -303,17 +270,31 @@ export default function BaddieProfile() {
     referrer: document.referrer || "direct",
   }).catch(() => {});
 
-  const openProtectedLink = (e, link) => {
+  // Protected links: the destination never reaches the browser until the server
+  // verifies the password / subscriber email (unlockProtectedLink).
+  const openProtectedLink = async (e, link) => {
     if (!link.access_level || link.access_level === "public") { trackLinkClick(link); return; }
     e.preventDefault();
-    if (link.access_level === "subscriber") {
-      if ((link.subscriber_emails || []).includes(viewer?.email?.toLowerCase())) { trackLinkClick(link); window.open(link.url, "_blank", "noopener,noreferrer"); }
-      else alert("This link is for approved subscribers only.");
-      return;
+    let password = "";
+    if (link.access_level === "password") {
+      password = window.prompt("Enter the password for this VIP link");
+      if (password === null) return;
     }
-    const entered = window.prompt("Enter the password for this VIP link");
-    if (entered === link.access_password) { trackLinkClick(link); window.open(link.url, "_blank", "noopener,noreferrer"); }
-    else if (entered !== null) alert("Incorrect password.");
+    const popup = window.open("about:blank", "_blank");
+    try {
+      const res = await base44.functions.invoke("unlockProtectedLink", {
+        username: profile.username,
+        link_id: link.id,
+        password,
+        access_grant: sessionStorage.getItem(`baddie_grant_${profile.username.toLowerCase()}`) || "",
+        age_token: localStorage.getItem(`baddie_age_token_${username}`) || "",
+      });
+      trackLinkClick(link);
+      if (popup) { popup.opener = null; popup.location.href = res.data.url; }
+    } catch {
+      popup?.close();
+      alert(link.access_level === "subscriber" ? "This link is for approved subscribers only." : "Incorrect password.");
+    }
   };
 
   const isProProfile = profile.is_pro || ["pro", "vip"].includes(profile.subscription_plan) || profile.membership_comped;

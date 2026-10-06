@@ -22,6 +22,8 @@ export default function PrivateGate({ profile, viewer, onGranted }) {
         password: pwInput,
       });
       if (res.data?.granted) {
+        // Signed, profile-bound, 1-hour grant. Visitor view only; never ownership.
+        if (res.data.access_grant) sessionStorage.setItem(`baddie_grant_${profile.username.toLowerCase()}`, res.data.access_grant);
         onGranted?.();
       } else {
         setPwError("Wrong password");

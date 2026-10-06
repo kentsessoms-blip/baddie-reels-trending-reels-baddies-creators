@@ -87,8 +87,9 @@ export default function CardStudio() {
     if (profile) return profile;
     const username = (design.card_username || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
     if (!username) throw new Error("Pick a username first");
-    const existing = await base44.entities.BaddieProfile.filter({ username });
-    if (existing.length) throw new Error("That handle is taken");
+    // Profile reads are owner-only, so availability is checked server-side.
+    const availability = await base44.functions.invoke("checkUsername", { username });
+    if (availability.data?.status !== "available") throw new Error("That handle is taken");
     const created = await base44.entities.BaddieProfile.create({
       username,
       display_name: design.card_name || username,
