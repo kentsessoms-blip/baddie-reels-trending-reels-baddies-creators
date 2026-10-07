@@ -51,6 +51,7 @@ import BBVote from '@/pages/baddestbaddie/BBVote';
 import BBLeaderboard from '@/pages/baddestbaddie/BBLeaderboard';
 import BBEntry from '@/pages/baddestbaddie/BBEntry';
 import BBAdmin from '@/pages/baddestbaddie/BBAdmin';
+import TruckingBaddies from '@/pages/TruckingBaddies';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -81,6 +82,7 @@ const AuthenticatedApp = () => {
       <Route path="/california" element={<BaddiesCalifornia />} />
       <Route path="/texas" element={<BaddiesTexas />} />
       <Route path="/dpw" element={<BaddiesDPW />} />
+      <Route path="/trucking-baddies" element={<TruckingBaddies />} />
       {floridaCities.map(city => <Route key={city.slug} path={`/florida/${city.slug}`} element={<FloridaCity city={city} />} />)}
       {launchCountries.map(country => <Route key={country.slug} path={`/${country.slug}`} element={<AfricaCountry country={country} />} />)}
       <Route path="/pricing" element={<Pricing />} />
