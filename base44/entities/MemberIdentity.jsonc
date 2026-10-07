@@ -1,0 +1,105 @@
+{
+  "name": "MemberIdentity",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Owner user id",
+      "description": "Assigned once. Never changes and never used as a credential.",
+      "rls": {
+        "read": true,
+        "write": false
+      }
+    },
+    "member_number": {
+      "type": "string",
+      "title": "Stable non-sensitive member number",
+      "description": "Assigned once, never changes, never a credential. Format: M + 8 digits.",
+      "rls": {
+        "read": true,
+        "write": false
+      }
+    },
+    "public_token": {
+      "type": "string",
+      "title": "Unguessable public token for canonical QR URL",
+      "description": "24 base32 chars. Used in /m/:token. Never a credential.",
+      "rls": {
+        "read": true,
+        "write": false
+      }
+    },
+    "primary_card_id": {
+      "type": "string",
+      "title": "Active primary NfcCard id"
+    },
+    "primary_profile_id": {
+      "type": "string",
+      "title": "Primary BaddieProfile id for canonical QR"
+    },
+    "status": {
+      "type": "string",
+      "title": "Identity status",
+      "enum": [
+        "active",
+        "suspended"
+      ],
+      "default": "active"
+    },
+    "assigned_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "user_id",
+    "member_number",
+    "public_token"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

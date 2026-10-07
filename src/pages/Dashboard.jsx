@@ -20,10 +20,11 @@ import ContactLeadsPanel from "@/components/ContactLeadsPanel";
 import FollowersPanel from "@/components/FollowersPanel";
 import GetFeaturedPanel from "@/components/dashboard/GetFeaturedPanel";
 import MyCardsPanel from "@/components/dashboard/MyCardsPanel";
+import MemberIdentityPanel from "@/components/dashboard/MemberIdentityPanel";
 import PremiumTrialPanel from "@/components/PremiumTrialPanel";
 import PersonalAIPanel from "@/components/dashboard/PersonalAIPanel";
 import { trialDaysLabel } from "@/lib/premiumTrialCopy";
-import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact, Heart, Sparkles, Brain } from "lucide-react";
+import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact, Heart, Sparkles, Brain, Hash } from "lucide-react";
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
@@ -32,7 +33,7 @@ export default function Dashboard() {
   const [loadError, setLoadError] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
-  const tab = ['profile', 'featured', 'links', 'analytics', 'contacts', 'followers', 'tools', 'theme', 'card', 'mycards', 'orders', 'pro'].includes(requestedTab) ? requestedTab : 'profile';
+  const tab = ['profile', 'identity', 'featured', 'links', 'analytics', 'contacts', 'followers', 'tools', 'theme', 'card', 'mycards', 'orders', 'pro'].includes(requestedTab) ? requestedTab : 'profile';
   const [dirty, setDirty] = useState(false);
   const [profileDirty, setProfileDirty] = useState(false);
   const confirmLeave = useUnsavedNavigation(dirty || profileDirty);
@@ -142,6 +143,7 @@ export default function Dashboard() {
         <nav className="flex lg:flex-col gap-1 overflow-x-auto">
           {[
             { id: "profile", label: "Baddie Profile", icon: User },
+            { id: "identity", label: "My Identity", icon: Hash },
             { id: "featured", label: "Get Featured", icon: Sparkles },
             { id: "links", label: "Links", icon: Link2 },
             { id: "analytics", label: "Analytics", icon: BarChart3 },
@@ -172,6 +174,7 @@ export default function Dashboard() {
         <div className="min-w-0 space-y-6">
           <MemberActions profile={profile} user={user} entitlement={entitlement} />
           {tab === "profile" && <TestimonialManager profile={profile} user={user} />}
+          {tab === "identity" && <MemberIdentityPanel user={user} profile={profile} />}
           {tab === "featured" && <GetFeaturedPanel />}
           {tab === "tools" && <NfcToolsHub profile={profile} onUpgrade={() => setTab("pro")} />}
           {tab === "ai" && <PersonalAIPanel profile={profile} entitlement={entitlement} />}

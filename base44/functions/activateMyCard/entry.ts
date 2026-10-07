@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { safeCard } from '../../shared/claimPin.ts';
 import { ORG_ID, ACTIVATION_DENIAL_LIMIT, cardOrgOk, normalizeUsername, findOwnedProfile, verifiedAssignment, recentDenials, logCardEvent } from '../../shared/cardActivation.ts';
+import { setPrimaryCard } from '../../shared/memberIdentity.ts';
 
 // Username-only activation for a card already pre-assigned to the caller's
 // account through a verified order or authorized provisioning. The username
@@ -55,7 +56,10 @@ export default async function(req: Request): Promise<Response> {
     // honoured instead of overwritten.
     const latest = await sr.entities.NfcCard.get(card.id);
     if (latest.owner_id !== user.id) return deny('owner_changed', NOT_ASSIGNED, 403, 'not_assigned');
-    if (latest.status === 'active' && latest.assigned_profile_id === profile.id) return Response.json({ card: safeCard(latest), username: profile.username, already_active: true });
+    if (latest.status === 'active' && latest.assigned_profile_id === profile.id) {
+      try { await setPrimaryCard(sr, user.id, latest.id, profile.id); } catch { /* non-fatal */ }
+      return Response.json({ card: safeCard(latest), username: profile.username, already_active: true });
+    }
     if (latest.status !== 'pending') return Response.json({ error: 'This card changed while you were activating it. Refresh and try again.', code: 'conflict' }, { status: 409 });
 
     const updated = await sr.entities.NfcCard.update(card.id, {
@@ -70,6 +74,7 @@ export default async function(req: Request): Promise<Response> {
       organization_id: ORG_ID,
     });
     await logCardEvent(sr, { card: updated, actorId: user.id, action: 'activate', outcome: 'success', detail: `profile:${profile.id}` });
+    try { await setPrimaryCard(sr, user.id, updated.id, profile.id); } catch { /* non-fatal */ }
     return Response.json({ card: safeCard(updated), username: profile.username, activated: true });
   } catch (error) {
     return Response.json({ error: 'Unable to activate this card right now. Please try again.' }, { status: 500 });

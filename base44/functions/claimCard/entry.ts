@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 import { pinDigest, safeCard } from '../../shared/claimPin.ts';
 import { ORG_ID, ACTIVATION_DENIAL_LIMIT, cardOrgOk, normalizeUsername, findOwnedProfile, recentDenials, logCardEvent } from '../../shared/cardActivation.ts';
+import { setPrimaryCard } from '../../shared/memberIdentity.ts';
 
 // Fallback for cards NOT pre-assigned to an account: requires the private
 // one-time secret issued separately from the public card link.
@@ -44,6 +45,7 @@ export default async function(req: Request): Promise<Response> {
     const now = new Date().toISOString();
     const updated = await sr.entities.NfcCard.update(card.id, { owner_id: user.id, assigned_profile_id: profile.id, assigned_username: profile.username, status: 'active', claimed: true, claim_pin: null, pin_attempts: 0, pin_locked_until: null, activated_date: now, assignment_source: 'secret_claim', assigned_at: now, organization_id: ORG_ID });
     await logCardEvent(sr, { card: updated, actorId: user.id, action: 'claim_secret', outcome: 'success', detail: `profile:${profile.id}` });
+    try { await setPrimaryCard(sr, user.id, updated.id, profile.id); } catch { /* non-fatal: reconcilePrimary self-heals on next read */ }
     return Response.json({ card: safeCard(updated), username: profile.username });
   } catch (error) { return Response.json({ error: 'Unable to claim BaddieLink right now.' }, { status: 500 }); }
 }

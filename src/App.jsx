@@ -15,6 +15,7 @@ import CardStudio from './pages/CardStudio';
 import OrderSuccess from './pages/OrderSuccess';
 import Admin from './pages/Admin';
 import CardRedirect from './pages/CardRedirect';
+import MemberRedirect from './pages/MemberRedirect';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
 import ForgotPassword from '@/pages/ForgotPassword';
@@ -94,6 +95,7 @@ const AuthenticatedApp = () => {
       <Route path="/baddest-baddie/entry/:entryId" element={<BBEntry />} />
       <Route path="/:username" element={<BaddieProfile />} />
       <Route path="/t/:code" element={<CardRedirect />} />
+      <Route path="/m/:token" element={<MemberRedirect />} />
       <Route path="/short/:code" element={<ShortDetail />} />
       <Route path="/shorts" element={<Shorts />} />
       <Route path="/login" element={<Login />} />
