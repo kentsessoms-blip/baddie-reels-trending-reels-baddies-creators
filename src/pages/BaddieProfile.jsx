@@ -34,6 +34,7 @@ import LinkBackgroundPhoto from '@/components/LinkBackgroundPhoto';
 import ProfileCoverBanner from '@/components/ProfileCoverBanner';
 import '@/components/verifiedBaddie.css';
 import { profileUrl as buildProfileUrl } from "@/lib/profileUrl";
+import { useProfileMetadata } from "@/components/profile/useProfileMetadata";
 
 const isValidPublicUrl = (u) => {
   if (!u) return false;
@@ -59,6 +60,7 @@ export default function BaddieProfile() {
   const [adultsUnlocked, setAdultsUnlocked] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       setLoading(true);
       try {
@@ -72,6 +74,7 @@ export default function BaddieProfile() {
           device_type: detectDevice(),
           referrer: document.referrer || "direct",
         });
+        if (cancelled) return;
         const data = res.data;
         if (!data || data.error === "not_found" || data.error === "profile_unavailable") {
           setProfile(false);
@@ -98,62 +101,26 @@ export default function BaddieProfile() {
             .catch(() => setLinkCounts({}));
         }
       } catch (e) {
-        setProfile(false);
+        if (!cancelled) setProfile(false);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     })();
+    return () => { cancelled = true; };
   }, [username]);
 
-  useEffect(() => {
-    if (!profile || profile === false || !unlocked) return;
-    const canonical = buildProfileUrl(profile.username);
-    let link = document.querySelector("link[rel='canonical']");
-    if (!link) { link = document.createElement("link"); link.rel = "canonical"; document.head.appendChild(link); }
-    link.href = canonical;
-    let og = document.querySelector("meta[property='og:url']");
-    if (!og) { og = document.createElement("meta"); og.setAttribute("property", "og:url"); document.head.appendChild(og); }
-    og.setAttribute("content", canonical);
-  }, [profile, unlocked]);
-
-  useEffect(() => {
-    if (!profile || profile === false) return;
-    if (ageGate?.restricted && ageGate?.is_age_restricted) return;
-    const defaultTitle = document.title;
-    const previousOgTitle = document.querySelector("meta[property='og:title']")?.content;
-    const previousTwitterTitle = document.querySelector("meta[name='twitter:title']")?.content;
-    const profileTitle = `${profile.display_name || profile.username} | Baddie Profile @${profile.username}`;
-    const setMeta = (selector, attributes) => {
-      let tag = document.querySelector(selector);
-      if (!tag) {
-        tag = document.createElement("meta");
-        Object.entries(attributes).forEach(([key, value]) => tag.setAttribute(key, value));
-        document.head.appendChild(tag);
-      }
-      tag.setAttribute("content", profileTitle);
-    };
-
-    document.title = profileTitle;
-    setMeta("meta[property='og:title']", { property: "og:title" });
-    setMeta("meta[name='twitter:title']", { name: "twitter:title" });
-    return () => {
-      document.title = defaultTitle;
-      if (previousOgTitle) document.querySelector("meta[property='og:title']")?.setAttribute("content", previousOgTitle);
-      if (previousTwitterTitle) document.querySelector("meta[name='twitter:title']")?.setAttribute("content", previousTwitterTitle);
-    };
-  }, [profile, ageGate]);
-
-  useEffect(() => {
-    const restricted = ageGate?.restricted && ageGate?.is_age_restricted;
-    let robots = document.querySelector("meta[name='robots']");
-    if (!robots) { robots = document.createElement("meta"); robots.setAttribute("name", "robots"); document.head.appendChild(robots); }
-    robots.setAttribute("content", restricted ? "noindex,nofollow,noarchive" : "index,follow");
-    if (restricted) {
-      document.title = "Age-restricted content · BaddieLink";
-      const ogTitle = document.querySelector("meta[property='og:title']");
-      if (ogTitle) ogTitle.setAttribute("content", "Age-restricted content");
-    }
-  }, [ageGate, unlocked]);
+  // Central metadata for the profile route (title, OG, Twitter, canonical,
+  // robots). Replaces the three scattered effects above so no other route can
+  // leak its title into a profile and a profile can never leak another member's
+  // metadata. See src/components/profile/useProfileMetadata.js.
+  const metaStatus = loading
+    ? "loading"
+    : profile === false
+      ? "notfound"
+      : ageGate?.restricted
+        ? "restricted"
+        : "ready";
+  useProfileMetadata({ profile, status: metaStatus, routeUsername: username });
 
   useEffect(() => {
     if (profile && profile !== false && profile.adults_only) {
