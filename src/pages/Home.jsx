@@ -1,7 +1,7 @@
 import React from "react";
 import HomeNav from "@/components/home/HomeNav";
 import HomeHero from "@/components/home/HomeHero";
-import HomeCommunityBanner from "@/components/home/HomeCommunityBanner";
+import HomeCollageCarousel from "@/components/home/HomeCollageCarousel";
 import ProfileShowcase from "@/components/home/ProfileShowcase";
 import HomeShareWays from "@/components/home/HomeShareWays";
 import HomeAiShorts from "@/components/home/HomeAiShorts";
@@ -19,7 +19,7 @@ export default function Home() {
       <HomeNav />
       <main>
         <HomeHero />
-        <HomeCommunityBanner />
+        <HomeCollageCarousel />
         <ProfileShowcase />
         <HomeShareWays />
         <HomeAiShorts />

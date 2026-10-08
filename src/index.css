@@ -729,3 +729,32 @@
   .showcase-track-animated { animation:none !important; }
   .showcase-scroller { scroll-snap-type:none; }
 }
+
+/* ===== BaddieLink Community Collage Carousel ===== */
+.collage-carousel { padding: 48px 0 56px; background: hsl(var(--bl-ink)); border-bottom: 1px solid hsl(var(--bl-pink) / 12%); }
+.collage-carousel-header { text-align: center; margin-bottom: 24px; padding: 0 20px; }
+.collage-carousel-wordmark { font-family: 'Playfair Display', serif; font-size: clamp(28px, 4vw, 42px); font-weight: 700; color: hsl(var(--bl-ivory)); letter-spacing: -1px; }
+.collage-carousel-wordmark sup { color: hsl(var(--bl-pink)); font-family: 'Poppins', sans-serif; font-size: 9px; vertical-align: super; }
+.collage-carousel-tagline { margin: 6px 0 4px; font-family: 'Brush Script MT', 'Segoe Script', cursive; font-size: clamp(20px, 2.5vw, 28px); color: hsl(var(--bl-pink)); font-style: italic; }
+.collage-carousel-sub { margin: 0; font-size: 10px; font-weight: 700; letter-spacing: 3px; color: hsl(var(--bl-ivory) / 70%); text-transform: uppercase; }
+.collage-carousel-controls { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+.collage-carousel-btn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid hsl(var(--bl-pink) / 30%); border-radius: 999px; background: hsl(var(--bl-panel)); color: hsl(var(--bl-ivory)); font-size: 20px; cursor: pointer; transition: border-color .2s ease, color .2s ease, background .2s ease; }
+.collage-carousel-btn:hover, .collage-carousel-btn:focus-visible { border-color: hsl(var(--bl-pink)); color: hsl(var(--bl-pink)); outline: none; background: hsl(var(--bl-pink) / 8%); }
+.collage-carousel-track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: none; padding: 0 20px; }
+.collage-carousel-track::-webkit-scrollbar { display: none; }
+.collage-carousel-track:focus-visible { outline: 2px solid hsl(var(--bl-pink)); outline-offset: 4px; }
+.collage-carousel-card { flex: 0 0 auto; width: 200px; aspect-ratio: 3/4; border-radius: 16px; overflow: hidden; position: relative; scroll-snap-align: start; background-color: hsl(var(--bl-panel)); border: 1px solid hsl(var(--bl-ivory) / 8%); }
+.collage-carousel-label { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; background: hsl(var(--bl-pink)); color: #fff; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
+.collage-carousel-disclaimer { text-align: center; margin: 20px 0 0; font-size: 11px; color: hsl(var(--bl-ivory) / 40%); letter-spacing: 1px; }
+
+@media (max-width: 640px) {
+  .collage-carousel { padding: 36px 0 44px; }
+  .collage-carousel-card { width: 160px; }
+  .collage-carousel-label { font-size: 9px; padding: 4px 10px; bottom: 10px; }
+  .collage-carousel-controls { gap: 8px; margin-bottom: 16px; }
+  .collage-carousel-btn { width: 40px; height: 40px; font-size: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collage-carousel-track { scroll-behavior: auto; }
+}

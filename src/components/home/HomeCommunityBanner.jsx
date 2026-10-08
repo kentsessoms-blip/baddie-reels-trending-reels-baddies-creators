@@ -1,7 +1,7 @@
 import React from "react";
 import { Image } from "@/components/ui/image";
 
-const BANNER_ART = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/ea0a3cb74_IMG-20261008-WA0002.jpg";
+const BANNER_ART = "https://media.base44.com/images/public/whatsapp/6a55b9e7ca2863b45c4f7bdf/your_agent/6a55b9e7ca2863b45c4f7be0/1812bd50f_whatsapp_image_1091160999984402.jpg";
 
 export default function HomeCommunityBanner() {
   return (
