@@ -12,14 +12,17 @@ import { profileUrl } from "@/lib/profileUrl";
 // (loading, not-found, paused, private, age-restricted) gets generic BaddieLink
 // metadata with no identity leak.
 
-const BASE_TITLE = "BaddieLink | Your Link. Your Look. Your World.";
+const BASE_TITLE = "BaddieLink | Free Link in Bio & Digital Profile for Creators";
 const BASE_DESCRIPTION =
-  "Free link in bio for creators. One profile for your socials, shop, bookings and contact. Free forever.";
+  "Create your free BaddieLink profile. Share social media, photos, videos, business links and more with one customizable link. Build your brand and get discovered.";
 const BASE_IMAGE =
   "https://media.base44.com/images/public/6ab041b4a106539f0880807e/5310c8b46_generated_image.png";
 const BASE_URL = "https://www.baddielink.me/";
 const BASE_ROBOTS = "index, follow, max-image-preview:large";
+// Fail-closed default: profiles are noindex until the member explicitly opts in.
+// Even with opt-in, private/paused/age-restricted profiles stay noindex.
 const PROFILE_ROBOTS = "noindex,nofollow,noarchive";
+const PROFILE_INDEXABLE_ROBOTS = "index, follow, max-image-preview:large";
 
 function upsertMeta(selector, key, value, content) {
   let tag = document.querySelector(selector);
@@ -77,21 +80,40 @@ function applyProfile(profile) {
   upsertLink('link[rel="canonical"]', "canonical", url);
 }
 
+// A profile is indexable only when ALL of these are true:
+//   1. The member explicitly opted in (allow_search_indexing === true)
+//   2. The profile is public (not private, not paused)
+//   3. The profile is not age-restricted
+//   4. The profile does not require verified age
+// Everything else stays noindex — fail-closed by default.
+function isProfileIndexable(profile) {
+  if (!profile) return false;
+  if (!profile.allow_search_indexing) return false;
+  if (profile.visibility && profile.visibility !== "public") return false;
+  if (profile.is_private) return false;
+  if (profile.is_age_restricted) return false;
+  if (profile.requires_verified_age) return false;
+  return true;
+}
+
 // status: "loading" | "notfound" | "restricted" | "ready"
 export function useProfileMetadata({ profile, status, routeUsername }) {
   useEffect(() => {
-    // Profiles are never searchable, even when share-visible.
-    upsertMeta('meta[name="robots"]', "name", "robots", PROFILE_ROBOTS);
-
     // Only apply member metadata when share-visible AND the loaded profile
     // matches the current route — a late fetch from a previous username can
     // never overwrite a different route's metadata.
     const shareVisible =
       status === "ready" && profile && profile.username === routeUsername;
+
     if (shareVisible) {
       applyProfile(profile);
+      // Honor the member's opt-in: indexable profiles get index,follow;
+      // everything else (default, private, paused, age-restricted) stays noindex.
+      const robots = isProfileIndexable(profile) ? PROFILE_INDEXABLE_ROBOTS : PROFILE_ROBOTS;
+      upsertMeta('meta[name="robots"]', "name", "robots", robots);
     } else {
       applyGeneric();
+      upsertMeta('meta[name="robots"]', "name", "robots", PROFILE_ROBOTS);
     }
 
     return () => {

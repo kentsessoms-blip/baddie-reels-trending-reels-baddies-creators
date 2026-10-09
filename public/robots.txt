@@ -1,4 +1,12 @@
 User-agent: *
 Allow: /
 Disallow: /baddest-baddie/
-Sitemap: https://baddietap.base44.app/sitemap.xml
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /order
+Disallow: /onboarding
+Disallow: /shorts/create
+Disallow: /reset-password
+Disallow: /forgot-password
+
+Sitemap: https://www.baddielink.me/sitemap.xml

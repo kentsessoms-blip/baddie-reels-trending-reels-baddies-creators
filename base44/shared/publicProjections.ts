@@ -57,6 +57,7 @@ const VISITOR_PROFILE_FIELDS = [
   "is_age_restricted",
   "age_restriction_reason",
   "adults_only",
+  "allow_search_indexing",
   "created_by_id",
   "created_date",
   "organization_id",

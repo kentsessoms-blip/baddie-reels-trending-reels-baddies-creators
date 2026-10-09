@@ -20,6 +20,7 @@ const EDITABLE = new Set([
   "visibility", "approved_emails", "is_private", "profile_password", "show_contact_form",
   "gallery", "video_url", "music_url", "phone_number", "email_button", "phone_button", "text_button", "store_url", "tip_url", "featured_link_id",
   "is_age_restricted", "age_restriction_reason", "requires_verified_age", "adults_only",
+  "allow_search_indexing",
 ]);
 
 function sanitizeBio(v: any): string {

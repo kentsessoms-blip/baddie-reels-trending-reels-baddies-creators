@@ -391,6 +391,12 @@
       "description": "When true, public visitors see a full-screen age-verification overlay before any profile content loads. Remembered per browser session. Client-side gate; distinct from the server-enforced is_age_restricted flag.",
       "default": false
     },
+    "allow_search_indexing": {
+      "type": "boolean",
+      "title": "Allow Search Engine Indexing",
+      "description": "When true AND the profile is public (not private, paused, or age-restricted), search engines may index this profile page. Defaults to false: profiles are hidden from search until the member explicitly opts in.",
+      "default": false
+    },
     "description": {
       "type": "string",
       "title": "Description",

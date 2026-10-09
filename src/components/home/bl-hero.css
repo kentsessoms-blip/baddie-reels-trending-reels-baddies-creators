@@ -12,6 +12,16 @@
 .bl-h1 { margin:18px 0 0; color:hsl(var(--bl-ivory)); font-size:clamp(44px,12vw,64px); font-weight:800; line-height:.92; letter-spacing:-.05em; }
 .bl-h1 em { font-style:normal; color:hsl(var(--bl-pink)); text-shadow:0 0 40px hsl(var(--bl-pink) / .35); }
 .bl-lede { margin:22px 0 0; max-width:31rem; color:hsl(var(--bl-ivory) / .74); font-size:16px; line-height:1.6; }
+
+/* Primary + secondary CTA buttons: signup and Premium exploration */
+.bl-hero-ctas { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+.bl-cta-primary { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 24px; border-radius:999px; background:hsl(var(--bl-pink)); color:hsl(var(--bl-ink)); font-size:14px; font-weight:800; text-decoration:none; white-space:nowrap; box-shadow:0 14px 32px -12px hsl(var(--bl-pink) / .7); transition:background-color .2s ease, transform .2s ease; }
+.bl-cta-primary:hover { background:hsl(330 100% 67%); transform:translateY(-1px); }
+.bl-cta-primary:focus-visible { outline:2px solid hsl(var(--bl-ink)); outline-offset:3px; }
+.bl-cta-secondary { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 24px; border-radius:999px; border:1px solid hsl(var(--bl-ivory) / .22); background:transparent; color:hsl(var(--bl-ivory)); font-size:14px; font-weight:700; text-decoration:none; white-space:nowrap; transition:border-color .2s ease, color .2s ease; }
+.bl-cta-secondary:hover { border-color:hsl(var(--bl-pink)); color:hsl(var(--bl-pink)); }
+.bl-cta-secondary:focus-visible { outline:2px solid hsl(var(--bl-pink)); outline-offset:3px; }
+
 .bl-hero-login { margin:20px 0 0; color:hsl(var(--bl-ivory) / .62); font-size:14px; }
 .bl-hero-login a, .bl-plans-trial a { color:hsl(var(--bl-ivory)); font-weight:600; text-decoration:underline; text-decoration-color:hsl(var(--bl-pink)); text-underline-offset:4px; }
 
@@ -120,6 +130,8 @@
   .bl-claim-btn { width:100%; }
   .bl-plans { grid-template-columns:1fr; }
   .bl-plan + .bl-plan { padding-left:0; border-left:0; }
+  .bl-hero-ctas { flex-direction:column; }
+  .bl-cta-primary, .bl-cta-secondary { width:100%; }
 }
 @media (prefers-reduced-motion:reduce) {
   .bl-chip { animation:none; }

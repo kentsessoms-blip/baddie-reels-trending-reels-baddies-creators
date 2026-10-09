@@ -102,6 +102,7 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
           show_contact_form: form.show_contact_form !== false,
           gallery: form.gallery || [], video_url: form.video_url || '', music_url: form.music_url || '', phone_number: form.phone_number || '', email_button: !!form.email_button, phone_button: !!form.phone_button, text_button: !!form.text_button, store_url: form.store_url || '', tip_url: form.tip_url || '',
           is_age_restricted: !!form.is_age_restricted, age_restriction_reason: form.age_restriction_reason || '', requires_verified_age: !!form.requires_verified_age, adults_only: !!form.adults_only,
+          allow_search_indexing: !!form.allow_search_indexing,
         },
       });
       const updated = res.data?.profile;

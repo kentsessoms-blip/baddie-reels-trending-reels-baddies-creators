@@ -1,5 +1,6 @@
 import React from "react";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 
 const MODES = [
@@ -9,6 +10,8 @@ const MODES = [
 ];
 
 export default function ProfilePrivacyControls({ form, set }) {
+  const isPublic = (form.visibility || "public") === "public" && !form.is_private;
+  const canIndex = isPublic && !form.is_age_restricted && !form.requires_verified_age;
   return <div className="space-y-3">
     <Label>Profile visibility</Label>
     <div className="grid sm:grid-cols-3 gap-2">
@@ -21,5 +24,16 @@ export default function ProfilePrivacyControls({ form, set }) {
       <Textarea value={(form.approved_emails || []).join(", ")} onChange={(e) => set("approved_emails", e.target.value.split(",").map((v) => v.trim().toLowerCase()).filter(Boolean))} placeholder="friend@example.com, vip@example.com" rows={2} className="bg-white/5 border-white/10 mt-1.5" />
       <p className="mt-1 text-xs text-white/40">Approved viewers must sign in using one of these emails.</p>
     </div>}
+    <div className="flex items-start justify-between gap-4 rounded-xl border border-white/10 bg-white/5 p-4">
+      <div>
+        <Label htmlFor="allow-search-indexing">Allow search engines to index my page</Label>
+        <p className="mt-1 text-xs text-white/50 leading-relaxed">
+          {canIndex
+            ? "When on, Google and other search engines may show your public BaddieLink page in search results. You can turn this off anytime."
+            : "Only public, non-age-restricted profiles can be indexed. Set your profile to Public and turn off age restrictions to enable this."}
+        </p>
+      </div>
+      <Switch id="allow-search-indexing" checked={!!form.allow_search_indexing && canIndex} disabled={!canIndex} onCheckedChange={(v) => set("allow_search_indexing", v)} />
+    </div>
   </div>;
 }

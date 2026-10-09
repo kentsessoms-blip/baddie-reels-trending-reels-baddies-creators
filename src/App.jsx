@@ -52,6 +52,15 @@ import BBVote from '@/pages/baddestbaddie/BBVote';
 import BBLeaderboard from '@/pages/baddestbaddie/BBLeaderboard';
 import BBEntry from '@/pages/baddestbaddie/BBEntry';
 import BBAdmin from '@/pages/baddestbaddie/BBAdmin';
+import LinkInBio from '@/pages/LinkInBio';
+import InstagramLinkInBio from '@/pages/InstagramLinkInBio';
+import TikTokLinkInBio from '@/pages/TikTokLinkInBio';
+import DigitalProfile from '@/pages/DigitalProfile';
+import CreatorLinkInBio from '@/pages/CreatorLinkInBio';
+import LinktreeAlternative from '@/pages/LinktreeAlternative';
+import BeaconsAlternative from '@/pages/BeaconsAlternative';
+import Features from '@/pages/Features';
+import HowItWorks from '@/pages/HowItWorks';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -85,6 +94,15 @@ const AuthenticatedApp = () => {
       {floridaCities.map(city => <Route key={city.slug} path={`/florida/${city.slug}`} element={<FloridaCity city={city} />} />)}
       {launchCountries.map(country => <Route key={country.slug} path={`/${country.slug}`} element={<AfricaCountry country={country} />} />)}
       <Route path="/pricing" element={<Pricing />} />
+      <Route path="/link-in-bio" element={<LinkInBio />} />
+      <Route path="/instagram-link-in-bio" element={<InstagramLinkInBio />} />
+      <Route path="/tiktok-link-in-bio" element={<TikTokLinkInBio />} />
+      <Route path="/digital-profile" element={<DigitalProfile />} />
+      <Route path="/creator-link-in-bio" element={<CreatorLinkInBio />} />
+      <Route path="/linktree-alternative" element={<LinktreeAlternative />} />
+      <Route path="/beacons-alternative" element={<BeaconsAlternative />} />
+      <Route path="/features" element={<Features />} />
+      <Route path="/how-it-works" element={<HowItWorks />} />
       <Route path="/help" element={<Help />} />
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       <Route path="/terms-of-use" element={<TermsOfUse />} />

@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import BaddieLinkWordmark from "@/components/home/BaddieLinkWordmark";
 
 const groups = [
-  { title: "BaddieLink", links: [["Create profile", "/register"], ["Profile", "/#profile"], ["Pricing", "/pricing"], ["Shorts", "/shorts"], ["AI assistant", "/jasmine"], ["Log in", "/login"]] },
+  { title: "BaddieLink", links: [["Create profile", "/register"], ["Features", "/features"], ["How it works", "/how-it-works"], ["Pricing", "/pricing"], ["Link in bio", "/link-in-bio"], ["Digital profile", "/digital-profile"], ["Log in", "/login"]] },
+  { title: "Link in Bio", links: [["Free link in bio", "/link-in-bio"], ["Instagram link in bio", "/instagram-link-in-bio"], ["TikTok link in bio", "/tiktok-link-in-bio"], ["Creator link in bio", "/creator-link-in-bio"], ["Linktree alternative", "/linktree-alternative"], ["Beacons alternative", "/beacons-alternative"]] },
   { title: "Shop", links: [["Cards & keychains", "/tap"], ["Activate my card", "/register-card"], ["Phone sticker", "/#tap-offer"]] },
   { title: "Explore", links: [["Africa", "/africa"], ["Europe", "/europe"], ["Asia", "/asia"], ["Florida", "/florida"], ["New York", "/new-york"], ["Texas", "/texas"], ["California", "/california"], ["Vegas", "/vegas"], ["HBCU Baddies", "/hbcu-baddies"]] },
   { title: "Support", links: [["Help center", "/help"], ["Privacy", "/privacy-policy"], ["Terms", "/terms-of-use"]] },
