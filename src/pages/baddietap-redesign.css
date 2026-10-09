@@ -43,6 +43,9 @@
 /* Hero visual */
 .bt3-hero-visual { position:relative; border-radius:22px; overflow:hidden; min-height:520px; border:1px solid rgba(255,255,255,.08); box-shadow:0 0 50px rgba(255,0,122,.12); }
 .bt3-hero-photo { position:absolute; inset:0; }
+.bt3-hero-photo [data-base44-image],
+.bt3-card-img [data-base44-image],
+.bt3-final-photo [data-base44-image] { display:block; width:100%; height:100%; }
 .bt3-hero-photo img { width:100%; height:100%; object-fit:cover; }
 .bt3-hero-visual::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.75)); pointer-events:none; }
 .bt3-phone-overlay { position:absolute; z-index:2; bottom:24px; right:24px; width:190px; padding:16px 14px 14px; border:3px solid #2a2a2a; border-radius:28px; background:linear-gradient(165deg,#1a0a12,#000); box-shadow:0 16px 40px #000,0 0 24px rgba(255,0,122,.2); text-align:center; }

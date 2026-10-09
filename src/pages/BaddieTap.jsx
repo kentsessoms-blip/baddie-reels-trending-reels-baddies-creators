@@ -171,7 +171,7 @@ export default function BaddieTap() {
 
       {/* Final CTA */}
       <section className="bt3-final">
-        <div className="bt3-final-photo"><Image src={finalCtaImage} alt="Creator holding Classic Black BaddieTap card" fittingType="fill" focalPointX={0.5} focalPointY={0.35} /></div>
+        <div className="bt3-final-photo"><Image src={finalCtaImage} alt="Creator holding Classic Black BaddieTap card" fittingType="fill" focalPointX={0.5} focalPointY={0.35} loading="eager" /></div>
         <div>
           <p className="bt3-final-kick">More Than a Link. It's a Lifestyle.</p>
           <h2>Join thousands of creators sharing their world with one tap.</h2>
