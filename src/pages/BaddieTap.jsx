@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { Image } from "@/components/ui/image";
+import CreatorPhotoBand from "@/components/baddietap/CreatorPhotoBand";
 import { Crown, Menu, X, User, QrCode, Nfc, TrendingUp, Link2, BarChart3, Palette, Pencil, CreditCard, Smartphone, ArrowRight, ArrowDown, Gem } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import "@/pages/baddietap-redesign.css";
@@ -168,6 +169,8 @@ export default function BaddieTap() {
           ))}
         </div>
       </section>
+
+      <CreatorPhotoBand />
 
       {/* Final CTA */}
       <section className="bt3-final">
