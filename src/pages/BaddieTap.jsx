@@ -102,7 +102,7 @@ export default function BaddieTap() {
           </div>
         </div>
         <div className="bt3-hero-visual bt3-fi bt3-d2">
-          <div className="bt3-hero-photo"><Image src={heroImage} alt="Creator holding BaddieTap NFC card" fittingType="fill" focalPointX={0.5} focalPointY={0.35} /></div>
+          <div className="bt3-hero-photo"><Image src={heroImage} alt="Creator holding BaddieTap NFC card" fittingType="fill" focalPointX={0.85} focalPointY={0.35} /></div>
           <div className="bt3-phone-overlay">
             <div className="bt3-phone-speaker" />
             <div className="bt3-phone-av">J</div>
