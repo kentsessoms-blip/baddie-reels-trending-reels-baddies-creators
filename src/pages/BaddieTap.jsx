@@ -6,8 +6,8 @@ import { Crown, Menu, X, User, QrCode, Nfc, TrendingUp, Link2, BarChart3, Palett
 import { base44 } from "@/api/base44Client";
 import "@/pages/baddietap-redesign.css";
 
-const heroImage = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/07fb494d5_generated_2b374f89.jpg";
-const finalCtaImage = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/249a1b4cc_generated_8ae8ba5b.jpg";
+const heroImage = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/339f936a6_generated_image.png";
+const finalCtaImage = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/cf963223b_generated_image.png";
 
 const cardImages = {
   "Classic Black": "https://media.base44.com/images/public/6ab041b4a106539f0880807e/27884e6a5_generated_image.png",
