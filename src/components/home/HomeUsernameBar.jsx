@@ -60,6 +60,7 @@ export default function HomeUsernameBar() {
     e.preventDefault();
     if (blocked) return;
     if (username) sessionStorage.setItem("baddielink_username", username);
+    base44.analytics.track({ eventName: "registration_started", properties: { source: "username_bar" } });
     navigate(isAuthenticated ? "/onboarding" : "/register");
   };
 

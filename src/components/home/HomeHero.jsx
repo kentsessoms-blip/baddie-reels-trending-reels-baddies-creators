@@ -19,7 +19,7 @@ export default function HomeHero() {
           <h1 id="bl-hero-title" className="bl-h1">Your Link.<br />Your Look.<br />Your <em>World.</em></h1>
           <p className="bl-lede">More Than a Link in Bio. Your Own Digital Identity.</p>
           <div className="bl-hero-ctas">
-            <Link to="/register" className="bl-cta-primary">Create Your Free BaddieLink</Link>
+            <Link to="/register" className="bl-cta-primary">Create Your Free Profile</Link>
             <Link to="/pricing" className="bl-cta-secondary">Explore Premium</Link>
           </div>
           <HomeUsernameBar />

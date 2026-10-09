@@ -17,7 +17,7 @@ export default function BillingPanel({ profile }) {
     setBusy(sku);
     try {
       const res = await base44.functions.invoke("createCheckoutSession", { mode: "subscription", sku, origin: window.location.origin });
-      if (res.data?.url) window.location.href = res.data.url;
+      if (res.data?.url) { base44.analytics.track({ eventName: "paid_upgrade_started", properties: { sku } }); window.location.href = res.data.url; }
       else throw new Error(res.data?.error || "Unable to start checkout");
     } catch (error) { toast({ title: error.message || "Unable to start checkout", variant: "destructive" }); }
     finally { setBusy(""); }
