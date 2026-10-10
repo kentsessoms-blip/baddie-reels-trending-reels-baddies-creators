@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { getOrCreateMemberIdentity } from '../../shared/memberIdentity.ts';
-import { logCardEvent, ORG_ID } from '../../shared/cardActivation.ts';
+import { logCardEvent, cardOrgStrict } from '../../shared/cardActivation.ts';
 
 // Owner-initiated lost-card retire: marks the physical card `lost` and clears
 // it as the primary. The canonical member number / digital QR identity is
@@ -19,12 +19,12 @@ export default async function(req: Request): Promise<Response> {
     const sr = base44.asServiceRole;
     const card = await sr.entities.NfcCard.get(card_id).catch(() => null);
     if (!card || card.owner_id !== user.id) return Response.json({ error: 'Card not found.' }, { status: 404 });
+    if (!cardOrgStrict(card)) return Response.json({ error: 'This card cannot be modified.' }, { status: 403 });
     if (card.status === 'lost' || card.status === 'replaced') return Response.json({ error: 'This card is already retired.' }, { status: 409 });
 
     const updated = await sr.entities.NfcCard.update(card.id, {
       status: 'lost',
       deactivated_date: new Date().toISOString(),
-      organization_id: ORG_ID,
     });
 
     const identity = await getOrCreateMemberIdentity(sr, user.id, '');

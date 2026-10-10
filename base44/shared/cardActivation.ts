@@ -4,8 +4,20 @@ export const ORG_ID = 'baddietap';
 export const ACTIVATION_DENIAL_LIMIT = 10;
 export const ACTIVATION_WINDOW_MINUTES = 15;
 
+// Lenient org check for read-only tap resolution: legacy cards without an
+// explicit organization_id are allowed to resolve (they only redirect to
+// their assigned profile — no cross-tenant data is exposed).
 export function cardOrgOk(card) {
   return !!card && (!card.organization_id || card.organization_id === ORG_ID);
+}
+
+// Strict org check for all mutations (activation, claim, relink, revoke,
+// replacement): a card WITHOUT an organization_id is quarantined — it is
+// excluded from cross-tenant claims or mutations until an admin inspects
+// authoritative ownership evidence and assigns the correct organization.
+// Never guess from a card's destination or bulk-assign blindly.
+export function cardOrgStrict(card) {
+  return !!card && !!card.organization_id && card.organization_id === ORG_ID;
 }
 
 // The username only selects which of the caller's own profiles a card opens.

@@ -8,7 +8,11 @@ import { MIN_MONTHLY_PRICE_CENTS, MIN_PREPAID_MONTHS } from '../../shared/cardBe
 // BADDIE_TAP_CARD_PRICE_CENTS); this function does not read that secret.
 export default async function(req: Request): Promise<Response> {
   try {
-    const plans = Object.values(SUBSCRIPTION_PLANS).map((p) => ({
+    // Public pricing only exposes the single new-sale plan (Premium $10/mo).
+    // Legacy plans (basic/pro/vip) are grandfathered — existing subscribers
+    // manage them in the Stripe portal, not via new checkout sessions.
+    const newSalePlans = Object.values(SUBSCRIPTION_PLANS).filter((p) => p.plan === "premium");
+    const plans = newSalePlans.map((p) => ({
       sku: p.sku,
       plan: p.plan,
       interval: p.interval,
@@ -20,11 +24,15 @@ export default async function(req: Request): Promise<Response> {
     // A plan qualifies for the included physical card only if its monthly
     // price is >= $10 AND a prepaid term of >= 6 months exists (yearly).
     // Computed from the authoritative config, never invented.
-    const qualifyingSkus = plans
-      .filter((p) => p.interval === "month" && p.amount_cents >= MIN_MONTHLY_PRICE_CENTS)
+    // included_card qualification is computed from ALL plans (including legacy)
+    // so grandfathered yearly subscribers keep their card benefit. This stays
+    // server-side — the public `plans` array above only exposes new-sale SKUs.
+    const allPlans = Object.values(SUBSCRIPTION_PLANS);
+    const qualifyingSkus = allPlans
+      .filter((p) => p.interval === "month" && p.amount >= MIN_MONTHLY_PRICE_CENTS)
       .map((p) => {
-        const yearly = plans.find((x) => x.plan === p.plan && x.interval === "year");
-        return yearly ? { monthly_sku: p.sku, yearly_sku: yearly.sku, plan: p.plan, monthly_cents: p.amount_cents, prepaid_months: 12 } : null;
+        const yearly = allPlans.find((x) => x.plan === p.plan && x.interval === "year");
+        return yearly ? { monthly_sku: p.sku, yearly_sku: yearly.sku, plan: p.plan, monthly_cents: p.amount, prepaid_months: 12 } : null;
       })
       .filter(Boolean);
 

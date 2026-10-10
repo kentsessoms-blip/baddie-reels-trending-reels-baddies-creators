@@ -75,7 +75,7 @@ export default function Pricing() {
             <p className="mt-3 text-4xl font-black" style={{ color: "var(--bt-rose)" }}>{fmt(premiumPlan.amount_cents)}<span className="text-sm font-medium text-white/40">/mo</span></p>
             <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-white/45">Everything in Free, plus:</p>
             <ul className="mt-3 space-y-3 text-sm text-white/80">
-              <li className="flex gap-2"><Sparkles className="w-4 h-4 text-fuchsia-400 shrink-0" /> Your own personal AI assistant (Jasmine)</li>
+              <li className="flex gap-2"><Sparkles className="w-4 h-4 text-fuchsia-400 shrink-0" /> Your own personal AI assistant (Jasmine) — <span style={{ color: "var(--bt-rose)" }}>{VOICE_STATUS}</span></li>
               <li className="flex gap-2"><MessageSquare className="w-4 h-4 text-fuchsia-400 shrink-0" /> AI text: bio writer, captions, content ideas</li>
               <li className="flex gap-2"><Mic className="w-4 h-4 text-fuchsia-400 shrink-0" /> Personal AI voice assistant — <span style={{ color: "var(--bt-rose)" }}>{VOICE_STATUS}</span></li>
               <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> 20 min/month shared voice per profile</li>

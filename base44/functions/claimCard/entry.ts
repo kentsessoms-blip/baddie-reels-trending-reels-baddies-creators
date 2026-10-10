@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 import { pinDigest, safeCard } from '../../shared/claimPin.ts';
-import { ORG_ID, ACTIVATION_DENIAL_LIMIT, cardOrgOk, normalizeUsername, findOwnedProfile, recentDenials, logCardEvent } from '../../shared/cardActivation.ts';
+import { ORG_ID, ACTIVATION_DENIAL_LIMIT, cardOrgStrict, normalizeUsername, findOwnedProfile, recentDenials, logCardEvent } from '../../shared/cardActivation.ts';
 import { setPrimaryCard } from '../../shared/memberIdentity.ts';
 
 // Fallback for cards NOT pre-assigned to an account: requires the private
@@ -31,7 +31,7 @@ export default async function(req: Request): Promise<Response> {
       await logCardEvent(sr, { card, cardCode: code, actorId: user.id, action: 'claim_secret', outcome: 'denied', detail: reason });
       return Response.json({ error: 'This card cannot be activated with that secret.' }, { status: 403 });
     };
-    if (!card || !cardOrgOk(card) || card.owner_id || card.claimed || !card.claim_pin || !['pending','active'].includes(card.status)) return invalid('not_claimable');
+    if (!card || !cardOrgStrict(card) || card.owner_id || card.claimed || !card.claim_pin || !['pending','active'].includes(card.status)) return invalid('not_claimable');
     if (card.pin_locked_until && new Date(card.pin_locked_until).getTime() > Date.now()) return invalid('locked');
     const digest = await pinDigest(code, pin);
     if (digest !== card.claim_pin) {
@@ -43,7 +43,7 @@ export default async function(req: Request): Promise<Response> {
     const latest = await sr.entities.NfcCard.get(card.id);
     if (latest.owner_id || latest.claimed || latest.claim_pin !== digest) return invalid('already_claimed');
     const now = new Date().toISOString();
-    const updated = await sr.entities.NfcCard.update(card.id, { owner_id: user.id, assigned_profile_id: profile.id, assigned_username: profile.username, status: 'active', claimed: true, claim_pin: null, pin_attempts: 0, pin_locked_until: null, activated_date: now, assignment_source: 'secret_claim', assigned_at: now, organization_id: ORG_ID });
+    const updated = await sr.entities.NfcCard.update(card.id, { owner_id: user.id, assigned_profile_id: profile.id, assigned_username: profile.username, status: 'active', claimed: true, claim_pin: null, pin_attempts: 0, pin_locked_until: null, activated_date: now, assignment_source: 'secret_claim', assigned_at: now });
     await logCardEvent(sr, { card: updated, actorId: user.id, action: 'claim_secret', outcome: 'success', detail: `profile:${profile.id}` });
     try { await setPrimaryCard(sr, user.id, updated.id, profile.id); } catch { /* non-fatal: reconcilePrimary self-heals on next read */ }
     return Response.json({ card: safeCard(updated), username: profile.username });

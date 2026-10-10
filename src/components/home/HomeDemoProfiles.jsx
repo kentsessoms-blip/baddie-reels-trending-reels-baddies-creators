@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Instagram, Music2, Youtube, Calendar, ShoppingBag, Dumbbell, BadgeCheck, Play, QrCode } from "lucide-react";
+import { Instagram, Music2, Youtube, Calendar, ShoppingBag, Dumbbell, BadgeCheck, Play } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import "@/components/home/bl-demo-profiles.css";
 
@@ -84,21 +84,6 @@ function DemoCard({ p, index }) {
           <span className="bl-demo-play"><Play aria-hidden="true" /></span>
           <span className="bl-demo-video-label">Watch</span>
         </div>
-        <div className="bl-demo-qr-row">
-          <img
-            className="bl-demo-qr"
-            src={`https://api.qrserver.com/v1/create-qr-code/?size=96x96&margin=0&data=https://baddielink.me/${p.handle}`}
-            alt={`QR code for baddielink.me/${p.handle}`}
-            width="64"
-            height="64"
-            loading="lazy"
-          />
-          <div className="bl-demo-qr-text">
-            <QrCode className="bl-demo-qr-icon" aria-hidden="true" />
-            <span>Scan to view</span>
-            <strong>baddielink.me/{p.handle}</strong>
-          </div>
-        </div>
       </div>
       <Link to="/register" className="bl-demo-cta">Create your own</Link>
     </article>
@@ -109,9 +94,9 @@ export default function HomeDemoProfiles() {
   return (
     <section id="demos" className="bl-demo-section">
       <div className="bl-demo-header">
-        <p className="bl-demo-kicker">Live examples</p>
+        <p className="bl-demo-kicker">Illustrative examples</p>
         <h2 className="bl-demo-title">See what your page could look like.</h2>
-        <p className="bl-demo-sub">Three demo profiles with real links, video and QR codes. Yours can look like this in minutes.</p>
+        <p className="bl-demo-sub">Three demo profiles with real links and video. Yours can look like this in minutes.</p>
       </div>
       <div className="bl-demo-grid">
         {PROFILES.map((p, i) => <DemoCard key={p.handle} p={p} index={i} />)}

@@ -9,9 +9,9 @@ export const TRIAL_DISCLOSURE =
 // before it is. Physical NFC hardware is not included in the monthly offer.
 export const PREMIUM_PRICE_CENTS = 1000;
 export const PREMIUM_PRICE_LABEL = "$10";
-export const PREMIUM_HEADLINE = "Want your own personal AI assistant?";
+export const PREMIUM_HEADLINE = "Your own personal AI assistant — coming soon to Premium.";
 export const PREMIUM_SUBHEADLINE =
-  "Visitors ask about you. Jasmine, your AI assistant, answers only what you approve and directs them to your socials, contact, booking, store or payment links. Routing is not completion of bookings or payments.";
+  "Premium includes unlimited links, premium themes, full analytics and AI text tools today. Your own personal AI assistant and voice are coming soon. Routing to your links is not completion of bookings or payments.";
 export const VOICE_STATUS = "Coming soon";
 export const VOICE_DISCLAIMER =
   "Personal AI voice is coming soon. AI text is available with Premium today. No unlimited voice, no automatic top-ups, no surprise overages — extra minutes must be purchased explicitly.";

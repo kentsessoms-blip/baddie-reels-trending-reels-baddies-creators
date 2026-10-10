@@ -36,17 +36,17 @@ const stats = [
 
 const features = [
   { icon: Link2, title: "All Your Links", text: "Share social media, music, content, and more in one place." },
-  { icon: Nfc, title: "NFC Technology", text: "Tap your card to any phone to share your profile instantly." },
+  { icon: Nfc, title: "NFC Technology", text: "Tap your card to compatible phones to share your profile. Tap support depends on the phone." },
   { icon: QrCode, title: "QR Code Ready", text: "No NFC? They can scan your QR code instead." },
   { icon: BarChart3, title: "Real Analytics", text: "Track profile views, link clicks, and audience growth." },
   { icon: Palette, title: "Customizable", text: "Photos, videos, themes, and colors to match your brand." },
 ];
 
 const cardVariants = [
-  { name: "Classic Black", desc: "Sleek matte black with subtle pink branding." },
-  { name: "Rose Gold", desc: "Premium rose gold metallic finish." },
+  { name: "Classic Black", desc: "Black card design with pink branding accent." },
+  { name: "Rose Gold", desc: "Rose gold inspired design." },
   { name: "Clean White", desc: "Minimalist white with pink logo accent." },
-  { name: "Bling Edition", desc: "Rhinestone-encrusted for maximum shine." },
+  { name: "Bling Edition", desc: "Sparkle-inspired accent design." },
 ];
 
 const steps = [
@@ -140,14 +140,12 @@ export default function BaddieTap() {
               <div className="bt3-card-info">
                 <h3>{name}</h3>
                 <p>{desc}</p>
-                <Link to="/order" className="bt3-btn bt3-btn-fill">Order Now</Link>
+                <span className="bt3-btn bt3-btn-out bt3-coming-soon">Coming Soon</span>
               </div>
             </article>
           ))}
         </div>
-        <div className="bt3-cards-cta">
-          <Link to="/order" className="bt3-btn bt3-btn-fill">Shop NFC Cards <ArrowRight size={15} /></Link>
-        </div>
+        <p className="bt3-cards-note">Card ordering opens once supplier verification and pricing are confirmed. Your free BaddieLink profile and QR code work without a card.</p>
       </section>
 
       {/* How It Works */}
@@ -177,8 +175,8 @@ export default function BaddieTap() {
         <div className="bt3-final-photo"><Image src={finalCtaImage} alt="Creator holding Classic Black BaddieTap card" fittingType="fill" focalPointX={0.5} focalPointY={0.35} loading="eager" /></div>
         <div>
           <p className="bt3-final-kick">More Than a Link. It's a Lifestyle.</p>
-          <h2>Join thousands of creators sharing their world with one tap.</h2>
-          <p>Build your BaddieTap profile, get your NFC card, and connect with your audience like never before. It's free to start.</p>
+          <h2>Join creators sharing their world with one tap.</h2>
+          <p>Build your BaddieLink profile, connect with your audience, and share your world. It's free to start — NFC cards are optional and coming soon.</p>
           <Link to="/register" className="bt3-btn bt3-btn-fill">Join BaddieTap Free <ArrowRight size={15} /></Link>
         </div>
       </section>

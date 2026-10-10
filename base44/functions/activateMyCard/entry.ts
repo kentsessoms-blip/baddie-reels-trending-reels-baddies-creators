@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { safeCard } from '../../shared/claimPin.ts';
-import { ORG_ID, ACTIVATION_DENIAL_LIMIT, cardOrgOk, normalizeUsername, findOwnedProfile, verifiedAssignment, recentDenials, logCardEvent } from '../../shared/cardActivation.ts';
+import { ORG_ID, ACTIVATION_DENIAL_LIMIT, cardOrgStrict, normalizeUsername, findOwnedProfile, verifiedAssignment, recentDenials, logCardEvent } from '../../shared/cardActivation.ts';
 import { setPrimaryCard } from '../../shared/memberIdentity.ts';
 
 // Username-only activation for a card already pre-assigned to the caller's
@@ -34,7 +34,7 @@ export default async function(req: Request): Promise<Response> {
     // Same answer for unknown, other-organization and other-account cards, so a
     // public card link reveals nothing about ownership and can't be taken over.
     if (!card) return deny('unknown_card', NOT_ASSIGNED, 403, 'not_assigned');
-    if (!cardOrgOk(card)) return deny('wrong_organization', NOT_ASSIGNED, 403, 'not_assigned');
+    if (!cardOrgStrict(card)) return deny('wrong_organization', NOT_ASSIGNED, 403, 'not_assigned');
     if (card.owner_id !== user.id) return deny('not_owner', NOT_ASSIGNED, 403, 'not_assigned');
     if (card.status === 'lost' || card.status === 'replaced') return deny('card_retired', 'This card was reported lost or replaced. Use your replacement card, or contact support.', 409, 'retired');
 
@@ -71,7 +71,6 @@ export default async function(req: Request): Promise<Response> {
       claim_pin: null,
       pin_attempts: 0,
       pin_locked_until: null,
-      organization_id: ORG_ID,
     });
     await logCardEvent(sr, { card: updated, actorId: user.id, action: 'activate', outcome: 'success', detail: `profile:${profile.id}` });
     try { await setPrimaryCard(sr, user.id, updated.id, profile.id); } catch { /* non-fatal */ }

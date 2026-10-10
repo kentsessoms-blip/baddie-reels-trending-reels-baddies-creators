@@ -47,6 +47,10 @@ export default async function(req: Request): Promise<Response> {
     if (body.mode === 'subscription') {
       const plan = getSubscriptionPlan(body.sku);
       if (!plan) return Response.json({ error: 'Invalid subscription SKU' }, { status: 400 });
+      // Only Premium ($10/mo) is available for new sales. Legacy plan SKUs
+      // (basic/pro/vip) are rejected — existing subscribers manage them in the
+      // Stripe portal, never via a new checkout session.
+      if (plan.plan !== 'premium') return Response.json({ error: 'This plan is no longer available for new purchases. Manage your existing subscription in the billing portal.' }, { status: 400 });
       const priceId = await verifiedPrice(stripe, plan.sku, plan.amount, plan.interval);
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription', customer: customer.id, payment_method_types: ['card'],
@@ -82,7 +86,7 @@ export default async function(req: Request): Promise<Response> {
     const orderNumber = `BC-${Date.now().toString(36).toUpperCase()}-${cardCode.slice(-3)}`;
     const redirectUrl = cardTapUrl(cardCode);
     const shipping = body.shipping;
-    await base44.asServiceRole.entities.NfcCard.create({ card_code: cardCode, owner_id: user.id, assigned_profile_id: design.profile_id || '', assigned_username: design.card_username || '', status: 'pending', design: design.template, source_order_id: orderNumber });
+    await base44.asServiceRole.entities.NfcCard.create({ card_code: cardCode, owner_id: user.id, assigned_profile_id: design.profile_id || '', assigned_username: design.card_username || '', status: 'pending', design: design.template, source_order_id: orderNumber, organization_id: 'baddietap' });
     const order = await base44.asServiceRole.entities.CardOrder.create({
       order_number: orderNumber, customer_name: design.card_name || user.full_name || user.email, handle: design.card_username || '', email: user.email,
       user_id: user.id, profile_id: design.profile_id || '', card_design: design.template, tier: design.tier, card_type: design.card_type,

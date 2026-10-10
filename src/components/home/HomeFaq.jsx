@@ -9,7 +9,7 @@ const FAQS = [
   { q: "How does the 14-day trial work?", a: "No credit card, no automatic charges and no subscription created. When the 14 days end you keep your Free profile and upgrade only if you choose to. The trial is software only." },
   { q: "Do I need an NFC card?", a: "No. Your BaddieLink works as a link and a QR code. Cards, keychains and stickers are optional extras for sharing in person, and tap support depends on the phone." },
   { q: "Who is Jasmine?", a: "Jasmine is BaddieLink's AI help assistant for profile, card and account questions. She is an AI, not a person. For anything she can't handle, you can reach real support." },
-  { q: "Is my profile private?", a: "Profiles are public by default so people can find you. You can make yours private or pause it anytime from your dashboard, and private profiles are kept out of search engines." },
+  { q: "Is my profile private?", a: "New profiles start paused so you control when you go live. You can publish yours anytime from your dashboard, or keep it private. Unpublished and private profiles are kept out of search engines. You opt in to search indexing separately — it's off by default." },
 ];
 
 export default function HomeFaq() {
