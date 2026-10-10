@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Copy, Check, QrCode, AlertTriangle, Nfc } from 'lucide-react';
 import { toast } from '@/components/ui/use-toast';
+import { useQrDataUrl } from '@/hooks/useQrDataUrl';
 
 // Admin/operator encoding output for a provisioned card: permanent redirect URL,
 // matching QR, and the separate one-time activation secret. The secret is never
@@ -10,9 +11,9 @@ import { toast } from '@/components/ui/use-toast';
 export default function CardProvisioningOutput({ result, onClose }) {
   const [copied, setCopied] = useState('');
   const [revealPin, setRevealPin] = useState(false);
+  const { dataUrl: qr } = useQrDataUrl(result?.tap_url || '', { margin: 4, width: 300 });
   if (!result) return null;
   const { card, tap_url, pin } = result;
-  const qr = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=${encodeURIComponent(tap_url)}`;
   const copy = async (k, v) => { try { await navigator.clipboard.writeText(v); setCopied(k); setTimeout(() => setCopied(''), 2000); } catch { toast({ title: 'Copy failed', variant: 'destructive' }); } };
 
   return (

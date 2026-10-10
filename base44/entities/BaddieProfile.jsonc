@@ -230,7 +230,8 @@
         "free",
         "basic",
         "pro",
-        "vip"
+        "vip",
+        "premium"
       ],
       "default": "free"
     },
@@ -284,7 +285,7 @@
         "private",
         "paused"
       ],
-      "default": "public"
+      "default": "paused"
     },
     "approved_emails": {
       "type": "array",

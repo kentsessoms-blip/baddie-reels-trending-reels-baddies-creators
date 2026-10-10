@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { getTemplate, FONT_STACKS } from "@/lib/cardCatalog";
 import BaddieGirlArt from "@/components/BaddieGirlArt";
 import { Nfc } from "lucide-react";
+import { useQrDataUrl } from "@/hooks/useQrDataUrl";
 
 // Live preview of the Baddie Tap Card from structured design data.
 // Front: Baddie Girl illustration + name/username + branding + NFC.
@@ -64,11 +65,12 @@ function FrontFace({ d, accent, text, username }) {
 }
 
 function BackFace({ accent, text, tapUrl, username }) {
+  const { dataUrl: qrDataUrl } = useQrDataUrl(tapUrl, { margin: 8, width: 160 });
   return (
     <div className="absolute inset-0 p-4 flex flex-col items-center justify-center gap-2">
       <p className="text-[9px] font-bold tracking-[0.2em]" style={{ color: text }}>TAP OR SCAN</p>
       <div className="rounded-lg bg-white p-2" style={{ width: 88, height: 88 }}>
-        <img src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=16&data=${encodeURIComponent(tapUrl)}`} alt="QR" className="w-full h-full" />
+        {qrDataUrl ? <img src={qrDataUrl} alt="QR" className="w-full h-full" /> : <div className="w-full h-full animate-pulse rounded bg-gray-200" />}
       </div>
       <p className="text-[9px] font-mono opacity-80" style={{ color: text }}>baddielink.me/t/{username === "yourname" ? "•••••" : ""}</p>
       <div className="flex items-center gap-1"><Nfc className="w-3 h-3" style={{ color: accent }} /><span className="text-[8px] font-bold opacity-70" style={{ color: accent }}>NFC CHIP</span></div>

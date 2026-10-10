@@ -121,9 +121,10 @@ export default function CardsManager({ profile, user }) {
   const tapUrl = (c) => cardTapUrl(c.card_code);
   const detach = async (c) => { if (window.confirm('Remove this BaddieLink from your account? It will stop working until an admin issues a new private claim PIN.')) await update(c.id, 'detach', null, 'BaddieLink removed'); };
 
-  const printQr = (c) => {
+  const printQr = async (c) => {
     const url = tapUrl(c) + '?source=qr';
-    const qr = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=10&data=${encodeURIComponent(url)}`;
+    const { toPngDataUrl } = await import("@/lib/qrCode");
+    const qr = await toPngDataUrl(url, { margin: 4, width: 400 });
     const w = window.open("", "_blank");
     if (!w) return;
     w.document.write(`<html><head><title>BaddieLink QR — ${c.card_code}</title><style>body{font-family:system-ui,sans-serif;text-align:center;padding:48px;color:#111}img{width:300px;height:300px}h2{font-size:18px;margin:0 0 8px}p{font-size:13px;margin:6px 0;font-family:monospace}</style></head><body><h2>Scan to view my BaddieLink</h2><img src="${qr}" alt="QR code" /><p>${url}</p></body></html>`);

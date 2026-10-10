@@ -2,18 +2,15 @@ import React, { useState } from "react";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
+import { toSvg } from "@/lib/qrCode";
 
-export default function DownloadSvgButton({ qrUrl, username }) {
+export default function DownloadSvgButton({ data, username, color, background }) {
   const [downloading, setDownloading] = useState(false);
   const download = async () => {
     setDownloading(true);
     try {
-      const svgUrl = new URL(qrUrl);
-      svgUrl.searchParams.set("format", "svg");
-      const response = await fetch(svgUrl.toString());
-      if (!response.ok) throw new Error("QR download failed");
-      const svg = await response.text();
-      if (!svg.includes("<svg")) throw new Error("QR download failed");
+      const svg = await toSvg(data, { margin: 2, color: color || "#0b0b12", background: background || "#ffffff" });
+      if (!svg.includes("<svg")) throw new Error("QR generation failed");
       const file = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
       const anchor = document.createElement("a");
       anchor.href = file;

@@ -1,25 +1,29 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Download, Share2, Copy, Check } from "lucide-react";
+import { toPngDataUrl } from "@/lib/qrCode";
 
 // Focused QR modal for the public profile: scans to the live profile URL.
+// QR is generated locally in the browser — no external API call.
 export default function PublicProfileQr({ open, onClose, url, displayName }) {
   const [copied, setCopied] = useState(false);
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=12&color=0b0b12&bgcolor=ffffff&data=${encodeURIComponent(url)}`;
+  const [qrDataUrl, setQrDataUrl] = useState("");
+
+  useEffect(() => {
+    if (!open) return;
+    toPngDataUrl(url, { margin: 4, color: "#0b0b12", background: "#ffffff", width: 400 })
+      .then(setQrDataUrl)
+      .catch(() => {});
+  }, [open, url]);
 
   const download = async () => {
-    try {
-      const res = await fetch(qrUrl);
-      const blob = await res.blob();
-      const objUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = objUrl;
-      a.download = `${(displayName || "baddie").replace(/[^a-z0-9_-]/gi, "_")}-qr.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(objUrl);
-    } catch { /* ignore */ }
+    if (!qrDataUrl) return;
+    const a = document.createElement("a");
+    a.href = qrDataUrl;
+    a.download = `${(displayName || "baddie").replace(/[^a-z0-9_-]/gi, "_")}-qr.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   };
 
   const share = async () => {
@@ -42,7 +46,7 @@ export default function PublicProfileQr({ open, onClose, url, displayName }) {
         </DialogHeader>
         <div className="flex flex-col items-center gap-4 pt-1">
           <div className="rounded-2xl bg-white p-3 shadow-lg">
-            <img src={qrUrl} alt={`QR code for ${displayName || "this profile"}`} className="h-44 w-44" />
+            {qrDataUrl ? <img src={qrDataUrl} alt={`QR code for ${displayName || "this profile"}`} className="h-44 w-44" /> : <div className="h-44 w-44 animate-pulse rounded bg-white/20" />}
           </div>
           <p className="max-w-[16rem] text-center text-xs text-white/55 break-words">{url}</p>
           <div className="grid w-full grid-cols-3 gap-2">

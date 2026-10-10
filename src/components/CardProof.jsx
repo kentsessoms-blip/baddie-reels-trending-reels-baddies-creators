@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { getTemplate, FONT_STACKS } from "@/lib/cardCatalog";
 import BaddieGirlArt from "@/components/BaddieGirlArt";
 import { ZoomIn, ZoomOut, Nfc } from "lucide-react";
+import { useQrDataUrl } from "@/hooks/useQrDataUrl";
 
 // Large, accurate front-and-back card proof at production scale (CR80).
 // Single PVC NFC product. Front: Baddie Girl + branding. Back: TAP OR SCAN, QR, NFC.
@@ -24,7 +25,6 @@ export default function CardProof({ design, templateSpec, showGuides = false }) 
   const safePadPct = templateSpec ? (templateSpec.safeArea / templateSpec.width) * 100 : 6;
   const bleedPadPct = templateSpec ? (templateSpec.bleed / templateSpec.width) * 100 : 3.5;
   const cardStyle = { background: bg, color: text, fontFamily: fontStack };
-  const qrSrc = (size) => `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=16&data=${encodeURIComponent(tapUrl)}`;
 
   return (
     <div className="flex flex-col items-center gap-4">
@@ -46,7 +46,7 @@ export default function CardProof({ design, templateSpec, showGuides = false }) 
           {showGuides && <div className="absolute rounded-2xl border-2 border-dashed border-red-400/50 pointer-events-none" style={{ inset: `${bleedPadPct}%` }} />}
           {showGuides && <div className="absolute rounded-xl border-2 border-dashed border-emerald-400/50 pointer-events-none" style={{ inset: `${safePadPct}%` }} />}
           <div className="relative w-full h-full rounded-2xl shadow-2xl overflow-hidden" style={cardStyle}>
-            {side === "front" ? <FrontFace d={d} accent={accent} text={text} username={username} cardWidth={cardWidth} /> : <BackFace accent={accent} text={text} tapUrl={tapUrl} username={username} cardWidth={cardWidth} qrSrc={qrSrc} />}
+            {side === "front" ? <FrontFace d={d} accent={accent} text={text} username={username} cardWidth={cardWidth} /> : <BackFace accent={accent} text={text} tapUrl={tapUrl} username={username} cardWidth={cardWidth} />}
           </div>
         </div>
       </div>
@@ -88,13 +88,14 @@ function FrontFace({ d, accent, text, username, cardWidth }) {
   );
 }
 
-function BackFace({ accent, text, tapUrl, username, cardWidth, qrSrc }) {
+function BackFace({ accent, text, tapUrl, username, cardWidth }) {
   const scale = cardWidth / 440;
+  const { dataUrl: qrDataUrl } = useQrDataUrl(tapUrl, { margin: 8, width: 160 });
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ padding: `${16 * scale}px` }}>
       <p className="font-bold tracking-[0.2em]" style={{ color: text, fontSize: 10 * scale }}>TAP OR SCAN</p>
       <div className="rounded-lg bg-white p-2" style={{ width: 96 * scale, height: 96 * scale }}>
-        <img src={qrSrc(160)} alt="QR" className="w-full h-full" />
+        {qrDataUrl ? <img src={qrDataUrl} alt="QR" className="w-full h-full" /> : <div className="w-full h-full animate-pulse rounded bg-gray-200" />}
       </div>
       <p className="font-mono opacity-80" style={{ color: text, fontSize: 9 * scale }}>baddietap.com/t/{username === "yourname" ? "•••••" : ""}</p>
       <div className="flex items-center gap-1"><Nfc className="w-3 h-3" style={{ color: accent }} /><span className="font-bold opacity-70" style={{ color: accent, fontSize: 8 * scale }}>NFC CHIP</span></div>

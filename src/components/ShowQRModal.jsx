@@ -4,23 +4,19 @@ import { Button } from "@/components/ui/button";
 import { Download, Share2, Copy, Check } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import { profileUrl } from "@/lib/profileUrl";
+import { useQrDataUrl } from "@/hooks/useQrDataUrl";
 
 export default function ShowQRModal({ open, onClose, username, displayName, nearbyMode = false }) {
   const [copied, setCopied] = useState(false);
   const canonicalUrl = profileUrl(username);
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=10&data=${encodeURIComponent(canonicalUrl)}`;
+  const { dataUrl: qrDataUrl } = useQrDataUrl(canonicalUrl, { margin: 4, width: 400 });
 
   const download = async () => {
-    try {
-      const res = await fetch(qrUrl);
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `baddie-qr-${username}.png`;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch { toast({ title: "Download failed", variant: "destructive" }); }
+    if (!qrDataUrl) { toast({ title: "QR not ready yet", variant: "destructive" }); return; }
+    const a = document.createElement("a");
+    a.href = qrDataUrl;
+    a.download = `baddie-qr-${username}.png`;
+    a.click();
   };
 
   const share = async () => {
@@ -46,7 +42,7 @@ export default function ShowQRModal({ open, onClose, username, displayName, near
         <div className="flex flex-col items-center gap-4 pt-2">
           {nearbyMode && <p className="text-center text-sm text-white/70">Have the other person scan this code, or tap Share to choose AirDrop or Quick Share if your phone offers it. Direct phone-to-phone NFC isn't supported by the web app.</p>}
           <div className="p-4 bg-white rounded-2xl">
-            <img src={qrUrl} alt={`QR code for ${displayName || 'your Baddie Profile'}`} className="w-56 h-56" />
+            {qrDataUrl ? <img src={qrDataUrl} alt={`QR code for ${displayName || 'your Baddie Profile'}`} className="w-56 h-56" /> : <div className="w-56 h-56 animate-pulse rounded bg-white/20" />}
           </div>
           <p className="text-sm text-white/60 text-center">{canonicalUrl}</p>
           <div className="flex gap-2 w-full">

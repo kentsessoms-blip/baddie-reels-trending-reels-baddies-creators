@@ -4,6 +4,8 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
 import { Hash, QrCode, Copy, Check, Download, ExternalLink, Nfc, Loader2, AlertTriangle, ShieldOff } from "lucide-react";
+import { toPngDataUrl } from "@/lib/qrCode";
+import { useQrDataUrl } from "@/hooks/useQrDataUrl";
 
 // Owner view of the one stable member number + canonical QR identity, the
 // active primary card, the profile share link, and the lost-card retire flow.
@@ -32,17 +34,13 @@ export default function MemberIdentityPanel({ user, profile }) {
 
   const downloadQr = async () => {
     if (!data?.qr_url) return;
-    const qrImg = `https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=12&data=${encodeURIComponent(data.qr_url)}`;
     try {
-      const res = await fetch(qrImg);
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
+      const dataUrl = await toPngDataUrl(data.qr_url, { margin: 6, width: 600 });
       const a = document.createElement("a");
-      a.href = url; a.download = `baddielink-${data.member_number}.png`;
+      a.href = dataUrl; a.download = `baddielink-${data.member_number}.png`;
       document.body.appendChild(a); a.click(); a.remove();
-      URL.revokeObjectURL(url);
     } catch {
-      window.open(qrImg, "_blank");
+      toast({ title: "Could not generate QR", variant: "destructive" });
     }
   };
 
@@ -60,10 +58,11 @@ export default function MemberIdentityPanel({ user, profile }) {
     } finally { setRevoking(false); }
   };
 
+  const { dataUrl: qrImg } = useQrDataUrl(data?.qr_url || "", { margin: 4, width: 240 });
+
   if (loading) return <div className="py-10 grid place-items-center"><Loader2 className="w-6 h-6 animate-spin text-fuchsia-400" /></div>;
   if (!data) return null;
 
-  const qrImg = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(data.qr_url)}`;
   const hasCard = !!data.primary_card;
 
   return (
@@ -103,7 +102,7 @@ export default function MemberIdentityPanel({ user, profile }) {
         <div className="rounded-2xl border border-white/10 bg-white/5 p-5 space-y-3">
           <p className="text-xs text-white/50 flex items-center gap-1.5"><QrCode className="w-3.5 h-3.5" /> Canonical QR (digital, no card needed)</p>
           <div className="flex flex-col items-center">
-            <div className="inline-block p-2 bg-white rounded-lg"><img src={qrImg} alt={`QR for ${data.qr_url}`} className="w-40 h-40" /></div>
+            <div className="inline-block p-2 bg-white rounded-lg">{qrImg ? <img src={qrImg} alt={`QR for ${data.qr_url}`} className="w-40 h-40" /> : <div className="w-40 h-40 animate-pulse rounded bg-white/20" />}</div>
             <code className="mt-2 block break-all text-[10px] text-white/50 max-w-[220px] text-center">{data.qr_url}</code>
           </div>
           <div className="flex gap-2">

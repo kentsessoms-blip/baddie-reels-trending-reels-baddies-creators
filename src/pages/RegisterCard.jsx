@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Image } from '@/components/ui/image';
 import { toast } from '@/components/ui/use-toast';
 import { Nfc, ArrowLeft, Loader2, Check, Copy, ChevronDown, ChevronUp } from 'lucide-react';
+import { useQrDataUrl } from '@/hooks/useQrDataUrl';
 
 const DRAFT_KEY = 'register-card-draft';
 
@@ -52,7 +53,7 @@ export default function RegisterCard() {
 
   const copy = async () => { if (!result) return; try { await navigator.clipboard.writeText(result.tap_url); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { toast({ title: 'Copy failed', variant: 'destructive' }); } };
   const blankUrl = result?.tap_url || '';
-  const blankQr = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=${encodeURIComponent(blankUrl)}`;
+  const { dataUrl: blankQr } = useQrDataUrl(blankUrl, { margin: 4, width: 300 });
 
   return (
     <main className="min-h-screen bg-[#0b0b12] text-white">
