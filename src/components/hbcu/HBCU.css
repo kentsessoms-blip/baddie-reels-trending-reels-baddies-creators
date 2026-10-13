@@ -14,3 +14,11 @@
   .hb-img-note{font-size:8.5px}
   .hb-hero-copy .hb-img-note{max-width:none}
 }
+
+/* Varied campus photography: photo-backed join card (school tiles set their photo inline) */
+.hb-join-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%}
+.hb-join-shade{position:absolute;inset:0;background:linear-gradient(180deg,hsl(var(--hb-night)/.62),hsl(var(--hb-night)/.88))}
+.hb-join>h2,.hb-join>p,.hb-join>.hb-cta,.hb-join>strong,.hb-join>small{position:relative;z-index:1}
+@media(max-width:760px){
+  .hb-join-image{object-position:center 22%}
+}
