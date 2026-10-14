@@ -22,6 +22,7 @@ import GetFeaturedPanel from "@/components/dashboard/GetFeaturedPanel";
 import MyCardsPanel from "@/components/dashboard/MyCardsPanel";
 import MemberIdentityPanel from "@/components/dashboard/MemberIdentityPanel";
 import MyTapPanel from "@/components/dashboard/MyTapPanel";
+import GetYourTapPanel from "@/components/dashboard/GetYourTapPanel";
 import PremiumTrialPanel from "@/components/PremiumTrialPanel";
 import BaddieAiPanel from "@/components/dashboard/BaddieAiPanel";
 import { trialDaysLabel } from "@/lib/premiumTrialCopy";
@@ -146,6 +147,7 @@ export default function Dashboard() {
             { id: "profile", label: "Baddie Profile", icon: User },
             { id: "identity", label: "My Identity", icon: Hash },
             { id: "mytap", label: "My Tap", icon: Smartphone },
+            { id: "get-tap", label: "Get Your Tap", icon: Nfc },
             { id: "featured", label: "Get Featured", icon: Sparkles },
             { id: "links", label: "Links", icon: Link2 },
             { id: "analytics", label: "Analytics", icon: BarChart3 },
@@ -177,7 +179,16 @@ export default function Dashboard() {
           <MemberActions profile={profile} user={user} entitlement={entitlement} />
           {tab === "profile" && <TestimonialManager profile={profile} user={user} />}
           {tab === "identity" && <MemberIdentityPanel user={user} profile={profile} />}
-          {tab === "mytap" && <MyTapPanel user={user} profile={profile} />}
+          {tab === "mytap" && <MyTapPanel user={user} profile={profile} entitlement={entitlement} onOpenTab={setTab} />}
+          {tab === "get-tap" && (
+            <GetYourTapPanel
+              user={user}
+              profile={profile}
+              entitlement={entitlement}
+              onUpgrade={() => setTab("pro")}
+              onOpenTab={setTab}
+            />
+          )}
           {tab === "featured" && <GetFeaturedPanel />}
           {tab === "tools" && <NfcToolsHub profile={profile} onUpgrade={() => setTab("pro")} />}
           {tab === "ai" && (

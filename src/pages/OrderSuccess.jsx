@@ -17,11 +17,19 @@ export default function OrderSuccess() {
     let attempts = 0;
     const check = async () => {
       const me = await base44.auth.me();
-      const [orders, profiles] = await Promise.all([
+      let [orders, profiles] = await Promise.all([
         base44.entities.CardOrder.filter({ stripe_session_id: sessionId, user_id: me.id }),
         base44.entities.BaddieProfile.filter({ created_by_id: me.id }),
       ]);
       if (!active) return;
+      // Tap product orders: the return URL is never proof of payment, so ask the
+      // server to verify the session with Stripe (test mode) and settle the order.
+      if (orders[0]?.product && orders[0].product !== "legacy_card" && orders[0].payment_status === "pending") {
+        await base44.functions.invoke("confirmTapOrder", { order_id: orders[0].id }).catch(() => null);
+        if (!active) return;
+        orders = (await base44.entities.CardOrder.filter({ stripe_session_id: sessionId, user_id: me.id })) || [];
+        if (!active) return;
+      }
       setOrder(orders[0] || null);
       setProfile(profiles[0] || null);
       attempts += 1;

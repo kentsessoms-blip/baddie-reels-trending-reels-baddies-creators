@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/components/ui/use-toast';
-import { Loader2, PenLine, Copy, X, Info } from 'lucide-react';
+import { Loader2, PenLine, Copy, Info } from 'lucide-react';
 import AiOutputActions from '@/components/ai/AiOutputActions';
 import AiUpgradeCard from '@/components/ai/AiUpgradeCard';
 import { AI_KINDS, AI_PLATFORMS, AI_TONES, callAi, copyText, describeAiError } from '@/lib/aiClient';

@@ -6,6 +6,18 @@
       "type": "string",
       "title": "Order Number"
     },
+    "product": {
+      "type": "string",
+      "title": "Physical tap product",
+      "description": "Which tap product this order is for. tap_card / tap_sticker are free for a Premium member's first one of each, otherwise paid; custom_card is always paid. legacy_card marks orders placed before this field existed.",
+      "enum": [
+        "legacy_card",
+        "tap_card",
+        "tap_sticker",
+        "custom_card"
+      ],
+      "default": "legacy_card"
+    },
     "customer_name": {
       "type": "string",
       "title": "Customer Name"

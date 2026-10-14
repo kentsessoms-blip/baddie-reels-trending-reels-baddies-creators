@@ -7,10 +7,11 @@ import { Download, Copy, Check, Share2, Maximize2, QrCode, Loader2, Smartphone }
 import { toPngDataUrl } from '@/lib/qrCode';
 import { useQrDataUrl } from '@/hooks/useQrDataUrl';
 import AddToHomeScreenGuide from '@/components/dashboard/AddToHomeScreenGuide';
+import MyTapCardUpsell from '@/components/tap/MyTapCardUpsell';
 
 // "My Tap" — the free digital card: the member's own QR, full screen, on their
 // phone. Phone as card, no hardware needed.
-export default function MyTapPanel({ user, profile }) {
+export default function MyTapPanel({ user, profile, entitlement, onOpenTab }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -110,6 +111,8 @@ export default function MyTapPanel({ user, profile }) {
           <p className="text-sm text-white/60">No card connected yet — and you don't need one. My Tap works on its own, free.</p>
         )}
       </div>
+
+      <MyTapCardUpsell premium={!!entitlement?.premium} onOpen={() => onOpenTab?.('get-tap')} />
     </div>
   );
 }

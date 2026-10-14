@@ -25,6 +25,7 @@ import AdminAuditLog from '@/components/admin/AdminAuditLog';
 import AdminAnalytics from '@/components/admin/AdminAnalytics';
 import AdminShorts from '@/components/admin/AdminShorts';
 import AdminBaddieAi from '@/components/admin/AdminBaddieAi';
+import AdminTapOrders from '@/components/admin/AdminTapOrders';
 import AdminShowcase from '@/components/admin/AdminShowcase';
 import AdminWalletTest from '@/components/admin/AdminWalletTest';
 import AdminGoogleWalletTest from '@/components/admin/AdminGoogleWalletTest';
@@ -181,6 +182,7 @@ export default function Admin() {
           <button onClick={() => setView("nfc")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "nfc" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>NFC Registry</button>
           <button onClick={() => setView("provision")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "provision" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Provision Card</button>
           <button onClick={() => setView("nfc-bulk")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "nfc-bulk" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Create Products</button>
+          <button onClick={() => setView("tap-orders")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "tap-orders" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Tap Orders</button>
           <button onClick={() => setView("orders")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "orders" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>All Orders</button>
           <button onClick={() => setView("fulfillment")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "fulfillment" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Fulfillment Queue</button>
           <button onClick={() => setView("digital-tap")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "digital-tap" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Digital Tap</button>
@@ -210,6 +212,7 @@ export default function Admin() {
         {view === "baddie-ai" && <AdminBaddieAi />}
         {view === "showcase" && <AdminShowcase />}
         {view === "fulfillment" && <FulfillmentQueue orders={orders} onReload={reload} />}
+        {view === "tap-orders" && <AdminTapOrders />}
         {view === "digital-tap" && <DigitalTapAdmin />}
         {view === "memberships" && <AdminMemberships />}
         {view === "profiles" && <AdminProfiles />}

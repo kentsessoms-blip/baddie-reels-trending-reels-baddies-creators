@@ -3,7 +3,6 @@ import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
 import { useToast } from '@/components/ui/use-toast';
 import { Loader2, Sparkles, Wand2, RefreshCw, Palette, ArrowUpRight } from 'lucide-react';
 import AiOutputActions from '@/components/ai/AiOutputActions';
