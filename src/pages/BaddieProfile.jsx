@@ -29,6 +29,7 @@ import { smartOrderLinks } from "@/lib/smartOrder";
 import LiveLinkCard from "@/components/LiveLinkCard";
 import BaddiePageMedia from '@/components/BaddiePageMedia';
 import ProfileShortsSection from "@/components/shorts/ProfileShortsSection";
+import ProfileReelsStrip from "@/components/reels/ProfileReelsStrip";
 import { Image } from '@/components/ui/image';
 import VerifiedBaddieIdentity from '@/components/VerifiedBaddieIdentity';
 import LinkBackgroundPhoto from '@/components/LinkBackgroundPhoto';
@@ -268,7 +269,8 @@ export default function BaddieProfile() {
   };
 
   const isProProfile = profile.is_pro === true || profile.membership_comped === true || profile.subscription_status === "active" || (!!profile.subscription_plan && profile.subscription_plan !== "free");
-  const enabled = links.filter((link) => link.enabled && (isProProfile || link.category !== "promo"));
+  // Reels never render as ordinary link buttons — they belong to the Reels strip.
+  const enabled = links.filter((link) => link.enabled && link.category !== "reel" && (isProProfile || link.category !== "promo"));
   const live = enabled.filter((link) => link.is_live && link.category !== "promo");
   const orderedLive = profile.smart_links ? smartOrderLinks(live, linkCounts) : live;
   const featured = enabled.filter((link) => link.featured && !link.is_live && link.category !== "promo");
@@ -509,6 +511,8 @@ export default function BaddieProfile() {
             )}
           </div>
         )}
+
+        <ProfileReelsStrip profile={profile} links={links} dark={dark} theme={theme} />
 
         <ProfileShortsSection profile={profile} dark={dark} theme={theme} />
 

@@ -1,0 +1,179 @@
+// Baddie Reels (Phase 1 — embed-first) shared rules. Server-side only.
+//
+// Phase 1 hosts NO video: a reel is a link to a short video on TikTok,
+// Instagram Reels or YouTube Shorts, and the embed is loaded only when a viewer
+// taps the card. Nothing here trusts a client-supplied platform, embed URL or
+// moderation state — every value is derived from the stored link, so a reel can
+// only reach the public feed through the server's own validation and queue.
+
+import { SHORTS_ORG_ID } from "./shortsConfig.ts";
+
+export const REEL_CATEGORY = "reel";
+export const REEL_PLATFORMS = ["tiktok", "instagram", "youtube"];
+export const REEL_STATUS_DRAFT = "draft";
+export const REEL_STATUS_PENDING = "pending_review";
+export const REEL_STATUS_PUBLISHED = "published";
+export const REEL_STATUS_REJECTED = "rejected";
+
+export const REEL_FEED_LIMIT = 30;
+export const REEL_CANDIDATE_LIMIT = 60;
+export const REEL_TRENDING_WINDOW_HOURS = 168;
+export const REEL_STORAGE_ORG = SHORTS_ORG_ID;
+// A reel tap is the only signal a Phase 1 reel has (there is no playback
+// telemetry through a third-party embed), so it carries an explicit, bounded
+// weight of its own. Set server-side only — never from the client.
+export const REEL_TAP_WEIGHT = 1;
+
+export type DetectedReel = {
+  platform: string;
+  video_id: string;
+  embed_url: string;
+  thumbnail_url: string | null;
+  url: string;
+};
+
+/** Host match that tolerates the mobile/short variants of each platform. */
+function platformForHost(host: string): string | null {
+  const h = host.toLowerCase().replace(/^(www|m|vm|vt)\./, "");
+  if (h === "tiktok.com" || h.endsWith(".tiktok.com")) return "tiktok";
+  if (h === "instagram.com" || h.endsWith(".instagram.com")) return "instagram";
+  if (h === "youtu.be") return "youtube";
+  if (h === "youtube.com" || h.endsWith(".youtube.com")) return "youtube";
+  return null;
+}
+
+function youtubeEmbed(id: string) {
+  return {
+    platform: "youtube",
+    video_id: id,
+    embed_url: `https://www.youtube.com/embed/${id}`,
+    // The only provider that exposes a stable public still image.
+    thumbnail_url: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+  };
+}
+
+/**
+ * Validates a short-video URL and derives everything needed to render it.
+ * Returns null for anything that is not a supported short video — a normal
+ * profile link is never silently promoted to a reel.
+ */
+export function detectReel(rawUrl: string): DetectedReel | null {
+  let url: URL;
+  try {
+    url = new URL(String(rawUrl || "").trim());
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+
+  const platform = platformForHost(url.hostname);
+  if (!platform) return null;
+  const path = url.pathname.replace(/\/+$/, "");
+
+  if (platform === "tiktok") {
+    const m = path.match(/\/(?:video|v)\/(\d{6,})/);
+    if (!m) return null;
+    return {
+      platform: "tiktok",
+      video_id: m[1],
+      embed_url: `https://www.tiktok.com/embed/v2/${m[1]}`,
+      thumbnail_url: null,
+      url: url.toString(),
+    };
+  }
+
+  if (platform === "instagram") {
+    const m = path.match(/\/(reel|reels|p|tv)\/([A-Za-z0-9_-]{5,})/);
+    if (!m) return null;
+    const kind = m[1] === "reels" ? "reel" : m[1];
+    return {
+      platform: "instagram",
+      video_id: m[2],
+      embed_url: `https://www.instagram.com/${kind}/${m[2]}/embed/`,
+      thumbnail_url: null,
+      url: url.toString(),
+    };
+  }
+
+  // YouTube: Shorts, youtu.be short links and watch links all resolve to an id.
+  if (url.hostname.toLowerCase().replace(/^(www|m)\./, "") === "youtu.be") {
+    const id = path.replace(/^\//, "");
+    return /^[A-Za-z0-9_-]{6,}$/.test(id) ? { ...youtubeEmbed(id), url: url.toString() } : null;
+  }
+  const shortMatch = path.match(/\/(?:shorts|embed)\/([A-Za-z0-9_-]{6,})/);
+  const id = shortMatch ? shortMatch[1] : (url.searchParams.get("v") || "");
+  if (!/^[A-Za-z0-9_-]{6,}$/.test(id)) return null;
+  return { ...youtubeEmbed(id), url: url.toString() };
+}
+
+/** Platform labels used in admin review and member-facing copy. */
+export const REEL_PLATFORM_LABELS: Record<string, string> = {
+  tiktok: "TikTok",
+  instagram: "Instagram Reels",
+  youtube: "YouTube Shorts",
+};
+
+/**
+ * Premium is derived from the profile's own entitlement flags — never from a
+ * client claim. Pinning itself is still verified against the real entitlement
+ * record inside manageReels.
+ */
+export function creatorIsPremium(profile: any): boolean {
+  if (!profile) return false;
+  return (
+    profile.is_pro === true ||
+    profile.membership_comped === true ||
+    profile.subscription_status === "active" ||
+    (!!profile.subscription_plan && profile.subscription_plan !== "free")
+  );
+}
+
+/** Reels feed gate, driven entirely by the existing ShortsConfig record. */
+export function reelGates(config: any, user: any): { live: boolean; reason: string | null } {
+  const isAdmin = user?.role === "admin";
+  if (!config?.shorts_enabled) return { live: false, reason: "reels_disabled" };
+  if (!config?.public_launch_enabled && !isAdmin) return { live: false, reason: "limited_testing" };
+  return { live: true, reason: null };
+}
+
+/** A profile only contributes to the public feed when it is genuinely public. */
+export function profileIsFeedEligible(profile: any): boolean {
+  if (!profile) return false;
+  const visibility = profile.visibility || (profile.is_private ? "private" : "public");
+  return visibility === "public" && !profile.is_age_restricted && !profile.adults_only;
+}
+
+export function publicReelFilter() {
+  return {
+    category: REEL_CATEGORY,
+    reel_status: REEL_STATUS_PUBLISHED,
+    enabled: true,
+    organization_id: REEL_STORAGE_ORG,
+  };
+}
+
+/** Presentation-only projection for a feed card. No contact or private data. */
+export function toFeedReel(link: any, profile: any) {
+  const premium = creatorIsPremium(profile);
+  return {
+    id: link.id,
+    title: link.label || "Untitled reel",
+    url: link.url,
+    platform: link.reel_platform || null,
+    embed_url: link.reel_embed_url || null,
+    thumbnail: link.reel_thumbnail || null,
+    pinned: !!link.reel_pinned,
+    featured: premium && !!link.reel_pinned,
+    tap_count: Number(link.reel_tap_count || 0),
+    created_date: link.created_date,
+    creator: {
+      profile_id: profile?.id || link.profile_id || null,
+      username: profile?.username || null,
+      display_name: profile?.display_name || null,
+      photo_url: profile?.photo_url || null,
+      theme_color: profile?.theme_color || null,
+      verified: !!profile?.verified,
+      premium,
+    },
+  };
+}

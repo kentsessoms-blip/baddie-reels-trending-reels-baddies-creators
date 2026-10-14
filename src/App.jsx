@@ -40,6 +40,7 @@ import { floridaCities } from '@/components/florida/floridaCities';
 import AfricaCountry from './pages/AfricaCountry';
 import { launchCountries } from '@/components/africa/countryData';
 import Shorts from './pages/Shorts';
+import Reels from './pages/Reels';
 import CreateShort from './pages/CreateShort';
 import ShortDetail from './pages/ShortDetail';
 import JosylnLauncher from '@/components/josyln/JosylnLauncher';
@@ -112,6 +113,7 @@ const AuthenticatedApp = () => {
       <Route path="/baddest-baddie" element={<BaddestBaddie />} />
       <Route path="/baddest-baddie/leaderboard/:roundId" element={<BBLeaderboard />} />
       <Route path="/baddest-baddie/entry/:entryId" element={<BBEntry />} />
+      <Route path="/reels" element={<Reels />} />
       <Route path="/:username" element={<BaddieProfile />} />
       <Route path="/t/:code" element={<CardRedirect />} />
       <Route path="/m/:token" element={<MemberRedirect />} />

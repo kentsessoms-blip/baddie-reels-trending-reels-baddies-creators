@@ -9,7 +9,8 @@
     },
     "short_id": {
       "type": "string",
-      "title": "Short ID"
+      "title": "Short ID",
+      "description": "For Baddie Reels this is the BaddieLink reel id; for Baddie Shorts it is the BaddieShort id."
     },
     "short_creator_user_id": {
       "type": "string",
@@ -56,6 +57,7 @@
         "following",
         "trending",
         "profile",
+        "reels_feed",
         "detail",
         "share"
       ],

@@ -25,8 +25,9 @@ import MyTapPanel from "@/components/dashboard/MyTapPanel";
 import GetYourTapPanel from "@/components/dashboard/GetYourTapPanel";
 import PremiumTrialPanel from "@/components/PremiumTrialPanel";
 import BaddieAiPanel from "@/components/dashboard/BaddieAiPanel";
+import MyReelsManager from "@/components/dashboard/MyReelsManager";
 import { trialDaysLabel } from "@/lib/premiumTrialCopy";
-import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact, Heart, Sparkles, Brain, Hash, Smartphone } from "lucide-react";
+import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact, Heart, Sparkles, Brain, Hash, Smartphone, Film } from "lucide-react";
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
@@ -35,7 +36,7 @@ export default function Dashboard() {
   const [loadError, setLoadError] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
-  const tab = ['profile', 'identity', 'mytap', 'featured', 'links', 'analytics', 'contacts', 'followers', 'tools', 'ai', 'theme', 'card', 'mycards', 'orders', 'pro'].includes(requestedTab) ? requestedTab : 'profile';
+  const tab = ['profile', 'identity', 'mytap', 'featured', 'links', 'reels', 'analytics', 'contacts', 'followers', 'tools', 'ai', 'theme', 'card', 'mycards', 'orders', 'pro'].includes(requestedTab) ? requestedTab : 'profile';
   const [dirty, setDirty] = useState(false);
   const [profileDirty, setProfileDirty] = useState(false);
   const confirmLeave = useUnsavedNavigation(dirty || profileDirty);
@@ -150,6 +151,7 @@ export default function Dashboard() {
             { id: "get-tap", label: "Get Your Tap", icon: Nfc },
             { id: "featured", label: "Get Featured", icon: Sparkles },
             { id: "links", label: "Links", icon: Link2 },
+            { id: "reels", label: "My Reels", icon: Film },
             { id: "analytics", label: "Analytics", icon: BarChart3 },
             { id: "contacts", label: "Contacts", icon: Contact },
             { id: "followers", label: "Followers", icon: Heart },
@@ -201,6 +203,7 @@ export default function Dashboard() {
             />
           )}
           {tab === "links" && <LinkManager profileId={profile.id} profile={editorProfile} entitlement={entitlement} />}
+          {tab === "reels" && <MyReelsManager profile={profile} entitlement={entitlement} />}
           {tab === "analytics" && <AnalyticsDashboard profile={profile} />}
           {tab === "contacts" && <ContactLeadsPanel profile={profile} />}
           {tab === "followers" && <FollowersPanel profile={profile} />}

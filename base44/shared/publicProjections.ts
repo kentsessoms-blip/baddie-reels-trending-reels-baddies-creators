@@ -86,6 +86,15 @@ const VISITOR_LINK_FIELDS = [
   "promo_button_label",
   "promo_button_action",
   "promo_button_url",
+  // Reel entries (Baddie Reels, Phase 1 — embed-first). The platform, video id,
+  // embed URL and thumbnail are all server-derived; the review note and the
+  // reviewer are deliberately NOT exposed to visitors.
+  "reel_platform",
+  "reel_video_id",
+  "reel_embed_url",
+  "reel_thumbnail",
+  "reel_status",
+  "reel_pinned",
   "order",
   "created_date",
 ];

@@ -34,6 +34,7 @@
     "category": {
       "type": "string",
       "title": "Category",
+      "description": "A \"reel\" entry is a short-video link (TikTok / Instagram Reel / YouTube Short) shown in the profile Reels strip. Reels never render as ordinary link buttons.",
       "enum": [
         "profile",
         "social",
@@ -44,7 +45,8 @@
         "music",
         "content",
         "professional",
-        "promo"
+        "promo",
+        "reel"
       ],
       "default": "social"
     },
@@ -159,6 +161,79 @@
       "type": "string",
       "title": "Promo Button URL",
       "format": "uri"
+    },
+    "reel_platform": {
+      "type": "string",
+      "title": "Reel Platform",
+      "description": "Server-derived from the link URL. A reel is only ever created through the server so this value is never client-supplied.",
+      "enum": [
+        "tiktok",
+        "instagram",
+        "youtube"
+      ]
+    },
+    "reel_video_id": {
+      "type": "string",
+      "title": "Reel Video ID",
+      "description": "Platform video id used to build the embed URL when a viewer taps the card."
+    },
+    "reel_embed_url": {
+      "type": "string",
+      "title": "Reel Embed URL",
+      "description": "Server-derived embed URL. Loaded lazily on tap; Phase 1 hosts no video of its own."
+    },
+    "reel_thumbnail": {
+      "type": "string",
+      "title": "Reel Thumbnail URL",
+      "format": "uri"
+    },
+    "reel_status": {
+      "type": "string",
+      "title": "Reel Feed Status",
+      "description": "draft = only on the member's own profile strip; pending_review = submitted to the public Reels feed and waiting for a human; published = approved for the public feed; rejected = not approved (stays off the feed).",
+      "enum": [
+        "draft",
+        "pending_review",
+        "published",
+        "rejected"
+      ],
+      "default": "draft"
+    },
+    "reel_submitted_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Reel Submitted To Feed At"
+    },
+    "reel_reviewed_by": {
+      "type": "string",
+      "title": "Reel Reviewed By (Admin User ID)"
+    },
+    "reel_reviewed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Reel Reviewed At"
+    },
+    "reel_review_note": {
+      "type": "string",
+      "title": "Reel Review Note",
+      "maxLength": 300
+    },
+    "reel_pinned": {
+      "type": "boolean",
+      "title": "Reel Pinned To Top (Premium)",
+      "description": "Premium-only. Set through the server, which verifies the entitlement.",
+      "default": false
+    },
+    "reel_pinned_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Reel Pinned At"
+    },
+    "reel_tap_count": {
+      "type": "number",
+      "title": "Reel Tap Count",
+      "description": "Denormalized count of embed opens, incremented only by the server after a tap is logged.",
+      "default": 0
     },
     "order": {
       "type": "number",

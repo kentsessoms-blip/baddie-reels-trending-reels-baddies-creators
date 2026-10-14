@@ -4,6 +4,7 @@ import AdminShortsReports from "@/components/admin/AdminShortsReports";
 import AdminShortsUsers from "@/components/admin/AdminShortsUsers";
 import AdminShortsConfig from "@/components/admin/AdminShortsConfig";
 import AdminShortsLog from "@/components/admin/AdminShortsLog";
+import AdminReelsQueue from "@/components/admin/AdminReelsQueue";
 import { shortsCall } from "@/lib/shorts";
 
 // Baddie Shorts moderation console. Nothing is automated: a human approves or
@@ -12,6 +13,7 @@ const TABS = [
   { id: "pending", label: "Pending Review" },
   { id: "reported", label: "Reported" },
   { id: "removed", label: "Removed" },
+  { id: "reels", label: "Reels" },
   { id: "users", label: "Users & Testers" },
   { id: "config", label: "Release Gates" },
   { id: "log", label: "Action Log" },
@@ -183,6 +185,7 @@ export default function AdminShorts() {
 
       {tab === "users" && <AdminShortsUsers queue={queue} onAct={act} />}
       {tab === "config" && <AdminShortsConfig config={queue?.config} provider={queue?.provider} onAct={act} />}
+      {tab === "reels" && <AdminReelsQueue />}
       {tab === "log" && <AdminShortsLog logs={queue?.logs || []} />}
     </div>
   );
