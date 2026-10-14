@@ -39,6 +39,7 @@
         "provision",
         "activate",
         "claim_secret",
+        "claim_draft",
         "reassign",
         "rename",
         "disable",

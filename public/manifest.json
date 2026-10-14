@@ -1,0 +1,34 @@
+{
+  "name": "BaddieLink — Link in bio & digital card",
+  "short_name": "BaddieLink",
+  "description": "Your BaddieLink profile, links and digital tap card.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0b12",
+  "theme_color": "#030303",
+  "icons": [
+    {
+      "src": "https://media.base44.com/images/public/6ab041b4a106539f0880807e/09f946f2b_baddiecard.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "My Tap",
+      "short_name": "My Tap",
+      "description": "Open my QR code full screen",
+      "url": "/my-tap",
+      "icons": [
+        {
+          "src": "https://media.base44.com/images/public/6ab041b4a106539f0880807e/09f946f2b_baddiecard.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

@@ -21,6 +21,7 @@ import Register from '@/pages/Register';
 import ForgotPassword from '@/pages/ForgotPassword';
 import ResetPassword from '@/pages/ResetPassword';
 import Onboarding from './pages/Onboarding';
+import MyTap from './pages/MyTap';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfUse from './pages/TermsOfUse';
 import BaddiesEurope from './pages/BaddiesEurope';
@@ -126,6 +127,7 @@ const AuthenticatedApp = () => {
         <Route path="/order/success" element={<OrderSuccess />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/my-tap" element={<MyTap />} />
         <Route path="/baddest-baddie/enter" element={<BBEnter />} />
         <Route path="/baddest-baddie/vote/:roundId" element={<BBVote />} />
         <Route path="/admin/baddest-baddie" element={<BBAdmin />} />

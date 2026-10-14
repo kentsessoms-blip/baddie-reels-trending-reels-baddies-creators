@@ -7,6 +7,7 @@ import { toast } from '@/components/ui/use-toast';
 import { NFC_PRODUCT_TYPES, nfcProductTypeLabel } from '@/lib/nfcProductTypes';
 import NfcProductQrDialog from '@/components/admin/NfcProductQrDialog';
 import NfcReassignDialog from '@/components/admin/NfcReassignDialog';
+import NfcQrSheet from '@/components/admin/NfcQrSheet';
 
 const STATUSES = ['pending', 'active', 'disabled', 'lost', 'replaced'];
 const day = (v) => (v ? new Date(v).toLocaleDateString() : '—');
@@ -184,6 +185,12 @@ export default function AdminNfcRegistry() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {/* Print or download the QRs for whatever the filters currently show —
+          e.g. search a batch label to get the whole run in one sheet. */}
+      {items && items.length > 1 && (
+        <NfcQrSheet products={items} label={q || (productType ? nfcProductTypeLabel(productType) : 'BaddieLink products')} />
       )}
 
       {qrProduct && <NfcProductQrDialog product={qrProduct} onClose={() => setQrProduct(null)} />}
