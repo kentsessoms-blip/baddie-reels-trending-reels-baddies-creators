@@ -60,7 +60,7 @@ export default function AdminNfcBulkCreate() {
         <div className="space-y-1.5">
           <Label htmlFor="bulk-qty">How many</Label>
           <Input id="bulk-qty" type="number" min="1" max={MAX_BATCH} value={quantity} onChange={(e) => setQuantity(e.target.value)} className="bg-white/5 border-white/10" />
-          <p className="text-xs text-white/40">Up to {MAX_BATCH} per batch. IDs carry on from the highest one already issued.</p>
+          <p className="text-xs text-white/40">Up to {MAX_BATCH} per batch. IDs carry on from the admin-set next ID (BL10001 and up).</p>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="bulk-label">Batch label (optional)</Label>

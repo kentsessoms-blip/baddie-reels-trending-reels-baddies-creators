@@ -22,6 +22,9 @@ export default function AdminNfcRegistry() {
   const [qrProduct, setQrProduct] = useState(null);
   const [reassign, setReassign] = useState(null);
   const [busyCode, setBusyCode] = useState('');
+  const [counter, setCounter] = useState(null);
+  const [idDraft, setIdDraft] = useState('');
+  const [savingId, setSavingId] = useState(false);
 
   const load = useCallback(async () => {
     setItems(null);
@@ -35,6 +38,7 @@ export default function AdminNfcRegistry() {
       if (data?.error) throw new Error(data.error);
       setItems(data.items || []);
       setCounts(data.counts || null);
+      setCounter(data.next_number || null);
     } catch (e) {
       setItems([]);
       toast({ title: e.response?.data?.error || e.message || 'Unable to load products', variant: 'destructive' });
@@ -60,6 +64,23 @@ export default function AdminNfcRegistry() {
     }
   };
 
+  const saveNextId = async () => {
+    setSavingId(true);
+    try {
+      const { data } = await base44.functions.invoke('manageNfcProducts', { action: 'set_next_id', next_number: parseInt(idDraft, 10) });
+      if (data?.error) throw new Error(data.error);
+      toast({ title: `Next product ID is now BL${String(data.next_number).padStart(5, '0')}` });
+      setIdDraft('');
+      load();
+    } catch (e) {
+      toast({ title: e.response?.data?.error || e.message || 'Could not update the counter', variant: 'destructive' });
+    } finally {
+      setSavingId(false);
+    }
+  };
+
+  const nextLabel = counter ? `BL${String(counter).padStart(5, '0')}` : '—';
+
   const stats = [
     { label: 'Products', value: counts?.total },
     { label: 'Claimed', value: counts?.claimed },
@@ -77,6 +98,25 @@ export default function AdminNfcRegistry() {
             <p className="text-xl font-bold mt-1">{s.value ?? '—'}</p>
           </div>
         ))}
+      </div>
+
+      <div className="rounded-2xl border border-white/10 bg-white/5 p-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs uppercase tracking-wider text-white/40">Next product ID to issue</p>
+          <p className="font-mono text-lg text-fuchsia-300 mt-1">{nextLabel}</p>
+          <p className="text-[11px] text-white/40 mt-1">Raise it any time — it can never be set below the highest ID already issued.</p>
+        </div>
+        <div className="flex gap-2">
+          <Input
+            value={idDraft}
+            onChange={(e) => setIdDraft(e.target.value.replace(/[^0-9]/g, ''))}
+            placeholder={counter ? String(counter) : ''}
+            className="w-32 bg-white/5 border-white/10 font-mono"
+          />
+          <Button onClick={saveNextId} disabled={savingId || !idDraft} className="rounded-xl">
+            {savingId ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Set next ID
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-3">

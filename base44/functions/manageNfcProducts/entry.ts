@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
-import { nextSequentialCodes } from '../../shared/nfcCodes.ts';
+import { nextSequentialCodes, readCounter, setNextNumber } from '../../shared/nfcCodes.ts';
 import { newPin, pinDigest } from '../../shared/claimPin.ts';
 import { cardTapUrl } from '../../shared/profileUrls.ts';
 import { ORG_ID, logCardEvent } from '../../shared/cardActivation.ts';
@@ -73,6 +73,50 @@ export default async function (req: Request): Promise<Response> {
         },
         products: products.map(({ _digest, ...rest }) => rest),
       });
+    }
+
+    // Admin-set counter for the next sequential product ID (BL10001 style).
+    if (action === 'set_next_id') {
+      const requested = parseInt(body.next_number, 10);
+      if (!Number.isFinite(requested)) return Response.json({ error: 'Enter a whole number.' }, { status: 400 });
+      const result = await setNextNumber(sr, requested, user.id);
+      if (!result.ok) {
+        return Response.json(
+          { error: `The next ID can't be below ${result.minimum} — that is the highest ID already issued.` },
+          { status: 400 }
+        );
+      }
+      await logCardEvent(sr, { actorId: user.id, actorRole: 'admin', action: 'setNextId', outcome: 'success', detail: `next_id:${result.next_number}` });
+      return Response.json({ ok: true, next_number: result.next_number, minimum: result.minimum });
+    }
+
+    // One-off migration: renumber any product still holding a low BL0… ID.
+    // Only unclaimed, unassigned inventory is moved — a product already out in
+    // the world keeps the ID its chip and QR were encoded with.
+    if (action === 'migrate_low_ids') {
+      const low = await sr.entities.NfcCard.filter({ card_code: { $regex: '^BL0\\d{4,}$' } }, { limit: 500 });
+      const rows = low.items || [];
+      const movable = rows.filter((c) => !c.claimed && !c.owner_id);
+      const skipped = rows
+        .filter((c) => c.claimed || c.owner_id)
+        .map((c) => ({ card_code: c.card_code, reason: 'already claimed or assigned' }));
+      if (movable.length) {
+        const codes = await nextSequentialCodes(sr, movable.length);
+        const migrated = [];
+        for (let i = 0; i < movable.length; i++) {
+          const card = movable[i];
+          const nextCode = codes[i];
+          const secret = newPin();
+          await sr.entities.NfcCard.update(card.id, {
+            card_code: nextCode,
+            claim_pin: await pinDigest(nextCode, secret),
+          });
+          await logCardEvent(sr, { card: { ...card, card_code: nextCode }, actorId: user.id, actorRole: 'admin', action: 'reissuePin', outcome: 'success', detail: `renumber:${card.card_code}->${nextCode}` });
+          migrated.push({ from: card.card_code, to: nextCode, tap_url: cardTapUrl(nextCode), claim_secret: secret });
+        }
+        return Response.json({ migrated, skipped, next_number: await readCounter(sr) });
+      }
+      return Response.json({ migrated: [], skipped, next_number: await readCounter(sr) });
     }
 
     const code = String(body.card_code || '').trim().toUpperCase();

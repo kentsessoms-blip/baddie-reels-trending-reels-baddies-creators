@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { cardTapUrl } from '../../shared/profileUrls.ts';
+import { readCounter, minimumNextNumber } from '../../shared/nfcCodes.ts';
 
 const MAX_LIMIT = 200;
 
@@ -37,11 +38,13 @@ export default async function (req: Request): Promise<Response> {
     const users = Array.isArray(userRes) ? userRes : userRes.items || [];
     const emailById = new Map(users.map((u) => [u.id, u.email]));
 
-    const [total, claimed, active, disabled] = await Promise.all([
+    const [total, claimed, active, disabled, nextNumber, minimumNext] = await Promise.all([
       sr.entities.NfcCard.count({}),
       sr.entities.NfcCard.count({ claimed: true }),
       sr.entities.NfcCard.count({ status: 'active' }),
       sr.entities.NfcCard.count({ status: 'disabled' }),
+      readCounter(sr),
+      minimumNextNumber(sr),
     ]);
 
     return Response.json({
@@ -65,6 +68,8 @@ export default async function (req: Request): Promise<Response> {
         last_tapped: c.last_tapped || null,
       })),
       counts: { total, claimed, unclaimed: Math.max(total - claimed, 0), active, disabled },
+      next_number: nextNumber,
+      minimum_next_number: minimumNext,
       has_more: !!page.has_more,
     });
   } catch (error) {

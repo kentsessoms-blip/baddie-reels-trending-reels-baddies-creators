@@ -48,7 +48,8 @@
         "detach",
         "reissuePin",
         "adminAssign",
-        "confirm_tap"
+        "confirm_tap",
+        "setNextId"
       ]
     },
     "outcome": {

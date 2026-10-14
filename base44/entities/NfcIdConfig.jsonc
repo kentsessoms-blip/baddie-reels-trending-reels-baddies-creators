@@ -1,0 +1,51 @@
+{
+  "name": "NfcIdConfig",
+  "type": "object",
+  "properties": {
+    "config_key": {
+      "type": "string",
+      "title": "Config key",
+      "default": "baddielink"
+    },
+    "next_number": {
+      "type": "number",
+      "title": "Next product ID number to issue",
+      "description": "The numeric part of the next sequential product ID (BL10001 style). An admin may raise it at any time; it can never be set below the highest ID already issued.",
+      "default": 10001
+    },
+    "updated_by": {
+      "type": "string",
+      "title": "Last updated by (admin user id)"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "config_key"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
