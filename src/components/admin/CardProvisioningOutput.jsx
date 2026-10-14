@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Copy, Check, QrCode, AlertTriangle, Nfc } from 'lucide-react';
 import { toast } from '@/components/ui/use-toast';
-import { useQrDataUrl } from '@/hooks/useQrDataUrl';
 
 // Admin/operator encoding output for a provisioned card: permanent redirect URL,
 // matching QR, and the separate one-time activation secret. The secret is never
@@ -11,7 +11,16 @@ import { useQrDataUrl } from '@/hooks/useQrDataUrl';
 export default function CardProvisioningOutput({ result, onClose }) {
   const [copied, setCopied] = useState('');
   const [revealPin, setRevealPin] = useState(false);
-  const { dataUrl: qr } = useQrDataUrl(result?.tap_url || '', { margin: 4, width: 300 });
+  const [qr, setQr] = useState('');
+  const code = result?.card?.card_code;
+  useEffect(() => {
+    if (!code) return undefined;
+    let active = true;
+    base44.functions.invoke('getNfcQrCodes', { card_codes: [code] })
+      .then(({ data }) => { if (active) setQr(data?.qrs?.[0]?.qr_png || ''); })
+      .catch(() => { if (active) setQr(''); });
+    return () => { active = false; };
+  }, [code]);
   if (!result) return null;
   const { card, tap_url, pin } = result;
   const copy = async (k, v) => { try { await navigator.clipboard.writeText(v); setCopied(k); setTimeout(() => setCopied(''), 2000); } catch { toast({ title: 'Copy failed', variant: 'destructive' }); } };
@@ -47,8 +56,12 @@ export default function CardProvisioningOutput({ result, onClose }) {
         </div>
         <div className="space-y-3">
           <div className="text-center">
-            <p className="text-xs text-white/50 mb-1 flex items-center justify-center gap-1"><QrCode className="w-3.5 h-3.5" /> QR for the card URL</p>
-            <img src={qr} alt={`QR code for ${tap_url}`} className="w-40 h-40 mx-auto rounded-lg bg-white p-2" />
+            <p className="text-xs text-white/50 mb-1 flex items-center justify-center gap-1"><QrCode className="w-3.5 h-3.5" /> QR for the card URL (generated on the server)</p>
+            {qr ? (
+              <img src={qr} alt={`QR code for ${tap_url}`} className="w-40 h-40 mx-auto rounded-lg bg-white p-2" />
+            ) : (
+              <div className="w-40 h-40 mx-auto rounded-lg bg-white/5 grid place-items-center text-xs text-white/40">Building QR…</div>
+            )}
           </div>
         </div>
       </div>

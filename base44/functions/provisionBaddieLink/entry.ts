@@ -1,9 +1,10 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
-import { newCode, newPin, pinDigest, safeCard } from '../../shared/claimPin.ts';
+import { newPin, pinDigest, safeCard } from '../../shared/claimPin.ts';
+import { nextSequentialCodes } from '../../shared/nfcCodes.ts';
 import { cardTapUrl } from '../../shared/profileUrls.ts';
 import { ORG_ID, logCardEvent } from '../../shared/cardActivation.ts';
 
-const PRODUCT_TYPES = ['card', 'sticker', 'keychain'];
+const PRODUCT_TYPES = ['card', 'pvc_card', 'metal_card', 'keychain', 'sticker', 'wristband'];
 
 // Admin/operator provisioning of a unique permanent card redirect.
 // - Paid order with a buyer account, or an existing account email: the card is
@@ -39,9 +40,11 @@ export default async function(req: Request): Promise<Response> {
       assignmentSource = 'admin_account';
     }
 
+    // Sequential public IDs (BL000001…) so every physical product has one
+    // permanent, human-readable ID and URL. An order that already holds a code
+    // keeps it.
     let code = order?.card_code || null;
-    if (!code) for (let i = 0; i < 5; i++) { const candidate = newCode(); if (!(await sr.entities.NfcCard.filter({ card_code: candidate }))[0]) { code = candidate; break; } }
-    if (!code) return Response.json({ error: 'Try again.' }, { status: 503 });
+    if (!code) code = (await nextSequentialCodes(sr, 1))[0];
 
     const pin = buyer ? null : newPin();
     const card = await sr.entities.NfcCard.create({

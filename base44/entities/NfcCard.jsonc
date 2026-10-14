@@ -8,19 +8,25 @@
       "default": "baddietap"
     },
     "card_code": {
-      "type": "string"
+      "type": "string",
+      "title": "Public product ID (e.g. BL000001)",
+      "description": "The unique public ID printed on the product and used in its permanent /t/ URL. Never a credential."
     },
     "owner_id": {
-      "type": "string"
+      "type": "string",
+      "title": "Owner user id"
     },
     "assigned_profile_id": {
-      "type": "string"
+      "type": "string",
+      "title": "Assigned BaddieProfile id"
     },
     "assigned_username": {
-      "type": "string"
+      "type": "string",
+      "title": "Assigned username snapshot"
     },
     "nickname": {
-      "type": "string"
+      "type": "string",
+      "title": "Internal label / batch name"
     },
     "status": {
       "type": "string",
@@ -37,11 +43,14 @@
     "product_type": {
       "type": "string",
       "title": "Product type",
-      "description": "Cards, stickers and keychains share the same registration model. This label does not claim any verified manufacturing capability.",
+      "description": "Cards, keychains, stickers and wristbands share the same registration model. This label does not claim any verified manufacturing capability.",
       "enum": [
         "card",
+        "pvc_card",
+        "metal_card",
+        "keychain",
         "sticker",
-        "keychain"
+        "wristband"
       ],
       "default": "card"
     },
@@ -65,7 +74,8 @@
     },
     "activated_date": {
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "title": "Activation / claim date"
     },
     "deactivated_date": {
       "type": "string",

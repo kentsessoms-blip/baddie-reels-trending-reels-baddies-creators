@@ -46,7 +46,7 @@ export default function ActivateCard({ code, mode }) {
         <div className="rounded-3xl border border-white/10 bg-white/5 p-6 sm:p-8 space-y-6">
           <div className="text-center">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-pink-500 grid place-items-center mx-auto"><Nfc className="w-6 h-6" /></div>
-            <h1 className="mt-4 text-2xl font-bold">Activate your BaddieTap</h1>
+            <h1 className="mt-4 text-2xl font-bold">Claim Your BaddieLink</h1>
             <p className="mt-1 font-mono text-xs text-white/40">{code}</p>
           </div>
           {body}

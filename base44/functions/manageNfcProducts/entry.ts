@@ -1,0 +1,139 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
+import { nextSequentialCodes } from '../../shared/nfcCodes.ts';
+import { newPin, pinDigest } from '../../shared/claimPin.ts';
+import { cardTapUrl } from '../../shared/profileUrls.ts';
+import { ORG_ID, logCardEvent } from '../../shared/cardActivation.ts';
+
+const PRODUCT_TYPES = ['card', 'pvc_card', 'metal_card', 'keychain', 'sticker', 'wristband'];
+const STATUS_ACTIONS = { active: 'enable', disabled: 'disable', lost: 'lost', replaced: 'replace' };
+const MAX_BATCH = 1000;
+
+// Admin-only management of physical BaddieLink products (cards, keychains,
+// stickers, wristbands). Each product gets one sequential public ID and one
+// permanent /t/ URL; the NFC chip and the QR both carry only that URL.
+export default async function (req: Request): Promise<Response> {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+    if (!user || user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+    const sr = base44.asServiceRole;
+    const body = await req.json().catch(() => ({}));
+    const action = String(body.action || '');
+
+    if (action === 'create_batch') {
+      const quantity = Math.min(Math.max(parseInt(body.quantity, 10) || 0, 1), MAX_BATCH);
+      const productType = PRODUCT_TYPES.includes(body.product_type) ? body.product_type : 'card';
+      const nickname = String(body.nickname || '').trim().slice(0, 80) || `${productType} batch`;
+      const codes = await nextSequentialCodes(sr, quantity);
+
+      // Unclaimed inventory: active, owned by nobody, holding a secret that is
+      // shown once here and printed on separate packaging — never on the chip.
+      const products = [];
+      for (const cardCode of codes) {
+        const secret = newPin();
+        products.push({
+          card_code: cardCode,
+          tap_url: cardTapUrl(cardCode),
+          claim_secret: secret,
+          product_type: productType,
+          _digest: await pinDigest(cardCode, secret),
+        });
+      }
+      const records = products.map((p) => ({
+        card_code: p.card_code,
+        organization_id: ORG_ID,
+        nickname,
+        product_type: productType,
+        status: 'active',
+        claimed: false,
+        claim_pin: p._digest,
+        assignment_source: 'none',
+        registration_source: 'pre_issued',
+        programming_state: 'url_ready',
+        design: 'physical',
+      }));
+      for (let i = 0; i < records.length; i += 400) {
+        await sr.entities.NfcCard.bulkCreate(records.slice(i, i + 400));
+      }
+      await logCardEvent(sr, {
+        cardCode: codes[0],
+        actorId: user.id,
+        actorRole: 'admin',
+        action: 'provision',
+        outcome: 'success',
+        detail: `batch:${records.length};product:${productType}`,
+      });
+      return Response.json({
+        batch: {
+          product_type: productType,
+          nickname,
+          quantity: records.length,
+          first_code: codes[0],
+          last_code: codes[codes.length - 1],
+        },
+        products: products.map(({ _digest, ...rest }) => rest),
+      });
+    }
+
+    const code = String(body.card_code || '').trim().toUpperCase();
+    if (!code) return Response.json({ error: 'Product is required.' }, { status: 400 });
+    const cards = await sr.entities.NfcCard.filter({ card_code: code });
+    const card = cards[0];
+    if (!card) return Response.json({ error: 'Product not found.' }, { status: 404 });
+
+    if (action === 'set_status') {
+      const status = String(body.status || '');
+      if (!STATUS_ACTIONS[status]) return Response.json({ error: 'Unsupported status.' }, { status: 400 });
+      await sr.entities.NfcCard.update(card.id, {
+        status,
+        ...(status === 'disabled' ? { deactivated_date: new Date().toISOString() } : {}),
+      });
+      await logCardEvent(sr, { card, actorId: user.id, actorRole: 'admin', action: STATUS_ACTIONS[status], outcome: 'success', detail: `status:${status}` });
+      return Response.json({ ok: true, card_code: code, status });
+    }
+
+    if (action === 'reassign') {
+      const email = String(body.email || '').trim().toLowerCase();
+      if (!email) return Response.json({ error: 'Enter the customer email.' }, { status: 400 });
+      const users = await sr.entities.User.filter({ email });
+      const target = users[0];
+      if (!target) return Response.json({ error: 'No BaddieLink account uses that email. Ask them to create an account first.' }, { status: 404 });
+      await sr.entities.NfcCard.update(card.id, {
+        owner_id: target.id,
+        status: 'pending',
+        claimed: false,
+        claim_pin: null,
+        assignment_source: 'admin_account',
+        assigned_at: new Date().toISOString(),
+        assigned_profile_id: null,
+        assigned_username: null,
+        activated_date: null,
+      });
+      await logCardEvent(sr, { card, actorId: user.id, actorRole: 'admin', action: 'adminAssign', outcome: 'success', detail: `reassigned:${card.owner_id ? 'from_existing_owner' : 'from_inventory'}` });
+      return Response.json({ ok: true, card_code: code, owner_email: target.email, status: 'pending' });
+    }
+
+    if (action === 'unassign') {
+      const secret = newPin();
+      await sr.entities.NfcCard.update(card.id, {
+        owner_id: null,
+        status: 'active',
+        claimed: false,
+        claim_pin: await pinDigest(code, secret),
+        assignment_source: 'none',
+        assigned_at: null,
+        assigned_profile_id: null,
+        assigned_username: null,
+        activated_date: null,
+        pin_attempts: 0,
+        pin_locked_until: null,
+      });
+      await logCardEvent(sr, { card, actorId: user.id, actorRole: 'admin', action: 'detach', outcome: 'success', detail: 'returned_to_inventory' });
+      return Response.json({ ok: true, card_code: code, claim_secret: secret });
+    }
+
+    return Response.json({ error: 'Unsupported action.' }, { status: 400 });
+  } catch (error) {
+    return Response.json({ error: error.message || 'Unable to update products.' }, { status: 500 });
+  }
+}
