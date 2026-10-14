@@ -209,8 +209,7 @@ export default function CardStudio() {
       const saved = !designId ? await saveDesign() : null;
       const checkoutDesignId = designId || saved?.id;
       const origin = window.location.origin;
-      const res = await base44.functions.invoke("createCheckoutSession", {
-        mode: "card",
+      const res = await base44.functions.invoke("createCardCheckout", {
         origin,
         design_id: checkoutDesignId,
         shipping,

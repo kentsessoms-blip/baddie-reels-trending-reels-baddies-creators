@@ -254,6 +254,12 @@
         "incomplete"
       ]
     },
+    "subscription_started_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Paid plan start date",
+      "description": "When the member's current paid plan started, recorded once by the payment webhook on activation. Kept as history after a downgrade, never used as an entitlement."
+    },
     "membership_comped": {
       "type": "boolean",
       "title": "Admin-Comped Membership",

@@ -3,15 +3,10 @@ import Stripe from 'npm:stripe@14.25.0';
 import { secrets } from 'base44:runtime';
 import { submitOrder } from '../../shared/fulfillmentProvider.ts';
 import { getPlanFromSubscription } from '../../shared/stripeConfig.ts';
-
-async function findProfileByCustomer(base44, customerId) {
-  if (!customerId) return null;
-  const profiles = await base44.asServiceRole.entities.BaddieProfile.filter({ stripe_customer_id: String(customerId) });
-  return profiles[0] || null;
-}
+import { activatePaidPlan, endPaidPlan, findProfileByCustomerId } from '../../shared/premiumBilling.ts';
 
 async function updateSubscriptionProfile(base44, stripe, subscription) {
-  let profile = await findProfileByCustomer(base44, subscription.customer);
+  let profile = await findProfileByCustomerId(base44, subscription.customer);
   if (!profile && subscription.metadata?.user_id) {
     const profiles = await base44.asServiceRole.entities.BaddieProfile.filter({ created_by_id: subscription.metadata.user_id });
     profile = profiles[0] || null;
@@ -21,11 +16,21 @@ async function updateSubscriptionProfile(base44, stripe, subscription) {
   if (profile.membership_comped) return;
   const info = getPlanFromSubscription(subscription);
   const active = ['active', 'trialing'].includes(subscription.status);
+  if (active) {
+    // Shared writer: sets the plan, sets is_pro for every paid plan that carries
+    // Premium features (including the $10 'premium' plan), and records when the
+    // paid term started.
+    await activatePaidPlan(base44, {
+      profile, plan: info.plan, interval: info.interval, status: subscription.status,
+      customerId: subscription.customer, subscriptionId: subscription.id,
+    });
+    return;
+  }
   await base44.asServiceRole.entities.BaddieProfile.update(profile.id, {
     stripe_customer_id: String(subscription.customer), stripe_subscription_id: subscription.id,
-    subscription_plan: active ? info.plan : 'free', subscription_interval: info.interval === 'year' ? 'yearly' : 'monthly',
+    subscription_plan: 'free', subscription_interval: info.interval === 'year' ? 'yearly' : 'monthly',
     subscription_status: subscription.status === 'canceled' ? 'canceled' : subscription.status,
-    is_pro: active && ['pro', 'vip'].includes(info.plan),
+    is_pro: false,
   });
 }
 
@@ -98,12 +103,13 @@ async function processEvent(base44, stripe, event) {
   }
   if (event.type === 'customer.subscription.updated') return updateSubscriptionProfile(base44, stripe, object);
   if (event.type === 'customer.subscription.deleted') {
-    const profile = await findProfileByCustomer(base44, object.customer);
-    if (profile) await base44.asServiceRole.entities.BaddieProfile.update(profile.id, { subscription_plan: 'free', subscription_status: 'canceled', is_pro: false, stripe_subscription_id: object.id });
+    // Subscription truly ended at the period end: back to Free. Links stay saved.
+    const profile = await findProfileByCustomerId(base44, object.customer);
+    if (profile) await endPaidPlan(base44, { profile, status: 'canceled', subscriptionId: object.id });
     return;
   }
   if (event.type === 'invoice.paid' || event.type === 'invoice.payment_failed') {
-    const profile = await findProfileByCustomer(base44, object.customer);
+    const profile = await findProfileByCustomerId(base44, object.customer);
     if (profile) await base44.asServiceRole.entities.BaddieProfile.update(profile.id, { subscription_status: event.type === 'invoice.paid' ? 'active' : 'past_due' });
     return;
   }
