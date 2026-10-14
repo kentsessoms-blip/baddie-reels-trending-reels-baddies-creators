@@ -1,0 +1,158 @@
+{
+  "name": "AiUsageEvent",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Member whose allowance was spent (server-derived)"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "Profile in context (receptionist usage belongs to the owner)"
+    },
+    "feature": {
+      "type": "string",
+      "title": "Feature",
+      "enum": [
+        "bio",
+        "link_titles",
+        "captions",
+        "hooks",
+        "ideas",
+        "events",
+        "receptionist",
+        "receptionist_lead",
+        "moderation"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "title": "Who triggered it",
+      "enum": [
+        "member",
+        "visitor",
+        "system"
+      ],
+      "default": "member"
+    },
+    "model": {
+      "type": "string",
+      "title": "Model used"
+    },
+    "model_tier": {
+      "type": "string",
+      "title": "Model tier",
+      "enum": [
+        "cheap",
+        "strong",
+        "none"
+      ],
+      "default": "cheap"
+    },
+    "status": {
+      "type": "string",
+      "title": "Outcome",
+      "enum": [
+        "completed",
+        "blocked",
+        "failed",
+        "flagged"
+      ],
+      "default": "completed"
+    },
+    "block_reason": {
+      "type": "string",
+      "title": "Why it was blocked (code, no content)",
+      "maxLength": 120
+    },
+    "tokens_in_est": {
+      "type": "number",
+      "title": "Estimated input tokens (from prompt length)",
+      "default": 0
+    },
+    "tokens_out_est": {
+      "type": "number",
+      "title": "Estimated output tokens (from response length)",
+      "default": 0
+    },
+    "total_tokens_est": {
+      "type": "number",
+      "title": "Estimated total tokens",
+      "default": 0
+    },
+    "latency_ms": {
+      "type": "number",
+      "title": "Latency (ms)",
+      "default": 0
+    },
+    "month_key": {
+      "type": "string",
+      "title": "Billing month (YYYY-MM, UTC)",
+      "maxLength": 7
+    },
+    "day_key": {
+      "type": "string",
+      "title": "Day (YYYY-MM-DD, UTC)",
+      "maxLength": 10
+    },
+    "member_day_key": {
+      "type": "string",
+      "title": "Member + day, for per-member-per-day reporting",
+      "maxLength": 60
+    },
+    "visitor_ip_hash": {
+      "type": "string",
+      "title": "Hashed visitor IP (abuse analysis only, never the raw IP)"
+    },
+    "error_code": {
+      "type": "string",
+      "title": "Error code for debugging (no content)",
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "title": "Description (never contains prompts, answers or lead details)",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "user_id",
+    "feature",
+    "status",
+    "month_key"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

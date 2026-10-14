@@ -24,6 +24,7 @@ import CardProvisioningOutput from '@/components/admin/CardProvisioningOutput';
 import AdminAuditLog from '@/components/admin/AdminAuditLog';
 import AdminAnalytics from '@/components/admin/AdminAnalytics';
 import AdminShorts from '@/components/admin/AdminShorts';
+import AdminBaddieAi from '@/components/admin/AdminBaddieAi';
 import AdminShowcase from '@/components/admin/AdminShowcase';
 import AdminWalletTest from '@/components/admin/AdminWalletTest';
 import AdminGoogleWalletTest from '@/components/admin/AdminGoogleWalletTest';
@@ -190,6 +191,7 @@ export default function Admin() {
           <Button variant={view === 'google-wallet' ? 'secondary' : 'ghost'} onClick={() => setView('google-wallet')}>Google Wallet</Button>
           <button onClick={() => setView("analytics")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "analytics" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Analytics</button>
           <button onClick={() => setView("audit")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "audit" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Audit Log</button>
+          <button onClick={() => setView("baddie-ai")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "baddie-ai" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Baddie AI</button>
           <button onClick={() => setView("shorts")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "shorts" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Baddie Shorts</button>
         </div>
         {view === 'wallet-test' && <AdminWalletTest />}
@@ -205,6 +207,7 @@ export default function Admin() {
         {view === "analytics" && <AdminAnalytics />}
         {view === "audit" && <AdminAuditLog />}
         {view === "shorts" && <AdminShorts />}
+        {view === "baddie-ai" && <AdminBaddieAi />}
         {view === "showcase" && <AdminShowcase />}
         {view === "fulfillment" && <FulfillmentQueue orders={orders} onReload={reload} />}
         {view === "digital-tap" && <DigitalTapAdmin />}

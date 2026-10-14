@@ -1,0 +1,179 @@
+{
+  "name": "AiConfig",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "config_key": {
+      "type": "string",
+      "title": "Config key",
+      "default": "baddie_ai"
+    },
+    "premium_monthly_actions": {
+      "type": "number",
+      "title": "Premium AI actions per month",
+      "description": "Monthly AI action allowance for a paying (or trialing) member. Editable in the AI admin console \u2014 never hard-coded.",
+      "default": 300
+    },
+    "free_monthly_actions": {
+      "type": "number",
+      "title": "Free AI actions per month",
+      "description": "Free members get upsell cards, not AI actions. Free card-activation setup is separate and is not counted here.",
+      "default": 0
+    },
+    "warn_threshold_percent": {
+      "type": "number",
+      "title": "Meter warning threshold (%)",
+      "default": 80
+    },
+    "member_actions_per_hour": {
+      "type": "number",
+      "title": "Member AI actions per hour (rate limit)",
+      "default": 40
+    },
+    "member_actions_per_day": {
+      "type": "number",
+      "title": "Member AI actions per day (rate limit)",
+      "default": 120
+    },
+    "visitor_questions_per_hour": {
+      "type": "number",
+      "title": "Visitor questions per profile+IP per hour (rate limit)",
+      "default": 20
+    },
+    "visitor_leads_per_hour": {
+      "type": "number",
+      "title": "Visitor leads per IP per hour (rate limit)",
+      "default": 5
+    },
+    "lead_daily_cap": {
+      "type": "number",
+      "title": "Receptionist leads per profile per day",
+      "default": 25
+    },
+    "cheap_model": {
+      "type": "string",
+      "title": "Model for cheap tasks (captions, quick bio)",
+      "default": "gemini_3_8_flash"
+    },
+    "strong_model": {
+      "type": "string",
+      "title": "Model for complex tasks",
+      "default": "claude-sonnet-5"
+    },
+    "strong_features": {
+      "type": "array",
+      "title": "Features that use the strong model",
+      "items": {
+        "type": "string",
+        "enum": [
+          "bio",
+          "link_titles",
+          "captions",
+          "hooks",
+          "ideas",
+          "events",
+          "receptionist"
+        ]
+      },
+      "default": [
+        "bio",
+        "events",
+        "receptionist"
+      ]
+    },
+    "feat_bio_designer": {
+      "type": "boolean",
+      "title": "Feature: AI Bio & Profile Designer",
+      "default": true
+    },
+    "feat_content_writer": {
+      "type": "boolean",
+      "title": "Feature: AI Caption & Content Writer",
+      "default": true
+    },
+    "feat_event_discovery": {
+      "type": "boolean",
+      "title": "Feature: AI Event Discovery",
+      "default": true
+    },
+    "feat_receptionist": {
+      "type": "boolean",
+      "title": "Feature: AI Profile Receptionist",
+      "default": true
+    },
+    "feat_visitor_reports": {
+      "type": "boolean",
+      "title": "Feature: visitor report button on AI answers",
+      "default": true
+    },
+    "receptionist_collect_leads": {
+      "type": "boolean",
+      "title": "Receptionist lead collection allowed globally",
+      "description": "Owners must also opt in per profile. Leads land in the owner's Contacts tab.",
+      "default": true
+    },
+    "events_api_url": {
+      "type": "string",
+      "title": "Events API endpoint (read-only public JSON)",
+      "default": "https://baddieclubs.com/api/events"
+    },
+    "events_api_enabled": {
+      "type": "boolean",
+      "title": "Query the external events API",
+      "default": true
+    },
+    "moderation_auto_flag": {
+      "type": "boolean",
+      "title": "Auto-flag screened AI content for human review",
+      "default": true
+    },
+    "require_events_consent": {
+      "type": "boolean",
+      "title": "Require explicit member consent before using the events integration",
+      "default": true
+    },
+    "min_member_age": {
+      "type": "number",
+      "title": "Minimum member age for AI features",
+      "default": 18
+    },
+    "updated_by": {
+      "type": "string",
+      "title": "Last updated by (admin user id)"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "config_key"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

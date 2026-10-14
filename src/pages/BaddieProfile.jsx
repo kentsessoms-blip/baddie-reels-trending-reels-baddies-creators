@@ -17,6 +17,7 @@ import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass, g
 import { ServiceBadge } from "@/lib/serviceIcons.jsx";
 import { downloadVCard } from "@/lib/vcard";
 import VisitorContactForm from "@/components/VisitorContactForm";
+import ProfileReceptionist from "@/components/ai/ProfileReceptionist";
 import AgeGateInterstitial from "@/components/AgeGateInterstitial";
 import PublicProfileQr from "@/components/PublicProfileQr";
 import FollowButton from "@/components/FollowButton";
@@ -50,6 +51,7 @@ export default function BaddieProfile() {
   const [profile, setProfile] = useState(null);
   const [links, setLinks] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
+  const [assistant, setAssistant] = useState(null);
   const [loading, setLoading] = useState(true);
   const [unlocked, setUnlocked] = useState(false);
   const [viewer, setViewer] = useState(null);
@@ -92,6 +94,7 @@ export default function BaddieProfile() {
         setProfile(data.profile);
         setLinks(data.links || []);
         setTestimonials(data.testimonials || []);
+        setAssistant(data.assistant || null);
         setUnlocked(true);
         const currentViewer = await base44.auth.me().catch(() => null);
         setViewer(currentViewer);
@@ -537,6 +540,13 @@ export default function BaddieProfile() {
           <div id="contact-form" className="mt-9">
             <VisitorContactForm profile={profile} dark={dark} theme={theme} />
           </div>
+        )}
+
+        {/* AI Profile Receptionist — Premium owners only, and only when the
+            owner switched it on. Answers come from approved profile facts and
+            every answer can be reported for human review. */}
+        {assistant?.available && (
+          <ProfileReceptionist profile={profile} assistant={assistant} dark={dark} theme={theme} />
         )}
 
         {/* Footer */}

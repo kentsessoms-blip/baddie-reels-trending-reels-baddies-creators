@@ -1,0 +1,117 @@
+{
+  "name": "AiMemberState",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Member user id"
+    },
+    "ai_access": {
+      "type": "string",
+      "title": "AI access",
+      "description": "suspended = moderation has switched this member's AI off. Admin-only change, always audited.",
+      "enum": [
+        "active",
+        "suspended"
+      ],
+      "default": "active"
+    },
+    "suspension_reason": {
+      "type": "string",
+      "title": "Suspension reason",
+      "maxLength": 300
+    },
+    "suspended_by": {
+      "type": "string",
+      "title": "Suspended by (admin user id)"
+    },
+    "suspended_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "restored_by": {
+      "type": "string",
+      "title": "Restored by (admin user id)"
+    },
+    "restored_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "events_consent": {
+      "type": "string",
+      "title": "Consent to query the external events API",
+      "description": "Consent requirement for the BaddieClubs events integration. Unset means the integration is not queried for this member.",
+      "enum": [
+        "unset",
+        "granted",
+        "withdrawn"
+      ],
+      "default": "unset"
+    },
+    "events_consent_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "open_flags": {
+      "type": "number",
+      "title": "Open moderation flags",
+      "default": 0
+    },
+    "total_flags": {
+      "type": "number",
+      "title": "Lifetime moderation flags",
+      "default": 0
+    },
+    "last_flag_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Admin notes",
+      "maxLength": 500
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "user_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

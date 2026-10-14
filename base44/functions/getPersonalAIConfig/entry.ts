@@ -29,6 +29,7 @@ export default async function(req: Request): Promise<Response> {
       approved_knowledge_keys: [],
       custom_faq: [],
       permitted_link_sources: ['social', 'contact'],
+      collect_leads: true,
       voice_enabled: false,
       voice_provider_id: '',
     };
@@ -54,6 +55,7 @@ export default async function(req: Request): Promise<Response> {
         approved_knowledge_keys: config.approved_knowledge_keys || [],
         custom_faq: config.custom_faq || [],
         permitted_link_sources: config.permitted_link_sources || ['social', 'contact'],
+        collect_leads: config.collect_leads !== false,
         voice_enabled: config.voice_enabled || false,
         voice_provider_id: config.voice_provider_id || '',
       },

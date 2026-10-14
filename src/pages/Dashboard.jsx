@@ -23,7 +23,7 @@ import MyCardsPanel from "@/components/dashboard/MyCardsPanel";
 import MemberIdentityPanel from "@/components/dashboard/MemberIdentityPanel";
 import MyTapPanel from "@/components/dashboard/MyTapPanel";
 import PremiumTrialPanel from "@/components/PremiumTrialPanel";
-import PersonalAIPanel from "@/components/dashboard/PersonalAIPanel";
+import BaddieAiPanel from "@/components/dashboard/BaddieAiPanel";
 import { trialDaysLabel } from "@/lib/premiumTrialCopy";
 import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact, Heart, Sparkles, Brain, Hash, Smartphone } from "lucide-react";
 
@@ -152,7 +152,7 @@ export default function Dashboard() {
             { id: "contacts", label: "Contacts", icon: Contact },
             { id: "followers", label: "Followers", icon: Heart },
             { id: "tools", label: "BaddieLink tools", icon: QrCode },
-            { id: "ai", label: "My AI Assistant", icon: Brain },
+            { id: "ai", label: "Baddie AI", icon: Brain },
             { id: "theme", label: "Theme", icon: Palette },
             { id: "card", label: "My BaddieLinks", icon: Nfc },
             { id: "mycards", label: "My Cards", icon: Nfc },
@@ -180,7 +180,15 @@ export default function Dashboard() {
           {tab === "mytap" && <MyTapPanel user={user} profile={profile} />}
           {tab === "featured" && <GetFeaturedPanel />}
           {tab === "tools" && <NfcToolsHub profile={profile} onUpgrade={() => setTab("pro")} />}
-          {tab === "ai" && <PersonalAIPanel profile={profile} entitlement={entitlement} />}
+          {tab === "ai" && (
+            <BaddieAiPanel
+              profile={profile}
+              entitlement={entitlement}
+              onUpgrade={() => setTab("pro")}
+              onOpenTab={setTab}
+              onProfileSaved={setProfile}
+            />
+          )}
           {tab === "links" && <LinkManager profileId={profile.id} profile={editorProfile} entitlement={entitlement} />}
           {tab === "analytics" && <AnalyticsDashboard profile={profile} />}
           {tab === "contacts" && <ContactLeadsPanel profile={profile} />}

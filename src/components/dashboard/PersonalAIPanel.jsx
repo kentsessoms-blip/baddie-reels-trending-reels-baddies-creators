@@ -28,6 +28,7 @@ export default function PersonalAIPanel({ profile, entitlement }) {
     approved_knowledge_keys: [],
     custom_faq: [],
     permitted_link_sources: ["social", "contact"],
+    collect_leads: true,
     voice_enabled: false,
     voice_provider_id: "",
   });
@@ -177,6 +178,17 @@ export default function PersonalAIPanel({ profile, entitlement }) {
             </Button>
           </div>
         ))}
+      </div>
+
+      {/* Lead collection — saved to the owner's Contacts tab. */}
+      <div className="rounded-2xl border border-white/10 bg-white/5 p-5 space-y-3">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <Label htmlFor="ai-collect-leads" className="text-sm font-semibold">Collect visitor details</Label>
+            <p className="mt-1 text-xs text-white/50">Interested visitors can leave a name, email and what they want. Leads land in your Contacts tab, marked as coming from the AI receptionist.</p>
+          </div>
+          <Switch id="ai-collect-leads" checked={config.collect_leads !== false} onCheckedChange={(v) => setConfig((c) => ({ ...c, collect_leads: v }))} />
+        </div>
       </div>
 
       {/* Voice section */}

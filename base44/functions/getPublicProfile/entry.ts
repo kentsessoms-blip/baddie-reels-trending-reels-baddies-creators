@@ -8,6 +8,7 @@ import { decideAccess } from '../../shared/profileAccess.ts';
 import { verifyGrant } from '../../shared/accessGrant.ts';
 import { getGrantSecret } from '../../shared/accessKey.ts';
 import { findProfileByUsername, keepProfileAuthored } from '../../shared/profileLookup.ts';
+import { loadAssistantConfig } from '../../shared/aiConfig.ts';
 
 // Single server-side entry point for public profile reads.
 // Direct entity reads of BaddieProfile/BaddieLink are owner/admin only (RLS), so
@@ -77,6 +78,10 @@ export default async function(req: Request): Promise<Response> {
     ]);
     const links = await keepProfileAuthored(base44, profile, rawLinks);
     const testimonials = (rawTestimonials || []).filter((t: any) => t.owner_id === profile.created_by_id);
+    // AI receptionist availability for the visitor UI only. The assistant's real
+    // rules (approved facts only, age gating, screening, owner allowance) are
+    // enforced inside baddieAiReceptionist — this just says whether to show it.
+    const assistantConfig = entitlement.personal_ai ? await loadAssistantConfig(base44, profile.id) : null;
     waitUntil(base44.asServiceRole.entities.ProfileVisit.create({
       profile_id: profile.id,
       owner_id: profile.created_by_id,
@@ -89,6 +94,13 @@ export default async function(req: Request): Promise<Response> {
       profile: safeProfileProjection(entitledProfile, entitlement),
       links: safeLinksProjection(restrictLinksForPublicOutput(links, entitlement)),
       testimonials: testimonials.filter((t: any) => t.status !== 'draft'),
+      assistant: assistantConfig
+        ? {
+          available: true,
+          name: assistantConfig.assistant_name,
+          collect_leads: assistantConfig.collect_leads !== false,
+        }
+        : null,
     });
   } catch (error) {
     return Response.json({ error: 'Unable to load profile.' }, { status: 500 });

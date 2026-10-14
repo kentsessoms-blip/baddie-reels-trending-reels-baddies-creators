@@ -1,0 +1,128 @@
+{
+  "name": "AiModerationFlag",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "source": {
+      "type": "string",
+      "title": "Where the flag came from",
+      "enum": [
+        "member_output",
+        "visitor_receptionist",
+        "visitor_report",
+        "automated_screen"
+      ],
+      "default": "automated_screen"
+    },
+    "reporter_user_id": {
+      "type": "string",
+      "title": "Reporting user id (empty for anonymous visitors)"
+    },
+    "owner_user_id": {
+      "type": "string",
+      "title": "Member whose AI was involved"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "Profile id"
+    },
+    "profile_username": {
+      "type": "string",
+      "title": "Username (for the review queue)"
+    },
+    "feature": {
+      "type": "string",
+      "title": "Feature",
+      "maxLength": 60
+    },
+    "reason": {
+      "type": "string",
+      "title": "Reason",
+      "enum": [
+        "inappropriate",
+        "spam",
+        "harassment",
+        "unsafe",
+        "bot_suspected",
+        "other"
+      ],
+      "default": "other"
+    },
+    "detail": {
+      "type": "string",
+      "title": "Reporter's own words (redacted)",
+      "maxLength": 600
+    },
+    "excerpt": {
+      "type": "string",
+      "title": "Redacted excerpt for human review only",
+      "maxLength": 600
+    },
+    "conversation_ref": {
+      "type": "string",
+      "title": "Opaque reference to the exchange",
+      "maxLength": 80
+    },
+    "status": {
+      "type": "string",
+      "title": "Review status",
+      "enum": [
+        "open",
+        "actioned",
+        "dismissed"
+      ],
+      "default": "open"
+    },
+    "action_taken": {
+      "type": "string",
+      "title": "Action taken",
+      "enum": [
+        "none",
+        "content_blocked",
+        "user_warned",
+        "ai_suspended"
+      ],
+      "default": "none"
+    },
+    "handled_by": {
+      "type": "string",
+      "title": "Handled by (admin user id)"
+    },
+    "handled_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Handled at"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "source",
+    "reason"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

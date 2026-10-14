@@ -1,0 +1,132 @@
+{
+  "name": "AiConversation",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Owner user id (server-derived)"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "Profile id"
+    },
+    "feature": {
+      "type": "string",
+      "title": "Feature",
+      "enum": [
+        "bio",
+        "link_titles",
+        "captions",
+        "hooks",
+        "ideas",
+        "events"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "title": "Title (member's own question or topic)",
+      "maxLength": 120
+    },
+    "messages": {
+      "type": "array",
+      "title": "Member's private conversation",
+      "description": "Owned by the member and deletable from the dashboard. Visitor receptionist exchanges are deliberately NOT stored here.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 60
+          }
+        }
+      },
+      "default": []
+    },
+    "message_count": {
+      "type": "number",
+      "title": "Message count",
+      "default": 0
+    },
+    "last_message_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last message at"
+    },
+    "approved_applied": {
+      "type": "boolean",
+      "title": "Member approved and applied this output",
+      "description": "Approval gate: nothing an AI feature produces is applied to a profile, sent or published without this flip.",
+      "default": false
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "user_id",
+    "feature"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
