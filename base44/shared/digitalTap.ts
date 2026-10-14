@@ -1,6 +1,6 @@
 import { getPlanFromSubscription } from './stripeConfig.ts';
 
-const PAID_PLANS = ['basic', 'pro', 'vip'];
+const PAID_PLANS = ['premium', 'basic', 'pro', 'vip'];
 
 export async function verifyDigitalTapAccess(stripe: any, subscriptionId: string) {
   if (!subscriptionId) return { eligible: false, reason: 'Upgrade to a paid plan to unlock Digital Tap.' };

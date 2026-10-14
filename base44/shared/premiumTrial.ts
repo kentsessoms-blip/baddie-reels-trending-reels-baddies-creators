@@ -19,7 +19,11 @@ export const TRIAL_ORG = "baddietap";
 // Premium-equivalent EXISTING paid tier: the app's premium gates today are
 // is_pro (Pro/VIP), so the trial maps to Baddie Pro. No new payment product,
 // no price change, no plan redefinition.
-export const TRIAL_PLAN = "pro";
+export const TRIAL_PLAN = "premium";
+// Every non-free plan value counts as Premium. basic/pro/vip are the retired
+// ladder — no member holds them any more (migrateLegacyTiers consolidated them
+// into premium), but a legacy row or a renewing legacy subscription must never
+// lose its perks, so they stay recognized here.
 export const PAID_PLANS = ["basic", "pro", "vip", "premium"];
 // Exactly the presets the app already locks to Pro/VIP (ThemeStudio).
 export const PREMIUM_THEME_PRESETS = ["neon", "luxury"];
@@ -38,10 +42,14 @@ export function trialKey(userId: string): string {
   return `premium_trial:${userId}`;
 }
 
+// The one rule every perk gate follows: a member is Premium when their tier is
+// premium (or was comped), OR their subscription is active. A manually set tier
+// and an admin-comped account get exactly the same perks as a paying member.
 export function hasPaidEntitlement(profile: any): boolean {
   if (!profile) return false;
   if (profile.membership_comped === true) return true;
-  if (PAID_PLANS.includes(profile.subscription_plan)) return true;
+  if (profile.subscription_status === "active") return true;
+  if (profile.subscription_plan && profile.subscription_plan !== "free") return true;
   return profile.is_pro === true;
 }
 
@@ -183,7 +191,7 @@ export async function entitlementFor(base44: any, opts: {
     premium,
     source: paid ? "paid" : trialPremium ? "trial" : "free",
     plan: paid ? paidPlan : trialPremium ? TRIAL_PLAN : "free",
-    plan_label: paid ? planLabel(paidPlan) : trialPremium ? "Premium trial (Baddie Pro)" : "Free",
+    plan_label: paid ? planLabel(paidPlan) : trialPremium ? "Premium trial" : "Free",
     // Wallet passes stay gated on a purchased/comped plan.
     wallet_passes_included: WALLET_PASSES_INCLUDED,
     // Personal AI: Premium (paid + trial) can configure and use a per-profile

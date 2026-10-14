@@ -31,13 +31,12 @@ export default function BillingPanel({ profile }) {
   };
   const status = profile.subscription_status;
   const isFree = !profile.subscription_plan || profile.subscription_plan === "free";
-  const isLegacy = !isFree && profile.subscription_plan !== "premium";
 
   return (
     <div className="space-y-5">
       <div className="p-5 rounded-2xl bg-white/5 border border-white/10">
         <p className="text-xs uppercase tracking-widest text-white/40">Current plan</p>
-        <h2 className="text-xl font-bold mt-1 capitalize">{isFree ? "Free" : profile.subscription_plan === "premium" ? "BaddieLink Premium" : `Baddie ${profile.subscription_plan}`}</h2>
+        <h2 className="text-xl font-bold mt-1 capitalize">{isFree ? "Free" : "BaddieLink Premium"}</h2>
         <p className={`text-sm mt-1 ${status === "past_due" ? "text-red-300" : "text-white/50"}`}>{status === "past_due" ? "Payment failed — update your payment method." : status ? `Billing status: ${status}` : "No subscription required."}</p>
         {profile.stripe_customer_id && <Button onClick={portal} disabled={!!busy} variant="outline" className="mt-4 rounded-full bg-transparent border-white/15 text-white hover:bg-white/10"><CreditCard className="w-4 h-4 mr-2" />Manage billing & cancellation</Button>}
       </div>
@@ -55,12 +54,6 @@ export default function BillingPanel({ profile }) {
           <Button onClick={checkout} disabled={!!busy} className="mt-5 w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500">
             {busy === "premium" ? <Loader2 className="w-4 h-4 animate-spin" /> : "Upgrade to Premium — $10/month"}
           </Button>
-        </div>
-      )}
-
-      {isLegacy && (
-        <div className="p-5 rounded-2xl bg-white/5 border border-white/10">
-          <p className="text-sm text-white/60">You're on a legacy plan ({profile.subscription_plan}). Your current pricing and features are preserved. Use the billing portal above to manage or update your subscription.</p>
         </div>
       )}
 

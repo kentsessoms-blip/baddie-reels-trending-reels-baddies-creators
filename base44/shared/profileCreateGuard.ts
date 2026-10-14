@@ -5,7 +5,7 @@
 // from the create payload. Those values are reset. Pure; unit-tested.
 
 export const NEW_PROFILE_WINDOW_MS = 10 * 60 * 1000;
-const PAID_PLANS = ["basic", "pro", "vip"];
+const PAID_PLANS = ["premium", "basic", "pro", "vip"];
 
 export function isNewProfile(profile: any, now: number = Date.now()): boolean {
   const created = Date.parse(String(profile?.created_date || ""));

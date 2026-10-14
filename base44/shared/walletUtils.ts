@@ -3,7 +3,9 @@
 
 export const ALLOWED_HOSTS = ["baddielink.me", "baddie.id", "baddie.cards"];
 export const RATE_LIMIT_SECONDS = 30;
-export const ENTITLED_PLANS = ["basic", "pro", "vip"];
+// Premium is the only paid tier now; the retired values stay recognized so a
+// legacy or renewing subscription never loses wallet-pass access.
+export const ENTITLED_PLANS = ["premium", "basic", "pro", "vip"];
 export const ACTIVE_STATUSES = ["active", "trialing"];
 
 export function sanitizeUsername(raw: string): string | null {
@@ -19,7 +21,7 @@ export function checkEntitlement(profile: any): { entitled: boolean; reason?: st
   const plan = profile.subscription_plan;
   const status = profile.subscription_status;
   if (!ENTITLED_PLANS.includes(plan)) {
-    return { entitled: false, reason: "Upgrade to Baddie Basic or higher to unlock wallet passes.", plan };
+    return { entitled: false, reason: "Upgrade to Premium to unlock wallet passes.", plan };
   }
   if (status && !ACTIVE_STATUSES.includes(status)) {
     return { entitled: false, reason: `Your subscription is ${status}. Reactivate to access wallet passes.`, plan };
@@ -77,10 +79,13 @@ export function auditEntry(action: string, detail: string) {
 }
 
 export function planLabel(plan: string): string {
+  // basic/pro/vip are the retired ladder: those members are Premium now, so they
+  // must never be labelled with a plan that is no longer sold.
   const labels: Record<string, string> = {
-    basic: "Baddie Basic",
-    pro: "Baddie Pro",
-    vip: "Baddie VIP",
+    premium: "Premium",
+    basic: "Premium",
+    pro: "Premium",
+    vip: "Premium",
     free: "Free"
   };
   return labels[plan] || "Baddie Member";

@@ -8,7 +8,9 @@ import ShowQRModal from "@/components/ShowQRModal";
 import { profileUrl } from "@/lib/profileUrl";
 import { trialDaysLabel, formatTrialDate } from "@/lib/premiumTrialCopy";
 
-const ENTITLED_PLANS = ["basic", "pro", "vip"];
+// Premium is the only paid tier; the retired values stay listed so an existing
+// paid member never loses their perks in the meantime.
+const ENTITLED_PLANS = ["premium", "basic", "pro", "vip"];
 const ACTIVE_STATUSES = ["active", "trialing"];
 
 // Billing status line — comes from the authoritative server entitlement when it is

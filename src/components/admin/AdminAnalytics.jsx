@@ -3,7 +3,8 @@ import { base44 } from "@/api/base44Client";
 import { Loader2 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 
-const TIER_COLORS = { free: "#6b7280", basic: "#a78bfa", pro: "#f472b6", vip: "#fbbf24" };
+// The only tiers that exist now: Free and Premium.
+const TIER_COLORS = { free: "#6b7280", premium: "#f472b6" };
 
 export default function AdminAnalytics() {
   const [data, setData] = useState(null);

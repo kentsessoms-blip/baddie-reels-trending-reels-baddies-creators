@@ -7,8 +7,9 @@ import { Check, Loader2, Sparkles, Mic, MessageSquare, Lock } from "lucide-react
 import { TRIAL_HEADLINE, TRIAL_DISCLOSURE, PREMIUM_HEADLINE, PREMIUM_SUBHEADLINE, VOICE_STATUS, VOICE_DISCLAIMER } from "@/lib/premiumTrialCopy";
 
 // Public pricing page. New customers see Free + BaddieLink Premium ($10/mo).
-// Legacy plans (basic/pro/vip) are grandfathered — existing subscribers manage
-// them in the dashboard. The unverified brushed-metal bundle is removed.
+// The retired Basic/Pro/VIP tiers are no longer sold and no longer exist as
+// options: existing paid members were consolidated into Premium. The unverified
+// brushed-metal bundle is removed.
 // Voice is "Coming soon" until a provider is configured — never sold as working.
 export default function Pricing() {
   const [data, setData] = useState(null);
@@ -92,9 +93,9 @@ export default function Pricing() {
       {/* Voice disclaimer */}
       <p className="text-center text-xs text-white/40 mt-8 max-w-lg mx-auto leading-relaxed">{VOICE_DISCLAIMER}</p>
 
-      {/* Legacy plans note */}
+      {/* Retired tiers note */}
       <p className="text-center text-xs text-white/30 mt-4 max-w-lg mx-auto leading-relaxed">
-        Existing Basic, Pro, or VIP subscribers keep their current plan and features — manage it in your dashboard. Physical NFC hardware is sold separately.
+        There is one paid plan: Premium. Paid members from our earlier tiers keep Premium features — manage your plan in your dashboard. Physical NFC hardware is sold separately.
       </p>
     </section>
 

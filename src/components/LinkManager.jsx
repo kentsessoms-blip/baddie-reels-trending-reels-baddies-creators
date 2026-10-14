@@ -9,7 +9,7 @@ import { Link } from "react-router-dom";
 import AddLinkPanel from "@/components/AddLinkPanel";
 import LinkBackgroundEditor from "@/components/LinkBackgroundEditor";
 
-const isProProfile = (profile) => profile?.is_pro || ["pro", "vip"].includes(profile?.subscription_plan) || profile?.membership_comped;
+const isProProfile = (profile) => !!profile && (profile.is_pro === true || profile.membership_comped === true || profile.subscription_status === "active" || (!!profile.subscription_plan && profile.subscription_plan !== "free"));
 
 function ProBadge() {
   return <span className="inline-flex items-center gap-1 rounded-full bg-fuchsia-500/15 px-2 py-0.5 text-[10px] font-bold text-fuchsia-300"><LockKeyhole className="h-3 w-3" /> Pro</span>;

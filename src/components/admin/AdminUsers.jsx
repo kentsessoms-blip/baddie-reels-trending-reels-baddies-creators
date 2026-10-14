@@ -4,7 +4,8 @@ import { Input } from "@/components/ui/input";
 import { Loader2, Search } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 
-const TIERS = ["free", "basic", "pro", "vip"];
+// Live pricing is Free and Premium only.
+const TIERS = ["free", "premium"];
 
 export default function AdminUsers() {
   const [q, setQ] = useState("");

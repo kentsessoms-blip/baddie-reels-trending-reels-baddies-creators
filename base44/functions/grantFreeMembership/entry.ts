@@ -6,7 +6,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 // - Server-enforced authorization: only role === 'admin' may call.
 // - Resolves the target profile by @username, or by email (via the built-in
 //   User entity, then matching the User id to a profile's created_by_id).
-// - Grant (plan = 'basic' | 'pro' | 'vip'): sets subscription_plan, is_pro,
+// - Grant (plan = 'premium', the only paid tier): sets subscription_plan, is_pro,
 //   subscription_status 'active', clears any Stripe subscription linkage, and
 //   marks membership_comped = true so the webhook never overwrites it.
 // - Revoke (plan = 'free' or revoke = true): resets to the free plan and clears
@@ -51,10 +51,10 @@ export default async function(req: Request): Promise<Response> {
         membership_comped: false,
       };
     } else {
-      if (!['basic', 'pro', 'vip'].includes(plan)) return Response.json({ error: 'Invalid plan' }, { status: 400 });
+      if (plan !== 'premium') return Response.json({ error: 'Invalid plan. Valid value: premium' }, { status: 400 });
       update = {
-        subscription_plan: plan,
-        is_pro: plan !== 'basic',
+        subscription_plan: 'premium',
+        is_pro: true,
         subscription_status: 'active',
         subscription_interval: null,
         stripe_subscription_id: null,

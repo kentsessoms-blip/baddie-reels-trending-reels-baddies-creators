@@ -6,19 +6,14 @@ import { toast } from "@/components/ui/use-toast";
 import AdminTrialGrant from "@/components/admin/AdminTrialGrant";
 import { Loader2, Search, Sparkles, ShieldCheck, Crown } from "lucide-react";
 
-const PLANS = [
-  { id: "basic", label: "Baddie Basic" },
-  { id: "pro", label: "Baddie Pro" },
-  { id: "vip", label: "Baddie VIP" },
-];
-
-const planLabel = (plan) => PLANS.find((p) => p.id === plan)?.label || (plan ? `Baddie ${plan}` : "Free");
+// Live pricing is Free and Premium only. The retired tiers (basic/pro/vip) were
+// consolidated into Premium, so they are shown as Premium, never by name.
+const planLabel = (plan) => (!plan || plan === "free" ? "Free" : "BaddieLink Premium");
 
 export default function AdminMemberships() {
   const [query, setQuery] = useState("");
   const [result, setResult] = useState(null);
   const [searching, setSearching] = useState(false);
-  const [plan, setPlan] = useState("pro");
   const [busy, setBusy] = useState(false);
 
   const runSearch = async (e) => {
@@ -62,11 +57,11 @@ export default function AdminMemberships() {
     try {
       const res = await base44.functions.invoke("grantFreeMembership", {
         username: result.profile.username,
-        plan,
+        plan: "premium",
       });
       if (res.data?.ok) {
-        toast({ title: `Granted ${planLabel(plan)} to @${result.profile.username}` });
-        setResult({ profile: { ...result.profile, subscription_plan: plan, membership_comped: true, is_pro: plan !== "basic", subscription_status: "active" } });
+        toast({ title: `Granted Premium to @${result.profile.username}` });
+        setResult({ profile: { ...result.profile, subscription_plan: "premium", membership_comped: true, is_pro: true, subscription_status: "active" } });
       } else {
         toast({ title: res.data?.error || "Grant failed", variant: "destructive" });
       }
@@ -148,23 +143,15 @@ export default function AdminMemberships() {
 
           <div>
             <p className="text-xs uppercase tracking-wider text-white/40 mb-2">Grant free plan</p>
-            <div className="grid grid-cols-3 gap-2">
-              {PLANS.map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => setPlan(p.id)}
-                  className={`px-3 py-2.5 rounded-xl text-sm font-medium transition ${plan === p.id ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40" : "border border-white/10 bg-white/5 text-white/60 hover:border-white/20"}`}
-                >
-                  {p.label.replace("Baddie ", "")}
-                </button>
-              ))}
-            </div>
+            <p className="px-3 py-2.5 rounded-xl border border-fuchsia-500/40 bg-fuchsia-500/20 text-sm font-medium text-fuchsia-300">
+              BaddieLink Premium — the only paid plan
+            </p>
           </div>
 
           <div className="flex gap-2">
             <Button onClick={grant} disabled={busy} className="flex-1 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500">
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-              Grant free
+              Grant free Premium
             </Button>
             {result.profile.membership_comped && (
               <Button onClick={revoke} disabled={busy} variant="outline" className="rounded-xl bg-transparent border-white/15 text-white hover:bg-white/10">

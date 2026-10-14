@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Loader2 } from "lucide-react";
 
-const TIER_PRICE = { basic: 5, pro: 9, vip: 19.99 };
+// Live pricing: one paid tier, Premium at $10/month.
+const TIER_PRICE = { premium: 10 };
 
 export default function AdminDashboard() {
   const [kpis, setKpis] = useState(null);
@@ -49,7 +50,7 @@ export default function AdminDashboard() {
   const cards = [
     { label: "Total users", value: kpis.totalUsers, sub: `${kpis.active} active · ${kpis.suspended} suspended` },
     { label: "New profiles today", value: kpis.newToday, sub: `${kpis.new7d} in last 7 days` },
-    { label: "MRR (approx)", value: `$${kpis.mrr.toFixed(2)}`, sub: `Basic ${kpis.perTier.basic || 0} · Pro ${kpis.perTier.pro || 0} · VIP ${kpis.perTier.vip || 0}` },
+    { label: "MRR (approx)", value: `$${kpis.mrr.toFixed(2)}`, sub: `Premium ${kpis.perTier.premium || 0} · Free ${kpis.perTier.free || 0}` },
     { label: "BaddieCard orders", value: kpis.cardOrders, sub: `${kpis.nfcCards} cards in registry` },
     { label: "Leads captured", value: kpis.leads, sub: "creator contact forms" },
     { label: "Profile views", value: kpis.profileViews, sub: "all-time" },

@@ -1,7 +1,9 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 
 const BADDIETAP_ADMIN_KEY = "bt_admin_Nq53rT9wYh6cJ2xd";
-const VALID_TIERS = ["free", "basic", "pro", "vip"];
+// Live pricing is Free and Premium only. Legacy values (basic/pro/vip) were
+// consolidated into premium by the one-time migrateLegacyTiers migration.
+const VALID_TIERS = ["free", "premium"];
 
 function asArray(res: any): any[] {
   if (!res) return [];
@@ -161,7 +163,9 @@ export default async function(req: Request): Promise<Response> {
         const previousTier = profile.subscription_plan || "free";
         await base44.asServiceRole.entities.BaddieProfile.update(profile.id, {
           subscription_plan: tier,
-          is_pro: tier === "pro" || tier === "vip"
+          // Premium is the only paid tier, so it must set the entitlement flag
+          // that the perk gates read. Free clears it.
+          is_pro: tier !== "free"
         });
 
         const user = await base44.asServiceRole.entities.User.get(userId).catch(() => null);

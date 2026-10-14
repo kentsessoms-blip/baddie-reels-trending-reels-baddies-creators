@@ -267,7 +267,7 @@ export default function BaddieProfile() {
     }
   };
 
-  const isProProfile = profile.is_pro || ["pro", "vip"].includes(profile.subscription_plan) || profile.membership_comped;
+  const isProProfile = profile.is_pro === true || profile.membership_comped === true || profile.subscription_status === "active" || (!!profile.subscription_plan && profile.subscription_plan !== "free");
   const enabled = links.filter((link) => link.enabled && (isProProfile || link.category !== "promo"));
   const live = enabled.filter((link) => link.is_live && link.category !== "promo");
   const orderedLive = profile.smart_links ? smartOrderLinks(live, linkCounts) : live;
