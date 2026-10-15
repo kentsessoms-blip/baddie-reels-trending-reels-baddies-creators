@@ -25,7 +25,7 @@ export default function ProfileReelsStrip({ profile, links, dark = true, isOwner
   const premium = profile?.is_pro === true && profile?.entitlement_source !== "free";
 
   const reels = (links || [])
-    .filter((link) => link.category === "reel" && link.enabled !== false && link.reel_status !== "rejected")
+    .filter((link) => link.category === "reel" && link.enabled !== false && link.reel_status !== "rejected" && (link.reel_source !== "upload" || link.mux_asset_state === "ready"))
     .sort((a, b) => Number(!!b.reel_pinned) - Number(!!a.reel_pinned) || (a.order ?? 0) - (b.order ?? 0));
 
   const label = `mb-3 text-[11px] uppercase tracking-[0.18em] font-semibold ${dark ? "text-white/40" : "text-neutral-400"}`;

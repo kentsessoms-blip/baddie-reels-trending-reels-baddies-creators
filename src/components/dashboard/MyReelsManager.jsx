@@ -1,13 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
-import { Crown, GripVertical, Loader2, Lock, PenLine, Pin, PinOff, Send, Trash2, Undo2 } from "lucide-react";
+import { Crown, GripVertical, Loader2, Lock, PenLine, Pin, PinOff, Send, Trash2, Undo2, Upload } from "lucide-react";
 import ReelEditorForm from "@/components/reels/ReelEditorForm";
 import { Image } from "@/components/ui/image";
-import { reelCall, REEL_PLATFORM_META, REEL_STATUS_LABELS, reelThumbnailUrl, reelPlaceholderStyle } from "@/lib/reels";
+import { reelCall, REEL_PLATFORM_META, REEL_STATUS_LABELS, reelThumbnailUrl, reelPlaceholderStyle, reelIsNative } from "@/lib/reels";
+import { VIBE_ACCEPT, VIBE_MAX_BYTES, createVibeUpload, putFileToMux, pollVibeUntilReady, deleteVibeAsset } from "@/lib/vibeUpload";
 
 // My BaddieVibes — the member's own manager.
 //
@@ -30,6 +31,8 @@ export default function MyReelsManager({ profile, entitlement }) {
   const [editingId, setEditingId] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef(null);
   const isPremium = !!entitlement?.premium;
 
   const load = async () => {
@@ -107,6 +110,42 @@ export default function MyReelsManager({ profile, entitlement }) {
     }
   };
 
+  const handleUpload = async (file) => {
+    if (!file || !profile?.id || uploading) return;
+    if (file.size > VIBE_MAX_BYTES) {
+      toast({ title: "That video is too large", description: "Keep it under 200MB.", variant: "destructive" });
+      return;
+    }
+    setUploading(true);
+    try {
+      const res = await createVibeUpload({ profileId: profile.id, file });
+      if (res?.error) throw new Error(res.error);
+      const reel = res.reel;
+      const uploadUrl = res?.upload?.url;
+      if (!uploadUrl) throw new Error("no_upload_url");
+      setReels((items) => [...items, reel]);
+      setAdding(false);
+      await putFileToMux(uploadUrl, file);
+      await pollVibeUntilReady(reel.id, {
+        onUpdate: (r) => {
+          if (r?.reel) setReels((items) => items.map((it) => (it.id === r.reel.id ? r.reel : it)));
+        },
+      });
+      toast({ title: "Video ready ✨", description: "Your vibe is on your profile. Send it to the feed to go public." });
+    } catch (e) {
+      const code = e?.response?.data?.error || e?.message;
+      toast({
+        title: code === "premium_required" ? "Premium required" : code === "file_too_large" ? "Video too large" : code === "daily_limit_reached" ? "Daily limit reached" : "Upload didn't finish",
+        description: code === "uploads_disabled" ? "Uploads are temporarily off." : "Please try again.",
+        variant: "destructive",
+      });
+      load();
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
   const addReel = async (form) => {
     const res = await run({ action: "create", profile_id: profile.id, url: form.url, title: form.title, thumbnail: form.thumbnail, order: reels.length }, { message: "Vibe added ✨" });
     if (res?.reel) setReels((items) => [...items, res.reel]);
@@ -125,6 +164,20 @@ export default function MyReelsManager({ profile, entitlement }) {
   };
 
   const removeReel = async (reel) => {
+    if (reelIsNative(reel)) {
+      setBusyId(reel.id);
+      try {
+        const res = await deleteVibeAsset(reel.id);
+        if (res?.error) throw new Error(res.error);
+        toast({ title: "Vibe removed" });
+        setReels((items) => items.filter((item) => item.id !== reel.id));
+      } catch {
+        toast({ title: "Couldn't remove that vibe", variant: "destructive" });
+      } finally {
+        setBusyId(null);
+      }
+      return;
+    }
     await run({ action: "remove", reel_id: reel.id }, { message: "Vibe removed" });
     setReels((items) => items.filter((item) => item.id !== reel.id));
   };
@@ -162,14 +215,32 @@ export default function MyReelsManager({ profile, entitlement }) {
             the public BaddieVibes feed and it waits for review first.
           </p>
         </div>
-        <Button onClick={() => { setAdding((open) => !open); setEditingId(null); }} size="sm" className="rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500">
-          <PenLine className="mr-1 h-4 w-4" /> Add vibe
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading}
+            size="sm"
+            variant="outline"
+            className="rounded-full border-fuchsia-400/40 text-fuchsia-200 hover:bg-fuchsia-500/10"
+          >
+            {uploading ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Upload className="mr-1 h-4 w-4" />} Upload video
+          </Button>
+          <Button onClick={() => { setAdding((open) => !open); setEditingId(null); }} size="sm" className="rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500">
+            <PenLine className="mr-1 h-4 w-4" /> Add vibe
+          </Button>
+        </div>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept={VIBE_ACCEPT}
+          className="hidden"
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUpload(f); }}
+        />
       </div>
 
       <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-[11px] leading-relaxed text-white/45">
-        Phase 1 uses links only — there are no video uploads yet, so nothing is stored on BaddieLink and no video ever
-        plays until a visitor taps a card.
+        Add a TikTok, Instagram Reels or YouTube Shorts link, or upload a video (MP4/MOV, up to 3 min, 200MB). Uploaded
+        videos go through review before they join the public BaddieVibes feed.
       </p>
 
       {adding && <ReelEditorForm saving={saving} onSubmit={addReel} onCancel={() => setAdding(false)} submitLabel="Add vibe" />}
@@ -207,13 +278,19 @@ export default function MyReelsManager({ profile, entitlement }) {
                               className="relative block aspect-[9/16] w-16 shrink-0 overflow-hidden rounded-lg border border-white/10"
                               style={reelThumbnailUrl(reel) ? undefined : reelPlaceholderStyle(profile?.theme_color, reel.reel_platform)}
                             >
-                              {reelThumbnailUrl(reel) && <Image src={reelThumbnailUrl(reel)} alt="" className="h-full w-full object-cover" fittingType="fill" />}
+                              {reelThumbnailUrl(reel) ? (
+                                <Image src={reelThumbnailUrl(reel)} alt="" className="h-full w-full object-cover" fittingType="fill" />
+                              ) : reelIsNative(reel) && reel.mux_asset_state !== "ready" ? (
+                                <span className="grid h-full place-items-center bg-black/40">
+                                  <Loader2 className="h-4 w-4 animate-spin text-fuchsia-300" />
+                                </span>
+                              ) : null}
                             </span>
 
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm font-semibold text-white/90">{reel.label || "Untitled reel"}</p>
                               <p className="mt-0.5 text-[11px] text-white/45">
-                                {REEL_PLATFORM_META[reel.reel_platform]?.label || "Vibe"} · {reel.reel_tap_count || 0} tap{reel.reel_tap_count === 1 ? "" : "s"}
+                                {reelIsNative(reel) ? (reel.mux_asset_state === "ready" ? "Uploaded vibe" : reel.mux_asset_state === "error" ? "Upload failed" : "Processing") : (REEL_PLATFORM_META[reel.reel_platform]?.label || "Vibe")} · {reel.reel_tap_count || 0} tap{reel.reel_tap_count === 1 ? "" : "s"}
                                 {reel.reel_pinned ? " · Pinned" : ""}
                               </p>
                               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -226,7 +303,7 @@ export default function MyReelsManager({ profile, entitlement }) {
                               </div>
 
                               <div className="mt-2 flex flex-wrap gap-1.5">
-                                <button type="button" disabled={busyId === reel.id} onClick={() => toggleFeed(reel)} className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-[11px] font-bold text-white/75 transition hover:bg-white/10 disabled:opacity-50">
+                                <button type="button" disabled={busyId === reel.id || (reelIsNative(reel) && reel.mux_asset_state !== "ready")} onClick={() => toggleFeed(reel)} className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-[11px] font-bold text-white/75 transition hover:bg-white/10 disabled:opacity-50">
                                   {reel.reel_status === "published" || reel.reel_status === "pending_review" ? <><Undo2 className="h-3.5 w-3.5" /> Remove from feed</> : <><Send className="h-3.5 w-3.5" /> Send to BaddieVibes feed</>}
                                 </button>
 

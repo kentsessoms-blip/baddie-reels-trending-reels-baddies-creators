@@ -10,6 +10,7 @@ export default function ReelFeedCard({ reel, onOpen, rank }) {
   const thumb = reelThumbnailUrl(reel);
   const platform = reel.reel_platform || reel.platform;
   const meta = REEL_PLATFORM_META[platform];
+  const isNative = reel.source === "upload" || !!reel.mux_playback_id;
   const creator = reel.creator || {};
 
   return (

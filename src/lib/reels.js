@@ -35,11 +35,28 @@ export function reelEmbedUrl(reel) {
   return null;
 }
 
-/** YouTube stills are public; the other platforms need a member thumbnail. */
+/** A native (Mux-uploaded) vibe carries a playback id instead of a platform link. */
+export function reelIsNative(reel) {
+  return !!(reel && (reel.reel_source === "upload" || reel.source === "upload" || reel.mux_playback_id || reel.playback_id));
+}
+
+export function muxThumbnailUrl(playbackId) {
+  return playbackId ? `https://image.mux.com/${playbackId}/thumbnail.jpg` : null;
+}
+
+export function muxPlayerEmbedUrl(playbackId) {
+  return playbackId ? `https://player.mux.com/${playbackId}` : null;
+}
+
+/** YouTube stills are public; native vibes use the Mux thumbnail; the other platforms need a member thumbnail. */
 export function reelThumbnailUrl(reel) {
   if (!reel) return null;
   if (reel.reel_thumbnail) return reel.reel_thumbnail;
   if (reel.thumbnail) return reel.thumbnail;
+  if (reelIsNative(reel)) {
+    const pid = reel.mux_playback_id || reel.playback_id;
+    if (pid) return muxThumbnailUrl(pid);
+  }
   const platform = reel.reel_platform || reel.platform;
   const id = reel.reel_video_id || reel.video_id;
   if (platform === "youtube" && id) return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;

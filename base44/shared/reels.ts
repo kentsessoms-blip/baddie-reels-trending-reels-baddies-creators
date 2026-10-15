@@ -14,6 +14,8 @@ export const REEL_STATUS_DRAFT = "draft";
 export const REEL_STATUS_PENDING = "pending_review";
 export const REEL_STATUS_PUBLISHED = "published";
 export const REEL_STATUS_REJECTED = "rejected";
+export const REEL_SOURCE_EMBED = "embed";
+export const REEL_SOURCE_UPLOAD = "upload";
 
 export const REEL_FEED_LIMIT = 30;
 export const REEL_CANDIDATE_LIMIT = 60;
@@ -162,6 +164,8 @@ export function toFeedReel(link: any, profile: any) {
     platform: link.reel_platform || null,
     embed_url: link.reel_embed_url || null,
     thumbnail: link.reel_thumbnail || null,
+    source: link.reel_source || REEL_SOURCE_EMBED,
+    mux_playback_id: link.mux_playback_id || null,
     pinned: !!link.reel_pinned,
     featured: premium && !!link.reel_pinned,
     tap_count: Number(link.reel_tap_count || 0),

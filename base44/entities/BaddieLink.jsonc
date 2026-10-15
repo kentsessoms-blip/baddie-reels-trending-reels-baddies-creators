@@ -162,6 +162,38 @@
       "title": "Promo Button URL",
       "format": "uri"
     },
+    "reel_source": {
+      "type": "string",
+      "title": "Reel Source",
+      "description": "embed = a link to TikTok/IG/YouTube; upload = a native video uploaded to Mux.",
+      "enum": [
+        "embed",
+        "upload"
+      ],
+      "default": "embed"
+    },
+    "mux_upload_id": {
+      "type": "string",
+      "title": "Mux Upload ID"
+    },
+    "mux_asset_id": {
+      "type": "string",
+      "title": "Mux Asset ID"
+    },
+    "mux_playback_id": {
+      "type": "string",
+      "title": "Mux Public Playback ID"
+    },
+    "mux_asset_state": {
+      "type": "string",
+      "title": "Mux Asset State",
+      "enum": [
+        "uploading",
+        "processing",
+        "ready",
+        "error"
+      ]
+    },
     "reel_platform": {
       "type": "string",
       "title": "Reel Platform",

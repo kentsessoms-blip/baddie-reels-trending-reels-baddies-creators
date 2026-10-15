@@ -1,14 +1,17 @@
 import React from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ExternalLink, X } from "lucide-react";
-import { reelEmbedUrl, reelPlatformLabel } from "@/lib/reels";
+import { reelEmbedUrl, reelPlatformLabel, reelIsNative, muxPlayerEmbedUrl } from "@/lib/reels";
 
 // The third-party embed is created only when this modal opens, so a profile or
 // feed page never loads a player until the viewer taps a card. Nothing here
 // autoplays on its own: the platform's own player controls playback.
 
 export default function ReelEmbedModal({ reel, open, onClose }) {
-  const embed = reel ? reelEmbedUrl(reel) : null;
+  const isNative = reelIsNative(reel);
+  const muxPlaybackId = isNative ? reel?.mux_playback_id || reel?.playback_id : null;
+  const playerUrl = muxPlaybackId ? muxPlayerEmbedUrl(muxPlaybackId) : null;
+  const embed = !isNative && reel ? reelEmbedUrl(reel) : null;
   const platform = reel?.reel_platform || reel?.platform;
 
   return (
@@ -32,7 +35,18 @@ export default function ReelEmbedModal({ reel, open, onClose }) {
         </div>
 
         <div className="aspect-[9/16] w-full bg-black">
-          {open && embed ? (
+          {open && playerUrl ? (
+            <iframe
+              key={playerUrl}
+              src={playerUrl}
+              title={reel?.title || "Vibe"}
+              className="h-full w-full border-0"
+              loading="lazy"
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          ) : open && embed ? (
             <iframe
               key={embed}
               src={embed}
@@ -45,13 +59,13 @@ export default function ReelEmbedModal({ reel, open, onClose }) {
             />
           ) : (
             <div className="grid h-full place-items-center px-6 text-center text-xs text-white/45">
-              This vibe can’t be embedded here — open it on the platform instead.
+              {isNative ? "This video is still processing — check back in a moment." : "This vibe can’t be embedded here — open it on the platform instead."}
             </div>
           )}
         </div>
 
         <div className="flex items-center justify-between gap-3 px-4 py-3">
-          <p className="text-[11px] text-white/40">Playing from {reelPlatformLabel(platform)}</p>
+          <p className="text-[11px] text-white/40">{isNative ? "BaddieVibes upload" : `Playing from ${reelPlatformLabel(platform)}`}</p>
           {reel?.url && (
             <a
               href={reel.url}
