@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Play } from "lucide-react";
 import { Image } from "@/components/ui/image";
 
-const heroArt = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/637db8564_generated_image.png";
+const heroArt = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/2de5f4aaa_WhatsAppImage2026-10-15at124321PM.jpeg";
 
 export default function VibesPremiereHero({ onWatch, user }) {
   const account = (path) => user ? path : `/login?returnTo=${encodeURIComponent(path)}`;
