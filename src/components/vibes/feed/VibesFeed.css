@@ -42,9 +42,9 @@
 @media(prefers-reduced-motion:reduce) { .vf-scroll { scroll-behavior:auto; } }
 
 .vf-welcome { position:relative; width:100%; height:100%; overflow:hidden; background:#13030e; }
-.vf-welcome-art { position:absolute; inset:0; width:100%; height:100%; }
-.vf-welcome-shade { position:absolute; inset:0; background:linear-gradient(90deg,rgba(22,3,15,.88),rgba(22,3,15,.36) 62%,rgba(22,3,15,.1)),linear-gradient(0deg,rgba(22,3,15,.6),transparent 55%); }
-.vf-welcome-copy { position:relative; z-index:1; display:flex; height:100%; max-width:650px; flex-direction:column; justify-content:center; padding:clamp(32px,7vw,88px); color:white; }
+.vf-welcome-art { position:absolute; z-index:0; inset:0; width:100%; height:100%; background:#13030e; }
+.vf-welcome-shade { position:absolute; z-index:1; inset:0; background:linear-gradient(90deg,rgba(22,3,15,.8),rgba(22,3,15,.22) 62%,rgba(22,3,15,.04)),linear-gradient(0deg,rgba(22,3,15,.45),transparent 55%); }
+.vf-welcome-copy { position:relative; z-index:2; display:flex; height:100%; max-width:650px; flex-direction:column; justify-content:center; padding:clamp(32px,7vw,88px); color:white; }
 .vf-welcome-kicker { margin:0 0 10px; color:#ff4cab; font-size:12px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; }
 .vf-welcome h1 { max-width:520px; margin:0; font-family:var(--font-vibes-display); font-size:clamp(46px,8vw,82px); font-weight:400; line-height:.95; letter-spacing:-.06em; }
 .vf-welcome-copy > p:not(.vf-welcome-kicker) { max-width:400px; margin:20px 0 28px; color:rgba(255,255,255,.88); font-size:16px; line-height:1.6; }

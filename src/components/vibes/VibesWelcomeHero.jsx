@@ -11,7 +11,7 @@ export default function VibesWelcomeHero({ onWatch }) {
         src={HERO_ART}
         alt="BaddieVibes short video community"
         className="vf-welcome-art"
-        fittingType="fill"
+        fittingType="fit"
       />
       <div className="vf-welcome-shade" />
       <div className="vf-welcome-copy">
