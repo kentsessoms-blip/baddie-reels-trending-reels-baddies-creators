@@ -15,7 +15,14 @@ import VibesTrial from './pages/VibesTrial';
 import Dashboard from './pages/Dashboard';
 import CardStudio from './pages/CardStudio';
 import OrderSuccess from './pages/OrderSuccess';
-import Admin from './pages/Admin';
+import AdminLayout from '@/components/admin/AdminLayout';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+import AdminMembersPage from './pages/admin/AdminMembersPage';
+import AdminModerationPage from './pages/admin/AdminModerationPage';
+import AdminTrialsPage from './pages/admin/AdminTrialsPage';
+import AdminOrdersPage from './pages/admin/AdminOrdersPage';
+import AdminSegmentsPage from './pages/admin/AdminSegmentsPage';
+import AdminToolsPage from './pages/admin/AdminToolsPage';
 import CardRedirect from './pages/CardRedirect';
 import MemberRedirect from './pages/MemberRedirect';
 import Login from '@/pages/Login';
@@ -132,7 +139,15 @@ const AuthenticatedApp = () => {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/order" element={<CardStudio />} />
         <Route path="/order/success" element={<OrderSuccess />} />
-        <Route path="/admin" element={<Admin />} />
+        <Route element={<AdminLayout />}>
+          <Route path="/admin" element={<AdminDashboardPage />} />
+          <Route path="/admin/members" element={<AdminMembersPage />} />
+          <Route path="/admin/moderation" element={<AdminModerationPage />} />
+          <Route path="/admin/trials" element={<AdminTrialsPage />} />
+          <Route path="/admin/orders" element={<AdminOrdersPage />} />
+          <Route path="/admin/segments" element={<AdminSegmentsPage />} />
+          <Route path="/admin/tools" element={<AdminToolsPage />} />
+        </Route>
         <Route path="/onboarding" element={<Onboarding />} />
         <Route path="/my-tap" element={<MyTap />} />
         <Route path="/baddest-baddie/enter" element={<BBEnter />} />
