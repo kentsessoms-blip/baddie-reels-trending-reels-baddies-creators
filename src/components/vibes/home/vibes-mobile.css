@@ -22,6 +22,7 @@
   .vp-page .vp-cta svg { flex-shrink:0; }
   .vp-page .vp-cta span { overflow-wrap:anywhere; }
   .vp-section { width:100%; padding:36px 20px; }
+  .vp-live { padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
   .vp-gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
   .vp-gallery-card>[data-base44-image] { display:block; width:100%; height:100%; }
   .vp-gallery-actions { inset:auto 6px 6px; gap:4px; }
