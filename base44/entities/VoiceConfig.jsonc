@@ -30,8 +30,27 @@
     },
     "voice_minutes_monthly": {
       "type": "number",
-      "title": "Included voice seconds per profile per billing period (20 min = 1200s)",
+      "title": "Legacy included seconds per profile per billing period",
+      "description": "Legacy single-value allotment. Superseded by the tier-specific fields below; kept for backward compatibility.",
       "default": 1200
+    },
+    "free_minutes_monthly": {
+      "type": "number",
+      "title": "Free tier included seconds per month",
+      "description": "Monthly reset. 0 means Free members get no included voice minutes \u2014 they must purchase top-up packs.",
+      "default": 0
+    },
+    "premium_minutes_monthly": {
+      "type": "number",
+      "title": "Premium tier included seconds per month",
+      "description": "Monthly reset aligned to the paid subscription renewal. 30 min = 1800s.",
+      "default": 1800
+    },
+    "vip_minutes_monthly": {
+      "type": "number",
+      "title": "VIP tier included seconds per month",
+      "description": "Monthly reset aligned to the paid subscription renewal. 60 min = 3600s.",
+      "default": 3600
     },
     "session_max_seconds": {
       "type": "number",

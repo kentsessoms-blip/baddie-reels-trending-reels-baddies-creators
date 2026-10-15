@@ -9,6 +9,7 @@ import {
   normalizeEmail,
 } from '../../shared/premiumBilling.ts';
 import { authorizedByProvider, providerSecretConfigured } from '../../shared/paymentsAuth.ts';
+import { grantVoiceMinutes, getVoicePack } from '../../shared/voicePacks.ts';
 
 // Payments webhook — the app's handler for payment-provider events.
 //
@@ -121,16 +122,25 @@ export default async function paymentsWebhook(req: Request): Promise<Response> {
 
     let result: any;
     if (eventType === 'ORDER_APPROVED') {
-      const planRow = getSubscriptionPlan(order.sku);
-      const plan = planRow?.plan || (KNOWN_PLANS.includes(order.plan_key) ? order.plan_key : 'premium');
-      result = await activatePaidPlan(base44, {
-        profile,
-        plan,
-        interval: planRow?.interval || null,
-        status: 'active',
-        startedAt: new Date().toISOString(),
-        subscriptionId: subscription.id,
-      });
+      // Voice minute top-up packs use the same ORDER_APPROVED event but are
+      // fulfilled differently: purchased minutes are added to the member's
+      // VoiceAllowance.seconds_purchased (no plan change, no expiry).
+      if (getVoicePack(order.sku)) {
+        result = profile
+          ? await grantVoiceMinutes(base44, { profile, sku: order.sku })
+          : { status: 'no_matching_member' };
+      } else {
+        const planRow = getSubscriptionPlan(order.sku);
+        const plan = planRow?.plan || (KNOWN_PLANS.includes(order.plan_key) ? order.plan_key : 'premium');
+        result = await activatePaidPlan(base44, {
+          profile,
+          plan,
+          interval: planRow?.interval || null,
+          status: 'active',
+          startedAt: new Date().toISOString(),
+          subscriptionId: subscription.id,
+        });
+      }
     } else {
       result = await endPaidPlan(base44, { profile, status: 'canceled', subscriptionId: subscription.id });
     }

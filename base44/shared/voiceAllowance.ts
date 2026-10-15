@@ -82,6 +82,17 @@ export function currentBillingPeriod(profile: any, nowMs: number = Date.now()) {
   };
 }
 
+// Tier-based included seconds per month. Free = 0, Premium = 30 min (1800s),
+// VIP = 60 min (3600s). Legacy paid plans (basic/pro) map to the Premium
+// allotment. Values come from the admin-configured VoiceConfig record.
+export function tierIncludedSeconds(config: any, plan: string): number {
+  if (!config) return 0;
+  const p = String(plan || "free").toLowerCase();
+  if (p === "vip") return Number(config.vip_minutes_monthly ?? 0);
+  if (["premium", "basic", "pro"].includes(p)) return Number(config.premium_minutes_monthly ?? config.voice_minutes_monthly ?? 0);
+  return Number(config.free_minutes_monthly ?? 0);
+}
+
 export async function loadOrCreateAllowance(
   base44: any,
   profileId: string,
@@ -100,6 +111,16 @@ export async function loadOrCreateAllowance(
   );
   if (existing) return existing;
 
+  // Carry over remaining PURCHASED seconds from the most recent previous
+  // period. Included (tier) seconds reset each period; purchased top-up
+  // minutes do NOT expire monthly and survive plan changes.
+  const previous = (rows || [])[0];
+  let carryPurchased = 0;
+  if (previous && previous.billing_period_start !== periodStart) {
+    const usedFromPurchased = Math.max(0, (previous.seconds_used || 0) - (previous.seconds_included || 0));
+    carryPurchased = Math.max(0, (previous.seconds_purchased || 0) - usedFromPurchased);
+  }
+
   try {
     return await base44.asServiceRole.entities.VoiceAllowance.create({
       organization_id: "baddietap",
@@ -108,7 +129,7 @@ export async function loadOrCreateAllowance(
       billing_period_start: periodStart,
       billing_period_end: periodEnd,
       seconds_included: includedSeconds,
-      seconds_purchased: 0,
+      seconds_purchased: carryPurchased,
       seconds_used: 0,
       reset_at: periodEnd,
     });

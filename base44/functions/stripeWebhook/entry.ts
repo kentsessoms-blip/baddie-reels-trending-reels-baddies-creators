@@ -4,6 +4,7 @@ import { secrets } from 'base44:runtime';
 import { submitOrder } from '../../shared/fulfillmentProvider.ts';
 import { getPlanFromSubscription } from '../../shared/stripeConfig.ts';
 import { activatePaidPlan, endPaidPlan, findProfileByCustomerId } from '../../shared/premiumBilling.ts';
+import { grantVoiceMinutes, resolveProfileForVoicePack, getVoicePack } from '../../shared/voicePacks.ts';
 
 async function updateSubscriptionProfile(base44, stripe, subscription) {
   let profile = await findProfileByCustomerId(base44, subscription.customer);
@@ -88,6 +89,14 @@ async function processEvent(base44, stripe, event) {
         payment_failure_reason: paid ? '' : 'Payment verification mismatch',
       });
       if (paid) await submitIfReady(base44, { ...order, payment_status: 'paid', stripe_customer_id: String(object.customer || ''), stripe_payment_intent_id: String(object.payment_intent || ''), fulfillment_state: 'paid' });
+    } else if (object.metadata?.type === 'voice_pack') {
+      const pack = getVoicePack(object.metadata?.sku || '');
+      if (!pack) return;
+      const profile = await resolveProfileForVoicePack(base44, {
+        userId: object.metadata?.user_id || '',
+        customerId: String(object.customer || ''),
+      });
+      if (profile) await grantVoiceMinutes(base44, { profile, sku: pack.sku });
     } else if (object.metadata?.type === 'subscription' && object.subscription) {
       const subscription = await stripe.subscriptions.retrieve(String(object.subscription));
       await updateSubscriptionProfile(base44, stripe, subscription);

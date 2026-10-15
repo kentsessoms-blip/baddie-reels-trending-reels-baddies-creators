@@ -38,6 +38,12 @@
       ],
       "default": "unavailable"
     },
+    "popular": {
+      "type": "boolean",
+      "title": "Most Popular badge",
+      "description": "When true, the billing dashboard renders a 'MOST POPULAR' badge on this pack.",
+      "default": false
+    },
     "rollover": {
       "type": "boolean",
       "title": "Unused minutes roll over (owner-approved terms)",
