@@ -51,6 +51,20 @@ export default async function (req: Request): Promise<Response> {
       return !!entitlement?.premium;
     };
 
+    // Reels are a Premium feature (owner decision): a free member can neither
+    // add nor change a reel. Enforced here on every mutation, never in the UI,
+    // so a member who downgrades loses the ability immediately while the reels
+    // themselves stay stored for when they upgrade again. Admins keep access so
+    // review-queue and support work stays possible.
+    const MUTATING_ACTIONS = ['create', 'update', 'remove', 'reorder', 'submit', 'unsubmit', 'pin', 'unpin'];
+    if (MUTATING_ACTIONS.includes(action) && user.role !== 'admin') {
+      const ownProfileRows = await base44.entities.BaddieProfile.filter({ created_by_id: user.id }, '-created_date', 1);
+      const ownProfile = ownProfileRows[0] || null;
+      if (!(await hasPremium(ownProfile))) {
+        return Response.json({ error: 'premium_required', required_plan: 'premium' }, { status: 403 });
+      }
+    }
+
     if (action === 'create') {
       const profile = await loadOwnProfile(String(body?.profile_id || ''));
       if (!profile) return Response.json({ error: 'profile_not_found' }, { status: 404 });

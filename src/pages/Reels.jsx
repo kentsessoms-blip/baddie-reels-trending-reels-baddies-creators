@@ -79,7 +79,8 @@ export default function Reels() {
           <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-fuchsia-400/25 bg-fuchsia-500/10 p-3">
             <Sparkles className="h-4 w-4 shrink-0 text-fuchsia-300" />
             <p className="min-w-0 flex-1 text-[11px] leading-relaxed text-white/70">
-              Premium members can pin a reel to the top of their profile and take the Featured spot in this feed.
+              Reels are a Premium feature ($10/mo): members add their TikTok, Instagram Reels and YouTube Shorts links,
+              pin a favourite to the top of their profile, and take the Featured spot in this feed.
             </p>
             <Link to="/pricing" className="rounded-full bg-fuchsia-500 px-3 py-1.5 text-[11px] font-bold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300">
               Go Premium

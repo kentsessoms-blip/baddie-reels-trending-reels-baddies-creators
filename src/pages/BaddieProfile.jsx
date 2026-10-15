@@ -512,7 +512,7 @@ export default function BaddieProfile() {
           </div>
         )}
 
-        <ProfileReelsStrip profile={profile} links={links} dark={dark} theme={theme} />
+        <ProfileReelsStrip profile={profile} links={links} dark={dark} isOwner={isOwner} theme={theme} />
 
         <ProfileShortsSection profile={profile} dark={dark} theme={theme} />
 

@@ -4,7 +4,7 @@ import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
-import { Crown, GripVertical, Loader2, PenLine, Pin, PinOff, Send, Trash2, Undo2 } from "lucide-react";
+import { Crown, GripVertical, Loader2, Lock, PenLine, Pin, PinOff, Send, Trash2, Undo2 } from "lucide-react";
 import ReelEditorForm from "@/components/reels/ReelEditorForm";
 import { Image } from "@/components/ui/image";
 import { reelCall, REEL_PLATFORM_META, REEL_STATUS_LABELS, reelThumbnailUrl, reelPlaceholderStyle } from "@/lib/reels";
@@ -41,8 +41,42 @@ export default function MyReelsManager({ profile, entitlement }) {
   };
 
   useEffect(() => {
-    load();
-  }, [profile?.id]);
+    if (isPremium) load();
+    else setLoading(false);
+  }, [profile?.id, isPremium]);
+
+  // Reels are a Premium feature (owner decision): a free member gets the upsell
+  // here and no manager at all. The server refuses every reel mutation from a
+  // non-premium account regardless of what this screen renders.
+  if (!isPremium) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <h2 className="font-heading text-xl font-bold">My Reels</h2>
+          <p className="text-xs leading-relaxed text-white/50">Reels are a Premium feature.</p>
+        </div>
+        <div className="rounded-2xl border border-fuchsia-400/25 bg-fuchsia-500/10 p-4">
+          <p className="flex items-center gap-1.5 text-sm font-bold text-white/90">
+            <Lock className="h-4 w-4 text-fuchsia-300" /> Reels are a Premium feature
+          </p>
+          <ul className="mt-2 space-y-1 text-[11px] leading-relaxed text-white/60">
+            <li>• A Reels strip on your profile, above your links</li>
+            <li>• A Featured spot in the public Baddie Reels feed</li>
+            <li>• Pin your best reel to the top of your profile</li>
+          </ul>
+          <Link
+            to="/dashboard?tab=pro"
+            className="mt-3 inline-flex min-h-[42px] items-center justify-center rounded-full bg-fuchsia-500 px-5 text-xs font-bold text-white"
+          >
+            Go Premium ($10/mo)
+          </Link>
+          <p className="mt-2 text-[11px] leading-relaxed text-white/45">
+            Premium is billed in Billing — cancel any time and your reels stay saved.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   const run = async (payload, options = {}) => {
     setBusyId(payload.reel_id || "new");
