@@ -9,7 +9,8 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import { Navigate } from 'react-router-dom';
 import Home from './pages/Home';
 import Pricing from './pages/Pricing';
-import BaddieProfile from './pages/BaddieProfile';
+import VibesRoutePage from '@/components/routing/VibesRoutePage';
+import { VIBES_PAGE_META, VIBES_REDIRECTS } from '@/lib/vibesRoutes';
 import Dashboard from './pages/Dashboard';
 import CardStudio from './pages/CardStudio';
 import OrderSuccess from './pages/OrderSuccess';
@@ -39,8 +40,7 @@ import FloridaCity from './pages/FloridaCity';
 import { floridaCities } from '@/components/florida/floridaCities';
 import AfricaCountry from './pages/AfricaCountry';
 import { launchCountries } from '@/components/africa/countryData';
-import BaddieVibes from './pages/BaddieVibes';
-import VibesTrial from './pages/VibesTrial';
+
 import CreateShort from './pages/CreateShort';
 import ShortDetail from './pages/ShortDetail';
 import JosylnLauncher from '@/components/josyln/JosylnLauncher';
@@ -113,14 +113,13 @@ const AuthenticatedApp = () => {
       <Route path="/baddest-baddie" element={<BaddestBaddie />} />
       <Route path="/baddest-baddie/leaderboard/:roundId" element={<BBLeaderboard />} />
       <Route path="/baddest-baddie/entry/:entryId" element={<BBEntry />} />
-      <Route path="/vibes" element={<BaddieVibes />} />
-      <Route path="/vibes-trial" element={<VibesTrial />} />
-      <Route path="/reels" element={<Navigate to="/vibes" replace />} />
-      <Route path="/:username" element={<BaddieProfile />} />
+      {[...Object.keys(VIBES_PAGE_META), ...Object.keys(VIBES_REDIRECTS)].map(path => (
+        <Route key={path} path={path} element={<VibesRoutePage />} />
+      ))}
       <Route path="/t/:code" element={<CardRedirect />} />
       <Route path="/m/:token" element={<MemberRedirect />} />
       <Route path="/short/:code" element={<ShortDetail />} />
-      <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
+
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -137,6 +136,7 @@ const AuthenticatedApp = () => {
         <Route path="/admin/baddest-baddie" element={<BBAdmin />} />
         <Route path="/shorts/create" element={<CreateShort />} />
       </Route>
+      <Route path="/:username" element={<VibesRoutePage />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

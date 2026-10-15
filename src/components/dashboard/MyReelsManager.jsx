@@ -4,11 +4,13 @@ import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
-import { Clock, Crown, GripVertical, Loader2, Lock, PenLine, Pin, PinOff, Send, Trash2, Undo2, Upload } from "lucide-react";
+import { Camera, Clock, Crown, GripVertical, Loader2, Lock, PenLine, Pin, PinOff, Send, Trash2, Undo2, Upload } from "lucide-react";
+import VibeRecorder from "@/components/vibes/VibeRecorder";
+import validateVibeVideo from "@/lib/validateVibeVideo";
 import ReelEditorForm from "@/components/reels/ReelEditorForm";
 import { Image } from "@/components/ui/image";
 import { reelCall, REEL_PLATFORM_META, REEL_STATUS_LABELS, reelThumbnailUrl, reelPlaceholderStyle, reelIsNative } from "@/lib/reels";
-import { VIBE_ACCEPT, VIBE_MAX_BYTES, createVibeUpload, putFileToMux, pollVibeUntilReady, deleteVibeAsset } from "@/lib/vibeUpload";
+import { VIBE_ACCEPT, createVibeUpload, putFileToMux, pollVibeUntilReady, deleteVibeAsset } from "@/lib/vibeUpload";
 
 // My BaddieVibes — the member's own manager.
 //
@@ -32,6 +34,9 @@ export default function MyReelsManager({ profile, entitlement }) {
   const [busyId, setBusyId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [recordingOpen, setRecordingOpen] = useState(false);
+  const [uploadStage, setUploadStage] = useState("");
+  const uploadLock = useRef(false);
   const fileInputRef = useRef(null);
   const isPremium = !!entitlement?.vibes_access;
   const vibesTrial = entitlement?.vibes_trial;
@@ -111,38 +116,42 @@ export default function MyReelsManager({ profile, entitlement }) {
     }
   };
 
-  const handleUpload = async (file) => {
-    if (!file || !profile?.id || uploading) return;
-    if (file.size > VIBE_MAX_BYTES) {
-      toast({ title: "That video is too large", description: "Keep it under 200MB.", variant: "destructive" });
-      return;
-    }
+  const handleUpload = async (file, knownDuration) => {
+    if (!file || !profile?.id || !isPremium || uploadLock.current) return false;
+    uploadLock.current = true;
     setUploading(true);
+    setUploadStage("Checking video…");
     try {
+      await validateVibeVideo(file, knownDuration);
       const res = await createVibeUpload({ profileId: profile.id, file });
       if (res?.error) throw new Error(res.error);
       const reel = res.reel;
-      const uploadUrl = res?.upload?.url;
-      if (!uploadUrl) throw new Error("no_upload_url");
+      if (!res?.upload?.url || !reel?.id) throw new Error("no_upload_url");
       setReels((items) => [...items, reel]);
       setAdding(false);
-      await putFileToMux(uploadUrl, file);
+      setUploadStage("Uploading video…");
+      await putFileToMux(res.upload.url, file);
+      setUploadStage("Processing video…");
       await pollVibeUntilReady(reel.id, {
-        onUpdate: (r) => {
-          if (r?.reel) setReels((items) => items.map((it) => (it.id === r.reel.id ? r.reel : it)));
+        onUpdate: (result) => {
+          if (result?.reel) setReels((items) => items.map((item) => item.id === result.reel.id ? result.reel : item));
         },
       });
-      toast({ title: "Video ready ✨", description: "Your vibe is on your profile. Send it to the feed to go public." });
-    } catch (e) {
-      const code = e?.response?.data?.error || e?.message;
+      toast({ title: "Posted to My Vibes", description: "Your video is ready on your profile. Submit it to the public feed for review." });
+      return true;
+    } catch (error) {
+      const code = error?.response?.data?.error || error?.message;
       toast({
-        title: code === "premium_required" ? "Premium required" : code === "file_too_large" ? "Video too large" : code === "daily_limit_reached" ? "Daily limit reached" : "Upload didn't finish",
-        description: code === "uploads_disabled" ? "Uploads are temporarily off." : "Please try again.",
+        title: code === "premium_required" ? "Premium required" : "Video wasn't posted",
+        description: code === "uploads_disabled" ? "Uploads are temporarily off." : code === "daily_limit_reached" ? "You have reached today's upload limit." : code === "duration_exceeded" ? "Videos can be up to 3 minutes." : code === "file_too_large" ? "Keep your video under 200MB." : error.message || "Please try again.",
         variant: "destructive",
       });
-      load();
+      await load();
+      return false;
     } finally {
+      uploadLock.current = false;
       setUploading(false);
+      setUploadStage("");
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
@@ -226,17 +235,20 @@ export default function MyReelsManager({ profile, entitlement }) {
             the public BaddieVibes feed and it waits for review first.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
           <Button
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
             size="sm"
             variant="outline"
-            className="rounded-full border-fuchsia-400/40 text-fuchsia-200 hover:bg-fuchsia-500/10"
+            className="min-h-11 flex-1 rounded-full border-bl-pink/40 text-bl-ivory sm:flex-none"
           >
             {uploading ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Upload className="mr-1 h-4 w-4" />} Upload video
           </Button>
-          <Button onClick={() => { setAdding((open) => !open); setEditingId(null); }} size="sm" className="rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500">
+          <Button onClick={() => { setRecordingOpen(true); setAdding(false); setEditingId(null); }} disabled={uploading || recordingOpen} size="sm" variant="outline" className="min-h-11 flex-1 rounded-full border-bl-pink/40 text-bl-ivory sm:flex-none">
+            <Camera className="h-4 w-4" /> Record video
+          </Button>
+          <Button onClick={() => { setAdding((open) => !open); setEditingId(null); }} disabled={uploading || recordingOpen} size="sm" className="min-h-11 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500">
             <PenLine className="mr-1 h-4 w-4" /> Add vibe
           </Button>
         </div>
@@ -250,10 +262,12 @@ export default function MyReelsManager({ profile, entitlement }) {
       </div>
 
       <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-[11px] leading-relaxed text-white/45">
-        Add a TikTok, Instagram Reels or YouTube Shorts link, or upload a video (MP4/MOV, up to 3 min, 200MB). Uploaded
+        Add a TikTok, Instagram or YouTube video link, upload a video (MP4/MOV/WebM), or record one here. Up to 3 minutes and 200MB. Uploaded
         videos go through review before they join the public BaddieVibes feed.
       </p>
 
+      {recordingOpen && <VibeRecorder posting={uploading} stage={uploadStage} onClose={() => setRecordingOpen(false)} onPost={async (file, duration) => { if (await handleUpload(file, duration)) setRecordingOpen(false); }} />}
+      {uploading && !recordingOpen && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="h-4 w-4 animate-spin" />{uploadStage}</p>}
       {adding && <ReelEditorForm saving={saving} onSubmit={addReel} onCancel={() => setAdding(false)} submitLabel="Add vibe" />}
 
       {loading ? (
@@ -299,7 +313,7 @@ export default function MyReelsManager({ profile, entitlement }) {
                             </span>
 
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-semibold text-white/90">{reel.label || "Untitled reel"}</p>
+                              <p className="truncate text-sm font-semibold text-white/90">{reel.label || "Untitled vibe"}</p>
                               <p className="mt-0.5 text-[11px] text-white/45">
                                 {reelIsNative(reel) ? (reel.mux_asset_state === "ready" ? "Uploaded vibe" : reel.mux_asset_state === "error" ? "Upload failed" : "Processing") : (REEL_PLATFORM_META[reel.reel_platform]?.label || "Vibe")} · {reel.reel_tap_count || 0} tap{reel.reel_tap_count === 1 ? "" : "s"}
                                 {reel.reel_pinned ? " · Pinned" : ""}

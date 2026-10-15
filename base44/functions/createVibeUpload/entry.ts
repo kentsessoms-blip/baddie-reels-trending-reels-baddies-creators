@@ -39,7 +39,8 @@ export default async function (req: Request): Promise<Response> {
 
     const fileName = String(body?.file_name || 'video').trim().slice(0, 120);
     const sizeBytes = Number(body?.size_bytes || 0);
-    const maxFileBytes = Number(config.max_file_bytes || 262144000);
+    const maxFileBytes = Math.min(200 * 1024 * 1024, Number(config.max_file_bytes) > 0 ? Number(config.max_file_bytes) : 200 * 1024 * 1024);
+    if (!Number.isFinite(sizeBytes) || sizeBytes <= 0) return Response.json({ error: 'invalid_file_size' }, { status: 400 });
     if (sizeBytes > maxFileBytes) {
       return Response.json({ error: 'file_too_large', max_file_bytes: maxFileBytes }, { status: 413 });
     }

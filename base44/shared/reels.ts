@@ -159,7 +159,7 @@ export function toFeedReel(link: any, profile: any) {
   const premium = creatorIsPremium(profile);
   return {
     id: link.id,
-    title: link.label || "Untitled reel",
+    title: link.label || "Untitled vibe",
     url: link.url,
     platform: link.reel_platform || null,
     embed_url: link.reel_embed_url || null,

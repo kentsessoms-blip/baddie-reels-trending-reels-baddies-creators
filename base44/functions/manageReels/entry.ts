@@ -82,7 +82,7 @@ export default async function (req: Request): Promise<Response> {
         profile_visibility: profile.visibility || (profile.is_private ? 'private' : 'public'),
         profile_is_age_restricted: !!profile.is_age_restricted,
         category: REEL_CATEGORY,
-        label: title || REEL_PLATFORM_LABELS[detected.platform] || 'Reel',
+        label: title || REEL_PLATFORM_LABELS[detected.platform] || 'BaddieVibe',
         url: detected.url,
         reel_platform: detected.platform,
         reel_video_id: detected.video_id,
@@ -165,7 +165,10 @@ export default async function (req: Request): Promise<Response> {
       }
 
       if (!config.shorts_enabled) return Response.json({ error: 'reels_disabled' }, { status: 403 });
-      if (!detectReel(reel.url)) return Response.json({ error: 'unsupported_reel_link' }, { status: 400 });
+      const nativeUpload = reel.reel_source === 'upload';
+      if (nativeUpload) {
+        if (reel.mux_asset_state !== 'ready' || !reel.mux_playback_id) return Response.json({ error: 'video_not_ready' }, { status: 400 });
+      } else if (!detectReel(reel.url)) return Response.json({ error: 'unsupported_reel_link' }, { status: 400 });
 
       const profile = await loadOwnProfile(reel.profile_id);
       if (!profile) return Response.json({ error: 'profile_not_found' }, { status: 404 });
@@ -173,7 +176,7 @@ export default async function (req: Request): Promise<Response> {
 
       // Manual review is the default: a submission waits for a human unless the
       // config explicitly turns review off.
-      const autoPublish = config.manual_review_required === false;
+      const autoPublish = !nativeUpload && config.manual_review_required === false;
       const updated = await base44.entities.BaddieLink.update(reel.id, {
         reel_status: autoPublish ? REEL_STATUS_PUBLISHED : REEL_STATUS_PENDING,
         reel_submitted_at: new Date().toISOString(),

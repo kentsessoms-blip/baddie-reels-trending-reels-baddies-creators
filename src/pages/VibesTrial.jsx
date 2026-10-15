@@ -4,6 +4,8 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
 import { Loader2, Film, CheckCircle2, Clock, Lock, Sparkles } from "lucide-react";
+import { useSeoMeta } from "@/hooks/useSeoMeta";
+import { VIBES_PAGE_META } from "@/lib/vibesRoutes";
 
 // First-1000 Vibes trial landing page. Public; the live counter comes from
 // getCountersVibesTrial. A signed-in member with a profile can claim; everyone
@@ -29,10 +31,8 @@ export default function VibesTrial() {
     setLoading(false);
   };
 
-  useEffect(() => {
-    document.title = "1 Month of BaddieVibes — Free | BaddieLink";
-    load();
-  }, []);
+  useSeoMeta(VIBES_PAGE_META["/vibes-trial"]);
+  useEffect(() => { load(); }, []);
 
   const claim = async () => {
     setClaiming(true);

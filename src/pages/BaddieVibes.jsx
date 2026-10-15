@@ -5,6 +5,7 @@ import ReelFeedCard from "@/components/reels/ReelFeedCard";
 import ReelEmbedModal from "@/components/reels/ReelEmbedModal";
 import { reelCall, reelDeviceType, reelViewerSession } from "@/lib/reels";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
+import { VIBES_PAGE_META } from "@/lib/vibesRoutes";
 
 // /vibes — the public BaddieVibes feed (the feature formerly called Baddie Reels).
 //
@@ -23,12 +24,7 @@ export default function BaddieVibes() {
   const [tab, setTab] = useState("new");
   const [active, setActive] = useState(null);
 
-  useSeoMeta({
-    title: "BaddieVibes | Short videos from Baddies around the world",
-    description:
-      "BaddieVibes is the BaddieLink short-video feed. Tap a vibe to watch it on TikTok, Instagram or YouTube — nothing plays automatically. Adding your own vibes is a Premium feature.",
-    path: "/vibes",
-  });
+  useSeoMeta(VIBES_PAGE_META["/vibes"]);
 
   const load = async () => {
     setLoading(true);

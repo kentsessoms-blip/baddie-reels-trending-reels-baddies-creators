@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
-import { muxAccess, getUpload, getAsset, muxThumbnailUrl, muxPlayerEmbedUrl } from '../../shared/muxVibe.ts';
+import { muxAccess, getUpload, getAsset, deleteAsset, muxThumbnailUrl, muxPlayerEmbedUrl } from '../../shared/muxVibe.ts';
 import { REEL_CATEGORY, REEL_SOURCE_UPLOAD } from '../../shared/reels.ts';
 
 // Polls a native vibe's Mux asset. Once the asset is "ready" the reel is flipped
@@ -58,6 +58,14 @@ export default async function (req: Request): Promise<Response> {
     }
 
     if (status === 'ready') {
+      if (!Number.isFinite(Number(asset.duration)) || Number(asset.duration) <= 0 || Number(asset.duration) > 180.5) {
+        await deleteAsset(cfg, assetId);
+        const rejected = await base44.entities.BaddieLink.update(reel.id, {
+          mux_asset_id: assetId, mux_asset_state: 'error', enabled: false,
+          reel_status: 'rejected', reel_review_note: 'Video must be no longer than 3 minutes.',
+        });
+        return Response.json({ reel: rejected, ready: false, asset_state: 'error', error: 'duration_exceeded' });
+      }
       const playbackId =
         (asset?.playback_ids || []).find((p: any) => p?.policy === 'public')?.id ||
         (asset?.playback_ids || [])[0]?.id ||

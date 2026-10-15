@@ -5,8 +5,9 @@ import { base44 } from "@/api/base44Client";
 // returns, then polls checkVibeAsset until the asset is ready. No Mux
 // credentials ever reach the browser.
 
-export const VIBE_ACCEPT = "video/mp4,video/quicktime";
-export const VIBE_MAX_BYTES = 200 * 1024 * 1024; // 200MB shown to the member
+export const VIBE_ACCEPT = "video/mp4,video/quicktime,video/webm";
+export const VIBE_MAX_BYTES = 200 * 1024 * 1024;
+export const VIBE_MAX_SECONDS = 180;
 
 export async function createVibeUpload({ profileId, file }) {
   const res = await base44.functions.invoke("createVibeUpload", {
@@ -44,6 +45,7 @@ export async function pollVibeUntilReady(reelId, { onUpdate, timeoutMs = 300000,
   while (Date.now() - start < timeoutMs) {
     const res = await checkVibeAsset(reelId);
     onUpdate?.(res);
+    if (res?.error) throw new Error(res.error);
     if (res?.ready) return res;
     if (res?.asset_state === "error") throw new Error("processing_failed");
     await new Promise((r) => setTimeout(r, intervalMs));
