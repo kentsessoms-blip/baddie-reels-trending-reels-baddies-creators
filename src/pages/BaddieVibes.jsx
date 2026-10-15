@@ -9,6 +9,7 @@ import VibesPremiereHero from "@/components/vibes/home/VibesPremiereHero";
 import VibesPremiereGallery from "@/components/vibes/home/VibesPremiereGallery";
 import VibesPremierePhone from "@/components/vibes/home/VibesPremierePhone";
 import VibesPremiereFeed from "@/components/vibes/home/VibesPremiereFeed";
+import VibesFooterLine from "@/components/vibes/VibesFooterLine";
 import "@/components/vibes/feed/VibesFeed.css";
 import "@/components/vibes/home/vibes-premiere.css";
 import "@/components/vibes/home/vibes-mobile.css";
@@ -32,6 +33,7 @@ export default function BaddieVibes() {
     <VibesPremiereGallery tab={tab} onTab={setTab} items={feed.items} onWatch={watch} onAction={(type, vibe) => setAction({ type, vibe })} />
     <VibesPremierePhone items={feed.items} />
     <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={() => setCreating(true)} onAction={(type, vibe) => setAction({ type, vibe })} />
+    <VibesFooterLine />
     <VibesCreateSheet open={creating} user={user} onClose={() => setCreating(false)} />
     <VibesActionSheet action={action} user={user} onClose={() => setAction(null)} />
   </main>;
