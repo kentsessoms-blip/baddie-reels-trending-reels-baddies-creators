@@ -157,13 +157,13 @@ export default function MyReelsManager({ profile, entitlement }) {
   };
 
   const addReel = async (form) => {
-    const res = await run({ action: "create", profile_id: profile.id, url: form.url, title: form.title, thumbnail: form.thumbnail, order: reels.length }, { message: "Vibe added ✨" });
+    const res = await run({ action: "create", profile_id: profile.id, url: form.url, title: form.title, thumbnail: form.thumbnail, theme: form.theme, order: reels.length }, { message: "Vibe added ✨" });
     if (res?.reel) setReels((items) => [...items, res.reel]);
     setAdding(false);
   };
 
   const saveEdit = async (reel, form) => {
-    const res = await run({ action: "update", reel_id: reel.id, url: form.url, title: form.title, thumbnail: form.thumbnail }, {
+    const res = await run({ action: "update", reel_id: reel.id, url: form.url, title: form.title, thumbnail: form.thumbnail, theme: form.theme }, {
       message: "Vibe updated",
     });
     if (res?.reel) setReels((items) => items.map((item) => (item.id === res.reel.id ? res.reel : item)));
@@ -287,7 +287,7 @@ export default function MyReelsManager({ profile, entitlement }) {
                       <div ref={drag.innerRef} {...drag.draggableProps} className="rounded-2xl border border-white/10 bg-white/5">
                         {editingId === reel.id ? (
                           <ReelEditorForm
-                            initial={{ url: reel.url, title: reel.label, thumbnail: reel.reel_thumbnail }}
+                            initial={{ url: reel.url, title: reel.label, thumbnail: reel.reel_thumbnail, theme: reel.subtitle }}
                             saving={saving}
                             onSubmit={(form) => saveEdit(reel, form)}
                             onCancel={() => setEditingId(null)}

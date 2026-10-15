@@ -16,6 +16,7 @@ export const REEL_STATUS_PUBLISHED = "published";
 export const REEL_STATUS_REJECTED = "rejected";
 export const REEL_SOURCE_EMBED = "embed";
 export const REEL_SOURCE_UPLOAD = "upload";
+export const REEL_THEMES = ["lifestyle", "business", "beauty"];
 
 export const REEL_FEED_LIMIT = 30;
 export const REEL_CANDIDATE_LIMIT = 60;
@@ -145,12 +146,13 @@ export function profileIsFeedEligible(profile: any): boolean {
   return visibility === "public" && !profile.is_age_restricted && !profile.adults_only;
 }
 
-export function publicReelFilter() {
+export function publicReelFilter(theme: string | null = null) {
   return {
     category: REEL_CATEGORY,
     reel_status: REEL_STATUS_PUBLISHED,
     enabled: true,
     organization_id: REEL_STORAGE_ORG,
+    ...(theme ? { subtitle: theme } : {}),
   };
 }
 
@@ -169,6 +171,7 @@ export function toFeedReel(link: any, profile: any) {
     pinned: !!link.reel_pinned,
     featured: premium && !!link.reel_pinned,
     tap_count: Number(link.reel_tap_count || 0),
+    theme: REEL_THEMES.includes(link.subtitle) ? link.subtitle : "lifestyle",
     created_date: link.created_date,
     creator: {
       profile_id: profile?.id || link.profile_id || null,

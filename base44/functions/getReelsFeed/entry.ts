@@ -9,6 +9,7 @@ import {
   REEL_CATEGORY,
   REEL_CANDIDATE_LIMIT,
   REEL_FEED_LIMIT,
+  REEL_THEMES,
   REEL_TRENDING_WINDOW_HOURS,
   REEL_STATUS_PUBLISHED,
 } from '../../shared/reels.ts';
@@ -30,6 +31,9 @@ export default async function (req: Request): Promise<Response> {
       user = null;
     }
 
+    const body = await req.json().catch(() => ({}));
+    const requestedTheme = String(body?.theme || "").toLowerCase();
+    const theme = REEL_THEMES.includes(requestedTheme) ? requestedTheme : null;
     const { config } = await loadShortsConfig(base44);
     const gates = reelGates(config, user);
     const configView = {
@@ -45,7 +49,7 @@ export default async function (req: Request): Promise<Response> {
     }
 
     const published = await base44.asServiceRole.entities.BaddieLink.filter(
-      publicReelFilter(),
+      publicReelFilter(theme),
       '-created_date',
       REEL_CANDIDATE_LIMIT
     );
@@ -115,6 +119,7 @@ export default async function (req: Request): Promise<Response> {
       config: configView,
       items,
       trending,
+      theme,
       viewer: { signed_in: !!user?.id, premium: viewerPremium },
     });
   } catch (error: any) {

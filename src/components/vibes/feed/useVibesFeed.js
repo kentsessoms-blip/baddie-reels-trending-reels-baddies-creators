@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { reelCall } from "@/lib/reels";
 
-export default function useVibesFeed(tab) {
+export default function useVibesFeed(tab, theme) {
   const feed = useQuery({
-    queryKey: ["public-vibes-feed"],
-    queryFn: () => reelCall("getReelsFeed", {}),
+    queryKey: ["public-vibes-feed", theme],
+    queryFn: () => reelCall("getReelsFeed", { theme }),
     staleTime: 30000,
     retry: false,
   });

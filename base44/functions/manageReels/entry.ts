@@ -9,6 +9,7 @@ import {
   REEL_STATUS_DRAFT,
   REEL_STATUS_PENDING,
   REEL_STATUS_PUBLISHED,
+  REEL_THEMES,
 } from '../../shared/reels.ts';
 
 // A member's own Reels: create, edit, reorder, remove, submit to the public
@@ -75,6 +76,7 @@ export default async function (req: Request): Promise<Response> {
       if (!detected) return Response.json({ error: 'unsupported_reel_link', supported: REEL_PLATFORM_LABELS }, { status: 400 });
 
       const title = String(body?.title || '').trim().slice(0, 80);
+      const theme = REEL_THEMES.includes(String(body?.theme || '')) ? String(body.theme) : 'lifestyle';
       const thumbnail = String(body?.thumbnail || '').trim().slice(0, 500);
 
       const created = await base44.entities.BaddieLink.create({
@@ -83,6 +85,7 @@ export default async function (req: Request): Promise<Response> {
         profile_is_age_restricted: !!profile.is_age_restricted,
         category: REEL_CATEGORY,
         label: title || REEL_PLATFORM_LABELS[detected.platform] || 'BaddieVibe',
+        subtitle: theme,
         url: detected.url,
         reel_platform: detected.platform,
         reel_video_id: detected.video_id,
@@ -108,6 +111,9 @@ export default async function (req: Request): Promise<Response> {
       }
       if (body?.thumbnail !== undefined) {
         changes.reel_thumbnail = String(body.thumbnail || '').trim().slice(0, 500);
+      }
+      if (body?.theme !== undefined && REEL_THEMES.includes(String(body.theme))) {
+        changes.subtitle = String(body.theme);
       }
       if (body?.url !== undefined) {
         const detected = detectReel(String(body.url || ''));

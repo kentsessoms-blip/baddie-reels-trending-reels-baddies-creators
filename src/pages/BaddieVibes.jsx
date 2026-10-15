@@ -14,9 +14,10 @@ import "@/components/vibes/home/vibes-premiere.css";
 export default function BaddieVibes() {
   const { user } = useAuth();
   const [tab, setTab] = useState("newest");
+  const [theme, setTheme] = useState("all");
   const [creating, setCreating] = useState(false);
   const [action, setAction] = useState(null);
-  const feed = useVibesFeed(tab);
+  const feed = useVibesFeed(tab, theme);
   const failed = feed.isError || !!feed.data?.error;
   useSeoMeta(VIBES_PAGE_META["/vibes"]);
   const watch = () => document.getElementById("live-vibes")?.scrollIntoView({ behavior: "smooth" });
@@ -24,7 +25,7 @@ export default function BaddieVibes() {
     <VibesPremiereHero onWatch={watch} user={user} />
     <VibesPremiereGallery tab={tab} onTab={setTab} />
     <VibesPremierePhone />
-    <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} user={user} creating={creating} action={action} onCreate={() => setCreating(true)} onAction={(type, vibe) => setAction({ type, vibe })} />
+    <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} user={user} creating={creating} action={action} onCreate={() => setCreating(true)} onAction={(type, vibe) => setAction({ type, vibe })} />
     <VibesCreateSheet open={creating} user={user} onClose={() => setCreating(false)} />
     <VibesActionSheet action={action} onClose={() => setAction(null)} />
   </main>;

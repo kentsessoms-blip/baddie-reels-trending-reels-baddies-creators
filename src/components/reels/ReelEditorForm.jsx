@@ -13,6 +13,7 @@ export default function ReelEditorForm({ initial = null, saving = false, onSubmi
     url: initial?.url || "",
     title: initial?.title || initial?.label || "",
     thumbnail: initial?.thumbnail || initial?.reel_thumbnail || "",
+    theme: initial?.theme || initial?.subtitle || "lifestyle",
   });
 
   const detected = detectReelClient(draft.url);
@@ -22,7 +23,7 @@ export default function ReelEditorForm({ initial = null, saving = false, onSubmi
   const submit = (event) => {
     event.preventDefault();
     if (!detected) return;
-    onSubmit({ url: draft.url.trim(), title: draft.title.trim(), thumbnail: draft.thumbnail.trim(), platform: detected.platform });
+    onSubmit({ url: draft.url.trim(), title: draft.title.trim(), thumbnail: draft.thumbnail.trim(), theme: draft.theme, platform: detected.platform });
   };
 
   return (
@@ -59,6 +60,12 @@ export default function ReelEditorForm({ initial = null, saving = false, onSubmi
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <Label className="text-xs">Theme</Label>
+          <select value={draft.theme} onChange={(e) => setDraft((d) => ({ ...d, theme: e.target.value }))} className="mt-1.5 flex h-10 w-full rounded-md border border-white/10 bg-white/5 px-3 text-sm text-white">
+            <option value="lifestyle">Lifestyle</option><option value="business">Business</option><option value="beauty">Beauty</option>
+          </select>
+        </div>
         <div>
           <Label className="text-xs">Title (optional)</Label>
           <Input
