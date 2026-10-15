@@ -11,7 +11,7 @@ const RESERVED = new Set([
   "forgotpassword", "resetpassword", "settings", "account", "help", "support", "about",
   "terms", "privacy", "search", "pricing", "cards", "analytics", "billing", "blog",
   "contact", "oauthconsent", "home", "www", "baddie", "baddietap", "europe", "jasmine",
-  "shorts", "tap", "florida", "vegas", "newyork", "california", "texas", "africa", "asia"
+  "shorts", "vibes", "tap", "florida", "vegas", "newyork", "california", "texas", "africa", "asia"
 ]);
 
 const normalize = (v) => String(v || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "");

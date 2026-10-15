@@ -7,13 +7,13 @@ import AdminShortsLog from "@/components/admin/AdminShortsLog";
 import AdminReelsQueue from "@/components/admin/AdminReelsQueue";
 import { shortsCall } from "@/lib/shorts";
 
-// Baddie Shorts moderation console. Nothing is automated: a human approves or
+// BaddieVibes moderation console. Nothing is automated: a human approves or
 // removes every video, and every action is written to the append-only log.
 const TABS = [
   { id: "pending", label: "Pending Review" },
   { id: "reported", label: "Reported" },
   { id: "removed", label: "Removed" },
-  { id: "reels", label: "Reels" },
+  { id: "reels", label: "BaddieVibes feed" },
   { id: "users", label: "Users & Testers" },
   { id: "config", label: "Release Gates" },
   { id: "log", label: "Action Log" },
@@ -33,7 +33,7 @@ export default function AdminShorts() {
     try {
       setQueue(await shortsCall("getShortsAdminQueue", {}));
     } catch {
-      setError("The Shorts queue couldn't load.");
+      setError("The BaddieVibes queue couldn't load.");
     }
     setLoading(false);
   }, []);
@@ -66,7 +66,7 @@ export default function AdminShorts() {
     <li key={short.id} className="rounded-2xl border border-white/10 bg-white/5 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-white/90">{short.caption || "Untitled Short"}</p>
+          <p className="text-sm font-semibold text-white/90">{short.caption || "Untitled vibe"}</p>
           <p className="mt-0.5 text-[11px] text-white/50">
             @{short.creator_username || "unknown"} · /short/{short.short_code} · {Math.round(short.duration || 0)}s ·{" "}
             <span className="text-white/70">{short.status}</span>
@@ -106,7 +106,7 @@ export default function AdminShorts() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl font-bold">Baddie Shorts</h2>
+          <h2 className="font-heading text-xl font-bold">BaddieVibes</h2>
           <p className="text-xs text-white/50">
             {queue?.provider?.configured ? "Video provider configured" : `Provider not configured — missing ${queue?.provider?.missing_secrets?.join(", ")}`}
           </p>
@@ -180,7 +180,7 @@ export default function AdminShorts() {
             )}
           </ul>
         ) : (
-          <p className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-white/50">No removed Shorts.</p>
+          <p className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-white/50">No removed vibes.</p>
         ))}
 
       {tab === "users" && <AdminShortsUsers queue={queue} onAct={act} />}

@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Plus, Save, X } from "lucide-react";
 import { detectReelClient, REEL_PLATFORM_META, REEL_PLATFORM_SUPPORTED } from "@/lib/reels";
 
-// Shared add/edit form for a reel link. Phase 1 posts a link — there is no
-// upload field here by design (uploads stay disabled in ShortsConfig).
+// Shared add/edit form for a vibe link. Phase 1 posts a link — there is no
+// upload field here by design (video uploads stay disabled).
 
-export default function ReelEditorForm({ initial = null, saving = false, onSubmit, onCancel, submitLabel = "Add reel" }) {
+export default function ReelEditorForm({ initial = null, saving = false, onSubmit, onCancel, submitLabel = "Add vibe" }) {
   const [draft, setDraft] = useState({
     url: initial?.url || "",
     title: initial?.title || initial?.label || "",
@@ -28,7 +28,7 @@ export default function ReelEditorForm({ initial = null, saving = false, onSubmi
   return (
     <form onSubmit={submit} className="space-y-3 rounded-2xl border border-fuchsia-500/30 bg-white/5 p-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-white/90">{initial ? "Edit reel" : "Add a reel"}</p>
+        <p className="text-sm font-semibold text-white/90">{initial ? "Edit vibe" : "Add a vibe"}</p>
         {onCancel && (
           <button type="button" onClick={onCancel} aria-label="Close" className="text-white/40 hover:text-white">
             <X className="h-4 w-4" />

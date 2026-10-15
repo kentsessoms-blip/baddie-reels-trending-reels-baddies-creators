@@ -13,7 +13,7 @@ export default function ShareSheet({ short, open, onClose, onShared }) {
   const nativeShare = async () => {
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
-        await navigator.share({ title: "Baddie Shorts", text, url });
+        await navigator.share({ title: "BaddieVibes", text, url });
         onShared?.();
         onClose();
         return;

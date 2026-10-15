@@ -269,7 +269,7 @@ export default function BaddieProfile() {
   };
 
   const isProProfile = profile.is_pro === true || profile.membership_comped === true || profile.subscription_status === "active" || (!!profile.subscription_plan && profile.subscription_plan !== "free");
-  // Reels never render as ordinary link buttons — they belong to the Reels strip.
+  // Vibes never render as ordinary link buttons — they belong to the BaddieVibes strip.
   const enabled = links.filter((link) => link.enabled && link.category !== "reel" && (isProProfile || link.category !== "promo"));
   const live = enabled.filter((link) => link.is_live && link.category !== "promo");
   const orderedLive = profile.smart_links ? smartOrderLinks(live, linkCounts) : live;

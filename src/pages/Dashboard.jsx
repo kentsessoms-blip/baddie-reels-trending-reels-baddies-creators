@@ -151,7 +151,7 @@ export default function Dashboard() {
             { id: "get-tap", label: "Get Your Tap", icon: Nfc },
             { id: "featured", label: "Get Featured", icon: Sparkles },
             { id: "links", label: "Links", icon: Link2 },
-            { id: "reels", label: "My Reels", icon: Film },
+            { id: "reels", label: "My BaddieVibes", icon: Film },
             { id: "analytics", label: "Analytics", icon: BarChart3 },
             { id: "contacts", label: "Contacts", icon: Contact },
             { id: "followers", label: "Followers", icon: Heart },

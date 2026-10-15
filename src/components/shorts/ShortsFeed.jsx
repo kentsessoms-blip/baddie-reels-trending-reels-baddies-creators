@@ -180,7 +180,7 @@ export default function ShortsFeed({ access }) {
         ref={scrollRef}
         tabIndex={0}
         onKeyDown={onKeyDown}
-        aria-label="Baddie Shorts feed"
+        aria-label="BaddieVibes feed"
         className="shorts-scroll flex-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-fuchsia-400"
       >
         {loading ? (
@@ -214,14 +214,14 @@ export default function ShortsFeed({ access }) {
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
             <p className="text-sm font-semibold text-white/80">
-              {tab === "following" ? "No Shorts from people you follow yet." : "Nothing to show here yet."}
+              {tab === "following" ? "No BaddieVibes from people you follow yet." : "Nothing to show here yet."}
             </p>
             <p className="text-xs text-white/50">
               {note === "unavailable"
                 ? "The feed couldn't load. Try refreshing."
                 : tab === "trending"
                   ? "Trending needs more engagement before it fills up."
-                  : "Published and approved Shorts appear here."}
+                  : "Published and approved BaddieVibes appear here."}
             </p>
           </div>
         )}

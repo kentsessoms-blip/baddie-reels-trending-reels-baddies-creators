@@ -18,13 +18,13 @@ export default function ReelEmbedModal({ reel, open, onClose }) {
 
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{reel?.title || "Reel"}</p>
+            <p className="truncate text-sm font-semibold">{reel?.title || "Vibe"}</p>
             <p className="text-[11px] text-white/45">{reelPlatformLabel(platform)}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close reel"
+            aria-label="Close vibe"
             className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/5 text-white/60 transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400"
           >
             <X className="h-4 w-4" />
@@ -36,7 +36,7 @@ export default function ReelEmbedModal({ reel, open, onClose }) {
             <iframe
               key={embed}
               src={embed}
-              title={reel?.title || "Reel"}
+              title={reel?.title || "Vibe"}
               className="h-full w-full border-0"
               loading="lazy"
               allow="autoplay; encrypted-media; picture-in-picture"
@@ -45,7 +45,7 @@ export default function ReelEmbedModal({ reel, open, onClose }) {
             />
           ) : (
             <div className="grid h-full place-items-center px-6 text-center text-xs text-white/45">
-              This reel can’t be embedded here — open it on the platform instead.
+              This vibe can’t be embedded here — open it on the platform instead.
             </div>
           )}
         </div>

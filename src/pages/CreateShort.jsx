@@ -60,8 +60,8 @@ export default function CreateShort() {
     <div className="min-h-[100dvh] bg-black px-4 pb-14 pt-4 text-white">
       <div className="mx-auto max-w-xl">
         <div className="mb-5 flex items-center justify-between">
-          <Link to="/shorts" className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/70 hover:text-white">
-            <ArrowLeft className="h-4 w-4" /> Shorts
+          <Link to="/vibes" className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/70 hover:text-white">
+            <ArrowLeft className="h-4 w-4" /> BaddieVibes
           </Link>
           {quota && (
             <span className="rounded-full border border-white/12 bg-white/5 px-3 py-1 text-[11px] font-semibold text-white/60">
@@ -137,7 +137,7 @@ export default function CreateShort() {
         )}
 
         <div className="mt-8">
-          <h2 className="text-sm font-bold text-white/80">Your Shorts</h2>
+          <h2 className="text-sm font-bold text-white/80">Your BaddieVibes</h2>
           {shortId && (
             <p className="mt-2 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 px-3 py-2 text-[11px] text-emerald-100">
               Uploaded. Refresh to follow it through processing and review.
@@ -152,7 +152,7 @@ export default function CreateShort() {
                 return (
                   <li key={s.id} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-3 py-2.5">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] text-white/85">{s.caption || "Untitled Short"}</p>
+                      <p className="truncate text-[13px] text-white/85">{s.caption || "Untitled vibe"}</p>
                       <p className="text-[11px] text-white/45">
                         <span className={status.tone}>{status.label}</span> · /short/{s.short_code}
                         {s.failure_reason ? ` · ${s.failure_reason}` : ""}

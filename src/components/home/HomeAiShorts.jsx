@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Sparkles, Play, ArrowUpRight } from "lucide-react";
 
 // Truthful status: Jasmine site help is live; a personal AI on member profiles
-// and voice are not wired yet; Shorts is behind release gates.
+// and voice are not wired yet; BaddieVibes is live link-first.
 const Status = ({ label, state, live }) => (
   <li className="flex items-center justify-between gap-4 border-t border-bl-ivory/10 py-3.5 text-sm">
     <span className="text-bl-ivory/85">{label}</span>
@@ -16,7 +16,7 @@ export default function HomeAiShorts() {
   return (
     <section id="ai" className="border-t border-bl-ivory/10 px-5 py-20 sm:px-8 lg:py-28">
       <div className="mx-auto max-w-[1280px] lg:px-8">
-        <p className="text-xs font-semibold uppercase tracking-[.2em] text-bl-pink">AI &amp; Shorts</p>
+        <p className="text-xs font-semibold uppercase tracking-[.2em] text-bl-pink">AI &amp; BaddieVibes</p>
         <h2 className="mt-4 max-w-2xl text-4xl font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-5xl">What's live, and what's next.</h2>
         <div className="mt-12 grid gap-5 lg:grid-cols-12">
           <article className="relative overflow-hidden rounded-[32px] border border-bl-ivory/10 bg-gradient-to-br from-bl-violet/15 via-bl-panel to-bl-panel p-8 sm:p-10 lg:col-span-7">
@@ -30,17 +30,17 @@ export default function HomeAiShorts() {
             </ul>
             <Link to="/jasmine" className={`mt-6 ${linkCls}`}>Meet Jasmine <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
           </article>
-          <article id="shorts" className="flex flex-col rounded-[32px] border border-bl-ivory/10 bg-bl-panel p-8 sm:p-10 lg:col-span-5">
+          <article id="vibes" className="flex flex-col rounded-[32px] border border-bl-ivory/10 bg-bl-panel p-8 sm:p-10 lg:col-span-5">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-semibold text-bl-ivory/75">Baddie Shorts</p>
-              <span className="rounded-full bg-bl-ivory/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-bl-ivory/70">Coming soon</span>
+              <p className="text-sm font-semibold text-bl-ivory/75">BaddieVibes</p>
+              <span className="rounded-full bg-bl-pink/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-bl-pink">Live</span>
             </div>
             <div aria-hidden="true" className="mx-auto mt-8 grid aspect-[9/16] w-36 place-items-center rounded-[26px] border border-dashed border-bl-ivory/20 bg-gradient-to-b from-bl-violet/25 to-transparent">
               <Play className="h-8 w-8 text-bl-ivory/60" />
             </div>
             <h3 className="mt-8 text-2xl font-bold tracking-tight">Short vertical videos.</h3>
-            <p className="mt-2 flex-1 leading-relaxed text-bl-ivory/72">A Shorts feed for creators is in the works. It opens once review and safety checks are complete.</p>
-            <Link to="/shorts" className={`mt-6 self-start ${linkCls}`}>Learn more <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
+            <p className="mt-2 flex-1 leading-relaxed text-bl-ivory/72">Live now: approved short-video links from creators, opening on TikTok, Instagram or YouTube only when you tap. Adding your own vibes is a Premium feature.</p>
+            <Link to="/vibes" className={`mt-6 self-start ${linkCls}`}>See BaddieVibes <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
           </article>
         </div>
       </div>

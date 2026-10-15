@@ -11,13 +11,13 @@ export default function ReelThumbCard({ reel, theme, onOpen, className = "" }) {
   const thumb = reelThumbnailUrl(reel);
   const platform = reel.reel_platform || reel.platform;
   const meta = REEL_PLATFORM_META[platform];
-  const title = reel.title || reel.label || "Reel";
+  const title = reel.title || reel.label || "Vibe";
 
   return (
     <button
       type="button"
       onClick={() => onOpen?.(reel)}
-      aria-label={`Play reel: ${title}`}
+      aria-label={`Play vibe: ${title}`}
       className={`w-[124px] shrink-0 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${className}`}
     >
       <span
@@ -28,7 +28,7 @@ export default function ReelThumbCard({ reel, theme, onOpen, className = "" }) {
           <Image src={thumb} alt="" className="h-full w-full object-cover" fittingType="fill" focalPointY={0.35} />
         ) : (
           <span className="absolute inset-x-0 bottom-6 text-center font-heading text-[10px] font-black uppercase tracking-[0.2em] text-white/70">
-            {meta?.label || "Reel"}
+            {meta?.label || "Vibe"}
           </span>
         )}
 
@@ -39,7 +39,7 @@ export default function ReelThumbCard({ reel, theme, onOpen, className = "" }) {
         </span>
 
         <span className="absolute left-1.5 top-1.5 rounded-full bg-black/65 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white/85">
-          {meta?.label || "Reel"}
+          {meta?.label || "Vibe"}
         </span>
 
         {reel.reel_pinned && (

@@ -6,7 +6,7 @@ import { AlertTriangle, Save } from "lucide-react";
 // age-assurance provider, and refuses uploads while the video provider is
 // unconfigured.
 const TOGGLES = [
-  { key: "shorts_enabled", label: "Baddie Shorts enabled", hint: "Master switch for the whole feature." },
+  { key: "shorts_enabled", label: "BaddieVibes video uploads enabled", hint: "Master switch for uploads (link vibes work without it)." },
   { key: "uploads_enabled", label: "Uploads enabled", hint: "Requires the video provider to be configured." },
   { key: "public_launch_enabled", label: "General public launch", hint: "Blocked until an approved adult age-assurance provider is set." },
   { key: "manual_review_required", label: "Manual review before publication", hint: "New uploads wait in review; never auto-public." },

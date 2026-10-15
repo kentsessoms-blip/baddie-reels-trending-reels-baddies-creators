@@ -3,7 +3,7 @@ import { ExternalLink, Play } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { reelPlaceholderStyle, REEL_PLATFORM_META, reelThumbnailUrl } from "@/lib/reels";
 
-// One card in the public /reels feed: a vertical-scroll list of wide cards.
+// One card in the public /vibes feed: a vertical-scroll list of wide cards.
 // The embed only loads when the card is opened, so nothing autoplays here.
 
 export default function ReelFeedCard({ reel, onOpen, rank }) {
@@ -17,7 +17,7 @@ export default function ReelFeedCard({ reel, onOpen, rank }) {
       <button
         type="button"
         onClick={() => onOpen?.(reel)}
-        aria-label={`Play reel: ${reel.title}`}
+        aria-label={`Play vibe: ${reel.title}`}
         className="relative block aspect-[9/16] w-[104px] shrink-0 overflow-hidden rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400"
         style={thumb ? undefined : reelPlaceholderStyle(creator.theme_color, platform)}
       >
@@ -36,7 +36,7 @@ export default function ReelFeedCard({ reel, onOpen, rank }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-fuchsia-300">
-          {meta?.label || "Reel"}
+          {meta?.label || "Vibe"}
           {typeof rank === "number" && <span className="ml-2 text-white/30">#{rank}</span>}
         </p>
         <h3 className="mt-1 line-clamp-2 text-sm font-semibold text-white/90">{reel.title}</h3>

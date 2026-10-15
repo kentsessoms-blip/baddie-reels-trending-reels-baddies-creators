@@ -4,7 +4,7 @@ import { Clapperboard, Lock, Loader2 } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { shortsCall } from "@/lib/shorts";
 
-// Shorts section on a creator profile.
+// BaddieVibes section on a creator profile.
 // It only ever renders Shorts the viewer is actually authorized to see — the
 // backend applies the same published / cleared / block filters as the feed, and
 // a restricted viewer gets an honest state instead of content or fake numbers.
@@ -42,14 +42,14 @@ export default function ProfileShortsSection({ profile, dark = true, theme }) {
   const label = `mb-3 text-[11px] uppercase tracking-[0.18em] font-semibold ${dark ? "text-white/40" : "text-neutral-400"}`;
   const body = dark ? "text-white/60" : "text-neutral-600";
 
-  // The profile's video slot now belongs to the Reels section, so this one only
-  // appears when there are Shorts to show (or a sign-in is genuinely needed).
+  // The profile's video slot now belongs to the BaddieVibes strip, so this one
+  // only appears when there are BaddieVibes to show (or a sign-in is needed).
   // No teaser, and never a section header with nothing under it.
   if (state === "coming_soon" || state === "empty") return null;
 
   return (
-    <section className="mt-9" aria-label="Shorts">
-      <p className={label}>Shorts</p>
+    <section className="mt-9" aria-label="BaddieVibes">
+      <p className={label}>BaddieVibes</p>
 
       {state === "loading" && (
         <div className={`${panel} flex justify-center`}>
@@ -84,10 +84,10 @@ export default function ProfileShortsSection({ profile, dark = true, theme }) {
       {state === "sign_in" && (
         <div className={panel}>
           <p className={`flex items-center gap-1.5 text-xs font-bold ${dark ? "text-white/85" : "text-neutral-800"}`}>
-            <Lock className="h-3.5 w-3.5" style={theme ? { color: theme } : undefined} /> Sign in to see Shorts
+            <Lock className="h-3.5 w-3.5" style={theme ? { color: theme } : undefined} /> Sign in to see BaddieVibes
           </p>
           <p className={`mt-1 text-[11px] leading-relaxed ${body}`}>
-            Shorts from this creator are visible to signed-in viewers.
+            BaddieVibes from this creator are visible to signed-in viewers.
           </p>
         </div>
       )}

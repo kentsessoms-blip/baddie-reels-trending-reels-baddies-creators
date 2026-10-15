@@ -3,9 +3,9 @@ import { CheckCircle2, ExternalLink, Loader2, RefreshCw, Trash2, XCircle } from 
 import { Image } from "@/components/ui/image";
 import { reelCall, REEL_PLATFORM_META, reelThumbnailUrl } from "@/lib/reels";
 
-// Admin moderation queue for reels submitted to the public /reels feed.
+// Admin moderation queue for vibes submitted to the public /vibes feed.
 // Nothing is automated: a human approves or rejects every submission, and each
-// decision is written to the Shorts moderation log server-side.
+// decision is written to the BaddieVibes moderation log server-side.
 
 const TABS = [
   { id: "pending", label: "Pending Review" },
@@ -29,7 +29,7 @@ export default function AdminReelsQueue() {
       if (data?.error) setError(data.error);
       setQueue(data || { pending: [], published: [], rejected: [] });
     } catch {
-      setError("The Reels queue couldn't load.");
+      setError("The BaddieVibes queue couldn't load.");
     }
     setLoading(false);
   }, []);
@@ -63,7 +63,7 @@ export default function AdminReelsQueue() {
             <Image src={reelThumbnailUrl(reel)} alt="" className="h-full w-full object-cover" fittingType="fill" />
           ) : (
             <span className="grid h-full w-full place-items-center text-[9px] font-bold uppercase text-white/45">
-              {REEL_PLATFORM_META[reel.platform]?.label || "Reel"}
+              {REEL_PLATFORM_META[reel.platform]?.label || "Vibe"}
             </span>
           )}
         </span>
@@ -114,8 +114,8 @@ export default function AdminReelsQueue() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-heading text-lg font-bold">Reels</h3>
-          <p className="text-xs text-white/50">Links members submitted to the public Reels feed. Approved reels go live immediately.</p>
+          <h3 className="font-heading text-lg font-bold">BaddieVibes feed</h3>
+          <p className="text-xs text-white/50">Links members submitted to the public BaddieVibes feed. Approved vibes go live immediately.</p>
         </div>
         <button type="button" onClick={load} className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-white/15 px-4 text-xs font-semibold text-white/75">
           <RefreshCw className="h-3.5 w-3.5" /> Refresh
@@ -142,7 +142,7 @@ export default function AdminReelsQueue() {
         <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-white/40" /></div>
       ) : rows.length === 0 ? (
         <p className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-white/50">
-          {tab === "pending" ? "Nothing waiting for review." : tab === "published" ? "No reels are live in the feed yet." : "No rejected reels."}
+          {tab === "pending" ? "Nothing waiting for review." : tab === "published" ? "No vibes are live in the feed yet." : "No rejected vibes."}
         </p>
       ) : (
         <ul className="space-y-3">

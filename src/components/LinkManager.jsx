@@ -51,7 +51,7 @@ export default function LinkManager({ profileId, profile, entitlement }) {
     const sorted = [...socialLinks].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     sorted.slice(FREE_SOCIAL_CAP).forEach((l) => hiddenSocialIds.add(l.id));
   }
-  // Reels are managed in the My Reels panel, never as ordinary link rows here.
+  // Vibes are managed in the My BaddieVibes panel, never as ordinary link rows here.
   const load = async () => { setLoading(true); const records = await base44.entities.BaddieLink.filter({ profile_id: profileId }, "order", 200); setLinks((records || []).filter((link) => link.category !== "reel")); setLoading(false); };
   useEffect(() => { load(); }, [profileId]);
   const save = async (link, changes) => { const updated = await base44.entities.BaddieLink.update(link.id, changes); setLinks((items) => items.map((item) => item.id === link.id ? updated : item)); };

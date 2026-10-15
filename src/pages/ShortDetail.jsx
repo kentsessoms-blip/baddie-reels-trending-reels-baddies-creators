@@ -29,8 +29,8 @@ export default function ShortDetail() {
 
   const backBar = (
     <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-between px-3 py-2">
-      <Link to="/shorts" className="shorts-chip inline-flex items-center gap-1.5 text-[12px] font-semibold text-white/90">
-        <ArrowLeft className="h-4 w-4" /> Shorts
+      <Link to="/vibes" className="shorts-chip inline-flex items-center gap-1.5 text-[12px] font-semibold text-white/90">
+        <ArrowLeft className="h-4 w-4" /> BaddieVibes
       </Link>
       {data?.state === "playable" && (
         <button type="button" onClick={() => setShareOpen(true)} className="shorts-chip inline-flex items-center gap-1.5 text-[12px] font-semibold text-white/90">
@@ -81,7 +81,7 @@ export default function ShortDetail() {
         <div className="mx-auto max-w-md px-5 py-24 text-center text-white">
           <h1 className="font-heading text-2xl font-bold">Sign in to watch</h1>
           <p className="mt-2 text-sm text-white/70">
-            @{data?.short?.creator?.username || "this creator"} shared a Baddie Short. Watching needs a signed-in account.
+            @{data?.short?.creator?.username || "this creator"} shared a BaddieVibe. Watching needs a signed-in account.
           </p>
           <button
             type="button"
@@ -105,13 +105,13 @@ export default function ShortDetail() {
   }
 
   const messages = {
-    pending_review: "This Short is still in review.",
-    pending_review_owner: "Your Short is waiting for a moderator to review it.",
-    processing: "This Short is still processing.",
-    processing_owner: "Your Short is still processing.",
-    removed: "This Short is no longer available.",
-    unavailable: "This Short isn't available.",
-    not_found: "We couldn't find that Short.",
+    pending_review: "This vibe is still in review.",
+    pending_review_owner: "Your vibe is waiting for a moderator to review it.",
+    processing: "This vibe is still processing.",
+    processing_owner: "Your vibe is still processing.",
+    removed: "This vibe is no longer available.",
+    unavailable: "This vibe isn't available.",
+    not_found: "We couldn't find that vibe.",
   };
 
   return (
@@ -124,7 +124,7 @@ export default function ShortDetail() {
           <p className="mt-2 text-sm text-white/60">From @{data.short.creator.username}</p>
         )}
         <Link to="/shorts" className="mt-6 inline-flex min-h-[44px] items-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white/85">
-          Browse Baddie Shorts
+          Browse BaddieVibes
         </Link>
       </div>
     </div>

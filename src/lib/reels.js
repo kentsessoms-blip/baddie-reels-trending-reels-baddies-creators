@@ -1,6 +1,6 @@
 import { base44 } from "@/api/base44Client";
 
-// Client helpers for Baddie Reels (Phase 1 — embed-first).
+// Client helpers for BaddieVibes (Phase 1 — embed-first).
 //
 // These only ever build presentation values from what the server already
 // stored (platform, video id, embed URL). Nothing here decides permissions,
@@ -15,7 +15,7 @@ export const REEL_PLATFORM_META = {
 export const REEL_STATUS_LABELS = {
   draft: "Profile only",
   pending_review: "In review",
-  published: "In the Reels feed",
+  published: "In the BaddieVibes feed",
   rejected: "Not approved",
 };
 

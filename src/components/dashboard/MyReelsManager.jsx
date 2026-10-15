@@ -9,11 +9,11 @@ import ReelEditorForm from "@/components/reels/ReelEditorForm";
 import { Image } from "@/components/ui/image";
 import { reelCall, REEL_PLATFORM_META, REEL_STATUS_LABELS, reelThumbnailUrl, reelPlaceholderStyle } from "@/lib/reels";
 
-// My Reels — the member's own manager.
+// My BaddieVibes — the member's own manager.
 //
-// Phase 1 is link-only: a reel is a TikTok, Instagram Reel or YouTube Shorts
-// link, and there is deliberately no upload here. Reels appear on the member's
-// profile immediately; sending one to the public /reels feed puts it in the
+// Phase 1 is link-only: a vibe is a TikTok, Instagram Reels or YouTube Shorts
+// link, and there is deliberately no upload here. Vibes appear on the member's
+// profile immediately; sending one to the public /vibes feed puts it in the
 // review queue first.
 
 const STATUS_STYLE = {
@@ -52,17 +52,17 @@ export default function MyReelsManager({ profile, entitlement }) {
     return (
       <div className="space-y-4">
         <div>
-          <h2 className="font-heading text-xl font-bold">My Reels</h2>
-          <p className="text-xs leading-relaxed text-white/50">Reels are a Premium feature.</p>
+          <h2 className="font-heading text-xl font-bold">My BaddieVibes</h2>
+          <p className="text-xs leading-relaxed text-white/50">BaddieVibes is a Premium feature.</p>
         </div>
         <div className="rounded-2xl border border-fuchsia-400/25 bg-fuchsia-500/10 p-4">
           <p className="flex items-center gap-1.5 text-sm font-bold text-white/90">
-            <Lock className="h-4 w-4 text-fuchsia-300" /> Reels are a Premium feature
+            <Lock className="h-4 w-4 text-fuchsia-300" /> BaddieVibes is a Premium feature
           </p>
           <ul className="mt-2 space-y-1 text-[11px] leading-relaxed text-white/60">
-            <li>• A Reels strip on your profile, above your links</li>
-            <li>• A Featured spot in the public Baddie Reels feed</li>
-            <li>• Pin your best reel to the top of your profile</li>
+            <li>• A BaddieVibes strip on your profile, above your links</li>
+            <li>• A Featured spot in the public BaddieVibes feed</li>
+            <li>• Pin your best vibe to the top of your profile</li>
           </ul>
           <Link
             to="/dashboard?tab=pro"
@@ -71,7 +71,7 @@ export default function MyReelsManager({ profile, entitlement }) {
             Go Premium ($10/mo)
           </Link>
           <p className="mt-2 text-[11px] leading-relaxed text-white/45">
-            Premium is billed in Billing — cancel any time and your reels stay saved.
+            Premium is billed in Billing — cancel any time and your vibes stay saved.
           </p>
         </div>
       </div>
@@ -92,11 +92,11 @@ export default function MyReelsManager({ profile, entitlement }) {
         title: code === "premium_required" ? "Pin to top is a Premium feature" : "That didn't go through",
         description:
           code === "premium_required"
-            ? "Upgrade to Premium to pin a reel to the top and take the Featured spot in the feed."
+            ? "Upgrade to Premium to pin a vibe to the top and take the Featured spot in the feed."
             : code === "unsupported_reel_link"
               ? "Use a TikTok, Instagram Reels or YouTube Shorts link."
               : code === "profile_not_public"
-                ? "Your profile needs to be public before a reel can join the feed."
+                ? "Your profile needs to be public before a vibe can join the feed."
                 : "Please try again.",
         variant: "destructive",
       });
@@ -108,24 +108,24 @@ export default function MyReelsManager({ profile, entitlement }) {
   };
 
   const addReel = async (form) => {
-    const res = await run({ action: "create", profile_id: profile.id, url: form.url, title: form.title, thumbnail: form.thumbnail, order: reels.length }, { message: "Reel added ✨" });
+    const res = await run({ action: "create", profile_id: profile.id, url: form.url, title: form.title, thumbnail: form.thumbnail, order: reels.length }, { message: "Vibe added ✨" });
     if (res?.reel) setReels((items) => [...items, res.reel]);
     setAdding(false);
   };
 
   const saveEdit = async (reel, form) => {
     const res = await run({ action: "update", reel_id: reel.id, url: form.url, title: form.title, thumbnail: form.thumbnail }, {
-      message: "Reel updated",
+      message: "Vibe updated",
     });
     if (res?.reel) setReels((items) => items.map((item) => (item.id === res.reel.id ? res.reel : item)));
     if (res?.requeued) {
-      toast({ title: "Back in review", description: "The new video needs a fresh review before it returns to the Reels feed." });
+      toast({ title: "Back in review", description: "The new video needs a fresh review before it returns to the BaddieVibes feed." });
     }
     setEditingId(null);
   };
 
   const removeReel = async (reel) => {
-    await run({ action: "remove", reel_id: reel.id }, { message: "Reel removed" });
+    await run({ action: "remove", reel_id: reel.id }, { message: "Vibe removed" });
     setReels((items) => items.filter((item) => item.id !== reel.id));
   };
 
@@ -133,7 +133,7 @@ export default function MyReelsManager({ profile, entitlement }) {
     const withdrawing = reel.reel_status === "pending_review" || reel.reel_status === "published";
     const res = await run(
       { action: withdrawing ? "unsubmit" : "submit", reel_id: reel.id },
-      { message: withdrawing ? "Removed from the Reels feed" : "Sent to the Reels feed for review" }
+      { message: withdrawing ? "Removed from the BaddieVibes feed" : "Sent to the BaddieVibes feed for review" }
     );
     if (res?.reel) setReels((items) => items.map((item) => (item.id === res.reel.id ? res.reel : item)));
   };
@@ -156,14 +156,14 @@ export default function MyReelsManager({ profile, entitlement }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="font-heading text-xl font-bold">My Reels</h2>
+          <h2 className="font-heading text-xl font-bold">My BaddieVibes</h2>
           <p className="text-xs leading-relaxed text-white/50">
-            Add a TikTok, Instagram Reel or YouTube Shorts link. Reels show on your profile right away — send one to
-            the public Reels feed and it waits for review first.
+            Add a TikTok, Instagram Reels or YouTube Shorts link. Vibes show on your profile right away — send one to
+            the public BaddieVibes feed and it waits for review first.
           </p>
         </div>
         <Button onClick={() => { setAdding((open) => !open); setEditingId(null); }} size="sm" className="rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500">
-          <PenLine className="mr-1 h-4 w-4" /> Add reel
+          <PenLine className="mr-1 h-4 w-4" /> Add vibe
         </Button>
       </div>
 
@@ -172,13 +172,13 @@ export default function MyReelsManager({ profile, entitlement }) {
         plays until a visitor taps a card.
       </p>
 
-      {adding && <ReelEditorForm saving={saving} onSubmit={addReel} onCancel={() => setAdding(false)} submitLabel="Add reel" />}
+      {adding && <ReelEditorForm saving={saving} onSubmit={addReel} onCancel={() => setAdding(false)} submitLabel="Add vibe" />}
 
       {loading ? (
         <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-white/40" /></div>
       ) : reels.length === 0 && !adding ? (
         <p className="rounded-2xl border border-white/10 bg-white/5 py-10 text-center text-sm text-white/40">
-          No reels yet. Add your first short video link to get started.
+          No vibes yet. Add your first short video link to get started.
         </p>
       ) : (
         <DragDropContext onDragEnd={onDragEnd}>
@@ -195,7 +195,7 @@ export default function MyReelsManager({ profile, entitlement }) {
                             saving={saving}
                             onSubmit={(form) => saveEdit(reel, form)}
                             onCancel={() => setEditingId(null)}
-                            submitLabel="Save reel"
+                            submitLabel="Save vibe"
                           />
                         ) : (
                           <div className="flex gap-3 p-3">
@@ -213,7 +213,7 @@ export default function MyReelsManager({ profile, entitlement }) {
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm font-semibold text-white/90">{reel.label || "Untitled reel"}</p>
                               <p className="mt-0.5 text-[11px] text-white/45">
-                                {REEL_PLATFORM_META[reel.reel_platform]?.label || "Reel"} · {reel.reel_tap_count || 0} tap{reel.reel_tap_count === 1 ? "" : "s"}
+                                {REEL_PLATFORM_META[reel.reel_platform]?.label || "Vibe"} · {reel.reel_tap_count || 0} tap{reel.reel_tap_count === 1 ? "" : "s"}
                                 {reel.reel_pinned ? " · Pinned" : ""}
                               </p>
                               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -227,7 +227,7 @@ export default function MyReelsManager({ profile, entitlement }) {
 
                               <div className="mt-2 flex flex-wrap gap-1.5">
                                 <button type="button" disabled={busyId === reel.id} onClick={() => toggleFeed(reel)} className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-[11px] font-bold text-white/75 transition hover:bg-white/10 disabled:opacity-50">
-                                  {reel.reel_status === "published" || reel.reel_status === "pending_review" ? <><Undo2 className="h-3.5 w-3.5" /> Remove from feed</> : <><Send className="h-3.5 w-3.5" /> Send to Reels feed</>}
+                                  {reel.reel_status === "published" || reel.reel_status === "pending_review" ? <><Undo2 className="h-3.5 w-3.5" /> Remove from feed</> : <><Send className="h-3.5 w-3.5" /> Send to BaddieVibes feed</>}
                                 </button>
 
                                 {isPremium ? (
