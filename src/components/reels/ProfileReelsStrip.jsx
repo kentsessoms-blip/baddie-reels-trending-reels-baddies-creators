@@ -43,7 +43,7 @@ export default function ProfileReelsStrip({ profile, links, dark = true, isOwner
             <Lock className="h-3.5 w-3.5" style={theme ? { color: theme } : undefined} /> BaddieVibes is a Premium feature
           </p>
           <p className={`mt-1 text-[11px] leading-relaxed ${body}`}>
-            Add your TikTok, Instagram Reels and YouTube Shorts links to this profile, and send your best one to the
+            Add your TikTok, Instagram and YouTube video links to this profile, and send your best one to the
             BaddieVibes feed.
           </p>
           <Link

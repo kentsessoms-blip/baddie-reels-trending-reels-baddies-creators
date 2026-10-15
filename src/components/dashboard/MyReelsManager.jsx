@@ -103,7 +103,7 @@ export default function MyReelsManager({ profile, entitlement }) {
           code === "premium_required"
             ? "Upgrade to Premium to pin a vibe to the top and take the Featured spot in the feed."
             : code === "unsupported_reel_link"
-              ? "Use a TikTok, Instagram Reels or YouTube Shorts link."
+              ? "Use a TikTok, Instagram or YouTube video link."
               : code === "profile_not_public"
                 ? "Your profile needs to be public before a vibe can join the feed."
                 : "Please try again.",
@@ -231,7 +231,7 @@ export default function MyReelsManager({ profile, entitlement }) {
         <div className="min-w-0">
           <h2 className="font-heading text-xl font-bold">My BaddieVibes</h2>
           <p className="text-xs leading-relaxed text-white/50">
-            Add a TikTok, Instagram Reels or YouTube Shorts link. Vibes show on your profile right away — send one to
+            Add a TikTok, Instagram or YouTube video link. BaddieVibes show on your profile right away — send one to
             the public BaddieVibes feed and it waits for review first.
           </p>
         </div>

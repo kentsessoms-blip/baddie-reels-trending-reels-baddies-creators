@@ -149,7 +149,7 @@ export default function AfricaHero() {
                   <Play className="w-6 h-6 fill-white ml-0.5" />
                 </div>
                 <span className="text-xs font-bold text-white tracking-widest uppercase">
-                  Africa Edition Reel
+                  Africa Edition BaddieVibes
                 </span>
               </div>
             </div>

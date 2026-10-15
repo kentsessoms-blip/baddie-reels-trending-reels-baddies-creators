@@ -9,8 +9,9 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import { Navigate } from 'react-router-dom';
 import Home from './pages/Home';
 import Pricing from './pages/Pricing';
-import VibesRoutePage from '@/components/routing/VibesRoutePage';
-import { VIBES_PAGE_META, VIBES_REDIRECTS } from '@/lib/vibesRoutes';
+import BaddieProfile from './pages/BaddieProfile';
+import BaddieVibes from './pages/BaddieVibes';
+import VibesTrial from './pages/VibesTrial';
 import Dashboard from './pages/Dashboard';
 import CardStudio from './pages/CardStudio';
 import OrderSuccess from './pages/OrderSuccess';
@@ -113,9 +114,10 @@ const AuthenticatedApp = () => {
       <Route path="/baddest-baddie" element={<BaddestBaddie />} />
       <Route path="/baddest-baddie/leaderboard/:roundId" element={<BBLeaderboard />} />
       <Route path="/baddest-baddie/entry/:entryId" element={<BBEntry />} />
-      {[...Object.keys(VIBES_PAGE_META), ...Object.keys(VIBES_REDIRECTS)].map(path => (
-        <Route key={path} path={path} element={<VibesRoutePage />} />
-      ))}
+      <Route path="/vibes" element={<BaddieVibes />} />
+      <Route path="/vibes-trial" element={<VibesTrial />} />
+      <Route path="/reels" element={<Navigate to="/vibes" replace />} />
+      <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
       <Route path="/t/:code" element={<CardRedirect />} />
       <Route path="/m/:token" element={<MemberRedirect />} />
       <Route path="/short/:code" element={<ShortDetail />} />
@@ -136,7 +138,7 @@ const AuthenticatedApp = () => {
         <Route path="/admin/baddest-baddie" element={<BBAdmin />} />
         <Route path="/shorts/create" element={<CreateShort />} />
       </Route>
-      <Route path="/:username" element={<VibesRoutePage />} />
+      <Route path="/:username" element={<BaddieProfile />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

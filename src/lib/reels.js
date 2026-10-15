@@ -9,7 +9,7 @@ import { base44 } from "@/api/base44Client";
 export const REEL_PLATFORM_META = {
   tiktok: { label: "TikTok", color: "#25F4EE" },
   instagram: { label: "Instagram", color: "#E1306C" },
-  youtube: { label: "YouTube Shorts", color: "#FF0033" },
+  youtube: { label: "YouTube", color: "#FF0033" },
 };
 
 export const REEL_STATUS_LABELS = {
@@ -19,7 +19,7 @@ export const REEL_STATUS_LABELS = {
   rejected: "Not approved",
 };
 
-export const REEL_PLATFORM_SUPPORTED = "TikTok, Instagram Reels or YouTube Shorts";
+export const REEL_PLATFORM_SUPPORTED = "TikTok, Instagram or YouTube";
 
 /** Reels never autoplay: this is the URL loaded into the iframe on tap. */
 export function reelEmbedUrl(reel) {

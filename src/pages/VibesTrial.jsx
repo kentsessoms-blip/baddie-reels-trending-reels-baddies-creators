@@ -6,21 +6,20 @@ import { toast } from "@/components/ui/use-toast";
 import { Loader2, Film, CheckCircle2, Clock, Lock, Sparkles } from "lucide-react";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import { VIBES_PAGE_META } from "@/lib/vibesRoutes";
+import useVibesCounter from "@/hooks/useVibesCounter";
 
 // First-1000 Vibes trial landing page. Public; the live counter comes from
 // getCountersVibesTrial. A signed-in member with a profile can claim; everyone
 // else is sent to sign up / create a profile first.
 
 export default function VibesTrial() {
-  const [counters, setCounters] = useState(null);
+  const { counters, spotsLeft, claimsUsed, counterLoading, counterError, refreshCounters } = useVibesCounter();
   const [user, setUser] = useState(null);
   const [entitlement, setEntitlement] = useState(null);
   const [claiming, setClaiming] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
-    const c = await base44.functions.invoke("getCountersVibesTrial", {}).then((r) => r.data).catch(() => null);
-    setCounters(c);
     const ok = await base44.auth.isAuthenticated().catch(() => false);
     if (ok) {
       const me = await base44.auth.me().catch(() => null);
@@ -45,14 +44,13 @@ export default function VibesTrial() {
       } else if (data.reason === "campaign_full") {
         toast({ title: "All 1000 spots are taken", variant: "destructive" });
       } else if (data.claimed) {
-        toast({ title: "You're in! 🎉", description: "1 month of BaddieVibes is yours." });
+        toast({ title: "You're in!", description: "1 month of BaddieVibes is yours." });
       }
-      const [ent, c] = await Promise.all([
+      const [ent] = await Promise.all([
         base44.functions.invoke("getPremiumEntitlement", {}).then((r) => r.data).catch(() => null),
-        base44.functions.invoke("getCountersVibesTrial", {}).then((r) => r.data).catch(() => null),
+        refreshCounters(),
       ]);
       setEntitlement(ent);
-      setCounters(c);
     } catch (e) {
       toast({ title: e.message || "Couldn't claim", variant: "destructive" });
     } finally {
@@ -60,8 +58,6 @@ export default function VibesTrial() {
     }
   };
 
-  const spotsLeft = counters?.spots_left ?? 1000;
-  const claimsUsed = counters?.claims_used ?? 0;
   const campaignFull = counters != null && spotsLeft === 0;
   const vibesTrial = entitlement?.vibes_trial;
   const alreadyClaimed = !!vibesTrial?.exists;
@@ -85,18 +81,20 @@ export default function VibesTrial() {
             <Sparkles className="h-3.5 w-3.5" /> First 1000 baddies only
           </span>
           <h1 className="mt-5 font-heading text-4xl sm:text-5xl font-black leading-tight">
-            1 Month of <span className="text-fuchsia-400">BaddieVibes</span> — Free.
+            1 Month of <span className="text-fuchsia-400">BaddieVibes</span> — Free. First 1000 baddies only.
           </h1>
           <p className="mt-3 text-white/60 text-base leading-relaxed">
-            Add your TikTok, Instagram Reels and YouTube Shorts to your profile, upload native videos, and pin your
+            Add TikTok, Instagram and YouTube videos to your profile, upload native videos, and pin your
             best vibe to the top. No card, no charge — just 30 days on us.
           </p>
         </div>
 
         {/* Live counter */}
         <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center">
-          {loading ? (
+          {counterLoading ? (
             <Loader2 className="h-6 w-6 animate-spin text-fuchsia-400 mx-auto" />
+          ) : counterError && !counters ? (
+            <p role="status" className="text-sm">Available spots could not be loaded. <button type="button" onClick={() => refreshCounters()} className="underline">Try again</button></p>
           ) : (
             <>
               <p className="text-5xl font-black text-fuchsia-400">{spotsLeft.toLocaleString()}</p>
@@ -104,7 +102,7 @@ export default function VibesTrial() {
               <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-white/10">
                 <div className="h-full rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500" style={{ width: `${Math.min(100, (claimsUsed / 1000) * 100)}%` }} />
               </div>
-              <p className="mt-2 text-[11px] text-white/40">{claimsUsed.toLocaleString()} claimed</p>
+              <p className="mt-2 text-[11px] text-white/40">{(claimsUsed ?? 0).toLocaleString()} claimed</p>
             </>
           )}
         </div>
@@ -156,8 +154,8 @@ export default function VibesTrial() {
               <p className="font-bold">Claim your free month</p>
               <p className="mt-1 text-sm text-white/60">Log in or sign up, then claim your spot.</p>
               <div className="mt-4 flex flex-col sm:flex-row justify-center gap-2">
-                <Link to="/register" className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-fuchsia-500 px-6 text-sm font-bold text-white">Sign up free</Link>
-                <Link to="/login" className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/20 px-6 text-sm font-bold text-white hover:bg-white/10">Log in</Link>
+                <Link to="/register?returnTo=%2Fvibes-trial" className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-fuchsia-500 px-6 text-sm font-bold text-white">Sign up free</Link>
+                <Link to="/login?returnTo=%2Fvibes-trial" className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/20 px-6 text-sm font-bold text-white hover:bg-white/10">Log in</Link>
               </div>
             </div>
           ) : !hasProfile ? (
@@ -182,7 +180,7 @@ export default function VibesTrial() {
         {/* What's included */}
         <div className="mt-8 grid gap-3">
           {[
-            { icon: Film, title: "Link embeds", desc: "TikTok, Instagram Reels and YouTube Shorts on your profile strip." },
+            { icon: Film, title: "Video links", desc: "TikTok, Instagram and YouTube videos on your BaddieVibes strip." },
             { icon: Sparkles, title: "Native video upload", desc: "Upload your own MP4/MOV — up to 3 minutes, hosted and played on tap." },
             { icon: CheckCircle2, title: "Pin to top", desc: "Pin your best vibe to the top of your profile." },
           ].map((f) => (

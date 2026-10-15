@@ -143,7 +143,7 @@ export default function SouthAmericaHero() {
                   <Play className="w-6 h-6 fill-white ml-0.5" />
                 </div>
                 <span className="text-xs font-bold text-white tracking-widest uppercase">
-                  South America Edition Reel
+                  South America Edition BaddieVibes
                 </span>
               </div>
             </div>

@@ -30,6 +30,11 @@ module.exports = {
 			'bl-pink-deep': 'hsl(var(--bl-pink-deep) / <alpha-value>)',
 			'bl-ivory': 'hsl(var(--bl-ivory) / <alpha-value>)',
 			'bl-violet': 'hsl(var(--bl-violet) / <alpha-value>)',
+			'vibes-surface': 'hsl(var(--vibes-surface) / <alpha-value>)',
+			'vibes-panel': 'hsl(var(--vibes-panel) / <alpha-value>)',
+			'vibes-pink': 'hsl(var(--vibes-pink) / <alpha-value>)',
+			'vibes-paper': 'hsl(var(--vibes-paper) / <alpha-value>)',
+			'vibes-muted': 'hsl(var(--vibes-muted) / <alpha-value>)',
 			'vegas-night': 'hsl(var(--vegas-night) / <alpha-value>)',
 			'vegas-wine': 'hsl(var(--vegas-wine) / <alpha-value>)',
 			'vegas-red': 'hsl(var(--vegas-red) / <alpha-value>)',
@@ -90,6 +95,7 @@ module.exports = {
   			heading: ['var(--font-heading)'],
   			body: ['var(--font-body)'],
   			display: ['var(--font-display)'],
+        'vibes-display': ['var(--font-vibes-display)'],
   			mono: ['var(--font-mono)']
   		},
   		keyframes: {

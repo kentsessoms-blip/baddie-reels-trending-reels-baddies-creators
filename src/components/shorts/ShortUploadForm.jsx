@@ -99,7 +99,7 @@ export default function ShortUploadForm({ access, file, source = "upload", onUpl
           : code === "daily_upload_limit_reached"
             ? "You've reached today's upload limit."
             : code === "account_storage_limit_reached"
-              ? "Your account storage limit is reached. Delete a Short first."
+              ? "Your account storage limit is reached. Delete a BaddieVibe first."
               : code === "provider_budget_review_required"
                 ? "Uploads are paused while provider cost is reviewed."
                 : code === "concurrent_upload_limit_reached"
@@ -149,7 +149,7 @@ export default function ShortUploadForm({ access, file, source = "upload", onUpl
           id="short-caption"
           value={caption}
           onChange={(e) => setCaption(e.target.value.slice(0, Number(config.max_caption_length || 2200)))}
-          placeholder="Say something about this Short"
+          placeholder="Say something about this BaddieVibe"
           className="mt-1.5 min-h-[84px] w-full rounded-2xl border border-white/12 bg-white/5 p-3 text-sm text-white placeholder:text-white/40 focus:border-fuchsia-400/60 focus:outline-none"
         />
       </div>

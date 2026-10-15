@@ -80,7 +80,7 @@ export default function ReelEditorForm({ initial = null, saving = false, onSubmi
       </div>
 
       <p className="text-[11px] leading-relaxed text-white/40">
-        YouTube Shorts fill in their own thumbnail. TikTok and Instagram don’t publish one, so those cards use an
+        YouTube video links fill in their own thumbnail. TikTok and Instagram don’t publish one, so those cards use an
         image you paste here or a gradient in your theme colour.
       </p>
 

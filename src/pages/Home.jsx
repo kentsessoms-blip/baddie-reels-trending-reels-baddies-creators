@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import HomeNav from "@/components/home/HomeNav";
 import HomeHero from "@/components/home/HomeHero";
+import HomeVibesCarousel from "@/components/home/HomeVibesCarousel";
 import HomeCollageCarousel from "@/components/home/HomeCollageCarousel";
 import HomeDemoProfiles from "@/components/home/HomeDemoProfiles";
 import ProfileShowcase from "@/components/home/ProfileShowcase";
@@ -12,9 +13,7 @@ import HomeTapOffer from "@/components/home/HomeTapOffer";
 import HomeFaq from "@/components/home/HomeFaq";
 import HomeFooter from "@/components/home/HomeFooter";
 
-// BaddieLink-first landing. Opt-in discovery feeds are intentionally not on
-// the marketing homepage (they stay on their own regional routes) so empty
-// feeds never fill the page.
+// BaddieLink-first landing with an approved-only BaddieVibes showcase.
 export default function Home() {
   useEffect(() => { base44.analytics.track({ eventName: "homepage_viewed" }); }, []);
   return (
@@ -22,6 +21,7 @@ export default function Home() {
       <HomeNav />
       <main>
         <HomeHero />
+        <HomeVibesCarousel />
         <HomeCollageCarousel />
         <HomeDemoProfiles />
         <ProfileShowcase />
