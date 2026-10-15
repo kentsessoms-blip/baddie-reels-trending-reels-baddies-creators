@@ -1,0 +1,71 @@
+{
+  "name": "VibeEngagement",
+  "type": "object",
+  "properties": {
+    "vibe_id": {
+      "type": "string",
+      "title": "BaddieVibes Reel ID"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Engaging User ID"
+    },
+    "type": {
+      "type": "string",
+      "title": "Engagement Type",
+      "enum": [
+        "like",
+        "comment"
+      ]
+    },
+    "body": {
+      "type": "string",
+      "title": "Comment Body",
+      "maxLength": 500
+    },
+    "author_username": {
+      "type": "string",
+      "title": "Comment Author Username"
+    },
+    "author_display_name": {
+      "type": "string",
+      "title": "Comment Author Display Name"
+    },
+    "status": {
+      "type": "string",
+      "title": "Engagement Status",
+      "enum": [
+        "active",
+        "removed"
+      ],
+      "default": "active"
+    }
+  },
+  "required": [
+    "vibe_id",
+    "user_id",
+    "type"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

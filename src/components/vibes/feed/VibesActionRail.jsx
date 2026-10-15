@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Check, Heart, Loader2, MessageCircle, Plus, Share2, UserRound } from "lucide-react";
+import { Check, Heart, Loader2, MessageCircle, Play, Plus, Share2, UserRound } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import useVibeFollow from "@/components/vibes/feed/useVibeFollow";
 
@@ -18,7 +18,8 @@ export default function VibesActionRail({ vibe, user, active, onAction }) {
         {follow.busy ? <Loader2 className="h-3 w-3 animate-spin" /> : follow.following ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
       </button>}
     </div>
-    <button type="button" onClick={() => onAction("likes", vibe)} className="vf-action" aria-label="Likes" title={vibe.url ? "Like on the source platform" : "Like information"}><Heart className="vf-heart h-8 w-8 fill-current" /><span>{count(vibe.counts?.likes ?? vibe.like_count)}</span></button>
+    <button type="button" onClick={() => onAction("watch", vibe)} className="vf-action" aria-label="Watch vibe"><Play className="h-7 w-7 fill-current" /><span>Watch</span></button>
+    <button type="button" onClick={() => onAction("likes", vibe)} className="vf-action" aria-label="Likes"><Heart className="vf-heart h-8 w-8" /><span>{count(vibe.counts?.likes ?? vibe.like_count)}</span></button>
     <button type="button" onClick={() => onAction("comments", vibe)} className="vf-action" aria-label="Comments"><MessageCircle className="h-8 w-8" />{vibe.counts?.comments != null && <span>{count(vibe.counts.comments)}</span>}</button>
     <button type="button" onClick={() => onAction("share", vibe)} className="vf-action" aria-label="Share vibe"><Share2 className="h-7 w-7" /></button>
   </aside>;

@@ -31,6 +31,6 @@ export default function BaddieVibes() {
     <VibesPremierePhone />
     <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={() => setCreating(true)} onAction={(type, vibe) => setAction({ type, vibe })} />
     <VibesCreateSheet open={creating} user={user} onClose={() => setCreating(false)} />
-    <VibesActionSheet action={action} onClose={() => setAction(null)} />
+    <VibesActionSheet action={action} user={user} onClose={() => setAction(null)} />
   </main>;
 }
