@@ -25,7 +25,7 @@ export default function Html5VibeVideo({ src, playing, onInteract }) {
   return <div className="absolute inset-0">
     <video ref={video} src={src} className="vf-html-video" muted loop playsInline preload="metadata" onClick={toggleMute} />
     <button type="button" className="vf-sound" onClick={toggleMute} aria-label={muted ? "Turn sound on" : "Mute video"}>
-      {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}<span>{muted ? "Tap for sound" : "Sound on"}</span>
+      {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
     </button>
   </div>;
 }

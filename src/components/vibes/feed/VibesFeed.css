@@ -13,18 +13,16 @@
 .vf-mux-frame { position:absolute; inset:0; border:0; width:100%; height:100%; pointer-events:none; }
 .vf-play-surface { position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center; width:100%; height:100%; color:hsl(var(--vibes-paper)); touch-action:pan-y; }
 .vf-play-icon { display:grid; place-items:center; width:70px; height:70px; border:1px solid hsl(var(--vibes-paper) / .4); border-radius:50%; background:hsl(var(--vibes-black) / .25); backdrop-filter:blur(4px); }
-.vf-scrim { position:absolute; z-index:2; inset:0; pointer-events:none; background:linear-gradient(0deg,hsl(var(--vibes-black) / .88),hsl(var(--vibes-black) / .25) 27%,transparent 48%); }
-.vf-caption { position:absolute; z-index:4; left:20px; right:85px; bottom:27px; text-shadow:0 1px 10px hsl(var(--vibes-black) / .45); }
-.vf-profile-pill { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:36px; margin-top:14px; padding:7px 15px; border:1px solid hsl(var(--vibes-paper) / .7); border-radius:999px; background:hsl(var(--vibes-paper) / .1); backdrop-filter:blur(8px); font-size:12px; font-weight:700; text-shadow:none; }
-.vf-actions { position:absolute; z-index:5; right:12px; bottom:126px; display:flex; flex-direction:column; align-items:center; gap:22px; }
+.vf-scrim { position:absolute; z-index:2; inset:0; pointer-events:none; background:linear-gradient(0deg,hsl(var(--vibes-black) / .8),hsl(var(--vibes-black) / .16) 24%,transparent 46%); }
+.vf-caption { position:absolute; z-index:4; left:20px; right:78px; bottom:28px; text-shadow:0 1px 10px hsl(var(--vibes-black) / .45); }
+.vf-actions { position:absolute; z-index:5; right:12px; bottom:98px; display:flex; flex-direction:column; align-items:center; gap:18px; }
 .vf-avatar { width:46px; height:46px; display:grid; place-items:center; overflow:hidden; border:1.5px solid hsl(var(--vibes-paper)); border-radius:50%; background:hsl(var(--vibes-feed-panel)); }
 .vf-follow-badge { position:absolute; left:50%; bottom:-9px; transform:translateX(-50%); width:23px; height:23px; display:grid; place-items:center; border:2px solid hsl(var(--vibes-black)); border-radius:50%; background:hsl(var(--vibes-pink)); color:hsl(var(--vibes-paper)); }
 .vf-action { display:flex; min-width:44px; min-height:44px; flex-direction:column; align-items:center; justify-content:center; gap:5px; filter:drop-shadow(0 2px 5px hsl(var(--vibes-black) / .5)); }
 .vf-action span { font-size:11px; font-weight:700; }
 .vf-heart { color:hsl(var(--vibes-pink)); }
-.vf-html-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:hsl(var(--vibes-feed-panel)); }
-.vf-example-badge { position:absolute; z-index:6; top:14px; left:16px; padding:4px 10px; border-radius:999px; background:hsl(var(--vibes-pink)); color:hsl(var(--vibes-surface)); font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
-.vf-sound { position:absolute; z-index:6; top:calc(118px + env(safe-area-inset-top, 0px)); left:20px; display:flex; align-items:center; gap:6px; padding:8px 10px; border-radius:999px; background:hsl(var(--vibes-black) / .35); backdrop-filter:blur(4px); font-size:10px; font-weight:600; }
+.vf-html-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; background:hsl(var(--vibes-feed-panel)); }
+.vf-sound { position:absolute; z-index:6; top:calc(118px + env(safe-area-inset-top, 0px)); left:20px; display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:hsl(var(--vibes-black) / .35); backdrop-filter:blur(4px); }
 .vf-bottom-nav { position:absolute; inset:auto 0 0; z-index:25; height:var(--vf-nav-height); padding:8px 8px calc(8px + env(safe-area-inset-bottom, 0px)); display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:center; justify-items:center; border-top:1px solid hsl(var(--vibes-paper) / .12); background:hsl(var(--vibes-black)); }
 .vf-nav-item { display:flex; width:100%; min-height:44px; flex-direction:column; align-items:center; justify-content:center; gap:5px; color:hsl(var(--vibes-paper) / .55); font-size:10px; font-weight:500; }
 .vf-nav-item svg { width:21px; height:21px; stroke-width:1.7; }

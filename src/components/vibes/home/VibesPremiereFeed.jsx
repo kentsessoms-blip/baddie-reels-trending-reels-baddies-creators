@@ -6,7 +6,8 @@ import VibesFeedState from "@/components/vibes/feed/VibesFeedState";
 
 export default function VibesPremiereFeed({ feed, failed, tab, onTab, theme, onTheme, user, creating, action, focusedVibeId, onCreate, onAction }) {
   const account = (path) => user ? path : `/login?returnTo=${encodeURIComponent(path)}`;
-  const loaded = !feed.isPending && !failed && feed.items.length;
+  const hasItems = !feed.isPending && !failed && feed.items.length > 0;
+  const showEmptyMessage = !feed.isPending && !failed && !feed.data?.restricted && feed.items.length === 0;
   return <section id="live-vibes" className="vp-section vp-live">
     <div className="vp-feed-filters">
       <div className="vp-tabs" role="tablist" aria-label="BaddieVibes feeds">
@@ -18,8 +19,8 @@ export default function VibesPremiereFeed({ feed, failed, tab, onTab, theme, onT
       </div>
     </div>
     <div className="vp-feed-wrap">
-      <div className="vp-feed-card">{loaded ? <VibesSnapFeed key={tab} items={feed.items} tab={tab} user={user} blocked={creating || !!action} focusedVibeId={focusedVibeId} onAction={onAction} /> : <VibesFeedState loading={feed.isPending} error={failed} restricted={feed.data?.restricted} trending={tab === "trending"} onRetry={feed.refetch} onCreate={onCreate} />}</div>
-      <aside className="vp-feed-state"><p>{failed ? "Couldn't load BaddieVibes." : tab === "trending" ? "No trending vibes yet." : "No vibes yet. Be the first."}</p><button type="button" className="vp-cta" onClick={failed ? feed.refetch : onCreate}>{failed ? "Try again" : "Create a vibe"}</button></aside>
+      <div className="vp-feed-card">{hasItems ? <VibesSnapFeed key={tab} items={feed.items} tab={tab} user={user} blocked={creating || !!action} focusedVibeId={focusedVibeId} onAction={onAction} /> : <VibesFeedState loading={feed.isPending} error={failed} restricted={feed.data?.restricted} trending={tab === "trending"} onRetry={feed.refetch} onCreate={onCreate} />}</div>
+      {showEmptyMessage && <aside className="vp-feed-state"><p>{tab === "trending" ? "No trending vibes yet." : "No vibes yet. Be the first."}</p><button type="button" className="vp-cta" onClick={onCreate}>Create a vibe</button></aside>}
     </div>
     <nav className="vp-bottom-nav" aria-label="Main navigation"><Link to="/"><Home />Home</Link><a className="vp-active" href="#live-vibes"><Play />Vibes</a><button type="button" onClick={onCreate}><Plus /></button><Link to={account("/dashboard?tab=followers")}><Bell />Activity</Link><Link to={account("/dashboard?tab=profile")}><UserRound />Profile</Link></nav>
   </section>;

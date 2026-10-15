@@ -1,6 +1,6 @@
 import React, { useRef } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { reelCall, reelDeviceType, reelIsNative, reelThumbnailUrl, reelViewerSession } from "@/lib/reels";
 import MuxFeedVideo from "@/components/vibes/feed/MuxFeedVideo";
@@ -24,12 +24,10 @@ export default function VibesFeedCard({ vibe, index, active, playing, user, onAc
     {native && playbackId && active ? <MuxFeedVideo playbackId={playbackId} playing={playing} onInteract={recordTap} />
       : native && !playbackId && vibe.url ? <Html5VibeVideo src={vibe.url} playing={playing} onInteract={recordTap} />
       : !native && <button type="button" className="vf-play-surface" onClick={openSource} disabled={!vibe.url} aria-label="Play vibe on source platform"><span className="vf-play-icon"><Play className="ml-1 h-8 w-8 fill-current" /></span></button>}
-    {vibe.is_example && <span className="vf-example-badge">Example</span>}
     <div className="vf-scrim" />
     <div className="vf-caption">
       {creator.username && <Link to={`/${encodeURIComponent(creator.username)}`} className="text-base font-extrabold tracking-tight">@{creator.username}</Link>}
-      <p className="mt-2 line-clamp-3 break-words text-[13px] leading-relaxed text-vibes-paper/90">{vibe.caption || vibe.title}</p>
-      {creator.username && <Link to={`/${encodeURIComponent(creator.username)}`} className="vf-profile-pill">Visit profile<ArrowUpRight className="h-3.5 w-3.5" /></Link>}
+      {(vibe.caption || vibe.title) && <p className="mt-1.5 line-clamp-2 break-words text-[13px] leading-relaxed text-vibes-paper/90">{vibe.caption || vibe.title}</p>}
     </div>
     <VibesActionRail vibe={vibe} user={user} active={active} onAction={onAction} />
   </article>;

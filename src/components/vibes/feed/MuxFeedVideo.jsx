@@ -12,7 +12,7 @@ export default function MuxFeedVideo({ playbackId, playing, onInteract }) {
       {!player.ready ? <Loader2 className="h-7 w-7 animate-spin" /> : player.paused ? <span className="vf-play-icon"><Play className="ml-1 h-8 w-8 fill-current" /></span> : null}
     </button>
     <button type="button" className="vf-sound" onClick={() => { player.toggleMute(); onInteract(); }} disabled={!player.ready} aria-label={player.muted ? "Turn sound on" : "Mute video"}>
-      {player.muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}<span>{player.muted ? "Tap for sound" : "Sound on"}</span>
+      {player.muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
     </button>
   </div>;
 }
