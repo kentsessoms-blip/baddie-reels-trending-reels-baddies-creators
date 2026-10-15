@@ -26,6 +26,7 @@ import GetYourTapPanel from "@/components/dashboard/GetYourTapPanel";
 import PremiumTrialPanel from "@/components/PremiumTrialPanel";
 import BaddieAiPanel from "@/components/dashboard/BaddieAiPanel";
 import MyReelsManager from "@/components/dashboard/MyReelsManager";
+import CreatorSummaryDashboard from "@/components/dashboard/CreatorSummaryDashboard";
 import { trialDaysLabel } from "@/lib/premiumTrialCopy";
 import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact, Heart, Sparkles, Brain, Hash, Smartphone, Film } from "lucide-react";
 
@@ -36,7 +37,7 @@ export default function Dashboard() {
   const [loadError, setLoadError] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
-  const tab = ['profile', 'identity', 'mytap', 'featured', 'links', 'reels', 'analytics', 'contacts', 'followers', 'tools', 'ai', 'theme', 'card', 'mycards', 'orders', 'pro'].includes(requestedTab) ? requestedTab : 'profile';
+  const tab = ['summary', 'profile', 'identity', 'mytap', 'featured', 'links', 'reels', 'analytics', 'contacts', 'followers', 'tools', 'ai', 'theme', 'card', 'mycards', 'orders', 'pro'].includes(requestedTab) ? requestedTab : 'summary';
   const [dirty, setDirty] = useState(false);
   const [profileDirty, setProfileDirty] = useState(false);
   const confirmLeave = useUnsavedNavigation(dirty || profileDirty);
@@ -145,6 +146,7 @@ export default function Dashboard() {
         {/* Sidebar */}
         <nav className="flex lg:flex-col gap-1 overflow-x-auto">
           {[
+            { id: "summary", label: "Summary", icon: BarChart3 },
             { id: "profile", label: "Baddie Profile", icon: User },
             { id: "identity", label: "My Identity", icon: Hash },
             { id: "mytap", label: "My Tap", icon: Smartphone },
@@ -179,6 +181,7 @@ export default function Dashboard() {
         {/* Content */}
         <div className="min-w-0 space-y-6">
           <MemberActions profile={profile} user={user} entitlement={entitlement} />
+          {tab === "summary" && <CreatorSummaryDashboard user={user} profile={profile} />}
           {tab === "profile" && <TestimonialManager profile={profile} user={user} />}
           {tab === "identity" && <MemberIdentityPanel user={user} profile={profile} />}
           {tab === "mytap" && <MyTapPanel user={user} profile={profile} entitlement={entitlement} onOpenTab={setTab} />}

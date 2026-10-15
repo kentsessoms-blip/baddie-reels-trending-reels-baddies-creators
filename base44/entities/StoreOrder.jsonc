@@ -1,0 +1,121 @@
+{
+  "name": "StoreOrder",
+  "type": "object",
+  "properties": {
+    "creator_user_id": {
+      "type": "string",
+      "title": "Creator User ID",
+      "description": "The seller/creator who owns the store. Used for RLS and aggregation."
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "Creator Profile ID"
+    },
+    "order_number": {
+      "type": "string",
+      "title": "Order Number"
+    },
+    "buyer_email": {
+      "type": "string",
+      "format": "email",
+      "title": "Buyer Email"
+    },
+    "buyer_name": {
+      "type": "string",
+      "title": "Buyer Name"
+    },
+    "product_name": {
+      "type": "string",
+      "title": "Product Name"
+    },
+    "product_id": {
+      "type": "string",
+      "title": "Product ID"
+    },
+    "quantity": {
+      "type": "number",
+      "title": "Quantity",
+      "default": 1
+    },
+    "amount": {
+      "type": "number",
+      "title": "Order Amount (USD)",
+      "description": "Total amount paid by the buyer, inclusive of any platform fee."
+    },
+    "currency": {
+      "type": "string",
+      "title": "Currency",
+      "default": "usd"
+    },
+    "payment_status": {
+      "type": "string",
+      "title": "Payment Status",
+      "enum": [
+        "pending",
+        "paid",
+        "refunded",
+        "failed"
+      ],
+      "default": "pending"
+    },
+    "platform_fee": {
+      "type": "number",
+      "title": "Platform Fee (USD)",
+      "description": "Fee retained by the platform. 0 for Premium/VIP creators.",
+      "default": 0
+    },
+    "net_earnings": {
+      "type": "number",
+      "title": "Net Creator Earnings (USD)",
+      "description": "Amount minus platform fee. Equals amount when the fee is 0%."
+    },
+    "stripe_payment_intent_id": {
+      "type": "string",
+      "title": "Stripe Payment Intent ID"
+    },
+    "stripe_session_id": {
+      "type": "string",
+      "title": "Stripe Checkout Session ID"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "creator_user_id",
+    "product_name",
+    "amount",
+    "payment_status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.creator_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
