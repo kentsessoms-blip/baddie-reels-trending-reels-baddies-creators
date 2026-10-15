@@ -11,7 +11,7 @@ export default function VibesPremiereHero({ onWatch, user }) {
   const closeMenu = () => setMenuOpen(false);
   return <section className="vp-hero">
     <div className="vp-hero-visual">
-      <Image src={heroArt} alt="BaddieVibes short video community" className="vp-hero-art" fittingType="fill" />
+      <Image src={heroArt} alt="BaddieVibes short video community" className="vp-hero-art" fittingType="fit" originWidth={1024} originHeight={1024} />
       <Image src={heroArt} alt="BaddieVibes creator holding a phone" className="vp-hero-mobile-art" fittingType="fit" originWidth={1024} originHeight={1024} />
       <div className="vp-hero-scrim" />
     </div>
