@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Play } from "lucide-react";
 import { Image } from "@/components/ui/image";
 
-const heroArt = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/4032e6406_generated_image.png";
+const heroArt = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/637db8564_generated_image.png";
 
 export default function VibesPremiereHero({ onWatch, user }) {
   const account = (path) => user ? path : `/login?returnTo=${encodeURIComponent(path)}`;
@@ -16,7 +16,6 @@ export default function VibesPremiereHero({ onWatch, user }) {
       </nav>
     </header>
     <div className="vp-hero-copy">
-      <p className="vp-kicker">BaddieVibes</p>
       <h1>Short videos.<br />Real vibes.</h1>
       <p>Watch the moments, meet the creators, and find your next vibe.</p>
       <button type="button" className="vp-cta" onClick={onWatch}><Play />Watch Vibes</button>
