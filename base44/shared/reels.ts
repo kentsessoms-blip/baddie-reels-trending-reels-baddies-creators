@@ -151,7 +151,6 @@ export function publicReelFilter(theme: string | null = null) {
     category: REEL_CATEGORY,
     reel_status: REEL_STATUS_PUBLISHED,
     enabled: true,
-    organization_id: REEL_STORAGE_ORG,
     ...(theme ? { subtitle: theme } : {}),
   };
 }
