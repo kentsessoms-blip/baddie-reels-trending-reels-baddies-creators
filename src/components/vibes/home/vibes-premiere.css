@@ -19,4 +19,5 @@
   .vp-hero { min-height:680px; padding-inline:32px; }
   .vp-hero-copy { width:min(500px,58vw); }
   .vp-hero h1 { font-size:44px; }
+  .vp-live { padding-bottom:94px; }
 }
