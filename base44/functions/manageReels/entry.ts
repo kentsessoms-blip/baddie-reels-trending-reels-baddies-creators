@@ -48,14 +48,16 @@ export default async function (req: Request): Promise<Response> {
 
     const hasPremium = async (profile: any) => {
       const entitlement = await entitlementFor(base44, { userId: profile?.created_by_id || user.id, profile });
-      return !!entitlement?.premium;
+      // Vibes access = paid Premium OR an active First-1000 Vibes trial. The
+      // trial unlocks Vibes mutations only; AI and the Store gate on `premium`.
+      return !!entitlement?.vibes_access;
     };
 
-    // Reels are a Premium feature (owner decision): a free member can neither
-    // add nor change a reel. Enforced here on every mutation, never in the UI,
-    // so a member who downgrades loses the ability immediately while the reels
-    // themselves stay stored for when they upgrade again. Admins keep access so
-    // review-queue and support work stays possible.
+    // BaddieVibes is a Premium-or-Vibes-trial feature (owner decision): a free
+    // member can neither add nor change a vibe. Enforced here on every mutation,
+    // never in the UI, so a member who downgrades or whose trial expires loses
+    // the ability immediately while the vibes stay stored for when they upgrade.
+    // Admins keep access so review-queue and support work stays possible.
     const MUTATING_ACTIONS = ['create', 'update', 'remove', 'reorder', 'submit', 'unsubmit', 'pin', 'unpin'];
     if (MUTATING_ACTIONS.includes(action) && user.role !== 'admin') {
       const ownProfileRows = await base44.entities.BaddieProfile.filter({ created_by_id: user.id }, '-created_date', 1);

@@ -97,6 +97,35 @@ export async function loadTrial(base44: any, userId: string) {
   return list[list.length - 1];
 }
 
+// ---- First-1000 Vibes trial (Vibes-only, 30 days) ----
+// Distinct from the full PremiumTrial above: this grant unlocks BaddieVibes
+// (links, native upload, pin-to-top) but NOT AI or the member Store. It is a
+// separate TrialClaim record, one per profile, capped at 1000 claims.
+const VIBES_TRIAL_DAYS = 30;
+
+export async function loadVibesTrial(base44: any, userId: string) {
+  if (!userId) return null;
+  const rows = await base44.asServiceRole.entities.TrialClaim.filter({ user_id: String(userId) }, "-claimed_at", 5);
+  return (rows || [])[0] || null;
+}
+
+export function vibesTrialState(claim: any, nowMs: number = Date.now()) {
+  if (!claim) return null;
+  const endsMs = new Date(claim.expires_at).getTime();
+  const expired = !Number.isFinite(endsMs) || nowMs >= endsMs;
+  const remainingMs = Number.isFinite(endsMs) ? Math.max(0, endsMs - nowMs) : 0;
+  return {
+    exists: true,
+    active: !expired,
+    expired,
+    source: claim.source,
+    claimed_at: claim.claimed_at,
+    expires_at: claim.expires_at,
+    days_left: Math.ceil(remainingMs / DAY_MS),
+    ms_left: remainingMs,
+  };
+}
+
 // Persist the authoritative expiry the first time it is observed, so admin and
 // member views read an honest post-expiry status instead of recomputing it.
 export async function settleTrial(base44: any, trial: any, nowMs: number = Date.now()) {
@@ -187,21 +216,31 @@ export async function entitlementFor(base44: any, opts: {
   const premium = paid || trialPremium;
   const paidPlan = PAID_PLANS.includes(profile?.subscription_plan) ? profile.subscription_plan : TRIAL_PLAN;
 
+  // First-1000 Vibes trial: a narrower, Vibes-only 30-day grant. It unlocks
+  // BaddieVibes (link embeds, native upload, pin-to-top) but NOT AI or the
+  // member Store, which stay gated on `premium` (personal_ai below).
+  const vibesClaim = await loadVibesTrial(base44, userId);
+  const vibesTrial = vibesTrialState(vibesClaim, nowMs);
+  const vibesTrialActive = !paid && !!vibesTrial?.active;
+  const vibes_access = premium || vibesTrialActive;
+
   return {
     premium,
-    source: paid ? "paid" : trialPremium ? "trial" : "free",
+    vibes_access,
+    source: paid ? "paid" : trialPremium ? "trial" : vibesTrialActive ? "vibes_trial" : "free",
     plan: paid ? paidPlan : trialPremium ? TRIAL_PLAN : "free",
     plan_label: paid ? planLabel(paidPlan) : trialPremium ? "Premium trial" : "Free",
     // Wallet passes stay gated on a purchased/comped plan.
     wallet_passes_included: WALLET_PASSES_INCLUDED,
-    // Personal AI: Premium (paid + trial) can configure and use a per-profile
-    // assistant. Free cannot. Trial AI text allowance is unchanged by this.
+    // Personal AI: Premium (paid + full trial) can configure and use a per-profile
+    // assistant. A Vibes-trial-only member cannot — AI stays paid-Premium-only.
     personal_ai: premium,
     // Voice: 20 min (1200s) monthly shared per profile for Premium. 0 for Free.
     // Voice is "Coming soon" until a provider is configured (VoiceConfig).
     voice_minutes_monthly: premium ? 1200 : 0,
     eligible_for_trial: !trial && !paid,
     trial: state,
+    vibes_trial: vibesTrial,
     profile_id: profile?.id || null,
     server_now: new Date(nowMs).toISOString(),
   };
@@ -215,9 +254,12 @@ export async function entitlementFor(base44: any, opts: {
 export function applyEntitlement(profile: any, entitlement: any) {
   if (!profile) return profile;
   if (entitlement?.premium) {
-    return { ...profile, is_pro: true, entitlement_source: entitlement.source, entitlement_plan: entitlement.plan };
+    return { ...profile, is_pro: true, entitlement_source: entitlement.source, entitlement_plan: entitlement.plan, vibes_access: !!entitlement.vibes_access };
   }
-  return { ...profile, entitlement_source: "free" };
+  if (entitlement?.vibes_access) {
+    return { ...profile, entitlement_source: "vibes_trial", vibes_access: true };
+  }
+  return { ...profile, entitlement_source: "free", vibes_access: false };
 }
 
 // Paid-only link features (promo cards + link subtitles) are removed from the

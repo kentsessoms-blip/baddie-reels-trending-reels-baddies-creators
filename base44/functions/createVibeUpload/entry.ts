@@ -22,13 +22,14 @@ export default async function (req: Request): Promise<Response> {
 
     if (!config.uploads_enabled) return Response.json({ error: 'uploads_disabled' }, { status: 403 });
 
-    // Premium gate — same rule as manageReels.
+    // Vibes-access gate — same rule as manageReels (paid Premium OR active
+    // First-1000 Vibes trial). AI and the Store are NOT unlocked by the trial.
     const ownProfileRows = await base44.entities.BaddieProfile.filter({ created_by_id: user.id }, '-created_date', 1);
     const ownProfile = ownProfileRows[0] || null;
     if (!ownProfile) return Response.json({ error: 'profile_not_found' }, { status: 404 });
     if (user.role !== 'admin') {
       const entitlement = await entitlementFor(base44, { userId: user.id, profile: ownProfile });
-      if (!entitlement?.premium) {
+      if (!entitlement?.vibes_access) {
         return Response.json({ error: 'premium_required', required_plan: 'premium' }, { status: 403 });
       }
     }

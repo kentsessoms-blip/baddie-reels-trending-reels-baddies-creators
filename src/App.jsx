@@ -40,6 +40,7 @@ import { floridaCities } from '@/components/florida/floridaCities';
 import AfricaCountry from './pages/AfricaCountry';
 import { launchCountries } from '@/components/africa/countryData';
 import BaddieVibes from './pages/BaddieVibes';
+import VibesTrial from './pages/VibesTrial';
 import CreateShort from './pages/CreateShort';
 import ShortDetail from './pages/ShortDetail';
 import JosylnLauncher from '@/components/josyln/JosylnLauncher';
@@ -113,6 +114,7 @@ const AuthenticatedApp = () => {
       <Route path="/baddest-baddie/leaderboard/:roundId" element={<BBLeaderboard />} />
       <Route path="/baddest-baddie/entry/:entryId" element={<BBEntry />} />
       <Route path="/vibes" element={<BaddieVibes />} />
+      <Route path="/vibes-trial" element={<VibesTrial />} />
       <Route path="/reels" element={<Navigate to="/vibes" replace />} />
       <Route path="/:username" element={<BaddieProfile />} />
       <Route path="/t/:code" element={<CardRedirect />} />

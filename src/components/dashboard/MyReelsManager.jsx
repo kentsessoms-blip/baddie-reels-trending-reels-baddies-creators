@@ -4,7 +4,7 @@ import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
-import { Crown, GripVertical, Loader2, Lock, PenLine, Pin, PinOff, Send, Trash2, Undo2, Upload } from "lucide-react";
+import { Clock, Crown, GripVertical, Loader2, Lock, PenLine, Pin, PinOff, Send, Trash2, Undo2, Upload } from "lucide-react";
 import ReelEditorForm from "@/components/reels/ReelEditorForm";
 import { Image } from "@/components/ui/image";
 import { reelCall, REEL_PLATFORM_META, REEL_STATUS_LABELS, reelThumbnailUrl, reelPlaceholderStyle, reelIsNative } from "@/lib/reels";
@@ -33,7 +33,8 @@ export default function MyReelsManager({ profile, entitlement }) {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef(null);
-  const isPremium = !!entitlement?.premium;
+  const isPremium = !!entitlement?.vibes_access;
+  const vibesTrial = entitlement?.vibes_trial;
 
   const load = async () => {
     if (!profile?.id) return;
@@ -68,13 +69,13 @@ export default function MyReelsManager({ profile, entitlement }) {
             <li>• Pin your best vibe to the top of your profile</li>
           </ul>
           <Link
-            to="/dashboard?tab=pro"
+            to="/vibes-trial"
             className="mt-3 inline-flex min-h-[42px] items-center justify-center rounded-full bg-fuchsia-500 px-5 text-xs font-bold text-white"
           >
-            Go Premium ($10/mo)
+            Claim 1 month free
           </Link>
           <p className="mt-2 text-[11px] leading-relaxed text-white/45">
-            Premium is billed in Billing — cancel any time and your vibes stay saved.
+            First 1000 baddies get a month free. Prefer to go all-in? <Link to="/pricing" className="underline text-fuchsia-300">Go Premium ($10/mo)</Link>.
           </p>
         </div>
       </div>
@@ -207,6 +208,16 @@ export default function MyReelsManager({ profile, entitlement }) {
 
   return (
     <div className="space-y-5">
+      {vibesTrial?.active && vibesTrial.days_left <= 3 && (
+        <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-3">
+          <p className="flex items-center gap-1.5 text-sm font-bold text-amber-200">
+            <Clock className="h-4 w-4" /> Your free Vibes end in {vibesTrial.days_left} day{vibesTrial.days_left === 1 ? "" : "s"}
+          </p>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-amber-100/70">
+            Keep them with Premium ($10/mo). <Link to="/dashboard?tab=pro" className="underline font-bold text-amber-200">Go Premium</Link>
+          </p>
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h2 className="font-heading text-xl font-bold">My BaddieVibes</h2>

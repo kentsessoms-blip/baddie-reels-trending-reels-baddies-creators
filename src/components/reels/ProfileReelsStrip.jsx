@@ -21,8 +21,9 @@ export default function ProfileReelsStrip({ profile, links, dark = true, isOwner
   const [active, setActive] = useState(null);
 
   // is_pro is set by the server from the live entitlement, so a cancelled
-  // subscription can never leave a stale Premium flag here.
-  const premium = profile?.is_pro === true && profile?.entitlement_source !== "free";
+  // subscription can never leave a stale Premium flag here. vibes_access covers
+  // the First-1000 Vibes trial (Vibes-only) in addition to paid Premium.
+  const premium = (profile?.is_pro === true && profile?.entitlement_source !== "free") || profile?.vibes_access === true;
 
   const reels = (links || [])
     .filter((link) => link.category === "reel" && link.enabled !== false && link.reel_status !== "rejected" && (link.reel_source !== "upload" || link.mux_asset_state === "ready"))
@@ -46,10 +47,10 @@ export default function ProfileReelsStrip({ profile, links, dark = true, isOwner
             BaddieVibes feed.
           </p>
           <Link
-            to="/dashboard?tab=pro"
+            to="/vibes-trial"
             className="mt-3 inline-flex min-h-[40px] items-center justify-center rounded-full bg-fuchsia-500 px-5 text-xs font-bold text-white"
           >
-            Go Premium ($10/mo)
+            Claim 1 month free
           </Link>
         </div>
       </section>
