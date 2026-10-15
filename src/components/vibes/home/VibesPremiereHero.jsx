@@ -11,7 +11,6 @@ export default function VibesPremiereHero({ onWatch, user }) {
     <Image src={heroArt} alt="BaddieVibes short video community" className="vp-hero-art" fittingType="fill" />
     <div className="vp-hero-scrim" />
     <header className="vp-nav">
-      <Link to="/reels" className="vp-brand">BaddieVibes<i>.</i></Link>
       <nav className="vp-navlinks" aria-label="BaddieVibes navigation">
         <Link to="/">Home</Link><a href="#live-vibes">Vibes</a><Link to={account("/dashboard?tab=followers")}>Activity</Link><Link to={account("/dashboard?tab=profile")}>Profile</Link>
       </nav>
