@@ -5,6 +5,7 @@ import ShortCard from "@/components/shorts/ShortCard";
 import ShortsGateNotice from "@/components/shorts/ShortsGateNotice";
 import ShareSheet from "@/components/shorts/ShareSheet";
 import { shortsCall, shortShareUrl, deviceType } from "@/lib/shorts";
+import { useSeoMeta } from "@/hooks/useSeoMeta";
 
 // Stable share route: /short/{code}. A shared link resolves to a real, correct
 // state for whoever opens it — playable, sign-in required, restricted, still in
@@ -14,6 +15,10 @@ export default function ShortDetail() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [shareOpen, setShareOpen] = useState(false);
+  const seoShort = data?.short;
+  const seoTitle = seoShort?.caption ? `${seoShort.caption.slice(0, 60)} | Baddie Vibes` : "Baddie Vibes Video | BaddieLink";
+  const seoDescription = seoShort?.caption || "Watch a short video from the BaddieLink creator network.";
+  useSeoMeta({ title: seoTitle, description: seoDescription, path: `/short/${String(code || "").toUpperCase()}`, image: seoShort?.cover_url || seoShort?.thumbnail_url, type: "video.other", robots: seoShort?.mux_playback_id ? "index, follow, max-image-preview:large" : "noindex, nofollow" });
 
   useEffect(() => {
     (async () => {
@@ -26,6 +31,27 @@ export default function ShortDetail() {
       setLoading(false);
     })();
   }, [code]);
+
+  useEffect(() => {
+    if (!seoShort?.mux_playback_id || !seoShort?.cover_url && !seoShort?.thumbnail_url) return undefined;
+    const structuredData = {
+      "@context": "https://schema.org",
+      "@type": "VideoObject",
+      name: seoTitle,
+      description: seoDescription,
+      thumbnailUrl: seoShort.cover_url || seoShort.thumbnail_url,
+      uploadDate: seoShort.published_at || new Date().toISOString(),
+      duration: `PT${Math.max(1, Math.round(seoShort.duration || 1))}S`,
+      contentUrl: `https://stream.mux.com/${seoShort.mux_playback_id}.m3u8`,
+      embedUrl: `https://www.baddielink.me/short/${seoShort.short_code}`,
+    };
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.id = "baddie-video-schema";
+    script.text = JSON.stringify(structuredData);
+    document.head.appendChild(script);
+    return () => script.remove();
+  }, [seoShort, seoTitle, seoDescription]);
 
   const backBar = (
     <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-between px-3 py-2">

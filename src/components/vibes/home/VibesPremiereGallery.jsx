@@ -12,6 +12,7 @@ const previewImages = [
 export default function VibesPremiereGallery({ tab, onTab, items, onWatch, onAction }) {
   const tiles = items.slice(0, 4);
   return <section className="vp-section vp-gallery">
+    <h2 className="sr-only">Watch Short Videos, Discover Creators & Share Your Vibe</h2>
     <div className="vp-tabs" role="tablist" aria-label="Preview BaddieVibes feeds">
       <button type="button" className={tab === "newest" ? "vp-tab vp-tab-on" : "vp-tab"} onClick={() => onTab("newest")}>Newest</button>
       <span>|</span>

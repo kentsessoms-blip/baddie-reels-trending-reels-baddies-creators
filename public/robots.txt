@@ -10,3 +10,4 @@ Disallow: /reset-password
 Disallow: /forgot-password
 
 Sitemap: https://www.baddielink.me/sitemap.xml
+Sitemap: https://baddietap.base44.app/functions/videoSitemap

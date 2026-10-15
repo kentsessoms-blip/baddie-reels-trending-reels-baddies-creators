@@ -17,13 +17,13 @@ export default function VibesPremiereHero({ onWatch, user }) {
         {menuOpen ? <X /> : <Menu />}
       </button>
       {menuOpen && <nav className="vp-menu" aria-label="BaddieVibes navigation">
-        <Link to="/" onClick={closeMenu}>Home</Link><a href="#live-vibes" onClick={closeMenu}>Vibes</a><Link to={account("/dashboard?tab=followers")} onClick={closeMenu}>Activity</Link><Link to={account("/dashboard?tab=profile")} onClick={closeMenu}>Profile</Link>
+        <Link to="/" onClick={closeMenu}>BaddieLink</Link><a href="#live-vibes" onClick={closeMenu}>Vibes</a><a href="https://baddieclubs.com" onClick={closeMenu}>BaddieClubs</a><Link to={account("/dashboard?tab=followers")} onClick={closeMenu}>Activity</Link><Link to={account("/dashboard?tab=profile")} onClick={closeMenu}>Profile</Link>
       </nav>}
     </header>
     <div className="vp-hero-copy">
-      <h1>Short videos.<br />Real vibes.</h1>
+      <h1>Baddie Vibes — Your Vibe. Your Videos. Your World.</h1>
       <p>Watch the moments, meet the creators, and find your next vibe.</p>
-      <button type="button" className="vp-cta" onClick={onWatch}><Play />Watch Vibes</button>
+      <button type="button" className="vp-cta" onClick={onWatch}><Play />Watch Videos. Create Your Vibe. Get Discovered.</button>
     </div>
   </section>;
 }

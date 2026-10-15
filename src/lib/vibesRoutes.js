@@ -1,8 +1,9 @@
 export const VIBES_PAGE_META = {
   "/vibes": {
     path: "/vibes",
-    title: "BaddieVibes | BaddieLink",
-    description: "Swipe through BaddieVibes from creators around the world. Watch vertical videos and visit each creator's BaddieLink profile. Premium members can record, upload and share their own vibes.",
+    title: "Baddie Vibes | Short Videos, Reels & Creators",
+    description: "Discover Baddie Vibes! Watch, create and share short videos, discover trending creators, and show off your vibe. Join the BaddieLink creator network.",
+    image: "https://media.base44.com/images/public/6ab041b4a106539f0880807e/6af519080_generated_image.png",
   },
   "/vibes-trial": {
     path: "/vibes-trial",

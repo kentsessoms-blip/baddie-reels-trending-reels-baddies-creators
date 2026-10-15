@@ -30,6 +30,11 @@ export default async function (req: Request): Promise<Response> {
       short_code: short.short_code,
       caption: short.caption || '',
       hashtags: short.hashtags || [],
+      cover_url: short.cover_url || null,
+      thumbnail_url: short.thumbnail_url || null,
+      duration: Number(short.duration || 0),
+      published_at: short.published_at || short.created_date || null,
+      mux_playback_id: short.mux_playback_policy === 'public' ? short.mux_playback_id || null : null,
       creator: { username: short.creator_username || null, display_name: null, photo_url: null },
       counts: { likes: Number(short.like_count || 0), comments: Number(short.comment_count || 0), views: Number(short.play_count || 0) },
     };
