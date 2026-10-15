@@ -9,6 +9,7 @@ import VibesPremiereHero from "@/components/vibes/home/VibesPremiereHero";
 import VibesPremiereGallery from "@/components/vibes/home/VibesPremiereGallery";
 import VibesPremierePhone from "@/components/vibes/home/VibesPremierePhone";
 import VibesPremiereFeed from "@/components/vibes/home/VibesPremiereFeed";
+import "@/components/vibes/feed/VibesFeed.css";
 import "@/components/vibes/home/vibes-premiere.css";
 import "@/components/vibes/home/vibes-mobile.css";
 
