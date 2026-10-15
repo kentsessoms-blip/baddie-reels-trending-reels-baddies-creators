@@ -6,7 +6,6 @@ const screenArt = "https://media.base44.com/images/public/6ab041b4a106539f088080
 
 export default function VibesPremierePhone() {
   return <section className="vp-section vp-stage">
-    <div className="vp-stage-copy"><h2>BaddieVibes</h2><p>Discover creators, catch the latest moments, and share the energy in one place.</p></div>
     <div className="vp-phone"><div className="vp-screen">
       <Image src={screenArt} alt="BaddieVibes mobile video feed" fittingType="fill" />
       <div className="vp-screen-shade" />
