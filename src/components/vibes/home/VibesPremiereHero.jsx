@@ -19,7 +19,6 @@ export default function VibesPremiereHero({ onWatch, user }) {
       <button type="button" className="vp-menu-toggle" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen}>
         {menuOpen ? <X /> : <Menu />}
       </button>
-      <Link to="/vibes" className="vp-brand" aria-label="BaddieVibes home">Baddie<i>Vibes</i></Link>
       {menuOpen && <nav className="vp-menu" aria-label="BaddieVibes navigation">
         <Link to="/" onClick={closeMenu}>BaddieLink</Link><a href="#live-vibes" onClick={closeMenu}>Vibes</a><a href="https://baddieclubs.com" onClick={closeMenu}>BaddieClubs</a><Link to={account("/dashboard?tab=followers")} onClick={closeMenu}>Activity</Link><Link to={account("/dashboard?tab=profile")} onClick={closeMenu}>Profile</Link>
       </nav>}
