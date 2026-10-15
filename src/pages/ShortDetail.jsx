@@ -16,7 +16,7 @@ export default function ShortDetail() {
   const [loading, setLoading] = useState(true);
   const [shareOpen, setShareOpen] = useState(false);
   const seoShort = data?.short;
-  const seoTitle = seoShort?.caption ? `${seoShort.caption.slice(0, 60)} | Baddie Vibes` : "Baddie Vibes Video | BaddieLink";
+  const seoTitle = seoShort?.caption ? `${seoShort.caption.slice(0, 60)} | BaddieVibes` : "BaddieVibes Video | BaddieLink";
   const seoDescription = seoShort?.caption || "Watch a short video from the BaddieLink creator network.";
   useSeoMeta({ title: seoTitle, description: seoDescription, path: `/short/${String(code || "").toUpperCase()}`, image: seoShort?.cover_url || seoShort?.thumbnail_url, type: "video.other", robots: seoShort?.mux_playback_id ? "index, follow, max-image-preview:large" : "noindex, nofollow" });
 

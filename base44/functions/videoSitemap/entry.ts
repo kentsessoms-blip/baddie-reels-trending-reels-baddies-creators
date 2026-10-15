@@ -18,7 +18,7 @@ export default async function(req: Request): Promise<Response> {
     }, '-published_at', 1000);
 
     const entries = shorts.map((short: any) => {
-      const title = short.caption || `Baddie Vibes video by ${short.creator_display_name || short.creator_username || 'a creator'}`;
+      const title = short.caption || `BaddieVibes video by ${short.creator_display_name || short.creator_username || 'a creator'}`;
       const description = [short.caption, ...(short.hashtags || [])].filter(Boolean).join(' ').slice(0, 2048) || title;
       const thumbnail = short.cover_url || short.thumbnail_url;
       if (!thumbnail) return '';
