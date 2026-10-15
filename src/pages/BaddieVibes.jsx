@@ -17,15 +17,19 @@ export default function BaddieVibes() {
   const [theme, setTheme] = useState("all");
   const [creating, setCreating] = useState(false);
   const [action, setAction] = useState(null);
+  const [focusedVibeId, setFocusedVibeId] = useState(null);
   const feed = useVibesFeed(tab, theme);
   const failed = feed.isError || !!feed.data?.error;
   useSeoMeta(VIBES_PAGE_META["/vibes"]);
-  const watch = () => document.getElementById("live-vibes")?.scrollIntoView({ behavior: "smooth" });
+  const watch = (vibe) => {
+    setFocusedVibeId(vibe?.id || null);
+    document.getElementById("live-vibes")?.scrollIntoView({ behavior: "smooth" });
+  };
   return <main className="vp-page" data-baddievibes-feed>
     <VibesPremiereHero onWatch={watch} user={user} />
-    <VibesPremiereGallery tab={tab} onTab={setTab} />
+    <VibesPremiereGallery tab={tab} onTab={setTab} items={feed.items} onWatch={watch} onAction={(type, vibe) => setAction({ type, vibe })} />
     <VibesPremierePhone />
-    <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} user={user} creating={creating} action={action} onCreate={() => setCreating(true)} onAction={(type, vibe) => setAction({ type, vibe })} />
+    <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={() => setCreating(true)} onAction={(type, vibe) => setAction({ type, vibe })} />
     <VibesCreateSheet open={creating} user={user} onClose={() => setCreating(false)} />
     <VibesActionSheet action={action} onClose={() => setAction(null)} />
   </main>;

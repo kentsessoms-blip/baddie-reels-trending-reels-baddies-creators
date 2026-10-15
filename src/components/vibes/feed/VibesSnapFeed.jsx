@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import VibesFeedCard from "@/components/vibes/feed/VibesFeedCard";
 
-export default function VibesSnapFeed({ items, tab, user, blocked, onAction }) {
+export default function VibesSnapFeed({ items, tab, user, blocked, focusedVibeId, onAction }) {
   const scroll = useRef(null);
   const [active, setActive] = useState(-1);
   useEffect(() => {
@@ -13,11 +13,11 @@ export default function VibesSnapFeed({ items, tab, user, blocked, onAction }) {
       else setActive((current) => current === index ? -1 : current);
     }), { root, threshold: [0, 0.65] });
     root.querySelectorAll("[data-vibe-item]").forEach((item) => observer.observe(item));
-    const show = new URLSearchParams(window.location.search).get("show");
+    const show = focusedVibeId || new URLSearchParams(window.location.search).get("show");
     const index = items.findIndex((item) => item.id === show);
     if (index >= 0) root.scrollTo({ top: index * root.clientHeight, behavior: "instant" });
     return () => observer.disconnect();
-  }, [items]);
+  }, [items, focusedVibeId]);
   const keyboard = (event) => {
     if (event.target !== event.currentTarget) return;
     if (!["ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(event.key)) return;
