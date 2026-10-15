@@ -215,7 +215,7 @@ export default function ShortUploadForm({ access, file, source = "upload", onUpl
         className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-fuchsia-500 text-sm font-bold text-white hover:bg-fuchsia-400 disabled:opacity-40"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />}
-        {stage === "uploading" ? "Uploading…" : stage === "preparing" ? "Preparing…" : "Upload Short"}
+        {stage === "uploading" ? "Uploading…" : stage === "preparing" ? "Preparing…" : "Upload vibe"}
       </button>
       <p className="text-center text-[11px] text-white/45">
         Uploads go to review first. Nothing becomes public automatically.

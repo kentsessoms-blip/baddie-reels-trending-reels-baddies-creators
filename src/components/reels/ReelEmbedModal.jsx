@@ -17,7 +17,7 @@ export default function ReelEmbedModal({ reel, open, onClose }) {
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose?.(); }}>
       <DialogContent className="max-w-[420px] gap-0 border-white/10 bg-[#0b0b12] p-0 text-white [&>button]:hidden">
-        <DialogTitle className="sr-only">{reel?.title || "Reel"}</DialogTitle>
+        <DialogTitle className="sr-only">{reel?.title || "Vibe"}</DialogTitle>
 
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">

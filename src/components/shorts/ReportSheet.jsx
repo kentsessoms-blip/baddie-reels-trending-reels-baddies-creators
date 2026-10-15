@@ -36,7 +36,7 @@ export default function ReportSheet({ short, open, onClose }) {
       <SheetContent side="bottom" className="rounded-t-3xl border-white/10 bg-[#12121a] p-0 text-white">
         <SheetHeader className="border-b border-white/10 px-4 py-3">
           <SheetTitle className="flex items-center gap-2 text-sm font-bold text-white">
-            <ShieldAlert className="h-4 w-4 text-fuchsia-300" /> Report this Short
+            <ShieldAlert className="h-4 w-4 text-fuchsia-300" /> Report this vibe
           </SheetTitle>
         </SheetHeader>
 

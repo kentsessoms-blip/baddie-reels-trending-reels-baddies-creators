@@ -71,7 +71,7 @@ export function reelPlaceholderStyle(theme, platform) {
 }
 
 export function reelPlatformLabel(platform) {
-  return REEL_PLATFORM_META[platform]?.label || "Short video";
+  return REEL_PLATFORM_META[platform]?.label || "Vibe";
 }
 
 /** Mirror of the server rule, for instant feedback while typing a URL. */

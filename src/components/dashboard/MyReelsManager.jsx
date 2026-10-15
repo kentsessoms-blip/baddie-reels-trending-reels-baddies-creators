@@ -281,7 +281,7 @@ export default function MyReelsManager({ profile, entitlement }) {
                           />
                         ) : (
                           <div className="flex gap-3 p-3">
-                            <span {...drag.dragHandleProps} className="mt-1 cursor-grab text-white/25" aria-label="Reorder reel">
+                            <span {...drag.dragHandleProps} className="mt-1 cursor-grab text-white/25" aria-label="Reorder vibe">
                               <GripVertical className="h-4 w-4" />
                             </span>
 

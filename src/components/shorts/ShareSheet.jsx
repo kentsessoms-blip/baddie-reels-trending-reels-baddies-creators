@@ -52,7 +52,7 @@ export default function ShareSheet({ short, open, onClose, onShared }) {
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
       <SheetContent side="bottom" className="rounded-t-3xl border-white/10 bg-[#12121a] p-0 text-white">
         <SheetHeader className="border-b border-white/10 px-4 py-3">
-          <SheetTitle className="text-sm font-bold text-white">Share this Short</SheetTitle>
+          <SheetTitle className="text-sm font-bold text-white">Share this vibe</SheetTitle>
         </SheetHeader>
 
         <div className="space-y-2 px-4 py-4">

@@ -123,7 +123,7 @@ export default function ShortDetail() {
         {data?.short?.creator?.username && (
           <p className="mt-2 text-sm text-white/60">From @{data.short.creator.username}</p>
         )}
-        <Link to="/shorts" className="mt-6 inline-flex min-h-[44px] items-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white/85">
+        <Link to="/vibes" className="mt-6 inline-flex min-h-[44px] items-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white/85">
           Browse BaddieVibes
         </Link>
       </div>

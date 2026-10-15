@@ -41,7 +41,7 @@ export default function CreateShort() {
       await shortsCall("manageShort", { action: "delete_own", short_id: id });
       refresh();
     } catch {
-      setNotice("That Short couldn't be deleted.");
+      setNotice("That vibe couldn't be deleted.");
     }
   };
 
@@ -70,7 +70,7 @@ export default function CreateShort() {
           )}
         </div>
 
-        <h1 className="font-heading text-2xl font-bold tracking-tight">Create a Short</h1>
+        <h1 className="font-heading text-2xl font-bold tracking-tight">Create a BaddieVibe</h1>
         <p className="mt-1 text-xs text-white/55">
           {access?.config?.min_duration_seconds}–{access?.config?.max_duration_seconds} seconds ·{" "}
           {Math.round(Number(access?.config?.max_file_bytes || 0) / (1024 * 1024))} MB max
@@ -166,7 +166,7 @@ export default function CreateShort() {
                     <button
                       type="button"
                       onClick={() => remove(s.id)}
-                      aria-label="Delete Short"
+                      aria-label="Delete vibe"
                       className="shrink-0 p-1.5 text-white/40 hover:text-rose-300"
                     >
                       <Trash2 className="h-4 w-4" />

@@ -62,11 +62,11 @@ export default function ShortVideoPlayer({
         if (cancelled) return;
         if (result?.hls_url) setPlayback(result);
         else {
-          setNote(result?.message || "This Short can't be played right now.");
+          setNote(result?.message || "This vibe can't be played right now.");
           onStateNote?.(result?.state);
         }
       })
-      .catch(() => !cancelled && setNote("This Short can't be played right now."));
+      .catch(() => !cancelled && setNote("This vibe can't be played right now."));
     return () => {
       cancelled = true;
     };

@@ -38,7 +38,7 @@ export default function HomeAiShorts() {
             <div aria-hidden="true" className="mx-auto mt-8 grid aspect-[9/16] w-36 place-items-center rounded-[26px] border border-dashed border-bl-ivory/20 bg-gradient-to-b from-bl-violet/25 to-transparent">
               <Play className="h-8 w-8 text-bl-ivory/60" />
             </div>
-            <h3 className="mt-8 text-2xl font-bold tracking-tight">Short vertical videos.</h3>
+            <h3 className="mt-8 text-2xl font-bold tracking-tight">BaddieVibes.</h3>
             <p className="mt-2 flex-1 leading-relaxed text-bl-ivory/72">Live now: approved short-video links from creators, opening on TikTok, Instagram or YouTube only when you tap. Adding your own vibes is a Premium feature.</p>
             <Link to="/vibes" className={`mt-6 self-start ${linkCls}`}>See BaddieVibes <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
           </article>

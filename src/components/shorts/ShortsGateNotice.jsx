@@ -40,7 +40,7 @@ export default function ShortsGateNotice({ access, loading, reasonOverride }) {
       </h1>
       <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-white/70">
         {comingSoon
-          ? "Short videos, built into the same BaddieLink account and the same creator profile. It's in private testing, so nothing is published here yet."
+          ? "BaddieVibes, built into the same BaddieLink account and the same creator profile. It's in private testing, so nothing is published here yet."
           : copy.body}
       </p>
 
