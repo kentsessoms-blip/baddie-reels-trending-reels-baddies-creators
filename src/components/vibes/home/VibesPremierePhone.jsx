@@ -2,7 +2,7 @@ import React from "react";
 import { Bell, Home, Play, Plus, UserRound } from "lucide-react";
 import { Image } from "@/components/ui/image";
 
-const screenArt = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/2abbcd6d0_generated_63514a59.jpg";
+const screenArt = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/3cf4fdf64_generated_image.png";
 
 export default function VibesPremierePhone() {
   return <section className="vp-section vp-stage">
