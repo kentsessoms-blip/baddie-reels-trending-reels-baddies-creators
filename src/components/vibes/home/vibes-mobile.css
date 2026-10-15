@@ -13,6 +13,7 @@
   .vp-hero .vp-hero-visual { position:relative; order:1; inset:auto; width:calc(100% - 40px); margin:0 auto; }
   .vp-hero .vp-hero-art, .vp-hero .vp-hero-scrim { display:none; }
   .vp-hero .vp-hero-mobile-art { display:block; position:relative; width:100%; height:auto; aspect-ratio:1; }
+  .vp-hero .vp-hero-mobile-art img { object-fit: cover; object-position: top center; }
   .vp-hero .vp-hero-copy { order:2; width:100%; margin:0 auto; padding:24px 20px 32px; background:linear-gradient(180deg,hsl(var(--vibes-panel)),hsl(var(--vibes-surface))); text-align:center; }
   .vp-hero h1 { max-width:360px; margin:0 auto; font-size:clamp(25px,6.7vw,29px); line-height:1.14; letter-spacing:-.5px; color:hsl(var(--vibes-paper)); text-wrap:balance; text-shadow:none; }
   .vp-hero .vp-hero-copy>p:not(.vp-kicker) { max-width:340px; margin:14px auto 20px; font-size:14px; line-height:1.6; color:hsl(var(--vibes-paper) / .9); text-wrap:pretty; }

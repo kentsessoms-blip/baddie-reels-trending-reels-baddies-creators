@@ -106,6 +106,12 @@
       "description": "When true, this link is grouped under a 'Hide 18+ links' divider on the public profile so viewers can hide or show it.",
       "default": false
     },
+    "is_example": {
+      "type": "boolean",
+      "title": "Curated Example Reel",
+      "description": "Server-managed flag for seed/example reels bundled with the feed. Renders an 'Example' badge and skips the member moderation queue.",
+      "default": false
+    },
     "enabled": {
       "type": "boolean",
       "title": "Enabled",

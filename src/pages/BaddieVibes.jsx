@@ -29,7 +29,7 @@ export default function BaddieVibes() {
   return <main className="vp-page" data-baddievibes-feed>
     <VibesPremiereHero onWatch={watch} user={user} />
     <VibesPremiereGallery tab={tab} onTab={setTab} items={feed.items} onWatch={watch} onAction={(type, vibe) => setAction({ type, vibe })} />
-    <VibesPremierePhone />
+    <VibesPremierePhone items={feed.items} />
     <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={() => setCreating(true)} onAction={(type, vibe) => setAction({ type, vibe })} />
     <VibesCreateSheet open={creating} user={user} onClose={() => setCreating(false)} />
     <VibesActionSheet action={action} user={user} onClose={() => setAction(null)} />

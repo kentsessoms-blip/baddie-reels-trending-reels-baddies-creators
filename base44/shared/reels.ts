@@ -168,6 +168,7 @@ export function toFeedReel(link: any, profile: any) {
     thumbnail: link.reel_thumbnail || null,
     source: link.reel_source || REEL_SOURCE_EMBED,
     mux_playback_id: link.mux_playback_id || null,
+    is_example: !!link.is_example,
     pinned: !!link.reel_pinned,
     featured: premium && !!link.reel_pinned,
     tap_count: Number(link.reel_tap_count || 0),
