@@ -9,16 +9,24 @@ import VibesSnapFeed from "@/components/vibes/feed/VibesSnapFeed";
 import VibesFeedState from "@/components/vibes/feed/VibesFeedState";
 import VibesCreateSheet from "@/components/vibes/feed/VibesCreateSheet";
 import VibesActionSheet from "@/components/vibes/feed/VibesActionSheet";
+import VibesWelcomeHero from "@/components/vibes/VibesWelcomeHero";
 import "@/components/vibes/feed/VibesFeed.css";
 
 export default function BaddieVibes() {
   const { user } = useAuth();
   const [tab, setTab] = useState("newest");
+  const [showWelcome, setShowWelcome] = useState(true);
   const [creating, setCreating] = useState(false);
   const [action, setAction] = useState(null);
   const feed = useVibesFeed(tab);
   useSeoMeta(VIBES_PAGE_META["/vibes"]);
   const failed = feed.isError || !!feed.data?.error;
+  if (showWelcome) {
+    return <div className="vf-shell" data-baddievibes-feed>
+      <VibesWelcomeHero onWatch={() => setShowWelcome(false)} />
+    </div>;
+  }
+
   return <div className="vf-shell" data-baddievibes-feed>
     <main className="vf-stage">
       <VibesFeedHeader tab={tab} onTab={setTab} />

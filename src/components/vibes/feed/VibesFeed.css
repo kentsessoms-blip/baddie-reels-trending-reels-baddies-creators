@@ -40,3 +40,15 @@
 @media(min-width:640px) { .vf-stage { width:min(100%,calc((100dvh - var(--vf-nav-height)) * 9 / 16)); } .vf-bottom-nav { max-width:520px; margin-inline:auto; } .vf-sheet { max-width:560px; margin-inline:auto; } }
 @media(max-height:640px) { .vf-actions { gap:12px; bottom:100px; } .vf-caption { bottom:18px; } .vf-caption p { -webkit-line-clamp:2; } }
 @media(prefers-reduced-motion:reduce) { .vf-scroll { scroll-behavior:auto; } }
+
+.vf-welcome { position:relative; width:100%; height:100%; overflow:hidden; background:#13030e; }
+.vf-welcome-art { position:absolute; inset:0; width:100%; height:100%; }
+.vf-welcome-shade { position:absolute; inset:0; background:linear-gradient(90deg,rgba(22,3,15,.88),rgba(22,3,15,.36) 62%,rgba(22,3,15,.1)),linear-gradient(0deg,rgba(22,3,15,.6),transparent 55%); }
+.vf-welcome-copy { position:relative; z-index:1; display:flex; height:100%; max-width:650px; flex-direction:column; justify-content:center; padding:clamp(32px,7vw,88px); color:white; }
+.vf-welcome-kicker { margin:0 0 10px; color:#ff4cab; font-size:12px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; }
+.vf-welcome h1 { max-width:520px; margin:0; font-family:var(--font-vibes-display); font-size:clamp(46px,8vw,82px); font-weight:400; line-height:.95; letter-spacing:-.06em; }
+.vf-welcome-copy > p:not(.vf-welcome-kicker) { max-width:400px; margin:20px 0 28px; color:rgba(255,255,255,.88); font-size:16px; line-height:1.6; }
+.vf-welcome-cta { display:inline-flex; width:max-content; min-height:50px; align-items:center; gap:9px; padding:12px 24px; border-radius:999px; background:#ff3aa3; color:#17030f; font-size:14px; font-weight:800; transition:transform .2s ease,background .2s ease; }
+.vf-welcome-cta:hover { background:#ff79c1; transform:translateY(-2px); }
+.vf-welcome-cta svg { width:18px; height:18px; fill:currentColor; }
+@media(max-width:640px) { .vf-welcome-shade { background:linear-gradient(0deg,rgba(22,3,15,.92) 0%,rgba(22,3,15,.52) 48%,rgba(22,3,15,.12) 100%); } .vf-welcome-copy { justify-content:flex-end; padding:28px 22px calc(42px + env(safe-area-inset-bottom,0px)); } .vf-welcome h1 { font-size:50px; } .vf-welcome-copy > p:not(.vf-welcome-kicker) { font-size:14px; margin:14px 0 22px; } }
