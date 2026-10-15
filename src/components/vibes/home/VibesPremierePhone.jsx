@@ -9,7 +9,7 @@ export default function VibesPremierePhone() {
     <div className="vp-phone"><div className="vp-screen">
       <Image src={screenArt} alt="BaddieVibes mobile video feed" fittingType="fill" />
       <div className="vp-screen-shade" />
-      <div className="vp-screen-head"><b>BaddieVibes<i>.</i></b><div><span>Newest</span> | Trending</div></div>
+      <div className="vp-screen-head"><div><span>Newest</span> | Trending</div></div>
       <div className="vp-screen-nav">
         <span><Home />Home</span><span className="vp-active"><Play />Vibes</span><span className="vp-mini-plus"><Plus /></span><span><Bell />Activity</span><span><UserRound />Profile</span>
       </div>
