@@ -1,0 +1,18 @@
+import React from "react";
+import { Loader2, Play, Volume2, VolumeX } from "lucide-react";
+import useMuxFeedPlayer from "@/components/vibes/feed/useMuxFeedPlayer";
+
+export default function MuxFeedVideo({ playbackId, playing, onInteract }) {
+  const player = useMuxFeedPlayer(playing);
+  const params = new URLSearchParams({ autoplay: "muted", muted: "true", loop: "true", playsinline: "true", "accent-color": "#ff3366", "metadata-video-title": "BaddieVibes" });
+  const tap = () => { player.tap(); onInteract(); };
+  return <div className="absolute inset-0">
+    <iframe ref={player.frame} src={`https://player.mux.com/${encodeURIComponent(playbackId)}?${params}`} title="BaddieVibes video" className="vf-mux-frame" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" onLoad={player.loaded} tabIndex={-1} />
+    <button type="button" className="vf-play-surface" onClick={tap} disabled={!player.ready} aria-label={player.muted ? "Turn sound on" : player.paused ? "Play vibe" : "Pause vibe"}>
+      {!player.ready ? <Loader2 className="h-7 w-7 animate-spin" /> : player.paused ? <span className="vf-play-icon"><Play className="ml-1 h-8 w-8 fill-current" /></span> : null}
+    </button>
+    <button type="button" className="vf-sound" onClick={() => { player.toggleMute(); onInteract(); }} disabled={!player.ready} aria-label={player.muted ? "Turn sound on" : "Mute video"}>
+      {player.muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}<span>{player.muted ? "Tap for sound" : "Sound on"}</span>
+    </button>
+  </div>;
+}

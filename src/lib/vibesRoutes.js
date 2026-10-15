@@ -2,7 +2,7 @@ export const VIBES_PAGE_META = {
   "/vibes": {
     path: "/vibes",
     title: "BaddieVibes | BaddieLink",
-    description: "Watch BaddieVibes from creators around the world. Videos play only when you tap. Premium members can record, upload and share their own vibes.",
+    description: "Swipe through BaddieVibes from creators around the world. Watch vertical videos and visit each creator's BaddieLink profile. Premium members can record, upload and share their own vibes.",
   },
   "/vibes-trial": {
     path: "/vibes-trial",

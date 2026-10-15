@@ -64,6 +64,7 @@ import LinktreeAlternative from '@/pages/LinktreeAlternative';
 import BeaconsAlternative from '@/pages/BeaconsAlternative';
 import Features from '@/pages/Features';
 import HowItWorks from '@/pages/HowItWorks';
+import FeedPageChrome from '@/components/vibes/feed/FeedPageChrome';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -81,6 +82,10 @@ const AuthenticatedApp = () => {
   // Render the main app
   return (
     <Routes>
+      {/* Canonical feed and legacy aliases must precede the username fallback. */}
+      <Route path="/vibes" element={<BaddieVibes />} />
+      <Route path="/reels" element={<Navigate to="/vibes" replace />} />
+      <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
       <Route path="/" element={['baddie.miami', 'www.baddie.miami'].includes(window.location.hostname) ? <Navigate to="/florida/miami" replace /> : <Home />} />
       <Route path="/europe" element={<BaddiesEurope />} />
       <Route path="/africa" element={<BaddiesAfrica />} />
@@ -114,10 +119,7 @@ const AuthenticatedApp = () => {
       <Route path="/baddest-baddie" element={<BaddestBaddie />} />
       <Route path="/baddest-baddie/leaderboard/:roundId" element={<BBLeaderboard />} />
       <Route path="/baddest-baddie/entry/:entryId" element={<BBEntry />} />
-      <Route path="/vibes" element={<BaddieVibes />} />
       <Route path="/vibes-trial" element={<VibesTrial />} />
-      <Route path="/reels" element={<Navigate to="/vibes" replace />} />
-      <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
       <Route path="/t/:code" element={<CardRedirect />} />
       <Route path="/m/:token" element={<MemberRedirect />} />
       <Route path="/short/:code" element={<ShortDetail />} />
@@ -153,7 +155,7 @@ function App() {
         <Router>
           <ScrollToTop />
           <AuthenticatedApp />
-          <JosylnLauncher />
+          <FeedPageChrome><JosylnLauncher /></FeedPageChrome>
         </Router>
         <Toaster />
       </QueryClientProvider>

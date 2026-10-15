@@ -1,0 +1,25 @@
+import React from "react";
+import { Link } from "react-router-dom";
+import { Check, Heart, Loader2, MessageCircle, Plus, Share2, UserRound } from "lucide-react";
+import { Image } from "@/components/ui/image";
+import useVibeFollow from "@/components/vibes/feed/useVibeFollow";
+
+const count = (value) => value == null ? "—" : new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(value);
+export default function VibesActionRail({ vibe, user, active, onAction }) {
+  const creator = vibe.creator || {};
+  const follow = useVibeFollow(creator.profile_id, user, active);
+  const path = creator.username ? `/${encodeURIComponent(creator.username)}` : null;
+  return <aside className="vf-actions" aria-label="Vibe actions">
+    <div className="relative mb-2">
+      {path && <Link to={path} className="vf-avatar" aria-label={`Visit @${creator.username}`}>
+        {creator.photo_url ? <Image src={creator.photo_url} alt={creator.display_name || creator.username} className="h-full w-full" fittingType="fill" /> : <UserRound className="h-6 w-6" />}
+      </Link>}
+      {creator.profile_id && <button type="button" onClick={follow.follow} disabled={follow.busy} aria-label={follow.following ? "Unfollow creator" : "Follow creator"} aria-pressed={follow.following} className="vf-follow-badge">
+        {follow.busy ? <Loader2 className="h-3 w-3 animate-spin" /> : follow.following ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+      </button>}
+    </div>
+    <button type="button" onClick={() => onAction("likes", vibe)} className="vf-action" aria-label="Likes" title={vibe.url ? "Like on the source platform" : "Like information"}><Heart className="vf-heart h-8 w-8 fill-current" /><span>{count(vibe.counts?.likes ?? vibe.like_count)}</span></button>
+    <button type="button" onClick={() => onAction("comments", vibe)} className="vf-action" aria-label="Comments"><MessageCircle className="h-8 w-8" />{vibe.counts?.comments != null && <span>{count(vibe.counts.comments)}</span>}</button>
+    <button type="button" onClick={() => onAction("share", vibe)} className="vf-action" aria-label="Share vibe"><Share2 className="h-7 w-7" /></button>
+  </aside>;
+}

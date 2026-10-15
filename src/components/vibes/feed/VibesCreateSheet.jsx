@@ -1,0 +1,31 @@
+import React from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { base44 } from "@/api/base44Client";
+import { reelCall } from "@/lib/reels";
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import MyReelsManager from "@/components/dashboard/MyReelsManager";
+import VibesPremiumCard from "@/components/vibes/feed/VibesPremiumCard";
+
+export default function VibesCreateSheet({ open, onClose, user }) {
+  const access = useQuery({ queryKey: ["vibes-create-access", user?.id], queryFn: async () => {
+    const result = await reelCall("getPremiumEntitlement", {});
+    if (result?.error) throw new Error(result.error);
+    return result;
+  }, enabled: open && !!user, staleTime: 0, retry: false });
+  const premium = !!access.data?.vibes_access;
+  const profile = useQuery({ queryKey: ["vibes-create-profile", access.data?.profile_id], queryFn: () => base44.entities.BaddieProfile.get(access.data.profile_id), enabled: open && premium && !!access.data?.profile_id });
+  const loading = !!user && (access.isPending || access.isFetching || (premium && !!access.data?.profile_id && profile.isPending));
+  return <Sheet open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
+    <SheetContent side="bottom" className="vf-sheet vf-create-sheet">
+      <SheetTitle className="text-vibes-paper">{premium ? "Create a BaddieVibe" : "Post your BaddieVibes"}</SheetTitle>
+      <SheetDescription className="mt-2 text-vibes-paper/60">Your BaddieLink account. Your creator profile.</SheetDescription>
+      {loading ? <div className="flex min-h-48 items-center justify-center" role="status"><Loader2 className="h-6 w-6 animate-spin" /><span className="sr-only">Checking access</span></div>
+        : access.isError || profile.isError ? <p role="alert" className="py-8 text-sm">Couldn't load your account. <button type="button" className="underline" onClick={() => { access.refetch(); if (access.data?.profile_id) profile.refetch(); }}>Try again</button></p>
+        : !premium ? <VibesPremiumCard user={user} />
+        : !profile.data ? <Link to="/onboarding" className="vf-primary mt-6">Set up your creator profile</Link>
+        : <div className="mt-6"><MyReelsManager profile={profile.data} entitlement={access.data} /></div>}
+    </SheetContent>
+  </Sheet>;
+}

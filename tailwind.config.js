@@ -31,6 +31,8 @@ module.exports = {
 			'bl-ivory': 'hsl(var(--bl-ivory) / <alpha-value>)',
 			'bl-violet': 'hsl(var(--bl-violet) / <alpha-value>)',
 			'vibes-surface': 'hsl(var(--vibes-surface) / <alpha-value>)',
+			'vibes-black': 'hsl(var(--vibes-black) / <alpha-value>)',
+			'vibes-feed-panel': 'hsl(var(--vibes-feed-panel) / <alpha-value>)',
 			'vibes-panel': 'hsl(var(--vibes-panel) / <alpha-value>)',
 			'vibes-pink': 'hsl(var(--vibes-pink) / <alpha-value>)',
 			'vibes-paper': 'hsl(var(--vibes-paper) / <alpha-value>)',
