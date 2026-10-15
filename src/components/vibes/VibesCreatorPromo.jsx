@@ -1,0 +1,11 @@
+import React from "react";
+import { Link } from "react-router-dom";
+import { BadgeCheck, Plus, UserPlus } from "lucide-react";
+
+const creators = [["@maya.mode", "Fashion & beauty", "M"], ["@sol.afterhours", "Music & nightlife", "S"], ["@nina.moves", "Fitness & lifestyle", "N"]];
+
+export default function VibesCreatorPromo() {
+  return (
+    <section id="creators" className="bg-vibes-surface px-5 py-16 text-vibes-paper sm:px-8 sm:py-24"><div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.05fr_.95fr] lg:items-center"><div><p className="text-xs font-black uppercase tracking-[.22em] text-vibes-pink">Become a creator</p><h2 className="mt-3 font-vibes-display text-4xl font-bold leading-tight sm:text-5xl">Post your reels.<br />Build your profile.</h2><p className="mt-5 max-w-xl text-vibes-muted">BaddieVibes works with your BaddieLink account, so your creator identity, links and audience stay together.</p><Link to="/register?returnTo=%2Fvibes" className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-vibes-pink px-6 text-sm font-black text-vibes-surface"><Plus className="h-4 w-4" />Create your profile</Link></div><div className="rounded-3xl border border-vibes-paper/10 bg-vibes-panel p-5"><p className="text-xs font-black uppercase tracking-[.2em] text-vibes-muted">Top creators</p><div className="mt-5 space-y-3">{creators.map(([name, focus, initial]) => <div key={name} className="flex items-center gap-3 rounded-2xl bg-vibes-surface p-3"><span className="grid h-11 w-11 place-items-center rounded-full bg-vibes-pink font-vibes-display text-lg font-bold text-vibes-surface">{initial}</span><span className="min-w-0 flex-1"><strong className="flex items-center gap-1 text-sm">{name}<BadgeCheck className="h-3.5 w-3.5 text-vibes-pink" /></strong><span className="text-xs text-vibes-muted">{focus}</span></span><button type="button" className="inline-flex min-h-9 items-center gap-1 rounded-full border border-vibes-paper/20 px-3 text-xs font-bold"><UserPlus className="h-3.5 w-3.5" />Follow</button></div>)}</div></div></div></section>
+  );
+}
