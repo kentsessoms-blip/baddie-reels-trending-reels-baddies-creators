@@ -7,10 +7,21 @@ import MuxFeedVideo from "@/components/vibes/feed/MuxFeedVideo";
 import Html5VibeVideo from "@/components/vibes/feed/Html5VibeVideo";
 import VibesActionRail from "@/components/vibes/feed/VibesActionRail";
 
-export default function VibesFeedCard({ vibe, index, active, playing, user, onAction }) {
+export default function VibesFeedCard({ vibe, index, active, playing, user, onAction, onSearchTag }) {
   const recorded = useRef(false);
   const creator = vibe.creator || {};
   const native = reelIsNative(vibe);
+  const renderCaption = (text) => {
+    if (!text) return text;
+    if (!onSearchTag) return text;
+    const parts = String(text).split(/(#[a-z0-9_]{2,50})/gi);
+    return parts.map((part, i) => {
+      if (/^#[a-z0-9_]{2,50}$/i.test(part)) {
+        return <button key={i} type="button" className="vf-hashtag" onClick={() => onSearchTag(part.slice(1).toLowerCase())}>{part}</button>;
+      }
+      return <span key={i}>{part}</span>;
+    });
+  };
   const playbackId = vibe.mux_playback_id || vibe.playback_id;
   const thumbnail = reelThumbnailUrl(vibe) || creator.photo_url;
   const recordTap = () => {
@@ -28,7 +39,7 @@ export default function VibesFeedCard({ vibe, index, active, playing, user, onAc
     <div className="vf-scrim" />
     <div className="vf-caption">
       {creator.username && <Link to={`/${encodeURIComponent(creator.username)}`} className="text-base font-extrabold tracking-tight">@{creator.username}</Link>}
-      {(vibe.caption || vibe.title) && <p className="mt-1.5 line-clamp-2 break-words text-[13px] leading-relaxed text-vibes-paper/90">{vibe.caption || vibe.title}</p>}
+      {(vibe.caption || vibe.title) && <p className="mt-1.5 line-clamp-2 break-words text-[13px] leading-relaxed text-vibes-paper/90">{renderCaption(vibe.caption || vibe.title)}</p>}
     </div>
     <VibesActionRail vibe={vibe} user={user} active={active} onAction={onAction} />
   </article>;

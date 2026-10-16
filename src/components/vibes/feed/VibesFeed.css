@@ -52,6 +52,10 @@
 .vp-search input:focus { border-color:hsl(var(--vibes-pink) / .5); }
 .vp-search input::placeholder { color:hsl(var(--vibes-paper) / .35); }
 .vp-search input::-webkit-search-cancel-button { -webkit-appearance:none; }
+.vp-search-clear { display:grid; place-items:center; background:hsl(var(--vibes-paper) / .08); border:0; cursor:pointer; transition:background .2s ease, color .2s ease; }
+.vp-search-clear:hover { background:hsl(var(--vibes-paper) / .16); color:hsl(var(--vibes-paper)); }
+.vf-hashtag { color:hsl(var(--vibes-pink)); font-weight:600; background:none; border:0; padding:0; cursor:pointer; }
+.vf-hashtag:hover, .vf-hashtag:focus-visible { text-decoration:underline; outline:none; }
 
 .vf-upsell { scroll-snap-align:start; scroll-snap-stop:always; height:100%; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,hsl(var(--vibes-black)),#1a0a14); }
 .vf-upsell-inner { text-align:center; padding:40px 28px; }

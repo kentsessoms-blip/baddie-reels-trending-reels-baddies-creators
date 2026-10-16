@@ -34,7 +34,7 @@ export default async function (req: Request): Promise<Response> {
     const body = await req.json().catch(() => ({}));
     const requestedTheme = String(body?.theme || "").toLowerCase();
     const theme = REEL_THEMES.includes(requestedTheme) ? requestedTheme : null;
-    const search = String(body?.search || '').trim().toLowerCase().replace(/^#/, '').slice(0, 60);
+    const search = String(body?.search || '').trim().toLowerCase().replace(/^[#@]+/, '').slice(0, 60);
     const { config } = await loadShortsConfig(base44);
     const gates = reelGates(config, user);
     const configView = {

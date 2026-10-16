@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { reelCall } from "@/lib/reels";
 
 export default function useVibesFeed(tab, theme, search = "") {
@@ -7,6 +7,7 @@ export default function useVibesFeed(tab, theme, search = "") {
     queryFn: () => reelCall("getReelsFeed", { theme, search }),
     staleTime: 30000,
     retry: false,
+    placeholderData: keepPreviousData,
   });
   return {
     ...feed,
