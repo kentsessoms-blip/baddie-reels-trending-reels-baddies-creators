@@ -34,7 +34,9 @@ export default async function (req: Request): Promise<Response> {
     const body = await req.json().catch(() => ({}));
     const requestedTheme = String(body?.theme || "").toLowerCase();
     const theme = REEL_THEMES.includes(requestedTheme) ? requestedTheme : null;
-    const search = String(body?.search || '').trim().toLowerCase().replace(/^[#@]+/, '').slice(0, 60);
+    const rawSearch = String(body?.search || '').trim().slice(0, 60);
+    const search = rawSearch.toLowerCase().replace(/^[#@]+/, "").replace(/[^a-z0-9_.\s-]/g, "").trim();
+    const cursor = typeof body?.cursor === "string" && body.cursor.length <= 300 ? body.cursor : undefined;
     const { config } = await loadShortsConfig(base44);
     const gates = reelGates(config, user);
     const configView = {
@@ -49,12 +51,11 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ restricted: true, reason: gates.reason, config: configView });
     }
 
-    const published = await base44.asServiceRole.entities.BaddieLink.filter(
+    const publishedPage = await base44.asServiceRole.entities.BaddieLink.filter(
       publicReelFilter(theme),
-      '-created_date',
-      REEL_CANDIDATE_LIMIT
+      { sort: '-created_date', limit: REEL_CANDIDATE_LIMIT, cursor }
     );
-    const candidates = (published || []).filter(
+    const candidates = (publishedPage.items || []).filter(
       (link: any) => link.enabled !== false && link.reel_status === REEL_STATUS_PUBLISHED && link.category === REEL_CATEGORY
     );
 
@@ -81,11 +82,18 @@ export default async function (req: Request): Promise<Response> {
       followedProfiles = new Set((follows || []).map((follow: any) => String(follow.profile_id)));
     }
 
+    // Search occurs only after the public-discovery and profile eligibility gates
+    // have been enforced. Only public creator fields and published caption/title
+    // text participate, never contact, billing, or private profile data.
     const matching = eligible.filter((link: any) => {
       if (!search) return true;
       const profile = profileById.get(link.profile_id);
-      const text = [link.label, link.description, profile?.username, profile?.display_name].join(' ').toLowerCase();
-      return text.includes(search);
+      const title = String(link.label || "").toLowerCase();
+      const caption = String(link.description || "").toLowerCase();
+      const username = String(profile?.username || "").toLowerCase().replace(/^@/, "");
+      const displayName = String(profile?.display_name || "").toLowerCase();
+      const hashtags = Array.from(new Set((caption.match(/#[a-z0-9_]{2,50}/gi) || []).map((tag) => tag.slice(1).toLowerCase())));
+      return title.includes(search) || caption.includes(search) || username.includes(search) || displayName.includes(search) || hashtags.some((tag) => tag.includes(search));
     });
     const toViewerReel = (link: any) => {
       const audience = audienceByVibe.get(link.id) || 'public';
@@ -120,7 +128,7 @@ export default async function (req: Request): Promise<Response> {
     }
 
     const hasWeights = weightById.size > 0;
-    const trending = eligible
+    const trending = matching
       .filter((link: any) => (hasWeights ? (weightById.get(link.id) || 0) > 0 : Number(link.reel_tap_count || 0) > 0))
       .sort((a: any, b: any) => {
         const delta = hasWeights
@@ -150,6 +158,8 @@ export default async function (req: Request): Promise<Response> {
       for_you: forYou,
       trending,
       theme,
+      search: rawSearch,
+      next_cursor: publishedPage.has_more ? publishedPage.next_cursor : null,
       viewer: { signed_in: !!user?.id, premium: viewerPremium },
     });
   } catch (error: any) {

@@ -1,11 +1,11 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Home, Play, Plus, Bell, Search, UserRound, X } from "lucide-react";
+import { Home, Play, Plus, Bell, Search, UserRound, X, Loader2 } from "lucide-react";
 import VibesSnapFeed from "@/components/vibes/feed/VibesSnapFeed";
 import VibesFeedState from "@/components/vibes/feed/VibesFeedState";
 import { base44 } from "@/api/base44Client";
 
-export default function VibesPremiereFeed({ feed, failed, tab, onTab, theme, onTheme, search, onSearch, user, creating, action, focusedVibeId, onCreate, onAction, onNotifications, onSearchTag }) {
+export default function VibesPremiereFeed({ feed, failed, tab, onTab, theme, onTheme, search, onSearch, user, creating, action, focusedVibeId, onCreate, onAction, onNotifications, onSearchTag, hasMore, loadingMore, onLoadMore }) {
   const account = (path) => user ? path : `/login?returnTo=${encodeURIComponent(path)}`;
   const hasItems = !feed.isPending && !failed && feed.items.length > 0;
   const showEmptyMessage = !feed.isPending && !failed && !feed.data?.restricted && feed.items.length === 0;
@@ -29,6 +29,7 @@ export default function VibesPremiereFeed({ feed, failed, tab, onTab, theme, onT
     <div className="vp-feed-wrap">
       <div className="vp-feed-card">{hasItems ? <VibesSnapFeed key={tab} items={feed.items} tab={tab} user={user} blocked={creating || !!action} focusedVibeId={focusedVibeId} onAction={onAction} onSearchTag={onSearchTag} /> : <VibesFeedState loading={feed.isPending} error={failed} restricted={feed.data?.restricted} trending={tab === "trending"} search={search} onRetry={feed.refetch} onCreate={onCreate} />}</div>
       {showEmptyMessage && <aside className="vp-feed-state"><p>{search ? `No results for "${search}".` : tab === "trending" ? "No trending vibes yet." : "No vibes yet. Be the first."}</p>{search ? <button type="button" className="vp-cta" onClick={() => onSearch("")}>Clear search</button> : <button type="button" className="vp-cta" onClick={onCreate}>Create a vibe</button>}</aside>}
+      {hasItems && hasMore && <div className="mt-4 flex justify-center"><button type="button" className="vf-pill" onClick={onLoadMore} disabled={loadingMore}>{loadingMore ? <><Loader2 className="h-4 w-4 animate-spin" />Loading more</> : "Load more"}</button></div>}
     </div>
     <nav className="vp-bottom-nav" aria-label="Main navigation"><Link to="/"><Home />Home</Link><a className="vp-active" href="#live-vibes"><Play />Vibes</a><button type="button" onClick={onCreate}><Plus /></button><button type="button" onClick={() => user ? onNotifications() : base44.auth.redirectToLogin(window.location.href)}><Bell />Activity</button><Link to={account("/dashboard?tab=profile")}><UserRound />Profile</Link></nav>
   </section>;

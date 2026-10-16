@@ -143,7 +143,7 @@ export function reelGates(config: any, user: any): { live: boolean; reason: stri
 export function profileIsFeedEligible(profile: any): boolean {
   if (!profile) return false;
   const visibility = profile.visibility || (profile.is_private ? "private" : "public");
-  return visibility === "public" && !profile.is_age_restricted && !profile.adults_only;
+  return visibility === "public" && profile.allow_search_indexing === true && !profile.is_age_restricted && !profile.adults_only;
 }
 
 export function publicReelFilter(theme: string | null = null) {
@@ -151,6 +151,10 @@ export function publicReelFilter(theme: string | null = null) {
     category: REEL_CATEGORY,
     reel_status: REEL_STATUS_PUBLISHED,
     enabled: true,
+    access_level: "public",
+    is_18_plus: { $ne: true },
+    profile_visibility: "public",
+    profile_is_age_restricted: { $ne: true },
     is_example: { $ne: true },
     ...(theme ? { subtitle: theme } : {}),
   };
