@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { ExternalLink, X } from "lucide-react";
+import { ExternalLink, Flag, X } from "lucide-react";
 import { reelEmbedUrl, reelPlatformLabel, reelIsNative, muxPlayerEmbedUrl } from "@/lib/reels";
+import VibesReportForm from "@/components/vibes/feed/VibesReportForm";
 
 // The third-party embed is created only when this modal opens, so a profile or
 // feed page never loads a player until the viewer taps a card. Nothing here
@@ -13,6 +14,8 @@ export default function ReelEmbedModal({ reel, open, onClose }) {
   const playerUrl = muxPlaybackId ? muxPlayerEmbedUrl(muxPlaybackId) : null;
   const embed = !isNative && reel ? reelEmbedUrl(reel) : null;
   const platform = reel?.reel_platform || reel?.platform;
+  const [reporting, setReporting] = useState(false);
+  useEffect(() => { if (!open) setReporting(false); }, [open]);
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose?.(); }}>
@@ -35,7 +38,7 @@ export default function ReelEmbedModal({ reel, open, onClose }) {
         </div>
 
         <div className="aspect-[9/16] w-full bg-black">
-          {open && playerUrl ? (
+          {reporting ? <div className="h-full overflow-y-auto px-4"><VibesReportForm vibe={reel} onClose={() => { setReporting(false); onClose?.(); }} /></div> : open && playerUrl ? (
             <iframe
               key={playerUrl}
               src={playerUrl}
@@ -65,8 +68,8 @@ export default function ReelEmbedModal({ reel, open, onClose }) {
         </div>
 
         <div className="flex items-center justify-between gap-3 px-4 py-3">
-          <p className="text-[11px] text-white/40">{isNative ? "BaddieVibes upload" : `Playing from ${reelPlatformLabel(platform)}`}</p>
-          {reel?.url && (
+          <p className="text-[11px] text-white/40">{reporting ? "Report content for moderation" : isNative ? "BaddieVibes upload" : `Playing from ${reelPlatformLabel(platform)}`}</p>
+          {reporting ? <button type="button" onClick={() => setReporting(false)} className="text-[11px] font-semibold text-white/70 hover:text-white">Back to video</button> : <div className="flex items-center gap-3"><button type="button" onClick={() => setReporting(true)} className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-fuchsia-400/60 bg-fuchsia-500/15 px-3 text-[11px] font-bold text-fuchsia-200 hover:bg-fuchsia-500 hover:text-black"><Flag className="h-3.5 w-3.5" /> Report</button>{reel?.url && (
             <a
               href={reel.url}
               target="_blank"
@@ -75,7 +78,7 @@ export default function ReelEmbedModal({ reel, open, onClose }) {
             >
               Open <ExternalLink className="h-3 w-3" />
             </a>
-          )}
+          )}</div>}
         </div>
       </DialogContent>
     </Dialog>
