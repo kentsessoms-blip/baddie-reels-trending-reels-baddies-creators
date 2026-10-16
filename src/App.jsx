@@ -72,6 +72,7 @@ import BeaconsAlternative from '@/pages/BeaconsAlternative';
 import Features from '@/pages/Features';
 import HowItWorks from '@/pages/HowItWorks';
 import FeedPageChrome from '@/components/vibes/feed/FeedPageChrome';
+import PageDesigner from './pages/PageDesigner';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -137,6 +138,7 @@ const AuthenticatedApp = () => {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/page-designer" element={<PageDesigner />} />
         <Route path="/order" element={<CardStudio />} />
         <Route path="/order/success" element={<OrderSuccess />} />
         <Route element={<AdminLayout />}>
