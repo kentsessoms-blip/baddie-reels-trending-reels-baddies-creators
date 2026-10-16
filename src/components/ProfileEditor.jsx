@@ -18,6 +18,7 @@ import useDraftChanges from '@/components/dashboard/useDraftChanges';
 import ProfileBackgroundEditor from '@/components/ProfileBackgroundEditor';
 import ProfileLocationPanel from '@/components/profile/ProfileLocationPanel';
 import ProfileAddLinkForm from '@/components/ProfileAddLinkForm';
+import VibesAnalyticsSummary from '@/components/analytics/VibesAnalyticsSummary';
 import { IMAGE_ACCEPT, ImageUploadError, prepareImageForUpload } from '@/lib/imageUpload';
 
 // Hard technical limit for the free-tier bio. Applies to all members equally —
@@ -133,6 +134,8 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
         </label>
       </div>
       <p className="text-xs opacity-50">For best results use 800 × 800 pixels (square), with your face centred; 400 × 400 minimum. JPG, PNG, or WebP under 10 MB. iPhone HEIC photos are converted when your device supports it. Press Save Changes to publish.</p>
+
+      <VibesAnalyticsSummary />
 
       <div>
         <Label>Cover Banner</Label>
