@@ -1,0 +1,46 @@
+{
+  "name": "VibeAudience",
+  "type": "object",
+  "properties": {
+    "vibe_id": {
+      "type": "string",
+      "title": "BaddieVibe ID"
+    },
+    "audience": {
+      "type": "string",
+      "title": "Video Audience",
+      "enum": [
+        "public",
+        "followers",
+        "vip"
+      ],
+      "default": "public"
+    }
+  },
+  "required": [
+    "vibe_id",
+    "audience"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

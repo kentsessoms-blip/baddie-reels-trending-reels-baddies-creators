@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
 import { Camera, Clock, Crown, GripVertical, Loader2, Lock, PenLine, Pin, PinOff, Send, Trash2, Undo2, Upload } from "lucide-react";
 import VibeRecorder from "@/components/vibes/VibeRecorder";
+import VibeAudienceControl from "@/components/vibes/feed/VibeAudienceControl";
 import validateVibeVideo from "@/lib/validateVibeVideo";
 import ReelEditorForm from "@/components/reels/ReelEditorForm";
 import { Image } from "@/components/ui/image";
@@ -122,7 +123,7 @@ export default function MyReelsManager({ profile, entitlement }) {
     setUploading(true);
     setUploadStage("Checking video…");
     try {
-      await validateVibeVideo(file, knownDuration);
+      await validateVibeVideo(file, knownDuration, entitlement?.plan === "vip" ? 300 : 180);
       const res = await createVibeUpload({ profileId: profile.id, file });
       if (res?.error) throw new Error(res.error);
       const reel = res.reel;
@@ -262,8 +263,7 @@ export default function MyReelsManager({ profile, entitlement }) {
       </div>
 
       <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-[11px] leading-relaxed text-white/45">
-        Add a TikTok, Instagram or YouTube video link, upload a video (MP4/MOV/WebM), or record one here. Up to 3 minutes and 200MB. Uploaded
-        videos go through review before they join the public BaddieVibes feed.
+        Add a TikTok, Instagram or YouTube video link, upload a video (MP4/MOV/WebM), or record one here. Premium videos can be up to 3 minutes, VIP videos up to 5 minutes. Uploaded videos go through review before they join the public BaddieVibes feed.
       </p>
 
       {recordingOpen && <VibeRecorder posting={uploading} stage={uploadStage} onClose={() => setRecordingOpen(false)} onPost={async (file, duration) => { if (await handleUpload(file, duration)) setRecordingOpen(false); }} />}
@@ -327,6 +327,7 @@ export default function MyReelsManager({ profile, entitlement }) {
                                 )}
                               </div>
 
+                              <VibeAudienceControl vibe={reel} />
                               <div className="mt-2 flex flex-wrap gap-1.5">
                                 <button type="button" disabled={busyId === reel.id || (reelIsNative(reel) && reel.mux_asset_state !== "ready")} onClick={() => toggleFeed(reel)} className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-[11px] font-bold text-white/75 transition hover:bg-white/10 disabled:opacity-50">
                                   {reel.reel_status === "published" || reel.reel_status === "pending_review" ? <><Undo2 className="h-3.5 w-3.5" /> Remove from feed</> : <><Send className="h-3.5 w-3.5" /> Send to BaddieVibes feed</>}

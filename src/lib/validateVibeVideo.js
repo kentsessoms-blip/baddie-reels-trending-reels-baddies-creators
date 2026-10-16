@@ -1,6 +1,6 @@
 import { VIBE_MAX_BYTES, VIBE_MAX_SECONDS } from "@/lib/vibeUpload";
 
-export default async function validateVibeVideo(file, knownDuration) {
+export default async function validateVibeVideo(file, knownDuration, maxSeconds = VIBE_MAX_SECONDS) {
   if (!file?.size) throw new Error("Choose a video first.");
   if (file.size > VIBE_MAX_BYTES) throw new Error("Keep your video under 200MB.");
   if (file.type && !file.type.startsWith("video/")) throw new Error("Choose a video file.");
@@ -30,6 +30,6 @@ export default async function validateVibeVideo(file, knownDuration) {
       timer = setTimeout(() => finish("Unable to check video length. Please choose another video."), 15000);
       video.src = url;
     });
-  if (duration > VIBE_MAX_SECONDS) throw new Error("Videos can be up to 3 minutes. Please record a shorter video.");
+  if (duration > maxSeconds) throw new Error(`Videos can be up to ${Math.round(maxSeconds / 60)} minutes. Please record a shorter video.`);
   return duration;
 }

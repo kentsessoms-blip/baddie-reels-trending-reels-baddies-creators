@@ -21,9 +21,10 @@ export default function VibesFeedCard({ vibe, index, active, playing, user, onAc
   const openSource = () => { if (vibe.url) { window.open(vibe.url, "_blank", "noopener,noreferrer"); recordTap(); } };
   return <article className="vf-card" data-vibe-item data-index={index} id={`vibe-${vibe.id}`} aria-label={`BaddieVibe by ${creator.username || "creator"}`}>
     {thumbnail && <Image src={thumbnail} alt="" className="absolute inset-0 h-full w-full object-cover" fittingType="fill" />}
-    {native && playbackId && active ? <MuxFeedVideo playbackId={playbackId} playing={playing} onInteract={recordTap} />
+    {!vibe.access && (native && playbackId && active ? <MuxFeedVideo playbackId={playbackId} playing={playing} onInteract={recordTap} />
       : native && !playbackId && vibe.url ? <Html5VibeVideo src={vibe.url} playing={playing} onInteract={recordTap} />
-      : !native && <button type="button" className="vf-play-surface" onClick={openSource} disabled={!vibe.url} aria-label="Play vibe on source platform"><span className="vf-play-icon"><Play className="ml-1 h-8 w-8 fill-current" /></span></button>}
+      : !native && <button type="button" className="vf-play-surface" onClick={openSource} disabled={!vibe.url} aria-label="Play vibe on source platform"><span className="vf-play-icon"><Play className="ml-1 h-8 w-8 fill-current" /></span></button>)}
+    {vibe.access && <div className="absolute inset-0 z-[3] flex items-center justify-center bg-black/65 p-8 text-center"><div><p className="text-lg font-bold">{vibe.access === "vip" ? "VIP vibe" : "Followers-only vibe"}</p><p className="mt-2 text-sm text-white/70">{vibe.access === "vip" ? "Upgrade to watch this exclusive video." : "Follow this creator and sign in to watch."}</p><Link to={vibe.access === "vip" ? "/pricing" : "/login?returnTo=%2Fvibes"} className="vf-primary mt-5">{vibe.access === "vip" ? "See VIP plans" : "Sign in to follow"}</Link></div></div>}
     <div className="vf-scrim" />
     <div className="vf-caption">
       {creator.username && <Link to={`/${encodeURIComponent(creator.username)}`} className="text-base font-extrabold tracking-tight">@{creator.username}</Link>}

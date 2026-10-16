@@ -9,7 +9,8 @@ import { REEL_CATEGORY, REEL_SOURCE_UPLOAD } from '../../shared/reels.ts';
 // "uploading" state, then returns the signed upload URL for the browser to PUT
 // the file to. Premium, config and size limits are all enforced server-side.
 
-const MAX_DURATION_SEC = 180;
+const PREMIUM_MAX_DURATION_SEC = 180;
+const VIP_MAX_DURATION_SEC = 300;
 
 export default async function (req: Request): Promise<Response> {
   try {
@@ -27,12 +28,11 @@ export default async function (req: Request): Promise<Response> {
     const ownProfileRows = await base44.entities.BaddieProfile.filter({ created_by_id: user.id }, '-created_date', 1);
     const ownProfile = ownProfileRows[0] || null;
     if (!ownProfile) return Response.json({ error: 'profile_not_found' }, { status: 404 });
-    if (user.role !== 'admin') {
-      const entitlement = await entitlementFor(base44, { userId: user.id, profile: ownProfile });
-      if (!entitlement?.vibes_access) {
-        return Response.json({ error: 'premium_required', required_plan: 'premium' }, { status: 403 });
-      }
+    const entitlement = await entitlementFor(base44, { userId: user.id, profile: ownProfile });
+    if (user.role !== 'admin' && !entitlement?.vibes_access) {
+      return Response.json({ error: 'premium_required', required_plan: 'premium' }, { status: 403 });
     }
+    const maxDurationSec = entitlement?.plan === 'vip' ? VIP_MAX_DURATION_SEC : PREMIUM_MAX_DURATION_SEC;
 
     const cfg = muxAccess();
     if (!cfg.configured) return Response.json({ error: 'mux_not_configured' }, { status: 500 });
@@ -63,7 +63,7 @@ export default async function (req: Request): Promise<Response> {
     const upload = await muxCreateUpload(cfg, {
       corsOrigin,
       passthrough: `vibe:${user.id}`,
-      maxDurationSec: MAX_DURATION_SEC,
+      maxDurationSec,
     });
 
     const created = await base44.entities.BaddieLink.create({
@@ -84,7 +84,7 @@ export default async function (req: Request): Promise<Response> {
     return Response.json({
       reel: created,
       upload: { id: upload?.id || '', url: upload?.url || '' },
-      limits: { max_file_bytes: maxFileBytes, max_duration_seconds: MAX_DURATION_SEC },
+      limits: { max_file_bytes: maxFileBytes, max_duration_seconds: maxDurationSec },
     });
   } catch (error: any) {
     return Response.json({ error: error.message }, { status: 500 });

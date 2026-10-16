@@ -22,7 +22,7 @@ export default function BaddieVibes() {
   const [action, setAction] = useState(null);
   const [focusedVibeId, setFocusedVibeId] = useState(null);
   const [search, setSearch] = useState("");
-  const feed = useVibesFeed(tab, theme);
+  const feed = useVibesFeed(tab, theme, search);
   const failed = feed.isError || !!feed.data?.error;
   useSeoMeta(VIBES_PAGE_META["/vibes"]);
   const watch = (vibe) => {

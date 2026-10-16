@@ -34,6 +34,7 @@ export default async function (req: Request): Promise<Response> {
     const body = await req.json().catch(() => ({}));
     const requestedTheme = String(body?.theme || "").toLowerCase();
     const theme = REEL_THEMES.includes(requestedTheme) ? requestedTheme : null;
+    const search = String(body?.search || '').trim().toLowerCase().replace(/^#/, '').slice(0, 60);
     const { config } = await loadShortsConfig(base44);
     const gates = reelGates(config, user);
     const configView = {
@@ -65,8 +66,34 @@ export default async function (req: Request): Promise<Response> {
 
     // A reel only reaches the public feed from a genuinely public profile.
     const eligible = candidates.filter((link: any) => profileIsFeedEligible(profileById.get(link.profile_id)));
+    const audienceRows = eligible.length
+      ? await base44.asServiceRole.entities.VibeAudience.filter({ vibe_id: { $in: eligible.map((link: any) => link.id) } }, '-created_date', 100)
+      : [];
+    const audienceByVibe = new Map((audienceRows || []).map((record: any) => [record.vibe_id, record.audience || 'public']));
 
-    const items = eligible.slice(0, REEL_FEED_LIMIT).map((link: any) => toFeedReel(link, profileById.get(link.profile_id)));
+    let viewerPremium = false;
+    let followedProfiles = new Set<string>();
+    if (user?.id) {
+      const ownProfile = (profiles || []).find((profile: any) => profile.created_by_id === user.id) || (await base44.entities.BaddieProfile.filter({ created_by_id: user.id }, '-created_date', 1))[0] || null;
+      const entitlement = await entitlementFor(base44, { userId: user.id, profile: ownProfile });
+      viewerPremium = !!entitlement?.premium;
+      const follows = await base44.asServiceRole.entities.Follow.filter({ follower_user_id: user.id }, '-created_date', 1000);
+      followedProfiles = new Set((follows || []).map((follow: any) => String(follow.profile_id)));
+    }
+
+    const matching = eligible.filter((link: any) => {
+      if (!search) return true;
+      const profile = profileById.get(link.profile_id);
+      const text = [link.label, link.description, profile?.username, profile?.display_name].join(' ').toLowerCase();
+      return text.includes(search);
+    });
+    const toViewerReel = (link: any) => {
+      const audience = audienceByVibe.get(link.id) || 'public';
+      const allowed = audience === 'public' || (audience === 'vip' && viewerPremium) || (audience === 'followers' && followedProfiles.has(String(link.profile_id)));
+      const feedReel = toFeedReel(link, profileById.get(link.profile_id));
+      return allowed ? { ...feedReel, audience } : { ...feedReel, audience, access: audience, url: null, embed_url: null, mux_playback_id: null };
+    };
+    const items = matching.slice(0, REEL_FEED_LIMIT).map(toViewerReel);
 
     const windowStart = new Date(Date.now() - REEL_TRENDING_WINDOW_HOURS * 3600 * 1000).toISOString();
     const weightById = new Map<string, number>();
@@ -102,17 +129,7 @@ export default async function (req: Request): Promise<Response> {
         return delta || new Date(b.created_date).getTime() - new Date(a.created_date).getTime();
       })
       .slice(0, REEL_FEED_LIMIT)
-      .map((link: any) => ({ ...toFeedReel(link, profileById.get(link.profile_id)), trend_weight: weightById.get(link.id) || 0 }));
-
-    let viewerPremium = false;
-    if (user?.id) {
-      const ownProfile =
-        (profiles || []).find((p: any) => p.created_by_id === user.id) ||
-        (await base44.entities.BaddieProfile.filter({ created_by_id: user.id }, '-created_date', 1))[0] ||
-        null;
-      const entitlement = await entitlementFor(base44, { userId: user.id, profile: ownProfile });
-      viewerPremium = !!entitlement?.premium;
-    }
+      .map((link: any) => ({ ...toViewerReel(link), trend_weight: weightById.get(link.id) || 0 }));
 
     return Response.json({
       restricted: false,
