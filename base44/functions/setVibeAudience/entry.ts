@@ -11,7 +11,7 @@ export default async function(req: Request): Promise<Response> {
     const body = await req.json().catch(() => ({}));
     const vibeId = String(body?.vibe_id || '');
     const audience = String(body?.audience || '');
-    if (!vibeId || !AUDIENCES.includes(audience)) return Response.json({ error: 'invalid_request' }, { status: 400 });
+    if (!/^[a-f0-9]{24}$/i.test(vibeId) || !AUDIENCES.includes(audience)) return Response.json({ error: 'invalid_request' }, { status: 400 });
 
     const rows = await base44.asServiceRole.entities.BaddieLink.filter({ id: vibeId, category: 'reel' }, '-created_date', 1);
     const vibe = rows[0];
