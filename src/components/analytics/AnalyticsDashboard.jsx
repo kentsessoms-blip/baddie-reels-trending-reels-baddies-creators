@@ -7,6 +7,7 @@ import PerformanceChart from "@/components/analytics/PerformanceChart";
 import PlatformClicks from "@/components/analytics/PlatformClicks";
 import TopLinks from "@/components/analytics/TopLinks";
 import BaddieLinkPerformance from '@/components/analytics/BaddieLinkPerformance';
+import VibesAnalyticsSummary from '@/components/analytics/VibesAnalyticsSummary';
 
 const RANGES = [
   { id: "7", label: "7 days", days: 7 },
@@ -40,6 +41,7 @@ export default function AnalyticsDashboard({ profile }) {
       <div><h2 className="text-2xl font-black">Profile analytics</h2><p className="text-white/55 mt-1">Views and clicks on your Baddie Profile, plus taps and scans through BaddieLinks.</p></div>
       <div className="flex rounded-full border border-white/10 bg-white/5 p-1">{RANGES.map((r) => <button key={r.id} onClick={() => setRangeId(r.id)} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${r.id === rangeId ? "bg-fuchsia-500 text-white" : "text-white/60 hover:text-white"}`}>{r.label}</button>)}</div>
     </div>
+    <VibesAnalyticsSummary />
     <AnalyticsMetrics metrics={[
       { label: "Profile views", value: stats.views, icon: Eye },
       { label: "NFC taps", value: stats.nfcTaps, icon: Nfc },
