@@ -18,15 +18,14 @@ export default function VibesPremiereGallery({ tab, onTab, items, onWatch, onAct
       <span>|</span>
       <button type="button" className={tab === "trending" ? "vp-tab vp-tab-on" : "vp-tab"} onClick={() => onTab("trending")}>Trending</button>
     </div>
-    <div className="vp-gallery-grid">{tiles.length ? tiles.map((vibe, index) => <article className="vp-gallery-card" key={vibe.id}>
+    <div className="vp-gallery-grid">{tiles.map((vibe, index) => <article className="vp-gallery-card" key={vibe.id}>
       {vibe.source === "upload" && vibe.url ? <video src={vibe.url} className="vp-gallery-video" muted loop autoPlay playsInline preload="metadata" /> : <Image src={vibe.reel_thumbnail || vibe.thumbnail_url || vibe.creator?.photo_url || previewImages[index]} alt={vibe.title || "BaddieVibes creator preview"} fittingType="fill" />}
-      {vibe.is_example && <span className="vp-example-badge">Example</span>}
       <div className="vp-gallery-actions" aria-label="Vibe actions">
         <button type="button" onClick={() => onWatch(vibe)}><Play />Watch</button>
         <button type="button" onClick={() => onAction("likes", vibe)}><Heart />Like</button>
         <button type="button" onClick={() => onAction("comments", vibe)}><MessageCircle />Comment</button>
         <button type="button" onClick={() => onAction("share", vibe)}><Share2 />Share</button>
       </div>
-    </article>) : previewImages.map((src) => <div className="vp-gallery-card" key={src}><Image src={src} alt="BaddieVibes creator preview" fittingType="fill" /></div>)}</div>
+    </article>)}</div>
   </section>;
 }

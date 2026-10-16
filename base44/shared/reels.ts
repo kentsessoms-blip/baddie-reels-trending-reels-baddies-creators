@@ -151,6 +151,7 @@ export function publicReelFilter(theme: string | null = null) {
     category: REEL_CATEGORY,
     reel_status: REEL_STATUS_PUBLISHED,
     enabled: true,
+    is_example: { $ne: true },
     ...(theme ? { subtitle: theme } : {}),
   };
 }
