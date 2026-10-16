@@ -51,9 +51,27 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ restricted: true, reason: gates.reason, config: configView });
     }
 
+    const reelQuery: any = publicReelFilter(theme);
+    if (search) {
+      const pattern = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const creatorIds = [];
+      if (!rawSearch.startsWith('#')) {
+        let creatorCursor;
+        do {
+          const page = await base44.asServiceRole.entities.BaddieProfile.filter({ visibility: 'public', allow_search_indexing: true, is_age_restricted: { $ne: true }, adults_only: { $ne: true }, $or: [{ username: { $regex: pattern, $options: 'i' } }, { display_name: { $regex: pattern, $options: 'i' } }] }, { limit: 100, fields: ['id'], cursor: creatorCursor });
+          creatorIds.push(...page.items.map(profile => profile.id));
+          creatorCursor = page.has_more ? page.next_cursor : null;
+        } while (creatorCursor);
+      }
+      const captionPattern = rawSearch.startsWith('#') ? `#${pattern}(?![a-z0-9_])` : pattern;
+      reelQuery.$or = [
+        ...(!rawSearch.startsWith('@') ? [{ label: { $regex: captionPattern, $options: 'i' } }, { description: { $regex: captionPattern, $options: 'i' } }] : []),
+        { profile_id: { $in: creatorIds } },
+      ];
+    }
     const publishedPage = await base44.asServiceRole.entities.BaddieLink.filter(
-      publicReelFilter(theme),
-      { sort: '-created_date', limit: REEL_CANDIDATE_LIMIT, cursor }
+      reelQuery,
+      { sort: '-created_date', limit: REEL_FEED_LIMIT, cursor }
     );
     const candidates = (publishedPage.items || []).filter(
       (link: any) => link.enabled !== false && link.reel_status === REEL_STATUS_PUBLISHED && link.category === REEL_CATEGORY
@@ -85,16 +103,7 @@ export default async function (req: Request): Promise<Response> {
     // Search occurs only after the public-discovery and profile eligibility gates
     // have been enforced. Only public creator fields and published caption/title
     // text participate, never contact, billing, or private profile data.
-    const matching = eligible.filter((link: any) => {
-      if (!search) return true;
-      const profile = profileById.get(link.profile_id);
-      const title = String(link.label || "").toLowerCase();
-      const caption = String(link.description || "").toLowerCase();
-      const username = String(profile?.username || "").toLowerCase().replace(/^@/, "");
-      const displayName = String(profile?.display_name || "").toLowerCase();
-      const hashtags = Array.from(new Set((caption.match(/#[a-z0-9_]{2,50}/gi) || []).map((tag) => tag.slice(1).toLowerCase())));
-      return title.includes(search) || caption.includes(search) || username.includes(search) || displayName.includes(search) || hashtags.some((tag) => tag.includes(search));
-    });
+    const matching = eligible;
     const toViewerReel = (link: any) => {
       const audience = audienceByVibe.get(link.id) || 'public';
       const allowed = audience === 'public' || (audience === 'vip' && viewerPremium) || (audience === 'followers' && followedProfiles.has(String(link.profile_id)));

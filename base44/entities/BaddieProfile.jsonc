@@ -30,6 +30,39 @@
       "type": "string",
       "title": "Location"
     },
+    "country_code": {
+      "type": "string",
+      "title": "Country (ISO 3166-1 alpha-2)",
+      "maxLength": 2,
+      "default": ""
+    },
+    "state_code": {
+      "type": "string",
+      "title": "State / province",
+      "description": "US/CA two-letter postal code; optional region name elsewhere.",
+      "maxLength": 80,
+      "default": ""
+    },
+    "city": {
+      "type": "string",
+      "title": "Town / city",
+      "maxLength": 80,
+      "default": ""
+    },
+    "city_key": {
+      "type": "string",
+      "maxLength": 80,
+      "default": ""
+    },
+    "location_visibility": {
+      "type": "string",
+      "enum": [
+        "private",
+        "country",
+        "city"
+      ],
+      "default": "private"
+    },
     "occupation": {
       "type": "string",
       "title": "Occupation / Business"
@@ -258,7 +291,7 @@
       "type": "string",
       "format": "date-time",
       "title": "Paid plan start date",
-      "description": "When the member's current paid plan started, recorded once by the payment webhook on activation. Kept as history after a downgrade, never used as an entitlement."
+      "description": "When the current paid plan started; history only, never an entitlement."
     },
     "membership_comped": {
       "type": "boolean",
@@ -366,13 +399,12 @@
     "is_age_restricted": {
       "type": "boolean",
       "title": "18+ Age-Restricted Profile",
-      "description": "When true, visitors must complete an age self-attestation before any profile content is exposed. Enforced at the data layer; not a client-only overlay.",
+      "description": "Server enforced age-restriction gate.",
       "default": false
     },
     "age_restriction_reason": {
       "type": "string",
       "title": "Age Restriction Reason",
-      "description": "Creator-supplied context for why the profile is marked 18+.",
       "maxLength": 300
     },
     "age_restriction_status": {
@@ -389,19 +421,18 @@
     "requires_verified_age": {
       "type": "boolean",
       "title": "Require Verified Age (blocks self-attestation)",
-      "description": "When true, a self-attestation click is intentionally insufficient and the profile stays locked until a proper age-verification provider is integrated.",
       "default": false
     },
     "adults_only": {
       "type": "boolean",
       "title": "Adults Only (18+)",
-      "description": "When true, public visitors see a full-screen age-verification overlay before any profile content loads. Remembered per browser session. Client-side gate; distinct from the server-enforced is_age_restricted flag.",
+      "description": "Client-side age attestation, separate from is_age_restricted.",
       "default": false
     },
     "allow_search_indexing": {
       "type": "boolean",
       "title": "Allow Search Engine Indexing",
-      "description": "When true AND the profile is public (not private, paused, or age-restricted), search engines may index this profile page. Defaults to false: profiles are hidden from search until the member explicitly opts in.",
+      "description": "Explicit opt-in required for public discovery.",
       "default": false
     },
     "description": {

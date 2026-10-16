@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { REEL_CATEGORY } from '../../shared/reels.ts';
+import { locationTags } from '../../shared/memberLocation.ts';
 
 const REASONS = ['inappropriate', 'harassment', 'spam', 'copyright', 'other'];
 
@@ -36,6 +37,7 @@ export default async function(req: Request): Promise<Response> {
     }
 
     await base44.asServiceRole.entities.ModerationReport.create({
+      ...locationTags(profile),
       reporter_user_id: user?.id || '',
       profile_id: reel.profile_id || '',
       profile_username: profile?.username || '',

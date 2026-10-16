@@ -161,6 +161,7 @@ export function publicReelFilter(theme: string | null = null) {
 }
 
 /** Presentation-only projection for a feed card. No contact or private data. */
+import { publicMemberLocation } from './memberLocation.ts';
 export function toFeedReel(link: any, profile: any) {
   const premium = creatorIsPremium(profile);
   return {
@@ -181,6 +182,7 @@ export function toFeedReel(link: any, profile: any) {
     theme: REEL_THEMES.includes(link.subtitle) ? link.subtitle : "lifestyle",
     created_date: link.created_date,
     creator: {
+      ...publicMemberLocation(profile),
       profile_id: profile?.id || link.profile_id || null,
       username: profile?.username || null,
       display_name: profile?.display_name || null,

@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
+import { locationTags } from '../../shared/memberLocation.ts';
 import { loadShortsConfig } from '../../shared/shortsConfig.ts';
 import { entitlementFor } from '../../shared/premiumTrial.ts';
 import {
@@ -82,6 +83,7 @@ export default async function (req: Request): Promise<Response> {
 
       const created = await base44.entities.BaddieLink.create({
         profile_id: profile.id,
+        ...locationTags(profile),
         profile_visibility: profile.visibility || (profile.is_private ? 'private' : 'public'),
         profile_is_age_restricted: !!profile.is_age_restricted,
         category: REEL_CATEGORY,

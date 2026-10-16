@@ -99,12 +99,14 @@ const VISITOR_LINK_FIELDS = [
   "created_date",
 ];
 
+import { publicMemberLocation } from './memberLocation.ts';
 export function safeProfileProjection(profile: any, entitlementOverlay?: any): any {
   if (!profile) return null;
   const out: Record<string, any> = {};
   for (const key of VISITOR_PROFILE_FIELDS) {
     if (key in profile) out[key] = profile[key];
   }
+  if (profile.country_code) Object.assign(out, publicMemberLocation(profile));
   // Entitlement overlay (never persists billing fields; display-only).
   if (entitlementOverlay) {
     out.entitlement_source = entitlementOverlay.source;

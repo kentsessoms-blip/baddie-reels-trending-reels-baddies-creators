@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 
-const BADDIETAP_ADMIN_KEY = "bt_admin_Nq53rT9wYh6cJ2xd";
+import { locationQuery, locationTags } from '../../shared/memberLocation.ts';
 // Live pricing is Free and Premium only. Legacy values (basic/pro/vip) were
 // consolidated into premium by the one-time migrateLegacyTiers migration.
 const VALID_TIERS = ["free", "premium"];
@@ -37,20 +37,8 @@ export default async function(req: Request): Promise<Response> {
     const body = await req.json().catch(() => ({}));
     const base44 = createClientFromRequest(req);
 
-    // Auth verification: accepts hardcoded admin_key OR authenticated admin session
-    let isAuthorized = false;
-    if (body && body.admin_key === BADDIETAP_ADMIN_KEY) {
-      isAuthorized = true;
-    } else {
-      const user = await base44.auth.me().catch(() => null);
-      if (user && user.role === 'admin') {
-        isAuthorized = true;
-      }
-    }
-
-    if (!isAuthorized) {
-      return Response.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const admin = await base44.auth.me().catch(() => null);
+    if (admin?.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
 
     const action = body.action;
 
@@ -71,6 +59,11 @@ export default async function(req: Request): Promise<Response> {
           userIdsFromUsername = profiles.map((p: any) => p.created_by_id).filter(Boolean);
         }
 
+        let location;
+        try { location = locationQuery(body.location || {}); } catch (error) { return Response.json({ error: error.message }, { status: 400 }); }
+        const userQuery: any = { ...location };
+        if (body.before && !Number.isNaN(Date.parse(body.before))) userQuery.created_date = { $lt: new Date(body.before).toISOString() };
+        if (body.since && !Number.isNaN(Date.parse(body.since))) userQuery.created_date = { ...(userQuery.created_date || {}), $gte: new Date(body.since).toISOString() };
         let users: any[];
         if (query) {
           const orClauses: any[] = [
@@ -81,14 +74,16 @@ export default async function(req: Request): Promise<Response> {
             orClauses.push({ id: { $in: userIdsFromUsername } });
           }
           users = asArray(
-            await base44.asServiceRole.entities.User.filter({ $or: orClauses }, "-created_date", limit)
+            await base44.asServiceRole.entities.User.filter({ ...userQuery, $or: orClauses }, "-created_date", limit + 1)
           );
         } else {
           users = asArray(
-            await base44.asServiceRole.entities.User.filter({}, "-created_date", limit)
+            await base44.asServiceRole.entities.User.filter(userQuery, "-created_date", limit + 1)
           );
         }
 
+        const hasMore = users.length > limit;
+        users = users.slice(0, limit);
         const userIds = users.map((u: any) => u.id);
         const profiles = userIds.length > 0
           ? asArray(
@@ -109,6 +104,8 @@ export default async function(req: Request): Promise<Response> {
           const p = profileByUserId[u.id] || {};
           return {
             id: u.id,
+            ...locationTags(u.country_code ? u : p),
+            profile_id: p.id || null,
             email: u.email,
             name: u.full_name,
             username: p.username || null,
@@ -118,7 +115,7 @@ export default async function(req: Request): Promise<Response> {
           };
         });
 
-        return Response.json({ users: result, count: result.length });
+        return Response.json({ users: result, count: result.length, next_before: hasMore ? users[users.length - 1]?.created_date : null });
       }
 
       case "get": {

@@ -14,6 +14,7 @@ import {
 // rejects every reel that was submitted to the public feed, and each decision
 // is written to the append-only Shorts moderation log.
 
+import { locationQuery, locationTags } from '../../shared/memberLocation.ts';
 const QUEUE_LIMIT = 50;
 
 export default async function (req: Request): Promise<Response> {
@@ -53,6 +54,7 @@ export default async function (req: Request): Promise<Response> {
           tap_count: Number(link.reel_tap_count || 0),
           created_date: link.created_date,
           creator: {
+            ...locationTags(profile || link),
             user_id: link.created_by_id || null,
             profile_id: link.profile_id || null,
             username: profile?.username || null,
@@ -63,11 +65,20 @@ export default async function (req: Request): Promise<Response> {
       });
     };
 
+    let location;
+    try { location = locationQuery(body.location || {}); } catch (error) { return Response.json({ error: error.message }, { status: 400 }); }
+    if (action === 'browse') {
+      const query = { category: REEL_CATEGORY, ...location };
+      const page = await base44.asServiceRole.entities.BaddieLink.filter(query, { sort: '-created_date', limit: 50, cursor: body.cursor || undefined });
+      const profileIds = [...new Set(page.items.map(link => link.profile_id).filter(Boolean))];
+      const profiles = profileIds.length ? await base44.asServiceRole.entities.BaddieProfile.filter({ id: { $in: profileIds } }, '-created_date', 50) : [];
+      return Response.json({ items: await withCreator(page.items, profiles), next_cursor: page.has_more ? page.next_cursor : null });
+    }
     if (action === 'list') {
       const [pending, published, rejected] = await Promise.all([
-        base44.asServiceRole.entities.BaddieLink.filter({ category: REEL_CATEGORY, reel_status: REEL_STATUS_PENDING }, '-created_date', QUEUE_LIMIT),
-        base44.asServiceRole.entities.BaddieLink.filter({ category: REEL_CATEGORY, reel_status: REEL_STATUS_PUBLISHED }, '-modified_date', QUEUE_LIMIT),
-        base44.asServiceRole.entities.BaddieLink.filter({ category: REEL_CATEGORY, reel_status: REEL_STATUS_REJECTED }, '-modified_date', 30),
+        base44.asServiceRole.entities.BaddieLink.filter({ category: REEL_CATEGORY, reel_status: REEL_STATUS_PENDING, ...location }, '-created_date', QUEUE_LIMIT),
+        base44.asServiceRole.entities.BaddieLink.filter({ category: REEL_CATEGORY, reel_status: REEL_STATUS_PUBLISHED, ...location }, '-modified_date', QUEUE_LIMIT),
+        base44.asServiceRole.entities.BaddieLink.filter({ category: REEL_CATEGORY, reel_status: REEL_STATUS_REJECTED, ...location }, '-modified_date', 30),
       ]);
       const profileIds = Array.from(
         new Set([...pending, ...published, ...rejected].map((l: any) => l.profile_id).filter(Boolean))

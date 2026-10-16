@@ -6,6 +6,29 @@
       "type": "string",
       "title": "Profile ID"
     },
+    "country_code": {
+      "type": "string",
+      "title": "Creator country (ISO)",
+      "maxLength": 2,
+      "default": ""
+    },
+    "state_code": {
+      "type": "string",
+      "title": "Creator state / province",
+      "maxLength": 80,
+      "default": ""
+    },
+    "city": {
+      "type": "string",
+      "title": "Creator town / city",
+      "maxLength": 80,
+      "default": ""
+    },
+    "city_key": {
+      "type": "string",
+      "maxLength": 80,
+      "default": ""
+    },
     "profile_visibility": {
       "type": "string",
       "title": "Parent Profile Visibility",
@@ -34,7 +57,7 @@
     "category": {
       "type": "string",
       "title": "Category",
-      "description": "A \"reel\" entry is a short-video link (TikTok / Instagram Reel / YouTube Short) shown in the profile Reels strip. Reels never render as ordinary link buttons.",
+      "description": "Reels display separately from ordinary link buttons.",
       "enum": [
         "profile",
         "social",
@@ -103,13 +126,13 @@
     "is_18_plus": {
       "type": "boolean",
       "title": "18+ Link",
-      "description": "When true, this link is grouped under a 'Hide 18+ links' divider on the public profile so viewers can hide or show it.",
+      "description": "Grouped under a hide/show 18+ divider.",
       "default": false
     },
     "is_example": {
       "type": "boolean",
       "title": "Curated Example Reel",
-      "description": "Server-managed flag for seed/example reels bundled with the feed. Renders an 'Example' badge and skips the member moderation queue.",
+      "description": "Server-managed seed example flag.",
       "default": false
     },
     "enabled": {
@@ -171,7 +194,7 @@
     "reel_source": {
       "type": "string",
       "title": "Reel Source",
-      "description": "embed = a link to TikTok/IG/YouTube; upload = a native video uploaded to Mux.",
+      "description": "Embed link or native upload.",
       "enum": [
         "embed",
         "upload"
@@ -203,7 +226,7 @@
     "reel_platform": {
       "type": "string",
       "title": "Reel Platform",
-      "description": "Server-derived from the link URL. A reel is only ever created through the server so this value is never client-supplied.",
+      "description": "Server-derived from the link URL.",
       "enum": [
         "tiktok",
         "instagram",
@@ -212,13 +235,11 @@
     },
     "reel_video_id": {
       "type": "string",
-      "title": "Reel Video ID",
-      "description": "Platform video id used to build the embed URL when a viewer taps the card."
+      "title": "Reel Video ID"
     },
     "reel_embed_url": {
       "type": "string",
-      "title": "Reel Embed URL",
-      "description": "Server-derived embed URL. Loaded lazily on tap; Phase 1 hosts no video of its own."
+      "title": "Reel Embed URL"
     },
     "reel_thumbnail": {
       "type": "string",
@@ -228,7 +249,7 @@
     "reel_status": {
       "type": "string",
       "title": "Reel Feed Status",
-      "description": "draft = only on the member's own profile strip; pending_review = submitted to the public Reels feed and waiting for a human; published = approved for the public feed; rejected = not approved (stays off the feed).",
+      "description": "Public feed publication requires human approval.",
       "enum": [
         "draft",
         "pending_review",
@@ -259,7 +280,7 @@
     "reel_pinned": {
       "type": "boolean",
       "title": "Reel Pinned To Top (Premium)",
-      "description": "Premium-only. Set through the server, which verifies the entitlement.",
+      "description": "Server verifies entitlement.",
       "default": false
     },
     "reel_pinned_at": {
@@ -270,7 +291,7 @@
     "reel_tap_count": {
       "type": "number",
       "title": "Reel Tap Count",
-      "description": "Denormalized count of embed opens, incremented only by the server after a tap is logged.",
+      "description": "Server-managed count.",
       "default": 0
     },
     "order": {

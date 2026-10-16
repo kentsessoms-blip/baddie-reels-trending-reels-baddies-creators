@@ -38,6 +38,7 @@ export default function VibesFeedCard({ vibe, index, active, playing, user, onAc
     {vibe.access && <div className="absolute inset-0 z-[3] flex items-center justify-center bg-black/65 p-8 text-center"><div><p className="text-lg font-bold">{vibe.access === "vip" ? "VIP vibe" : "Followers-only vibe"}</p><p className="mt-2 text-sm text-white/70">{vibe.access === "vip" ? "Upgrade to watch this exclusive video." : "Follow this creator and sign in to watch."}</p><Link to={vibe.access === "vip" ? "/pricing" : "/login?returnTo=%2Fvibes"} className="vf-primary mt-5">{vibe.access === "vip" ? "See VIP plans" : "Sign in to follow"}</Link></div></div>}
     <div className="vf-scrim" />
     <div className="vf-caption">
+      {creator.location && <p className="mb-1 text-xs text-vibes-paper/80">{creator.location}</p>}
       {creator.username && <Link to={`/${encodeURIComponent(creator.username)}`} className="text-base font-extrabold tracking-tight">@{creator.username}</Link>}
       {(vibe.caption || vibe.title) && <p className="mt-1.5 line-clamp-2 break-words text-[13px] leading-relaxed text-vibes-paper/90">{renderCaption(vibe.caption || vibe.title)}</p>}
     </div>

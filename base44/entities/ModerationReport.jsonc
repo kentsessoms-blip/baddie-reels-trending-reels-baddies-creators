@@ -18,6 +18,29 @@
       "type": "string",
       "title": "Profile Owner User ID"
     },
+    "country_code": {
+      "type": "string",
+      "title": "Creator country (ISO)",
+      "maxLength": 2,
+      "default": ""
+    },
+    "state_code": {
+      "type": "string",
+      "title": "Creator state / province",
+      "maxLength": 80,
+      "default": ""
+    },
+    "city": {
+      "type": "string",
+      "title": "Creator town / city",
+      "maxLength": 80,
+      "default": ""
+    },
+    "city_key": {
+      "type": "string",
+      "maxLength": 80,
+      "default": ""
+    },
     "reason": {
       "type": "string",
       "title": "Reason",

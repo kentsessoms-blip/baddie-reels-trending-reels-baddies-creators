@@ -42,7 +42,7 @@ export default function BaddieVibes() {
     <VibesPremiereHero onWatch={watch} user={user} />
     <VibesSearchBar search={search} onSearch={setSearch} />
     <VibesPremiereGallery tab={tab} onTab={setTab} items={feed.items} onWatch={watch} onAction={(type, vibe) => setAction({ type, vibe })} />
-    <VibesPremierePhone items={feed.items} />
+    <VibesPremierePhone items={feed.items} onAction={(type, vibe) => setAction({ type, vibe })} />
     <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} search={search} onSearch={setSearch} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={() => setCreating(true)} onAction={(type, vibe) => setAction({ type, vibe })} onNotifications={() => setNotificationsOpen(true)} onSearchTag={onSearchTag} hasMore={feed.hasNextPage} loadingMore={feed.isFetchingNextPage} onLoadMore={feed.fetchNextPage} />
     <VibesFooterLine />
     <VibesCreateSheet open={creating} user={user} onClose={() => setCreating(false)} />

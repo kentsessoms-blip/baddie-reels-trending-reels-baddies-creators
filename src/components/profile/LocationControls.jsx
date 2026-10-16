@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import LocationCombobox from '@/components/profile/LocationCombobox';
-import { COUNTRY_OPTIONS, flagFor } from '@/lib/showcaseOptions';
+import { flagFor } from '@/lib/showcaseOptions';
+import { MEMBER_COUNTRIES } from '@/lib/memberLocation';
 import {
   LOCATION_VISIBILITY_OPTIONS,
   cityNamesFor,
@@ -15,7 +16,7 @@ import {
 // the region drives the city list; any country or region without a list falls
 // back to a typed answer that is stored as a manual (unverified) entry.
 
-const COUNTRY_CHOICES = COUNTRY_OPTIONS.map((option) => ({
+const COUNTRY_CHOICES = MEMBER_COUNTRIES.map((option) => ({
   value: option.code,
   label: `${flagFor(option.code)} ${option.name}`.trim(),
 }));
@@ -77,7 +78,7 @@ export default function LocationControls({ value, onChange, disabled = false, id
             value={value.admin_region || ''}
             options={regionNames.map((name) => ({ value: name, label: name }))}
             placeholder="Search states, provinces or regions"
-            allowManual
+            allowManual={!['US', 'CA'].includes(countryCode)}
             disabled={disabled}
             onChange={setRegion}
             hint={manualRegion ? 'Typed by hand — saved as unverified.' : undefined}

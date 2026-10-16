@@ -5,6 +5,8 @@ import { Loader2, ArrowRight, Users, Crown, Star, Gift, TrendingUp, DollarSign, 
 import { Image } from "@/components/ui/image";
 import { reelThumbnailUrl, REEL_PLATFORM_META } from "@/lib/reels";
 
+import AdminLocationBrowser from '@/components/admin/AdminLocationBrowser';
+
 const TIER_PRICE = { premium: 10, vip: 19.99 };
 
 const KPI = ({ icon: Icon, label, value, sub, accent }) => (
@@ -61,6 +63,7 @@ export default function AdminDashboardPage() {
         <h1 className="text-2xl font-bold">Dashboard</h1>
         <p className="text-sm text-white/50 mt-1">Live overview of BaddieLink members, revenue, and content.</p>
       </div>
+      <AdminLocationBrowser />
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <KPI icon={Users} label="Total members" value={data.totalMembers} />
         <KPI icon={Crown} label="Premium" value={data.premiumCount} accent="text-fuchsia-400" />

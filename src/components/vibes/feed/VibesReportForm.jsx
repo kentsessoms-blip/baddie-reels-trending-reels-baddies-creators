@@ -15,16 +15,19 @@ export default function VibesReportForm({ vibe, onClose }) {
   const [detail, setDetail] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [error, setError] = useState('');
   const submit = async (e) => {
     e.preventDefault();
     if (!reason || busy) return;
     setBusy(true);
+    setError('');
     try {
       const res = await reelCall("reportVibe", { vibe_id: vibe.id, reason, detail });
       if (res?.error) throw new Error(res.error);
       setDone(true);
       setTimeout(onClose, 1600);
-    } catch {
+    } catch (error) {
+      setError(error?.response?.data?.error || 'Your report could not be submitted. Please try again.');
       setBusy(false);
     }
   };
@@ -38,6 +41,7 @@ export default function VibesReportForm({ vibe, onClose }) {
       </label>)}
     </fieldset>
     <textarea value={detail} onChange={(e) => setDetail(e.target.value)} maxLength={500} placeholder="Optional details" className="min-h-[80px] w-full rounded-xl border border-vibes-paper/15 bg-vibes-black px-3 py-2 text-sm text-vibes-paper placeholder:text-vibes-paper/35" />
+    {error && <p role="alert" className="text-sm text-vibes-pink">{error}</p>}
     <button type="submit" disabled={!reason || busy} className="vf-primary w-full">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Flag className="h-4 w-4" /> Submit report</>}</button>
   </form>;
 }

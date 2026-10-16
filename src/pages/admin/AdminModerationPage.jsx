@@ -3,8 +3,14 @@ import { CheckCircle2, ExternalLink, Loader2, RefreshCw, Star, XCircle } from "l
 import { Image } from "@/components/ui/image";
 import { reelCall, REEL_PLATFORM_META, reelThumbnailUrl } from "@/lib/reels";
 import { base44 } from "@/api/base44Client";
+import AdminModeration from '@/components/admin/AdminModeration';
+import MemberLocationFields from '@/components/profile/MemberLocationFields';
+import useDebouncedValue from '@/hooks/useDebouncedValue';
+import { locationLabel } from '@/lib/memberLocation';
 
 export default function AdminModerationPage() {
+  const [draftLocation, setDraftLocation] = useState({ country_code: '', state_code: '', city: '' });
+  const location = useDebouncedValue(draftLocation, 300);
   const [queue, setQueue] = useState(null);
   const [profiles, setProfiles] = useState(new Map());
   const [loading, setLoading] = useState(true);
@@ -15,7 +21,7 @@ export default function AdminModerationPage() {
   const load = useCallback(async () => {
     setLoading(true); setError(null);
     try {
-      const data = await reelCall("adminReels", { action: "list" });
+      const data = await reelCall("adminReels", { action: "list", location });
       if (data?.error) setError(data.error);
       setQueue(data || { pending: [], published: [], rejected: [] });
       const profileIds = Array.from(new Set((data?.pending || []).map(r => r.creator?.profile_id).filter(Boolean)));
@@ -26,7 +32,7 @@ export default function AdminModerationPage() {
       }
     } catch { setError("The queue couldn't load."); }
     setLoading(false);
-  }, []);
+  }, [location]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -63,6 +69,7 @@ export default function AdminModerationPage() {
             )}
           </div>
           <p className="mt-0.5 text-[11px] text-white/50">@{reel.creator?.username || "unknown"} · {reel.platform_label}</p>
+          <p className="mt-0.5 text-xs text-vibes-paper/60">{locationLabel(reel.creator) || 'Location not provided'}</p>
           <p className="mt-0.5 text-[11px] text-white/40">{reel.submitted_at ? `Submitted ${new Date(reel.submitted_at).toLocaleDateString()}` : `Added ${new Date(reel.created_date).toLocaleDateString()}`}</p>
           {reel.review_note && <p className="mt-0.5 text-[11px] text-white/45">Note: {reel.review_note}</p>}
           <a href={reel.url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-fuchsia-300 hover:underline">Watch on {reel.platform_label} <ExternalLink className="h-3 w-3" /></a>
@@ -84,6 +91,9 @@ export default function AdminModerationPage() {
         </div>
         <button type="button" onClick={load} className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-white/15 px-4 text-xs font-semibold text-white/75"><RefreshCw className="h-3.5 w-3.5" /> Refresh</button>
       </div>
+      <MemberLocationFields value={draftLocation} onChange={setDraftLocation} filtering />
+      <section className="space-y-3 rounded-2xl border border-vibes-paper/15 bg-vibes-panel p-4"><h2 className="text-lg font-bold">Reported videos and profiles</h2><AdminModeration location={location} /></section>
+      <h2 className="text-lg font-bold">Pending video approvals</h2>
       {error && <p className="rounded-2xl border border-rose-400/30 bg-rose-500/10 p-3 text-xs text-rose-100">{error}</p>}
       {loading && !queue ? <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-white/40" /></div>
         : sortedPending.length === 0 ? <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm text-white/50">Nothing waiting for review.</p>

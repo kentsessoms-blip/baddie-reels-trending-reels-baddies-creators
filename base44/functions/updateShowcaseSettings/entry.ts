@@ -24,6 +24,8 @@ import {
 // nothing is ever published retroactively. Showcase status is admin-controlled,
 // so an opt-in lands in pending_review rather than going live by itself.
 
+import { normalizeMemberLocation, syncMemberLocation, STATE_NAMES } from '../../shared/memberLocation.ts';
+
 const AUDIENCE_MODES = ['none', 'largest', 'combined'];
 
 async function activeRestriction(base44: any, userId: string) {
@@ -57,6 +59,7 @@ export default async function (req: Request): Promise<Response> {
     }, '-updated_date', 1))[0] || null;
 
     const respond = (settings: any) => {
+      if (!settings && profile?.country_code) settings = { ...profile, admin_region: STATE_NAMES[profile.country_code]?.[profile.state_code] || profile.state_code, location_source: 'manual' };
       const checklist = showcaseChecklist(profile, settings, restricted);
       return Response.json({
         state_label: showcaseStateLabel(settings),
@@ -121,12 +124,15 @@ export default async function (req: Request): Promise<Response> {
     const categories = Array.isArray(raw.categories)
       ? raw.categories.filter((c: any) => SHOWCASE_CATEGORIES.includes(c)).slice(0, MAX_CATEGORIES)
       : (existing?.categories || []);
-    const countryCode = raw.country_code ? normalizeCountryCode(raw.country_code) : (existing?.country_code || null);
+    const countryCode = raw.country_code !== undefined ? (String(raw.country_code).trim().toUpperCase() || null) : (existing?.country_code || profile?.country_code || null);
     if (raw.country_code && !countryCode) {
       return Response.json({ error: 'Choose a country from the list.' }, { status: 400 });
     }
     const { city, cityKey } = normalizeCity(raw.city !== undefined ? raw.city : existing?.city);
     const { adminRegion, adminRegionKey } = normalizeRegionText(raw.admin_region !== undefined ? raw.admin_region : existing?.admin_region);
+    let canonicalLocation;
+    try { canonicalLocation = normalizeMemberLocation({ country_code: countryCode, admin_region: adminRegion, city }); }
+    catch (error) { return Response.json({ error: error.message }, { status: 400 }); }
     const audienceMode = AUDIENCE_MODES.includes(raw.audience_mode) ? raw.audience_mode : (existing?.audience_mode || 'none');
 
     // Visibility is 'private' until the member chooses otherwise, and a record
@@ -208,6 +214,7 @@ export default async function (req: Request): Promise<Response> {
       ? await base44.asServiceRole.entities.ShowcaseProfile.update(existing.id, payload)
       : await base44.asServiceRole.entities.ShowcaseProfile.create(payload);
 
+    await syncMemberLocation(base44, user.id, profile, { ...canonicalLocation, location_visibility: locationVisibility });
     return respond(saved);
   } catch (error: any) {
     return Response.json({ error: error.message }, { status: 500 });

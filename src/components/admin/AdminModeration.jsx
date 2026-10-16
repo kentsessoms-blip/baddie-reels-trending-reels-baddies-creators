@@ -2,20 +2,19 @@ import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Loader2 } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { locationLabel } from '@/lib/memberLocation';
 
 const STATUSES = ["open", "actioned", "dismissed"];
 
-export default function AdminModeration() {
-  const [items, setItems] = useState(null);
-  const [filter, setFilter] = useState("open");
-
-  const load = () => {
-    setItems(null);
-    base44.entities.ModerationReport.filter({ status: filter }, "-created_date", 100)
-      .then((r) => setItems(r.items || []))
-      .catch(() => setItems([]));
-  };
-  useEffect(load, [filter]);
+export default function AdminModeration({ location = {} }) {
+  const [filter, setFilter] = useState('open');
+  const query = { status: filter, ...(location.country_code ? { country_code: location.country_code } : {}), ...(location.state_code ? { state_code: location.state_code.trim() } : {}), ...(location.city?.trim() ? { city_key: location.city.trim().replace(/\s+/g, ' ').toLowerCase() } : {}) };
+  const feed = useInfiniteQuery({ queryKey: ['moderation-reports', query], initialPageParam: null,
+    queryFn: ({ pageParam }) => base44.entities.ModerationReport.filter(query, { sort: '-created_date', limit: 50, cursor: pageParam || undefined }),
+    getNextPageParam: page => page.has_more ? page.next_cursor : undefined });
+  const items = feed.isPending ? null : (feed.data?.pages || []).flatMap(page => page.items);
+  const load = () => feed.refetch();
 
   const handleVibe = async (r) => {
     try {
@@ -43,6 +42,7 @@ export default function AdminModeration() {
 
   return (
     <div>
+      {feed.isError && <p role="alert" className="mb-3 text-vibes-pink">Reports could not load. <button onClick={load} className="underline">Retry</button></p>}
       <div className="flex gap-2 mb-4">
         {STATUSES.map((s) => (
           <button key={s} onClick={() => setFilter(s)}
@@ -58,6 +58,7 @@ export default function AdminModeration() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold capitalize">{r.reason} <span className="text-fuchsia-400 font-normal">@{r.profile_username}</span></p>
+                  <p className="text-xs text-vibes-paper/60">{locationLabel(r) || 'Location not provided'}</p>
                   {r.reported_vibe_title && <p className="text-xs text-white/50 mt-0.5">Vibe: "{r.reported_vibe_title}"</p>}
                   <p className="text-xs text-white/40">{new Date(r.created_date).toLocaleString()}</p>
                   {r.detail && <p className="text-sm text-white/70 mt-2">{r.detail}</p>}
@@ -76,6 +77,7 @@ export default function AdminModeration() {
           ))}
         </div>
       )}
+      {feed.hasNextPage && <button type="button" onClick={() => feed.fetchNextPage()} disabled={feed.isFetchingNextPage} className="mt-4 rounded-full border border-vibes-paper/30 px-4 py-2 text-sm">{feed.isFetchingNextPage ? 'Loading…' : 'Load more reports'}</button>}
     </div>
   );
 }

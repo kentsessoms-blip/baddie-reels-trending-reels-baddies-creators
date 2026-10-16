@@ -24,6 +24,58 @@
       "format": "date",
       "title": "Date of Birth"
     },
+    "country_code": {
+      "type": "string",
+      "title": "Country (ISO 3166-1 alpha-2)",
+      "maxLength": 2,
+      "default": ""
+    },
+    "state_code": {
+      "type": "string",
+      "title": "State / province",
+      "description": "US and Canada: two-letter postal code. Other countries: optional region name.",
+      "maxLength": 80,
+      "default": ""
+    },
+    "city": {
+      "type": "string",
+      "title": "Town / city",
+      "maxLength": 80,
+      "default": ""
+    },
+    "city_key": {
+      "type": "string",
+      "maxLength": 80,
+      "default": ""
+    },
+    "location_visibility": {
+      "type": "string",
+      "enum": [
+        "private",
+        "country",
+        "city"
+      ],
+      "default": "private"
+    },
+    "location_scope": {
+      "type": "object",
+      "title": "Reserved staff location scope",
+      "description": "Design only, NOT enforced. Missing, null or an empty object means global owner access. A future staff permissions system may restrict country, state and city within this scope. Never use a member's own location as their authorization scope.",
+      "properties": {
+        "country_code": {
+          "type": "string",
+          "maxLength": 2
+        },
+        "state_code": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "city_key": {
+          "type": "string",
+          "maxLength": 80
+        }
+      }
+    },
     "description": {
       "type": "string",
       "title": "Description",

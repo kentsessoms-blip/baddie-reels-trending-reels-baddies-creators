@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
+import { normalizeMemberLocation } from '../../shared/memberLocation.ts';
 
 // Single server-side entry point for BaddieProfile CREATION.
 // - Auth enforced; one profile per user.
@@ -52,6 +53,7 @@ export default async function(req: Request): Promise<Response> {
     // against direct API creates.
     const created = await base44.entities.BaddieProfile.create({
       username,
+      ...normalizeMemberLocation(user),
       display_name: String(body?.display_name || user.full_name || username).slice(0, 80),
       bio: sanitizeBio(body?.bio),
       theme_color: "#ec4899",
