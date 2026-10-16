@@ -9,6 +9,7 @@ import VibesNotificationsSheet from "@/components/vibes/feed/VibesNotificationsS
 import VibesPremiereHero from "@/components/vibes/home/VibesPremiereHero";
 import VibesPremiereGallery from "@/components/vibes/home/VibesPremiereGallery";
 import VibesPremierePhone from "@/components/vibes/home/VibesPremierePhone";
+import VibesSearchBar from "@/components/vibes/home/VibesSearchBar";
 import VibesPremiereFeed from "@/components/vibes/home/VibesPremiereFeed";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import VibesFooterLine from "@/components/vibes/VibesFooterLine";
@@ -39,6 +40,7 @@ export default function BaddieVibes() {
   };
   return <main className="vp-page" data-baddievibes-feed>
     <VibesPremiereHero onWatch={watch} user={user} />
+    <VibesSearchBar search={search} onSearch={setSearch} />
     <VibesPremiereGallery tab={tab} onTab={setTab} items={feed.items} onWatch={watch} onAction={(type, vibe) => setAction({ type, vibe })} />
     <VibesPremierePhone items={feed.items} />
     <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} search={search} onSearch={setSearch} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={() => setCreating(true)} onAction={(type, vibe) => setAction({ type, vibe })} onNotifications={() => setNotificationsOpen(true)} onSearchTag={onSearchTag} hasMore={feed.hasNextPage} loadingMore={feed.isFetchingNextPage} onLoadMore={feed.fetchNextPage} />
