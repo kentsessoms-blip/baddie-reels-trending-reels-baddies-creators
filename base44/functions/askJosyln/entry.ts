@@ -21,6 +21,7 @@ import {
   validateContext,
   validateDraft,
   JOSYLN_TOOLS,
+  PREMIUM_LAYER_TOOLS,
   getUsageRow,
   DEFAULT_CONFIG,
 } from '../../shared/josyln.ts';
@@ -28,9 +29,11 @@ import { entitlementFor, findProfileForUser } from '../../shared/premiumTrial.ts
 import {
   diagnosticsReply,
   gatherAccountFacts,
+  gatherAnalyticsFacts,
   gatherDraftInputs,
   guestAnswer,
   guideOnlyControlReply,
+  salesConciergeReply,
   supportSummaryFor,
   taskInstruction,
 } from '../../shared/josylnTools.ts';
@@ -67,6 +70,8 @@ function allowancePayload(allowance: any, used: number) {
   return {
     tier: allowance.tier,
     daily: allowance.daily,
+    free_daily: allowance.free_daily,
+    premium_daily: allowance.premium_daily,
     monthly: allowance.monthly,
     used_today: used,
     remaining_today: allowance.daily > 0 ? Math.max(0, allowance.daily - used) : 0,
@@ -175,7 +180,15 @@ export default async function (req: Request): Promise<Response> {
     const entitlement = await entitlementFor(base44, { userId: user.id });
     const allowance = allowanceFor(entitlement, config);
     const profile = await findProfileForUser(base44, user.id);
-    const enabledTools = (config.tools_enabled || []).filter((id: string) => JOSYLN_TOOLS[id]);
+    const enabledTools = Array.from(new Set([
+      ...(config.tools_enabled || Object.keys(JOSYLN_TOOLS)).filter((id: string) => JOSYLN_TOOLS[id]),
+      'sales_concierge', 'content_ideas', 'analytics_coach',
+    ]));
+
+    // Detect intent early so the tier gate can route premium-layer requests
+    // from free members to a locked upsell before any allowance is consumed.
+    const intent = detectIntent(message, starterAction);
+    const isPremiumRequest = PREMIUM_LAYER_TOOLS.includes(intent);
 
     // Idempotency: a retry or a duplicated send returns the stored reply.
     if (requestId) {
@@ -224,14 +237,20 @@ export default async function (req: Request): Promise<Response> {
       ));
     }
 
-    // Free plan gets no AI. Trial and paid keep their current allowance.
-    if (!entitlement.premium && allowance.daily === 0) {
-      await recordEvent(base44, { type: 'limit_hit', user_id: user.id, detail: 'free_no_ai', description: 'Free plan has no AI allowance.' });
+    // Two-layer gate: free members get the free layer (help, sales concierge,
+    // diagnostics, support). Premium-layer generation tools require Premium.
+    if (!entitlement.premium && isPremiumRequest) {
+      await recordEvent(base44, { type: 'limit_hit', user_id: user.id, detail: 'premium_locked', description: 'Free member asked for a premium-layer tool.' });
       await bumpUsage(base44, user.id, { blocked_requests: 1, limit_hits: 1 });
-      return Response.json(limitNotice(
-        'free_no_ai',
-        `${config.assistant_name || JOSYLN_NAME} is a Premium feature. Upgrade to Premium to get AI help with your profile, bio, captions, and more.`
-      ));
+      return Response.json({
+        mode,
+        locked: true,
+        content_kind: 'upsell',
+        reply: `That's a Premium feature. With Premium ($10/month) Jasmine writes your bio, headline and link titles, generates BaddieVibes captions and content ideas, coaches you from your analytics, and runs a lead-capturing receptionist on your profile. Start a 14-day trial from your dashboard (no card needed), or see the Pricing page.`,
+        conversation_id: null,
+        allowance: allowancePayload(allowance, usedToday),
+        tools_used: [],
+      });
     }
 
     if (allowance.daily > 0 && usedToday >= allowance.daily) {
@@ -330,7 +349,6 @@ export default async function (req: Request): Promise<Response> {
     // ---------------------------------------------------------------------
     // Routing: deterministic intent, then the tool's own rules.
     // ---------------------------------------------------------------------
-    const intent = detectIntent(message, starterAction);
     const unavailable = unavailableReply(intent);
     let reply = '';
     let contentKind = 'text';
@@ -450,13 +468,28 @@ export default async function (req: Request): Promise<Response> {
       return finish('ok');
     }
 
+    if (intent === 'sales_concierge') {
+      toolUsed = 'sales_concierge';
+      reply = salesConciergeReply();
+      contentKind = 'notice';
+      return finish('ok');
+    }
+
     // Provider-backed paths: grounding, then writing.
     let evidence: any = null;
-    if (intent === 'draft_bio' || intent === 'draft_caption' || intent === 'suggest_links') {
+    if (intent === 'draft_bio' || intent === 'draft_caption' || intent === 'suggest_links' || intent === 'content_ideas') {
       toolUsed = intent;
       evidence = await gatherDraftInputs(base44, { profile, message });
       if (!evidence.has_profile) {
-        reply = 'You don\'t have a profile yet, so there\'s nothing for me to write against. Start in onboarding — photo, then bio, then your city — and I can draft the bio with you there.';
+        reply = 'You don\'t have a profile yet, so there\'s nothing for me to write against. Start in onboarding — photo, then bio, then your city — and I can draft from there.';
+        contentKind = 'notice';
+        return finish('ok');
+      }
+    } else if (intent === 'analytics_coach') {
+      toolUsed = 'analytics_coach';
+      evidence = await gatherAnalyticsFacts(base44, { userId: user.id, profile });
+      if (!evidence.has_profile) {
+        reply = 'You don\'t have a profile yet, so there are no stats to coach from. Set up your profile first and I can read your numbers.';
         contentKind = 'notice';
         return finish('ok');
       }

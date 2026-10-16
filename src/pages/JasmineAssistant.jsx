@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { Image } from '@/components/ui/image';
 import PublicProfileQr from '@/components/PublicProfileQr';
 import JasmineVoiceChat from '@/components/jasmine/JasmineVoiceChat';
+import JasmineLayers from '@/components/jasmine/JasmineLayers';
 
 // Official Jasmine Baddie AI assistant landing page.
 // Scoped to the baddietap organization's /jasmine route only.
@@ -126,6 +127,8 @@ export default function JasmineAssistant() {
         </section>
 
         <JasmineVoiceChat user={user} />
+
+        <JasmineLayers />
 
         {/* Starter actions */}
         <section className="mt-8" aria-label="Quick start">

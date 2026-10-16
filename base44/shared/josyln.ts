@@ -108,12 +108,18 @@ export const JOSYLN_TOOLS: Record<string, any> = {
   draft_bio: { label: "Bio and profile text drafts", member: true, guest: false },
   draft_caption: { label: "Social caption drafts", member: true, guest: false },
   suggest_links: { label: "Link organization suggestions", member: true, guest: false },
+  content_ideas: { label: "BaddieVibes content ideas", member: true, guest: false },
+  analytics_coach: { label: "Analytics coach", member: true, guest: false },
+  sales_concierge: { label: "Plans and pricing concierge", member: true, guest: true },
   account_diagnostics: { label: "Own-account diagnostics", member: true, guest: false },
   support_handoff: { label: "Support handoff", member: true, guest: false },
 };
 
 // Actions that stay unavailable until an authorized integration exists. Each
 // one has an honest explanation and a real way forward.
+export const FREE_LAYER_TOOLS = ["product_guidance", "sales_concierge", "account_diagnostics", "support_handoff"];
+export const PREMIUM_LAYER_TOOLS = ["draft_bio", "draft_caption", "content_ideas", "analytics_coach", "suggest_links", "build_profile", "promote"];
+
 export const UNAVAILABLE_TOOLS = [
   {
     id: "card_activation",
@@ -227,14 +233,18 @@ export function toolsFor(config: any, isMember: boolean) {
 export function allowanceFor(entitlement: any, config: any) {
   const paid = !!entitlement?.premium;
   const paidEnabled = config?.paid_allowance_enabled === true;
-  // Free plan gets no AI: daily and monthly allowance are 0. Trial and paid
-  // keep their current allowance (free_daily_allowance / paid_daily_allowance).
-  const daily = paid && paidEnabled
+  // Two layers: the free-layer cap (help, sales concierge, diagnostics, support)
+  // applies to everyone. The premium-layer cap (generation tools) applies to
+  // paying members only; free members get a locked upsell instead.
+  const freeDaily = Number(config?.free_daily_allowance || 10);
+  const premiumDaily = paid && paidEnabled
     ? Number(config?.paid_daily_allowance || 0)
-    : paid ? Number(config?.free_daily_allowance || 0) : 0;
+    : paid ? freeDaily : 0;
   return {
     tier: paid ? (paidEnabled ? "paid" : "paid_pending") : "free",
-    daily,
+    free_daily: freeDaily,
+    premium_daily: premiumDaily,
+    daily: paid ? premiumDaily : freeDaily,
     monthly: paid ? Number(config?.free_monthly_allowance || 0) : 0,
     paid_allowance_enabled: paidEnabled,
     quotas_approved: config?.quota_approved === true,
@@ -376,7 +386,7 @@ export function guardOutput(text: string, config: any) {
 // They are shown to the owner in admin as built-in facts awaiting review, and
 // approved admin knowledge always takes precedence in the prompt.
 export const BUILT_IN_FACTS = [
-  { key: "builtin.plans", title: "Plans", body: "BaddieLink has a free plan and paid plans. Your current plan is shown in your account, and plan billing lives in the Billing tab of your dashboard." },
+  { key: "builtin.plans", title: "Plans and pricing", body: "BaddieLink is free. Premium is $10/month and VIP is $19.99/month. New accounts can start a 14-day Premium trial with no card from the dashboard. The First 1000 offer gives 30 days of BaddieVibes access. See the Pricing page and manage billing in the Billing tab of your dashboard." },
   { key: "builtin.trial", title: "Premium trial", body: "New accounts can start a 14-day Premium trial with no card, from the dashboard. When it ends, the account returns to the free plan unless the member chooses to upgrade." },
   { key: "builtin.privacy", title: "Privacy controls", body: "Profile visibility, location visibility and discovery are separate choices, each controlled by the member. Discovery is off by default and is only switched on by the member." },
   { key: "builtin.support", title: "Support", body: "Support is handled by a person through a support ticket. A ticket records the request; it is not an instant reply." },
@@ -497,7 +507,9 @@ export function detectIntent(message: string, starterAction?: string) {
   if (starterAction === "build_profile") return "build_profile";
   if (starterAction === "promote") return "promote";
   if (/\b(caption|post text|photo caption|instagram caption|tiktok caption|social caption)\b/i.test(text)) return "draft_caption";
-  if (/\b(bio|about me|short description|profile text|describe me)\b/i.test(text)) return "draft_bio";
+  if (/\b(bio|about me|short description|profile text|describe me|headline|tagline|link titles?|button labels?)\b/i.test(text)) return "draft_bio";
+  if (/\b(content ideas?|post ideas?|what (should|can) i (post|film|make)|video ideas?|reel ideas?|baddievibes ideas?|what to post)\b/i.test(text)) return "content_ideas";
+  if (/\b(analytics|my stats|my (views|clicks|performance)|insights?|how am i doing|how'?s my (profile|page)|profile performance|engagement rate)\b/i.test(text)) return "analytics_coach";
   if (/\b(organi[sz]e|reorder|re-?order|group|tidy)\b.*\blinks?\b|\blinks?\b.*\b(organi[sz]e|reorder|re-?order|group|tidy|suggest)\b/i.test(text)) return "suggest_links";
   if (/\b(activate|order|shipment|tracking|card order|nfc|chip|tap card)\b/i.test(text)) return "unavailable_card_activation";
   if (/\b(clubs?|events?|line ?up|party tonight|store|shop|sell|checkout|cart)\b/i.test(text)) return "unavailable_other_property";
@@ -508,7 +520,7 @@ export function detectIntent(message: string, starterAction?: string) {
   if (/\b(verification|get verified|blue check|badge)\b/i.test(text)) return "account_diagnostics";
   if (/\b(turn on|enable|switch on)\b.*\b(discovery|getting featured|showcase)\b/i.test(text)) return "guide_only_control";
   if (/\b(privacy|private|hide|public|discovery|location|city|country)\b/i.test(text)) return "product_guidance";
-  if (/\b(plan|price|pricing|trial|subscription|billing|upgrade|free)\b/i.test(text)) return "product_guidance";
+  if (/\b(plan|price|pricing|trial|subscription|billing|upgrade|first 1000|first thousand|\$10|\$19)\b/i.test(text)) return "sales_concierge";
   if (/\b(sign ?up|register|log ?in|login|password|reset|verification code|otp)\b/i.test(text)) return "product_guidance";
   if (/\b(baddielink|baddietap|baddiepage|baddiespace|baddieclubs|baddiestore|what is|how do i|how does|feature)\b/i.test(text)) return "product_guidance";
   return "product_guidance";

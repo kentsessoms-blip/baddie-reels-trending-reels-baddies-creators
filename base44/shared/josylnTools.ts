@@ -118,14 +118,65 @@ export async function gatherDraftInputs(base44: any, opts: { profile: any; messa
 }
 
 // Per-tool instruction text. Deterministic: the model never chooses the tool.
+export function salesConciergeReply() {
+  return [
+    "Here's what BaddieLink offers:",
+    "• Free — your link-in-bio profile, QR sharing, and the basics.",
+    "• Premium — $10/month: AI bio, headline and link-title writer, BaddieVibes captions and content ideas, analytics coach, and a profile receptionist that captures visitor leads for you.",
+    "• VIP — $19.99/month: everything in Premium, plus priority features.",
+    "• 14-day Premium trial — no card needed, start it from your dashboard.",
+    "• First 1000 offer — 30 days of BaddieVibes access for early creators.",
+    "",
+    "See the Pricing page for the full breakdown, and manage your plan in the Billing tab of your dashboard.",
+  ].join("\n");
+}
+
+export async function gatherAnalyticsFacts(base44: any, opts: { userId: string; profile: any }) {
+  const { userId, profile } = opts;
+  if (!profile) return { has_profile: false };
+  let profileViews: number | null = null;
+  let linkClicks: number | null = null;
+  let vibesViews: number | null = null;
+  let vibesLikes: number | null = null;
+  let linksCount: number | null = null;
+  try { profileViews = await base44.asServiceRole.entities.ProfileVisit.count({ profile_id: profile.id }); } catch { profileViews = null; }
+  try { linkClicks = await base44.asServiceRole.entities.LinkClick.count({ profile_id: profile.id }); } catch { linkClicks = null; }
+  try { linksCount = await base44.asServiceRole.entities.BaddieLink.count({ profile_id: profile.id, category: { $ne: "reel" } }); } catch { linksCount = null; }
+  try {
+    vibesViews = await base44.asServiceRole.entities.ShortViewEvent.count({ short_creator_user_id: String(userId), event_type: "play" });
+  } catch { vibesViews = null; }
+  try {
+    const reels = await base44.asServiceRole.entities.BaddieLink.filter({ profile_id: profile.id, category: "reel" }, "-created_date", 50);
+    const reelIds = (reels || []).map((r: any) => r.id);
+    if (reelIds.length) {
+      const eng: any = await base44.asServiceRole.entities.VibeEngagement.aggregate({ query: { vibe_id: { $in: reelIds }, status: "active" }, groupBy: "type" });
+      vibesLikes = Number((eng?.rows || []).find((r: any) => r.type === "like")?.count || 0);
+    } else { vibesLikes = 0; }
+  } catch { vibesLikes = null; }
+  return {
+    has_profile: true,
+    username: profile.username || "",
+    display_name: profile.display_name || "",
+    profile_views: profileViews,
+    link_clicks: linkClicks,
+    vibes_views: vibesViews,
+    vibes_likes: vibesLikes,
+    links_count: linksCount,
+  };
+}
+
 export function taskInstruction(toolId: string) {
   const map: Record<string, string> = {
     product_guidance:
       "Answer the member's question using APPROVED FACTS and VERIFIED_APP_FACTS. If the answer is not there, say you do not have an approved answer yet and offer support. Never guess.",
     draft_bio:
-      "Write ONE profile bio draft for this member, between 200 and 700 characters, first person, plain language, no hashtags, at most one emoji. Use only the member data given. Respond with the draft text ONLY, no preamble or quotes.",
+      "Write ONE draft for this member from their profile data. If they asked for a bio: 200-700 characters, first person, plain language, no hashtags, at most one emoji. If they asked for a headline: one line under 80 characters. If they asked for link titles: 3-5 short label suggestions under 30 characters each. Use only the member data given. Respond with the draft text ONLY, no preamble or quotes.",
     draft_caption:
       "Write ONE social caption draft for this member: 2 to 4 short lines, at most 3 hashtags, warm and confident. Use only the member data given. Respond with the caption text ONLY.",
+    content_ideas:
+      "Generate 5 BaddieVibes content ideas for this member's niche based on their profile data (occupation, bio, categories, link labels). Each idea: a one-line concept plus a suggested angle. Numbered list. Advice only — the member films and posts. Respond with the list ONLY.",
+    analytics_coach:
+      "Using the member's stats in the data block, give plain-language insights: what's working, what's flat, and ONE specific suggested action. Under 200 words. No jargon. Be encouraging but honest. Respond with the insights ONLY.",
     suggest_links:
       "Give 4 to 8 short bullets suggesting how to group, order and label this member's own links for a visitor. Advice only — you cannot change anything, and say so in one closing line.",
     build_profile:
