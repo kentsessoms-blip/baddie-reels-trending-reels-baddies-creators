@@ -78,6 +78,7 @@ export default async function (req: Request): Promise<Response> {
       const title = String(body?.title || '').trim().slice(0, 80);
       const theme = REEL_THEMES.includes(String(body?.theme || '')) ? String(body.theme) : 'lifestyle';
       const thumbnail = String(body?.thumbnail || '').trim().slice(0, 500);
+      const caption = String(body?.caption || '').replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 1000);
 
       const created = await base44.entities.BaddieLink.create({
         profile_id: profile.id,
@@ -91,6 +92,7 @@ export default async function (req: Request): Promise<Response> {
         reel_video_id: detected.video_id,
         reel_embed_url: detected.embed_url,
         reel_thumbnail: thumbnail || detected.thumbnail_url || '',
+        description: caption,
         reel_status: REEL_STATUS_DRAFT,
         enabled: true,
         order: Number(body?.order || 0) || 0,
@@ -111,6 +113,9 @@ export default async function (req: Request): Promise<Response> {
       }
       if (body?.thumbnail !== undefined) {
         changes.reel_thumbnail = String(body.thumbnail || '').trim().slice(0, 500);
+      }
+      if (body?.caption !== undefined) {
+        changes.description = String(body.caption || '').replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 1000);
       }
       if (body?.theme !== undefined && REEL_THEMES.includes(String(body.theme))) {
         changes.subtitle = String(body.theme);

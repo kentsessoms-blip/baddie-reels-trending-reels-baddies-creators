@@ -1,0 +1,83 @@
+{
+  "name": "VibeNotification",
+  "type": "object",
+  "properties": {
+    "recipient_user_id": {
+      "type": "string",
+      "title": "Recipient User ID"
+    },
+    "actor_user_id": {
+      "type": "string",
+      "title": "Actor User ID"
+    },
+    "type": {
+      "type": "string",
+      "title": "Activity Type",
+      "enum": [
+        "follow",
+        "like",
+        "comment"
+      ]
+    },
+    "vibe_id": {
+      "type": "string",
+      "title": "BaddieVibe ID"
+    },
+    "actor_name": {
+      "type": "string",
+      "title": "Actor Name",
+      "maxLength": 120
+    },
+    "comment_preview": {
+      "type": "string",
+      "title": "Comment Preview",
+      "maxLength": 160
+    },
+    "read_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Read At"
+    }
+  },
+  "required": [
+    "recipient_user_id",
+    "actor_user_id",
+    "type"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.recipient_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "$or": [
+        {
+          "data.recipient_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

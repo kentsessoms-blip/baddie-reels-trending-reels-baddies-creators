@@ -8,12 +8,13 @@ import { detectReelClient, REEL_PLATFORM_META, REEL_PLATFORM_SUPPORTED } from "@
 // Shared add/edit form for a vibe link. Phase 1 posts a link — there is no
 // upload field here by design (video uploads stay disabled).
 
-export default function ReelEditorForm({ initial = null, saving = false, onSubmit, onCancel, submitLabel = "Add vibe" }) {
+export default function ReelEditorForm({ initial = null, native = false, saving = false, onSubmit, onCancel, submitLabel = "Add vibe" }) {
   const [draft, setDraft] = useState({
     url: initial?.url || "",
     title: initial?.title || initial?.label || "",
     thumbnail: initial?.thumbnail || initial?.reel_thumbnail || "",
     theme: initial?.theme || initial?.subtitle || "lifestyle",
+    caption: initial?.caption || initial?.description || "",
   });
 
   const detected = detectReelClient(draft.url);
@@ -22,8 +23,8 @@ export default function ReelEditorForm({ initial = null, saving = false, onSubmi
 
   const submit = (event) => {
     event.preventDefault();
-    if (!detected) return;
-    onSubmit({ url: draft.url.trim(), title: draft.title.trim(), thumbnail: draft.thumbnail.trim(), theme: draft.theme, platform: detected.platform });
+    if (!native && !detected) return;
+    onSubmit({ url: draft.url.trim(), title: draft.title.trim(), thumbnail: draft.thumbnail.trim(), caption: draft.caption.trim(), theme: draft.theme, platform: detected?.platform });
   };
 
   return (
@@ -37,7 +38,7 @@ export default function ReelEditorForm({ initial = null, saving = false, onSubmi
         )}
       </div>
 
-      <div>
+      {!native && <div>
         <Label className="text-xs">Video link</Label>
         <Input
           required
@@ -57,7 +58,7 @@ export default function ReelEditorForm({ initial = null, saving = false, onSubmi
             `Works with ${REEL_PLATFORM_SUPPORTED} links.`
           )}
         </p>
-      </div>
+      </div>}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
@@ -76,6 +77,10 @@ export default function ReelEditorForm({ initial = null, saving = false, onSubmi
           />
         </div>
         <div>
+          <Label className="text-xs">Caption and #hashtags</Label>
+          <Input value={draft.caption} onChange={(e) => setDraft((d) => ({ ...d, caption: e.target.value }))} maxLength={1000} placeholder="A little context #beauty" className="mt-1.5 border-white/10 bg-white/5" />
+        </div>
+        <div>
           <Label className="text-xs">Thumbnail image URL (optional)</Label>
           <Input
             value={draft.thumbnail}
@@ -91,7 +96,7 @@ export default function ReelEditorForm({ initial = null, saving = false, onSubmi
         image you paste here or a gradient in your theme colour.
       </p>
 
-      <Button type="submit" disabled={saving || !detected} className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500">
+      <Button type="submit" disabled={saving || (!native && !detected)} className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500">
         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : initial ? <><Save className="mr-1 h-4 w-4" /> {submitLabel}</> : <><Plus className="mr-1 h-4 w-4" /> {submitLabel}</>}
       </Button>
     </form>

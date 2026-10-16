@@ -28,6 +28,7 @@ export default async function(req: Request): Promise<Response> {
         target_user_id: profile.created_by_id,
         profile_id: profileId,
       });
+      await base44.asServiceRole.entities.VibeNotification.create({ recipient_user_id: profile.created_by_id, actor_user_id: user.id, actor_name: user.full_name || 'A Baddie', type: 'follow' });
       following = true;
     }
     const follower_count = await base44.asServiceRole.entities.Follow.count({ profile_id: profileId });

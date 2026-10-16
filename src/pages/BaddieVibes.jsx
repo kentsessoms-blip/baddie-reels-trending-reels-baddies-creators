@@ -5,6 +5,7 @@ import { VIBES_PAGE_META } from "@/lib/vibesRoutes";
 import useVibesFeed from "@/components/vibes/feed/useVibesFeed";
 import VibesCreateSheet from "@/components/vibes/feed/VibesCreateSheet";
 import VibesActionSheet from "@/components/vibes/feed/VibesActionSheet";
+import VibesNotificationsSheet from "@/components/vibes/feed/VibesNotificationsSheet";
 import VibesPremiereHero from "@/components/vibes/home/VibesPremiereHero";
 import VibesPremiereGallery from "@/components/vibes/home/VibesPremiereGallery";
 import VibesPremierePhone from "@/components/vibes/home/VibesPremierePhone";
@@ -16,12 +17,13 @@ import "@/components/vibes/home/vibes-mobile.css";
 
 export default function BaddieVibes() {
   const { user } = useAuth();
-  const [tab, setTab] = useState("newest");
+  const [tab, setTab] = useState("for_you");
   const [theme, setTheme] = useState("all");
   const [creating, setCreating] = useState(false);
   const [action, setAction] = useState(null);
   const [focusedVibeId, setFocusedVibeId] = useState(null);
   const [search, setSearch] = useState("");
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const feed = useVibesFeed(tab, theme, search);
   const failed = feed.isError || !!feed.data?.error;
   useSeoMeta(VIBES_PAGE_META["/vibes"]);
@@ -33,9 +35,10 @@ export default function BaddieVibes() {
     <VibesPremiereHero onWatch={watch} user={user} />
     <VibesPremiereGallery tab={tab} onTab={setTab} items={feed.items} onWatch={watch} onAction={(type, vibe) => setAction({ type, vibe })} />
     <VibesPremierePhone items={feed.items} />
-    <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} search={search} onSearch={setSearch} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={() => setCreating(true)} onAction={(type, vibe) => setAction({ type, vibe })} />
+    <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} search={search} onSearch={setSearch} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={() => setCreating(true)} onAction={(type, vibe) => setAction({ type, vibe })} onNotifications={() => setNotificationsOpen(true)} />
     <VibesFooterLine />
     <VibesCreateSheet open={creating} user={user} onClose={() => setCreating(false)} />
     <VibesActionSheet action={action} user={user} onClose={() => setAction(null)} />
+    <VibesNotificationsSheet open={notificationsOpen} user={user} onClose={() => setNotificationsOpen(false)} />
   </main>;
 }

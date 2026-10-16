@@ -10,6 +10,6 @@ export default function useVibesFeed(tab, theme, search = "") {
   });
   return {
     ...feed,
-    items: feed.data?.restricted ? [] : (tab === "trending" ? feed.data?.trending : feed.data?.items) || [],
+    items: feed.data?.restricted ? [] : (tab === "trending" ? feed.data?.trending : tab === "for_you" ? feed.data?.for_you : feed.data?.items) || [],
   };
 }

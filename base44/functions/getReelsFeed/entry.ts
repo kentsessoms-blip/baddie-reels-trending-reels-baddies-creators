@@ -131,10 +131,23 @@ export default async function (req: Request): Promise<Response> {
       .slice(0, REEL_FEED_LIMIT)
       .map((link: any) => ({ ...toViewerReel(link), trend_weight: weightById.get(link.id) || 0 }));
 
+    const forYou = matching
+      .slice()
+      .sort((a: any, b: any) => {
+        const followBoostA = followedProfiles.has(String(a.profile_id)) ? 1000000 : 0;
+        const followBoostB = followedProfiles.has(String(b.profile_id)) ? 1000000 : 0;
+        const scoreA = followBoostA + (weightById.get(a.id) || Number(a.reel_tap_count || 0));
+        const scoreB = followBoostB + (weightById.get(b.id) || Number(b.reel_tap_count || 0));
+        return scoreB - scoreA || new Date(b.created_date).getTime() - new Date(a.created_date).getTime();
+      })
+      .slice(0, REEL_FEED_LIMIT)
+      .map(toViewerReel);
+
     return Response.json({
       restricted: false,
       config: configView,
       items,
+      for_you: forYou,
       trending,
       theme,
       viewer: { signed_in: !!user?.id, premium: viewerPremium },

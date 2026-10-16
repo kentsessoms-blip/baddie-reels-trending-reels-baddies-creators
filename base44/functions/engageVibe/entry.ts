@@ -24,7 +24,10 @@ export default async function(req: Request): Promise<Response> {
 
     if (action === 'toggle_like') {
       if (mine[0]) await base44.asServiceRole.entities.VibeEngagement.update(mine[0].id, { status: 'removed' });
-      else await base44.asServiceRole.entities.VibeEngagement.create({ vibe_id: vibeId, user_id: user.id, type: 'like', status: 'active' });
+      else {
+        await base44.asServiceRole.entities.VibeEngagement.create({ vibe_id: vibeId, user_id: user.id, type: 'like', status: 'active' });
+        if (vibe.created_by_id && vibe.created_by_id !== user.id) await base44.asServiceRole.entities.VibeNotification.create({ recipient_user_id: vibe.created_by_id, actor_user_id: user.id, actor_name: user.full_name || 'A Baddie', type: 'like', vibe_id: vibeId });
+      }
       return Response.json({ liked: !mine[0], likes_count: likes.length + (mine[0] ? -1 : 1) });
     }
 
@@ -41,6 +44,9 @@ export default async function(req: Request): Promise<Response> {
         author_display_name: profile?.display_name || user.full_name || '',
         status: 'active',
       });
+      if (vibe.created_by_id && vibe.created_by_id !== user.id) {
+        await base44.asServiceRole.entities.VibeNotification.create({ recipient_user_id: vibe.created_by_id, actor_user_id: user.id, actor_name: profile?.display_name || user.full_name || 'A Baddie', type: 'comment', vibe_id: vibeId, comment_preview: comment.slice(0, 160) });
+      }
       return Response.json({ comment: created, comments_count: comments.length + 1 });
     }
 

@@ -162,6 +162,8 @@ export function toFeedReel(link: any, profile: any) {
   return {
     id: link.id,
     title: link.label || "Untitled vibe",
+    caption: link.description || "",
+    hashtags: Array.from(new Set((String(link.description || "").match(/#[a-z0-9_]{2,50}/gi) || []).map((tag) => tag.toLowerCase()))).slice(0, 8),
     url: link.url,
     platform: link.reel_platform || null,
     embed_url: link.reel_embed_url || null,
