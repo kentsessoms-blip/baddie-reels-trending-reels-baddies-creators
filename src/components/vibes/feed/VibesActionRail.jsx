@@ -22,6 +22,6 @@ export default function VibesActionRail({ vibe, user, active, onAction }) {
     <button type="button" onClick={() => onAction("likes", vibe)} className="vf-action" aria-label="Likes"><Heart className="vf-heart h-8 w-8" /><span>{count(vibe.counts?.likes ?? vibe.like_count)}</span></button>
     <button type="button" onClick={() => onAction("comments", vibe)} className="vf-action" aria-label="Comments"><MessageCircle className="h-8 w-8" />{vibe.counts?.comments != null && <span>{count(vibe.counts.comments)}</span>}</button>
     <button type="button" onClick={() => onAction("share", vibe)} className="vf-action" aria-label="Share vibe"><Share2 className="h-7 w-7" /><span>Share</span></button>
-    <button type="button" onClick={() => onAction("report", vibe)} className="vf-action" aria-label="Report vibe"><Flag className="h-6 w-6" /><span>Report</span></button>
+    <button type="button" onClick={() => onAction("report", vibe)} className="vf-action vf-report-action" aria-label="Report vibe"><Flag className="h-6 w-6" /><span>Report</span></button>
   </aside>;
 }
