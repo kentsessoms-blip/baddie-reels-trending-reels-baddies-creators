@@ -17,6 +17,14 @@ export default function AdminModeration() {
   };
   useEffect(load, [filter]);
 
+  const handleVibe = async (r) => {
+    try {
+      await base44.functions.invoke("adminReels", { action: "reject", reel_id: r.reported_vibe_id, reason: "Removed after report" });
+      await base44.entities.ModerationReport.update(r.id, { status: "actioned", action_taken: "hidden", handled_at: new Date().toISOString() });
+      toast({ title: "Vibe unpublished" });
+      load();
+    } catch (e) { toast({ title: e.response?.data?.error || "Failed", variant: "destructive" }); }
+  };
   const handle = async (r, action) => {
     try {
       if (action === "hide") {
@@ -50,12 +58,14 @@ export default function AdminModeration() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold capitalize">{r.reason} <span className="text-fuchsia-400 font-normal">@{r.profile_username}</span></p>
+                  {r.reported_vibe_title && <p className="text-xs text-white/50 mt-0.5">Vibe: "{r.reported_vibe_title}"</p>}
                   <p className="text-xs text-white/40">{new Date(r.created_date).toLocaleString()}</p>
                   {r.detail && <p className="text-sm text-white/70 mt-2">{r.detail}</p>}
                   {r.action_taken && r.action_taken !== "none" && <p className="text-xs text-amber-300 mt-1">Action: {r.action_taken}</p>}
                 </div>
                 {filter === "open" && (
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
+                    {r.reported_vibe_id && <button onClick={() => handleVibe(r)} className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30">Unpublish vibe</button>}
                     <button onClick={() => handle(r, "hide")} className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30">Hide profile</button>
                     <button onClick={() => handle(r, "suspend")} className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/20 text-red-300 border border-red-500/30 hover:bg-red-500/30">Suspend</button>
                     <button onClick={() => handle(r, "dismiss")} className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 text-white/60 border border-white/10 hover:bg-white/10">Dismiss</button>

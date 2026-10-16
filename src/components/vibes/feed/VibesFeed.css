@@ -41,6 +41,19 @@
 @media(max-height:640px) { .vf-actions { gap:12px; bottom:100px; } .vf-caption { bottom:18px; } .vf-caption p { -webkit-line-clamp:2; } }
 @media(prefers-reduced-motion:reduce) { .vf-scroll { scroll-behavior:auto; } }
 
+.vp-search { position:relative; max-width:340px; margin:16px auto 0; }
+.vp-search-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:hsl(var(--vibes-paper) / .4); pointer-events:none; }
+.vp-search input { width:100%; height:42px; padding:0 16px 0 40px; border:1px solid hsl(var(--vibes-paper) / .15); border-radius:999px; background:hsl(var(--vibes-black) / .45); color:hsl(var(--vibes-paper)); font-size:13px; outline:none; }
+.vp-search input:focus { border-color:hsl(var(--vibes-pink) / .5); }
+.vp-search input::placeholder { color:hsl(var(--vibes-paper) / .35); }
+.vp-search input::-webkit-search-cancel-button { -webkit-appearance:none; }
+
+.vf-upsell { scroll-snap-align:start; scroll-snap-stop:always; height:100%; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,hsl(var(--vibes-black)),#1a0a14); }
+.vf-upsell-inner { text-align:center; padding:40px 28px; }
+.vf-upsell-title { margin:0 0 20px; font-family:var(--font-vibes-display); font-size:28px; color:hsl(var(--vibes-paper)); }
+.vf-upsell-cta { display:inline-flex; min-height:44px; align-items:center; justify-content:center; padding:0 24px; border-radius:999px; background:hsl(var(--vibes-pink)); color:hsl(var(--vibes-black)); font-size:14px; font-weight:700; text-decoration:none; transition:background .2s ease; }
+.vf-upsell-cta:hover { background:hsl(var(--vibes-pink) / .85); }
+
 .vf-welcome { position:relative; width:100%; height:100%; overflow:hidden; background:#13030e; }
 .vf-welcome-art { position:absolute; z-index:0; inset:0; width:100%; height:100%; background:#13030e; }
 .vf-welcome-shade { position:absolute; z-index:1; inset:0; background:linear-gradient(90deg,rgba(22,3,15,.8),rgba(22,3,15,.22) 62%,rgba(22,3,15,.04)),linear-gradient(0deg,rgba(22,3,15,.45),transparent 55%); }

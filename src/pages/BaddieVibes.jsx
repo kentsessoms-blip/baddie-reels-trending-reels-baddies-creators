@@ -21,6 +21,7 @@ export default function BaddieVibes() {
   const [creating, setCreating] = useState(false);
   const [action, setAction] = useState(null);
   const [focusedVibeId, setFocusedVibeId] = useState(null);
+  const [search, setSearch] = useState("");
   const feed = useVibesFeed(tab, theme);
   const failed = feed.isError || !!feed.data?.error;
   useSeoMeta(VIBES_PAGE_META["/vibes"]);
@@ -32,7 +33,7 @@ export default function BaddieVibes() {
     <VibesPremiereHero onWatch={watch} user={user} />
     <VibesPremiereGallery tab={tab} onTab={setTab} items={feed.items} onWatch={watch} onAction={(type, vibe) => setAction({ type, vibe })} />
     <VibesPremierePhone items={feed.items} />
-    <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={() => setCreating(true)} onAction={(type, vibe) => setAction({ type, vibe })} />
+    <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} search={search} onSearch={setSearch} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={() => setCreating(true)} onAction={(type, vibe) => setAction({ type, vibe })} />
     <VibesFooterLine />
     <VibesCreateSheet open={creating} user={user} onClose={() => setCreating(false)} />
     <VibesActionSheet action={action} user={user} onClose={() => setAction(null)} />

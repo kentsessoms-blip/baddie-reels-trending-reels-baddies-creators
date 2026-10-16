@@ -27,6 +27,7 @@
         "impersonation",
         "harassment",
         "underage",
+        "copyright",
         "other"
       ],
       "default": "other"
@@ -35,6 +36,14 @@
       "type": "string",
       "title": "Detail",
       "maxLength": 1000
+    },
+    "reported_vibe_id": {
+      "type": "string",
+      "title": "Reported Vibe ID"
+    },
+    "reported_vibe_title": {
+      "type": "string",
+      "title": "Reported Vibe Title"
     },
     "status": {
       "type": "string",

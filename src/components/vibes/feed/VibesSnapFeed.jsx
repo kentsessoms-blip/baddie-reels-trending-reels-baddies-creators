@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import VibesFeedCard from "@/components/vibes/feed/VibesFeedCard";
 
 export default function VibesSnapFeed({ items, tab, user, blocked, focusedVibeId, onAction }) {
@@ -27,6 +28,12 @@ export default function VibesSnapFeed({ items, tab, user, blocked, focusedVibeId
     scroll.current?.scrollTo({ top: next * scroll.current.clientHeight, behavior: reduce ? "instant" : "smooth" });
   };
   return <div ref={scroll} id="vibes-feed" role="tabpanel" aria-labelledby={`vibes-${tab}-tab`} aria-label="BaddieVibes vertical video feed" tabIndex={0} onKeyDown={keyboard} className="vf-scroll">
-    {items.map((vibe, index) => <VibesFeedCard key={vibe.id} vibe={vibe} index={index} active={active === index} playing={active === index && !blocked} user={user} onAction={onAction} />)}
+    {items.flatMap((vibe, index) => {
+      const card = <VibesFeedCard key={vibe.id} vibe={vibe} index={index} active={active === index} playing={active === index && !blocked} user={user} onAction={onAction} />;
+      if (!user && index > 0 && (index + 1) % 3 === 0 && index < items.length - 1) {
+        return [card, <div key={`upsell-${vibe.id}`} className="vf-upsell"><div className="vf-upsell-inner"><p className="vf-upsell-title">Love BaddieVibes?</p><Link to="/register" className="vf-upsell-cta">Sign up to post your vibe</Link></div></div>];
+      }
+      return [card];
+    })}
   </div>;
 }
