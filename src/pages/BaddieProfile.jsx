@@ -37,6 +37,7 @@ import ProfileCoverBanner from '@/components/ProfileCoverBanner';
 import '@/components/verifiedBaddie.css';
 import { profileUrl as buildProfileUrl } from "@/lib/profileUrl";
 import { useProfileMetadata } from "@/components/profile/useProfileMetadata";
+import "@/components/profile/hyperpop-profile.css";
 
 const isValidPublicUrl = (u) => {
   if (!u) return false;
@@ -316,7 +317,8 @@ export default function BaddieProfile() {
 
 
   return (
-    <div className={`min-h-screen relative ${verifiedTheme ? "vb-page" : dark ? "text-white" : "text-neutral-900"}`} style={{ fontFamily: font, ...pageStyle, ...(verifiedTheme ? { background: "#000" } : {}) }}>
+    <div className={`hyperpop-profile min-h-screen relative ${verifiedTheme ? "vb-page" : dark ? "text-white" : "text-neutral-900"}`} style={{ fontFamily: font, ...pageStyle, ...(verifiedTheme ? { background: "#000" } : {}) }}>
+      <div className="hp-bg" aria-hidden="true"><Image src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/963005b68_generated_a22a0c72.jpg" alt="" className="h-full w-full" fittingType="fill" /></div>
       {!verifiedTheme && bg.hasMedia && (
         <div className="absolute inset-0 -z-10" style={{ background: dark ? "#07070b" : "#ffffff" }}>
           {bg.isVideo ? (
@@ -328,8 +330,8 @@ export default function BaddieProfile() {
         </div>
       )}
 
-      <div className={`max-w-md mx-auto px-5 pb-14 relative ${anim} ${verifiedTheme ? "vb-shell" : ""}`} style={verifiedTheme ? undefined : { paddingTop: "env(safe-area-inset-top)" }}>
-        <div className={verifiedTheme ? "vb-follow mb-4 flex justify-end" : "absolute right-4 top-4 z-30"}>
+      <div className={`hp-shell max-w-md mx-auto px-5 pb-14 relative ${anim} ${verifiedTheme ? "vb-shell" : ""}`} style={verifiedTheme ? undefined : { paddingTop: "env(safe-area-inset-top)" }}>
+        <div className="hp-follow absolute right-0 top-0 z-30">
           <FollowButton profile={profile} viewer={viewer} />
         </div>
         {/* Spacing only — no painted band. The old full-bleed themed header strip
@@ -341,10 +343,10 @@ export default function BaddieProfile() {
         {!verifiedTheme && <div className="h-32" aria-hidden="true" />}
 
         {/* Header / identity */}
-        <div className={`flex flex-col items-center text-center relative z-10 ${verifiedTheme ? "vb-header" : "-mt-12"}`}>
-          {verifiedTheme ? <VerifiedBaddieIdentity profile={profile} /> : <>
+        <div className={`hp-header flex flex-col items-start text-left relative z-10 ${verifiedTheme ? "vb-header" : "-mt-12"}`}>
+          {verifiedTheme ? <VerifiedBaddieIdentity profile={profile} /> : <div className="hp-identity">
           <div
-            className="w-24 h-24 rounded-full overflow-hidden grid place-items-center text-3xl font-bold text-white"
+            className="hp-avatar w-24 h-24 rounded-full overflow-hidden grid place-items-center text-3xl font-bold text-white"
             style={{
               background: `linear-gradient(135deg, ${theme}, ${theme}aa)`,
               boxShadow: [dark ? "0 8px 30px rgba(0,0,0,0.45)" : "0 8px 24px rgba(0,0,0,0.12)", getAvatarBorderStyle(profile).ring].filter(Boolean).join(", "),
@@ -352,31 +354,31 @@ export default function BaddieProfile() {
           >
             {profile.photo_url ? <Image src={profile.photo_url} alt={profile.display_name} className="w-full h-full object-cover" /> : profile.display_name?.[0]?.toUpperCase()}
           </div>
-          <h1 className="mt-3.5 text-[26px] leading-tight font-bold tracking-tight flex items-center gap-1.5">
+          <h1 className="hp-name mt-3.5 text-[26px] leading-tight font-bold tracking-tight flex items-center gap-1.5">
             {profile.display_name}
             {profile.verified && <ShieldCheck className="w-5 h-5 shrink-0" style={{ color: theme }} aria-label="Verified" />}
-            <button onClick={() => setQrOpen(true)} aria-label="Show profile QR code" className={`ml-0.5 grid place-items-center rounded-full p-1 transition hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 ${dark ? "bg-white/5 text-white/70" : "bg-black/5 text-neutral-600"}`}>
+            <button onClick={() => setQrOpen(true)} aria-label="Show profile QR code" className="hp-qr ml-0.5 grid place-items-center rounded-full p-1 transition focus:outline-none">
               <QrCode className="w-4 h-4" />
             </button>
           </h1>
-          <p className={`text-sm font-medium ${dark ? "text-white/70" : "text-neutral-500"}`}>@{profile.username}</p>
-          </>}
-          <ProfileCoverBanner profile={profile} dark={dark} className="mt-4" />
+          <p className="hp-handle">@{profile.username}</p>
+          </div>}
+          <ProfileCoverBanner profile={profile} dark={dark} className="hp-cover mt-4" />
           {isOwner && (
             <Link
               to="/dashboard"
-              className={`mt-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${dark ? "text-white border-white/25 focus-visible:ring-white" : "text-neutral-800 border-neutral-300 focus-visible:ring-neutral-800"}`}
+              className={`hp-edit mt-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${dark ? "text-white border-white/25 focus-visible:ring-white" : "text-neutral-800 border-neutral-300 focus-visible:ring-neutral-800"}`}
               aria-label="Edit your profile"
             >
               <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit Profile
             </Link>
           )}
           {!verifiedTheme && profile.bio && (
-            <p className={`mt-3 text-[15px] max-w-[19rem] leading-relaxed ${dark ? "text-white/75" : "text-neutral-700"}`}>{profile.bio}</p>
+            <p className={`hp-bio mt-3 text-[15px] max-w-[19rem] leading-relaxed ${dark ? "text-white/75" : "text-neutral-700"}`}>{profile.bio}</p>
           )}
 
           {(profile.location || profile.occupation || profile.website) && (
-            <div className={`mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[13px] ${verifiedTheme ? "vb-profile-meta" : dark ? "text-white/55" : "text-neutral-500"}`}>
+            <div className={`hp-meta mt-4 flex flex-wrap items-center justify-start gap-x-4 gap-y-1.5 text-[13px] ${verifiedTheme ? "vb-profile-meta" : dark ? "text-white/55" : "text-neutral-500"}`}>
               {profile.location && <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" /> {profile.location}</span>}
               {profile.occupation && <span className="flex items-center gap-1.5"><Briefcase className="w-3.5 h-3.5" /> {profile.occupation}</span>}
               {profile.website && (
@@ -387,11 +389,14 @@ export default function BaddieProfile() {
             </div>
           )}
 
+          <ProfileReelsStrip profile={profile} links={links} dark={dark} isOwner={isOwner} theme={theme} />
+          <ProfileShortsSection profile={profile} dark={dark} theme={theme} />
+
           {/* Primary actions */}
-          <div className={`mt-5 w-full space-y-2.5 ${verifiedTheme ? "vb-actions" : ""}`}>
+          <div className={`hp-actions mt-5 w-full space-y-2.5 ${verifiedTheme ? "vb-actions" : ""}`}>
             <button
               onClick={() => downloadVCard(profile, enabled)}
-              className="group flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-base font-bold text-white shadow-lg transition hover:brightness-110 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+              className="hp-save group flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-base font-bold text-white shadow-lg transition hover:brightness-110 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
               style={{ background: `linear-gradient(135deg, ${theme}, ${theme}cc)`, boxShadow: `0 8px 26px ${theme}4d` }}
             >
               <Download className="h-5 w-5" /> Save Contact
@@ -399,7 +404,7 @@ export default function BaddieProfile() {
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 onClick={shareProfile}
-                className="flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold transition active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+                className="hp-secondary flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold transition active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
                 style={dark
                   ? { background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: "#fff" }
                   : { background: "#fff", border: "1px solid rgba(0,0,0,0.08)", color: "#111" }}
@@ -410,7 +415,7 @@ export default function BaddieProfile() {
               <button
                 onClick={() => setQrOpen(true)}
                 aria-label="Show profile QR code"
-                className="flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold transition active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+                className="hp-secondary flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold transition active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
                 style={dark
                   ? { background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: "#fff" }
                   : { background: "#fff", border: "1px solid rgba(0,0,0,0.08)", color: "#111" }}
@@ -421,13 +426,13 @@ export default function BaddieProfile() {
           </div>
         </div>
 
-        {orderedLive.length > 0 && <section aria-label="Live now" className={`mt-7 space-y-2.5 ${verifiedTheme ? "vb-live-section" : ""}`}>
+        {orderedLive.length > 0 && <section aria-label="Live now" className={`hp-live-section mt-7 space-y-2.5 ${verifiedTheme ? "vb-live-section" : ""}`}><p className="hp-section-label">Live now</p>
           {orderedLive.map((link) => <LiveLinkCard key={link.id} link={link} dark={dark} theme={theme} onOpen={openProtectedLink} verifiedTheme={verifiedTheme} />)}
         </section>}
 
         {/* Prominent featured icons */}
         {featured.length > 0 && (
-          <div className={`mt-7 flex flex-wrap justify-center gap-3 ${verifiedTheme ? "vb-featured" : ""}`}>
+          <div className={`hp-featured mt-7 flex flex-wrap justify-start gap-3 ${verifiedTheme ? "vb-featured" : ""}`}>
             {featured.map((link) => (
               <a key={link.id} href={link.access_level && link.access_level !== "public" ? "#" : link.url} onClick={(e) => openProtectedLink(e, link)} target="_blank" rel="noreferrer" className="group relative isolate flex flex-col items-center gap-1.5 overflow-hidden rounded-2xl focus:outline-none">
                 <span className="relative isolate w-14 h-14 overflow-hidden rounded-2xl grid place-items-center text-2xl transition group-hover:scale-105 group-focus-visible:ring-2 group-focus-visible:ring-fuchsia-400" style={{ background: dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.04)", border: `1px solid ${theme}44` }}>
@@ -442,7 +447,7 @@ export default function BaddieProfile() {
         )}
 
         {/* Links and Pro promo cards */}
-        <div className={`mt-8 ${verifiedTheme ? "vb-links flex flex-col" : profile.layout_mode === "grid" ? "grid grid-cols-2" : "flex flex-col"}`} style={{ gap: linkSpacing }}>
+        <section className="mt-4"><p className="hp-section-label">Link-in-bio</p><div className={`hp-links mt-8 ${verifiedTheme ? "vb-links flex flex-col" : profile.layout_mode === "grid" ? "grid grid-cols-2" : "flex flex-col"}`} style={{ gap: linkSpacing }}>
           {rest.map((link, index) => {
             const section = categoryLabel(link, index);
             if (link.category === "promo") {
@@ -477,10 +482,10 @@ export default function BaddieProfile() {
             </div>;
           })}
           {enabled.length === 0 && <div className={`col-span-2 rounded-2xl border py-12 text-center ${dark ? "border-white/8 bg-white/[0.02]" : "border-black/5 bg-black/[0.02]"}`}><p className={`text-sm ${dark ? "text-white/40" : "text-neutral-400"}`}>No links yet.</p></div>}
-        </div>
+        </div></section>
 
         {rest18Plus.length > 0 && (
-          <div className={`mt-6 ${verifiedTheme ? "vb-adult-links" : ""}`}>
+          <div className={`hp-adults mt-6 ${verifiedTheme ? "vb-adult-links" : ""}`}>
             <div className={`flex items-center justify-between rounded-2xl border px-4 py-3 ${dark ? "border-rose-400/25 bg-rose-500/[0.07]" : "border-rose-300 bg-rose-50"}`}>
               <span className={`flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] ${dark ? "text-rose-300" : "text-rose-600"}`}>
                 <ShieldAlert className="h-4 w-4" /> 18+ links
@@ -512,14 +517,10 @@ export default function BaddieProfile() {
           </div>
         )}
 
-        <ProfileReelsStrip profile={profile} links={links} dark={dark} isOwner={isOwner} theme={theme} />
-
-        <ProfileShortsSection profile={profile} dark={dark} theme={theme} />
-
         <BaddiePageMedia profile={profile} theme={theme} dark={dark} />
         {/* Testimonials */}
         {testimonials.length > 0 && (
-          <section className="mt-9">
+          <section className="hp-testimonials mt-9">
             <p className={`mb-3 text-[11px] uppercase tracking-[0.18em] font-semibold ${dark ? "text-white/40" : "text-neutral-400"}`}>Kind words</p>
             <div className="space-y-3">
               {testimonials.map((review) => {
@@ -541,7 +542,7 @@ export default function BaddieProfile() {
 
         {/* Visitor lead form — below identity and links */}
         {profile.show_contact_form !== false && (
-          <div id="contact-form" className="mt-9">
+          <div id="contact-form" className="hp-contact mt-9">
             <VisitorContactForm profile={profile} dark={dark} theme={theme} />
           </div>
         )}
@@ -550,7 +551,7 @@ export default function BaddieProfile() {
             owner switched it on. Answers come from approved profile facts and
             every answer can be reported for human review. */}
         {assistant?.available && (
-          <ProfileReceptionist profile={profile} assistant={assistant} dark={dark} theme={theme} />
+          <div className="hp-ai"><ProfileReceptionist profile={profile} assistant={assistant} dark={dark} theme={theme} /></div>
         )}
 
         {/* Footer */}
