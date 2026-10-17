@@ -1,176 +1,80 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
-import { getSubscriptionPlan } from '../../shared/stripeConfig.ts';
-import {
-  activatePaidPlan,
-  endPaidPlan,
-  findProfileByCustomerId,
-  findProfileByEmail,
-  findProfileForUser,
-  normalizeEmail,
-} from '../../shared/premiumBilling.ts';
-import { authorizedByProvider, providerSecretConfigured } from '../../shared/paymentsAuth.ts';
-import { grantVoiceMinutes, getVoicePack } from '../../shared/voicePacks.ts';
+import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
+import jwt from "npm:jsonwebtoken@9.0.2";
+import { secrets } from "base44:runtime";
 
-// Payments webhook — the app's handler for payment-provider events.
-//
-// Handled events:
-//   ORDER_APPROVED        → the buyer's plan is activated (Premium) and the paid
-//                           term's start date is recorded.
-//   SUBSCRIPTION_CANCELED → back to Free, links and their saved content kept.
-//   SUBSCRIPTION_ENDED    → back to Free, links and their saved content kept.
-// Anything else is acknowledged and ignored, so the provider never retries.
-//
-// Caller: the payment provider, proving itself with PAYMENTS_WEBHOOK_SECRET
-// (query ?secret=, header x-webhook-secret, or body.secret). Until that secret
-// is configured, only a signed-in admin may post — which is how these payloads
-// are exercised without a provider.
-//
-// Idempotent: the provider's event id is recorded in WebhookEvent, so a
-// re-delivered event can never activate or downgrade a member twice.
-const HANDLED_EVENTS = ['ORDER_APPROVED', 'SUBSCRIPTION_CANCELED', 'SUBSCRIPTION_ENDED'];
-const KNOWN_PLANS = ['premium', 'pro', 'vip', 'basic'];
+const ORDER_APPROVED = "wix.ecom.v1.order_approved";
+const CANCELED = "wix.ecom.subscription_contracts.v1.subscription_contract_canceled";
+const EXPIRED = "wix.ecom.subscription_contracts.v1.subscription_contract_expired";
 
-function normalizeEventType(body: any): string {
-  const raw = body?.event_type || body?.type || body?.eventType || body?.event_name || body?.event || '';
-  return String(raw).trim().toUpperCase().replace(/[\s.\-]+/g, '_');
+function eventFromJwt(raw: string) {
+  const publicKey = secrets.get("WIX_CHECKOUT_WEBHOOK_PUBLIC_KEY");
+  if (!publicKey) throw new Error("Base44 Payments webhook key is not configured");
+  const payload: any = jwt.verify(raw, publicKey, { algorithms: ["RS256"] });
+  const envelope = JSON.parse(String(payload?.data || ""));
+  const eventData = JSON.parse(String(envelope?.data || ""));
+  return { type: envelope?.eventType, body: eventData?.actionEvent?.body };
 }
 
-function extractEmail(body: any): string {
-  const candidates = [
-    body?.email, body?.customer_email, body?.buyer_email, body?.payer_email,
-    body?.customer?.email, body?.buyer?.email,
-    body?.order?.buyer_email, body?.order?.customer_email,
-    body?.subscription?.email,
-  ];
-  for (const candidate of candidates) {
-    const email = normalizeEmail(candidate);
-    if (email) return email;
-  }
-  return '';
-}
-
-function extractOrder(body: any) {
-  const order = body?.order || body?.transaction || {};
-  return {
-    order_number: String(order.order_number || order.number || order.id || body?.order_id || '').slice(0, 80),
-    sku: String(order.sku || body?.sku || '').slice(0, 60).toLowerCase(),
-    plan_key: String(order.plan || body?.plan || '').slice(0, 40).toLowerCase(),
-  };
-}
-
-function extractSubscription(body: any) {
-  const subscription = body?.subscription || {};
-  return {
-    id: String(subscription.id || body?.subscription_id || '').slice(0, 120),
-    customer_id: String(subscription.customer_id || subscription.customer || body?.customer_id || '').slice(0, 120),
-  };
-}
-
-function eventIdFor(eventType: string, body: any, email: string, order: any, subscription: any): string {
-  const provided = String(body?.event_id || body?.id || body?.eventId || '').trim();
-  if (provided) return provided.slice(0, 120);
-  // Deterministic fallback: the same logical event always maps to one id.
-  return `${eventType}:${email}:${order.order_number}:${subscription.id}`.slice(0, 120);
-}
-
-export default async function paymentsWebhook(req: Request): Promise<Response> {
-  const base44 = createClientFromRequest(req);
-  let marker: any = null;
+export default async function(req: Request): Promise<Response> {
   try {
     const raw = await req.text();
-    let body: any = {};
-    try {
-      body = raw ? JSON.parse(raw) : {};
-    } catch (error) {
-      body = {};
+    const event = eventFromJwt(raw);
+    const base44 = createClientFromRequest(req);
+
+    if (event.type === ORDER_APPROVED) {
+      const order = event.body?.order;
+      const checkoutId = String(order?.checkoutId || "");
+      if (!checkoutId) return Response.json({ error: "Missing checkout ID" }, { status: 400 });
+      const purchases = await base44.asServiceRole.entities.Base44Purchase.filter({ checkoutSessionId: checkoutId }, "-created_date", 1);
+      const purchase = purchases[0];
+      if (!purchase) return Response.json({ received: true });
+      if (purchase.status === "paid") return Response.json({ received: true, duplicate: true });
+
+      const subscriptionId = order?.lineItems?.find((item: any) => item?.subscriptionInfo?.id)?.subscriptionInfo?.id;
+      if (!subscriptionId) return Response.json({ error: "Missing subscription ID" }, { status: 400 });
+      const profile = purchase.profile_id ? await base44.asServiceRole.entities.BaddieProfile.get(purchase.profile_id) : null;
+      if (!profile) return Response.json({ error: "Profile not found" }, { status: 400 });
+
+      await base44.asServiceRole.entities.BaddieProfile.update(profile.id, {
+        subscription_plan: "premium",
+        subscription_status: "active",
+        subscription_interval: "monthly",
+        subscription_started_at: profile.subscription_started_at || new Date().toISOString(),
+        is_pro: true,
+      });
+      await base44.asServiceRole.entities.Base44Purchase.update(purchase.id, {
+        subscription_id: subscriptionId,
+        status: "paid",
+        order_id: String(order?.id || ""),
+        amount: String(order?.priceSummary?.total?.amount || ""),
+        currency: String(order?.currency || "USD"),
+        buyer_email: String(order?.buyerInfo?.email || ""),
+        activated_at: new Date().toISOString(),
+      });
+      return Response.json({ received: true });
     }
 
-    if (!authorizedByProvider(req, body)) {
-      const user = await base44.auth.me().catch(() => null);
-      if (!user || user.role !== 'admin') {
-        return Response.json(
-          { error: providerSecretConfigured() ? 'Invalid webhook signature' : 'Webhook secret not configured' },
-          { status: 401 }
-        );
-      }
-    }
-
-    const eventType = normalizeEventType(body);
-    if (!HANDLED_EVENTS.includes(eventType)) {
-      return Response.json({ received: true, ignored: eventType || 'unknown_event' });
-    }
-
-    const email = extractEmail(body);
-    const order = extractOrder(body);
-    const subscription = extractSubscription(body);
-    const eventId = eventIdFor(eventType, body, email, order, subscription);
-
-    const existing = await base44.asServiceRole.entities.WebhookEvent.filter({ event_id: eventId });
-    const seen = existing || [];
-    if (seen.some((row) => row.status === 'processed' || row.status === 'processing')) {
-      return Response.json({ received: true, duplicate: true, event: eventType });
-    }
-    marker = seen[0] || await base44.asServiceRole.entities.WebhookEvent.create({
-      event_id: eventId, event_type: eventType, status: 'processing',
-    });
-
-    // Identify the member: email first, then the provider's customer id, then an
-    // explicit user id if the event carries one.
-    let profile = email ? (await findProfileByEmail(base44, email)).profile : null;
-    if (!profile && subscription.customer_id) profile = await findProfileByCustomerId(base44, subscription.customer_id);
-    if (!profile && body?.user_id) profile = await findProfileForUser(base44, String(body.user_id));
-
-    let result: any;
-    if (eventType === 'ORDER_APPROVED') {
-      // Voice minute top-up packs use the same ORDER_APPROVED event but are
-      // fulfilled differently: purchased minutes are added to the member's
-      // VoiceAllowance.seconds_purchased (no plan change, no expiry).
-      if (getVoicePack(order.sku)) {
-        result = profile
-          ? await grantVoiceMinutes(base44, { profile, sku: order.sku })
-          : { status: 'no_matching_member' };
-      } else {
-        const planRow = getSubscriptionPlan(order.sku);
-        const plan = planRow?.plan || (KNOWN_PLANS.includes(order.plan_key) ? order.plan_key : 'premium');
-        result = await activatePaidPlan(base44, {
-          profile,
-          plan,
-          interval: planRow?.interval || null,
-          status: 'active',
-          startedAt: new Date().toISOString(),
-          subscriptionId: subscription.id,
+    if (event.type === CANCELED || event.type === EXPIRED) {
+      const subscriptionId = String(event.body?.subscriptionContract?.id || "");
+      if (!subscriptionId) return Response.json({ error: "Missing subscription ID" }, { status: 400 });
+      const purchases = await base44.asServiceRole.entities.Base44Purchase.filter({ subscription_id: subscriptionId }, "-updated_date", 1);
+      const purchase = purchases[0];
+      if (!purchase || ["canceled", "ended"].includes(purchase.status)) return Response.json({ received: true });
+      const profile = purchase.profile_id ? await base44.asServiceRole.entities.BaddieProfile.get(purchase.profile_id) : null;
+      if (profile && !profile.membership_comped) {
+        await base44.asServiceRole.entities.BaddieProfile.update(profile.id, {
+          subscription_plan: "free", subscription_status: "canceled", is_pro: false,
         });
       }
-    } else {
-      result = await endPaidPlan(base44, { profile, status: 'canceled', subscriptionId: subscription.id });
+      await base44.asServiceRole.entities.Base44Purchase.update(purchase.id, {
+        status: event.type === CANCELED ? "canceled" : "ended", canceled_at: new Date().toISOString(),
+      });
+      return Response.json({ received: true });
     }
 
-    await base44.asServiceRole.entities.WebhookEvent.update(marker.id, {
-      status: 'processed',
-      processed_at: new Date().toISOString(),
-      detail: `${eventType}:${result.status}`.slice(0, 300),
-    });
-
-    return Response.json({
-      received: true,
-      event: eventType,
-      result: result.status,
-      plan: result.plan || null,
-      member_email: profile ? email || null : null,
-    });
+    return Response.json({ received: true, ignored: true });
   } catch (error) {
-    console.error('Payments webhook failed', { message: error.message });
-    if (marker?.id) {
-      try {
-        await base44.asServiceRole.entities.WebhookEvent.update(marker.id, {
-          status: 'failed',
-          processed_at: new Date().toISOString(),
-          detail: String(error.message || 'Processing failed').slice(0, 500),
-        });
-      } catch (logError) {
-        console.error('Payments webhook log write failed', { message: logError.message });
-      }
-    }
-    return Response.json({ error: 'Webhook processing failed' }, { status: 400 });
+    console.error("Base44 Payments webhook failed", { message: error.message });
+    return Response.json({ error: "Webhook verification or processing failed" }, { status: 400 });
   }
 }

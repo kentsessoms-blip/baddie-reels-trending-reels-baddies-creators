@@ -1,0 +1,109 @@
+{
+  "name": "Base44Purchase",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "title": "Member User ID"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "BaddieProfile ID"
+    },
+    "product_id": {
+      "type": "string",
+      "title": "Product ID"
+    },
+    "plan": {
+      "type": "string",
+      "title": "Plan",
+      "enum": [
+        "premium"
+      ]
+    },
+    "checkoutSessionId": {
+      "type": "string",
+      "title": "Base44 Payments Checkout Session ID"
+    },
+    "subscription_id": {
+      "type": "string",
+      "title": "Base44 Payments Subscription ID"
+    },
+    "status": {
+      "type": "string",
+      "title": "Purchase Status",
+      "enum": [
+        "pending",
+        "paid",
+        "canceling",
+        "canceled",
+        "ended"
+      ],
+      "default": "pending"
+    },
+    "amount": {
+      "type": "string",
+      "title": "Charged Amount"
+    },
+    "currency": {
+      "type": "string",
+      "title": "Currency",
+      "default": "USD"
+    },
+    "order_id": {
+      "type": "string",
+      "title": "Base44 Payments Order ID"
+    },
+    "buyer_email": {
+      "type": "string",
+      "format": "email",
+      "title": "Checkout Buyer Email"
+    },
+    "activated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Activated At"
+    },
+    "canceled_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Canceled At"
+    }
+  },
+  "required": [
+    "user_id",
+    "product_id",
+    "plan",
+    "checkoutSessionId",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

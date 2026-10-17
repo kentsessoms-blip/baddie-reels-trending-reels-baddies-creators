@@ -76,6 +76,7 @@ import FeedPageChrome from '@/components/vibes/feed/FeedPageChrome';
 import PageDesigner from './pages/PageDesigner';
 import NfcPairingAssistant from './pages/NfcPairingAssistant';
 import BaddieVibesLanding from './pages/BaddieVibesLanding';
+import BillingThankYou from './pages/BillingThankYou';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -115,6 +116,7 @@ const AuthenticatedApp = () => {
       {floridaCities.map(city => <Route key={city.slug} path={`/florida/${city.slug}`} element={<FloridaCity city={city} />} />)}
       {launchCountries.map(country => <Route key={country.slug} path={`/${country.slug}`} element={<AfricaCountry country={country} />} />)}
       <Route path="/pricing" element={<Pricing />} />
+      <Route path="/billing/thank-you" element={<BillingThankYou />} />
       <Route path="/link-in-bio" element={<LinkInBio />} />
       <Route path="/instagram-link-in-bio" element={<InstagramLinkInBio />} />
       <Route path="/tiktok-link-in-bio" element={<TikTokLinkInBio />} />

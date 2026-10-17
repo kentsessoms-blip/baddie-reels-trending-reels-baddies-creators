@@ -11,9 +11,17 @@ import { CreditCard, Loader2, Check, Sparkles, Mic, Zap } from "lucide-react";
 // are never shown as new purchasable options.
 export default function BillingPanel({ profile }) {
   const [busy, setBusy] = useState("");
+  const [purchase, setPurchase] = useState(null);
   const [packs, setPacks] = useState([]);
   const [allowance, setAllowance] = useState(null);
   const [loadingVoice, setLoadingVoice] = useState(true);
+
+  useEffect(() => {
+    if (!profile?.id) return;
+    base44.entities.Base44Purchase.filter({ profile_id: profile.id }, { sort: "-updated_date", limit: 1 })
+      .then((page) => setPurchase(page.items?.[0] || null))
+      .catch(() => setPurchase(null));
+  }, [profile?.id]);
 
   useEffect(() => {
     base44.functions.invoke("getVoicePacks", {})
@@ -42,10 +50,20 @@ export default function BillingPanel({ profile }) {
   const checkout = async () => {
     setBusy("premium");
     try {
-      const res = await base44.functions.invoke("createCheckoutSession", { mode: "subscription", sku: "premium_monthly", origin: window.location.origin });
-      if (res.data?.url) { base44.analytics.track({ eventName: "paid_upgrade_started", properties: { sku: "premium_monthly" } }); window.location.href = res.data.url; }
+      const res = await base44.functions.invoke("create-checkout", { productId: "premium_monthly" });
+      if (res.data?.redirectUrl) { base44.analytics.track({ eventName: "paid_upgrade_started", properties: { sku: "premium_monthly" } }); window.location.href = res.data.redirectUrl; }
       else throw new Error(res.data?.error || "Unable to start checkout");
     } catch (error) { toast({ title: error.message || "Unable to start checkout", variant: "destructive" }); }
+    finally { setBusy(""); }
+  };
+  const cancel = async () => {
+    setBusy("cancel");
+    try {
+      const res = await base44.functions.invoke("cancelBase44Subscription", {});
+      if (!res.data?.ok) throw new Error(res.data?.error || "Unable to cancel membership");
+      setPurchase((current) => current ? { ...current, status: "canceling" } : current);
+      toast({ title: "Cancellation requested", description: "Your Premium access stays active until the end of the current billing period." });
+    } catch (error) { toast({ title: error.message || "Unable to cancel membership", variant: "destructive" }); }
     finally { setBusy(""); }
   };
   const portal = async () => {
@@ -66,7 +84,9 @@ export default function BillingPanel({ profile }) {
         <p className="text-xs uppercase tracking-widest text-white/40">Current plan</p>
         <h2 className="text-xl font-bold mt-1 capitalize">{isFree ? "Free" : "BaddieLink Premium"}</h2>
         <p className={`text-sm mt-1 ${status === "past_due" ? "text-red-300" : "text-white/50"}`}>{status === "past_due" ? "Payment failed — update your payment method." : status ? `Billing status: ${status}` : "No subscription required."}</p>
-        {profile.stripe_customer_id && <Button onClick={portal} disabled={!!busy} variant="outline" className="mt-4 rounded-full bg-transparent border-white/15 text-white hover:bg-white/10"><CreditCard className="w-4 h-4 mr-2" />Manage billing & cancellation</Button>}
+        {purchase?.status === "paid" && <Button onClick={cancel} disabled={!!busy} variant="outline" className="mt-4 rounded-full bg-transparent border-white/15 text-white hover:bg-white/10">{busy === "cancel" ? <Loader2 className="w-4 h-4 animate-spin" /> : "Cancel membership"}</Button>}
+        {purchase?.status === "canceling" && <p className="mt-4 text-xs text-white/50">Your membership is set to end after the current billing period.</p>}
+        {profile.stripe_customer_id && !purchase?.subscription_id && <Button onClick={portal} disabled={!!busy} variant="outline" className="mt-4 rounded-full bg-transparent border-white/15 text-white hover:bg-white/10"><CreditCard className="w-4 h-4 mr-2" />Manage legacy billing</Button>}
       </div>
 
       <div className="p-5 rounded-2xl bg-white/5 border border-white/10">
