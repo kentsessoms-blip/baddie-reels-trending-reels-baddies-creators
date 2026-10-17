@@ -8,7 +8,6 @@ import VibesActionSheet from "@/components/vibes/feed/VibesActionSheet";
 import VibesNotificationsSheet from "@/components/vibes/feed/VibesNotificationsSheet";
 import VibesPremiereFeed from "@/components/vibes/home/VibesPremiereFeed";
 import VibesMasthead from "@/components/vibes/home/VibesMasthead";
-import VibesEditorialCarousel from "@/components/vibes/home/VibesEditorialCarousel";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import VibesFooterLine from "@/components/vibes/VibesFooterLine";
 import "@/components/vibes/feed/VibesFeed.css";
@@ -32,13 +31,8 @@ export default function BaddieVibes() {
     setSearch(tag ? `#${tag}` : "");
     document.getElementById("live-vibes")?.scrollIntoView({ behavior: "smooth" });
   };
-  const exploreCategory = (cat) => {
-    setTheme(cat);
-    document.getElementById("live-vibes")?.scrollIntoView({ behavior: "smooth" });
-  };
   return <main className="vp-page" data-baddievibes-feed>
     <VibesMasthead user={user} onCreate={() => setCreating(true)} />
-    <VibesEditorialCarousel onExplore={exploreCategory} />
     <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} search={search} onSearch={setSearch} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={() => setCreating(true)} onAction={(type, vibe) => setAction({ type, vibe })} onNotifications={() => setNotificationsOpen(true)} onSearchTag={onSearchTag} hasMore={feed.hasNextPage} loadingMore={feed.isFetchingNextPage} onLoadMore={feed.fetchNextPage} />
     <VibesFooterLine />
     <VibesCreateSheet open={creating} user={user} onClose={() => setCreating(false)} />

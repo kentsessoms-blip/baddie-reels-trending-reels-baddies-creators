@@ -22,7 +22,7 @@
   .vp-page .vp-cta svg { flex-shrink:0; }
   .vp-page .vp-cta span { overflow-wrap:anywhere; }
   .vp-section { width:100%; padding:36px 20px; }
-  .vp-live { padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+  .vp-live { padding-bottom:0; }
   .vp-gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
   .vp-gallery-card>[data-base44-image] { display:block; width:100%; height:100%; }
   .vp-gallery-actions { inset:auto 6px 6px; gap:4px; }
@@ -30,17 +30,28 @@
   .vp-tabs, .vp-themes { flex-wrap:wrap; max-width:100%; gap:8px 12px; }
   .vp-tabs { font-size:12px; letter-spacing:1.5px; }
   .vp-theme { max-width:100%; padding:8px 12px; letter-spacing:.5px; }
-  .vp-stage, .vp-feed-wrap { grid-template-columns:minmax(0,1fr); gap:24px; }
+  .vp-feed-wrap { flex:1; min-height:0; gap:16px; }
   .vp-phone { width:min(100%, 300px); height:auto; aspect-ratio:16/31; padding:10px; margin-inline:auto; }
   .vp-phone .vp-screen { height:100%; }
-  .vp-feed-card { width:100%; height:min(560px,80svh); }
+  .vp-feed-card { width:100%; flex:1; min-height:0; height:auto; }
   .vp-feed-card .vf-state { padding:24px 20px; }
   .vp-feed-state { width:100%; padding:24px 20px; overflow-wrap:anywhere; }
   .vp-feed-state p { font-size:24px; }
-  .vp-bottom-nav { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; width:100%; padding:12px 4px; border-radius:24px; }
+  .vp-bottom-nav { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; flex:none; width:100%; margin:0; padding:8px 4px calc(8px + env(safe-area-inset-bottom)); border-radius:0; background:rgba(9,7,13,.95); backdrop-filter:blur(12px); border-top:1px solid rgba(255,58,163,.2); }
   .vp-bottom-nav a { padding:6px 0; font-size:9px; letter-spacing:0; }
   .vp-bottom-nav button { width:42px; height:42px; justify-self:center; }
   .vp-page .vf-caption { left:14px; right:70px; overflow-wrap:anywhere; }
   .vp-page .vf-actions { right:8px; }
   .vp-hero-copy *, .vp-gallery-card { animation:none; }
+}
+
+@media(max-width:700px){
+  .vp-controls{padding:8px 12px}
+  .vp-controls-row{gap:8px 10px}
+  .vp-chips{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .vp-chips::-webkit-scrollbar{display:none}
+  .vp-chip{flex:none;padding:6px 12px;font-size:10px}
+  .vp-search-compact{min-width:0;max-width:none;width:100%;margin-left:0}
+  .vp-cue{display:none}
+  .vp-feed-card .vf-state{padding:40px 20px}
 }
