@@ -6,10 +6,8 @@ import useVibesFeed from "@/components/vibes/feed/useVibesFeed";
 import VibesCreateSheet from "@/components/vibes/feed/VibesCreateSheet";
 import VibesActionSheet from "@/components/vibes/feed/VibesActionSheet";
 import VibesNotificationsSheet from "@/components/vibes/feed/VibesNotificationsSheet";
-import VibesPremiereHero from "@/components/vibes/home/VibesPremiereHero";
 import VibesPremiereGallery from "@/components/vibes/home/VibesPremiereGallery";
 import VibesPremierePhone from "@/components/vibes/home/VibesPremierePhone";
-import VibesSearchBar from "@/components/vibes/home/VibesSearchBar";
 import VibesPremiereFeed from "@/components/vibes/home/VibesPremiereFeed";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import VibesFooterLine from "@/components/vibes/VibesFooterLine";
@@ -39,11 +37,9 @@ export default function BaddieVibes() {
     document.getElementById("live-vibes")?.scrollIntoView({ behavior: "smooth" });
   };
   return <main className="vp-page" data-baddievibes-feed>
-    <VibesPremiereHero onWatch={watch} user={user} />
-    <VibesSearchBar search={search} onSearch={setSearch} />
-    <VibesPremiereGallery tab={tab} onTab={setTab} items={feed.items} onWatch={watch} onAction={(type, vibe) => setAction({ type, vibe })} />
-    <VibesPremierePhone items={feed.items} onAction={(type, vibe) => setAction({ type, vibe })} />
     <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} search={search} onSearch={setSearch} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={() => setCreating(true)} onAction={(type, vibe) => setAction({ type, vibe })} onNotifications={() => setNotificationsOpen(true)} onSearchTag={onSearchTag} hasMore={feed.hasNextPage} loadingMore={feed.isFetchingNextPage} onLoadMore={feed.fetchNextPage} />
+    <VibesPremierePhone items={feed.items} onAction={(type, vibe) => setAction({ type, vibe })} />
+    <VibesPremiereGallery tab={tab} onTab={setTab} items={feed.items} onWatch={watch} onAction={(type, vibe) => setAction({ type, vibe })} />
     <VibesFooterLine />
     <VibesCreateSheet open={creating} user={user} onClose={() => setCreating(false)} />
     <VibesActionSheet action={action} user={user} onClose={() => setAction(null)} />
