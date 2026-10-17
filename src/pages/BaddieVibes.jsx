@@ -13,6 +13,7 @@ import VibesFooterLine from "@/components/vibes/VibesFooterLine";
 import "@/components/vibes/feed/VibesFeed.css";
 import "@/components/vibes/home/vibes-premiere.css";
 import "@/components/vibes/home/vibes-mobile.css";
+import "@/components/vibes/home/vibes-desktop.css";
 
 export default function BaddieVibes() {
   const { user } = useAuth();

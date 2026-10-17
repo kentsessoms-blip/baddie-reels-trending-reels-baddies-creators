@@ -2,15 +2,17 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import VibesFeedCard from "@/components/vibes/feed/VibesFeedCard";
 
-export default function VibesSnapFeed({ items, tab, user, blocked, focusedVibeId, onAction, onSearchTag }) {
+export default function VibesSnapFeed({ items, tab, user, blocked, focusedVibeId, onAction, onSearchTag, onActiveChange }) {
   const scroll = useRef(null);
   const [active, setActive] = useState(-1);
+  const onActiveChangeRef = useRef(onActiveChange);
+  useEffect(() => { onActiveChangeRef.current = onActiveChange; });
   useEffect(() => {
     const root = scroll.current;
     if (!root) return;
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
       const index = Number(entry.target.dataset.index);
-      if (entry.isIntersecting && entry.intersectionRatio >= 0.65) setActive(index);
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.65) { setActive(index); onActiveChangeRef.current?.(items[index]); }
       else setActive((current) => current === index ? -1 : current);
     }), { root, threshold: [0, 0.65] });
     root.querySelectorAll("[data-vibe-item]").forEach((item) => observer.observe(item));
