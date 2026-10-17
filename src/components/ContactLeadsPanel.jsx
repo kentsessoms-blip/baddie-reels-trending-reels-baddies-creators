@@ -16,14 +16,16 @@ export default function ContactLeadsPanel({ profile }) {
   }, [profile.id]);
 
   const exportLeads = () => {
-    const rows = [["Name", "Email", "Phone", "Interest", "Message", "Source", "Submitted"]].concat(
+    const rows = [["Name", "Email", "Phone", "Service", "Preferred date", "Preferred time", "Message", "Source", "Submitted"]].concat(
       leads.map((lead) => [
         lead.name,
         lead.email,
         lead.phone,
         lead.interest,
+        lead.preferred_date,
+        lead.preferred_time,
         lead.message,
-        lead.source === "ai_receptionist" ? "AI receptionist" : "Contact form",
+        lead.source === "booking_request" ? "Booking request" : lead.source === "ai_receptionist" ? "AI receptionist" : "Contact form",
         new Date(lead.created_date).toLocaleString(),
       ])
     );
@@ -60,7 +62,9 @@ export default function ContactLeadsPanel({ profile }) {
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="flex flex-wrap items-center gap-2 font-semibold">
                   {lead.name}
-                  {lead.source === "ai_receptionist" && (
+                  {lead.source === "booking_request" ? (
+                    <span className="rounded-full border border-sky-400/40 bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sky-200">Booking request</span>
+                  ) : lead.source === "ai_receptionist" && (
                     <span className="rounded-full border border-fuchsia-400/40 bg-fuchsia-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-fuchsia-200">AI receptionist</span>
                   )}
                 </h3>
@@ -68,7 +72,8 @@ export default function ContactLeadsPanel({ profile }) {
               </div>
               <a href={`mailto:${lead.email}`} className="mt-1 block text-sm text-fuchsia-300 hover:underline">{lead.email}</a>
               {lead.phone && <p className="mt-1 text-sm text-white/65">{lead.phone}</p>}
-              {lead.interest && <p className="mt-1 text-sm text-white/65">Interested in: {lead.interest}</p>}
+              {lead.interest && <p className="mt-1 text-sm text-white/65">{lead.request_type === "booking" ? "Service" : "Interested in"}: {lead.interest}</p>}
+              {lead.preferred_date && <p className="mt-1 text-sm text-sky-200">Requested: {new Date(`${lead.preferred_date}T00:00:00`).toLocaleDateString()}{lead.preferred_time ? `, ${lead.preferred_time}` : ""}</p>}
               {lead.message && <p className="mt-3 whitespace-pre-wrap text-sm text-white/75">{lead.message}</p>}
             </article>
           ))}

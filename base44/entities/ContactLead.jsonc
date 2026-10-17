@@ -23,9 +23,54 @@
       "type": "string",
       "title": "Phone"
     },
+    "interest": {
+      "type": "string",
+      "title": "Interest",
+      "maxLength": 160
+    },
     "message": {
       "type": "string",
-      "title": "Message"
+      "title": "Message",
+      "maxLength": 1000
+    },
+    "source": {
+      "type": "string",
+      "title": "Source",
+      "enum": [
+        "contact_form",
+        "ai_receptionist",
+        "booking_request"
+      ],
+      "default": "contact_form"
+    },
+    "request_type": {
+      "type": "string",
+      "title": "Request Type",
+      "enum": [
+        "contact",
+        "booking"
+      ],
+      "default": "contact"
+    },
+    "preferred_date": {
+      "type": "string",
+      "title": "Preferred Booking Date",
+      "format": "date"
+    },
+    "preferred_time": {
+      "type": "string",
+      "title": "Preferred Booking Time",
+      "maxLength": 80
+    },
+    "booking_status": {
+      "type": "string",
+      "title": "Booking Request Status",
+      "enum": [
+        "requested",
+        "confirmed",
+        "declined"
+      ],
+      "default": "requested"
     },
     "description": {
       "type": "string",

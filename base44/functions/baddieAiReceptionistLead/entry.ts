@@ -60,7 +60,13 @@ export default async function (req: Request): Promise<Response> {
     const email = clampText(body?.email, 160).toLowerCase();
     const interest = clampText(body?.interest, 160);
     const message = clampText(body?.message, 600);
+    const requestType = body?.request_type === 'booking' ? 'booking' : 'contact';
+    const preferredDate = /^\d{4}-\d{2}-\d{2}$/.test(String(body?.preferred_date || '')) ? String(body.preferred_date) : '';
+    const preferredTime = clampText(body?.preferred_time, 80);
     if (!name || !email) return Response.json({ error: 'Add your name and email.' }, { status: 400 });
+    if (requestType === 'booking' && (!interest || !preferredDate)) {
+      return Response.json({ error: 'Choose a service and preferred date.' }, { status: 400 });
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       return Response.json({ error: 'That email address does not look right.' }, { status: 400 });
     }
@@ -78,8 +84,12 @@ export default async function (req: Request): Promise<Response> {
       email,
       phone: '',
       message: [interest ? `Interested in: ${interest}` : '', message].filter(Boolean).join('\n'),
-      source: 'ai_receptionist',
+      source: requestType === 'booking' ? 'booking_request' : 'ai_receptionist',
+      request_type: requestType,
       interest,
+      preferred_date: preferredDate,
+      preferred_time: preferredTime,
+      booking_status: 'requested',
     });
 
     if (suspicious) {

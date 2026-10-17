@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
-import { MessageCircle, Send, Loader2, Flag, X, ArrowRight } from 'lucide-react';
+import { MessageCircle, Send, Loader2, Flag, X, ArrowRight, CalendarDays } from 'lucide-react';
 import { callAiFn } from '@/lib/aiClient';
 
 // AI Profile Receptionist — what a VISITOR sees on a creator's public profile.
@@ -20,7 +20,8 @@ export default function ProfileReceptionist({ profile, assistant, dark, theme })
   const [reportDetail, setReportDetail] = useState('');
   const [leadsAllowed, setLeadsAllowed] = useState(!!assistant?.collect_leads);
   const [leadOpen, setLeadOpen] = useState(false);
-  const [lead, setLead] = useState({ name: '', email: '', interest: '', message: '' });
+  const [requestType, setRequestType] = useState('contact');
+  const [lead, setLead] = useState({ name: '', email: '', interest: '', message: '', preferred_date: '', preferred_time: '' });
   const [trap, setTrap] = useState('');
   const [leadState, setLeadState] = useState('idle');
   const mountedAt = useRef(Date.now());
@@ -78,6 +79,7 @@ export default function ProfileReceptionist({ profile, assistant, dark, theme })
     const res = await callAiFn('baddieAiReceptionistLead', {
       username: profile.username,
       ...lead,
+      request_type: requestType,
       trap,
       elapsed_ms: Date.now() - mountedAt.current,
       age_token: ageToken(),
@@ -88,7 +90,7 @@ export default function ProfileReceptionist({ profile, assistant, dark, theme })
       return;
     }
     setLeadState('sent');
-    setLead({ name: '', email: '', interest: '', message: '' });
+    setLead({ name: '', email: '', interest: '', message: '', preferred_date: '', preferred_time: '' });
   };
 
   const fieldClass = dark
@@ -176,14 +178,20 @@ export default function ProfileReceptionist({ profile, assistant, dark, theme })
 
             {leadsAllowed && (
               leadState === 'sent' ? (
-                <p className="mt-3 text-sm" style={{ color: theme }}>Thanks — {profile.display_name} has your details.</p>
+                <p className="mt-3 text-sm" style={{ color: theme }}>{requestType === 'booking' ? `Booking request sent to ${profile.display_name}. They’ll confirm availability with you.` : `Thanks — ${profile.display_name} has your details.`}</p>
               ) : (
                 <div className="mt-3">
-                  <button onClick={() => setLeadOpen(!leadOpen)} className="flex items-center gap-1 text-xs text-white/50 hover:text-white">
-                    <ArrowRight className="h-3 w-3" /> Leave your details for {profile.display_name}
-                  </button>
+                  <div className="flex flex-wrap gap-3 text-xs">
+                    <button onClick={() => { setRequestType('booking'); setLeadOpen(true); }} className="flex items-center gap-1 text-white/60 hover:text-white">
+                      <CalendarDays className="h-3 w-3" /> Request a booking
+                    </button>
+                    <button onClick={() => { setRequestType('contact'); setLeadOpen(!leadOpen); }} className="flex items-center gap-1 text-white/50 hover:text-white">
+                      <ArrowRight className="h-3 w-3" /> Leave your details
+                    </button>
+                  </div>
                   {leadOpen && (
                     <form onSubmit={submitLead} className="mt-2 space-y-2">
+                      <p className="text-xs font-semibold" style={{ color: theme }}>{requestType === 'booking' ? `Request a booking with ${profile.display_name}` : `Contact ${profile.display_name}`}</p>
                       <input
                         value={lead.name}
                         onChange={(e) => setLead({ ...lead, name: e.target.value })}
@@ -208,6 +216,23 @@ export default function ProfileReceptionist({ profile, assistant, dark, theme })
                         aria-label="What you are interested in"
                         className={`h-10 w-full rounded-xl border px-3 text-sm ${fieldClass}`}
                       />
+                      {requestType === 'booking' && <>
+                        <input
+                          value={lead.preferred_date}
+                          onChange={(e) => setLead({ ...lead, preferred_date: e.target.value })}
+                          required
+                          type="date"
+                          aria-label="Preferred date"
+                          className={`h-10 w-full rounded-xl border px-3 text-sm ${fieldClass}`}
+                        />
+                        <input
+                          value={lead.preferred_time}
+                          onChange={(e) => setLead({ ...lead, preferred_time: e.target.value })}
+                          placeholder="Preferred time (optional)"
+                          aria-label="Preferred time"
+                          className={`h-10 w-full rounded-xl border px-3 text-sm ${fieldClass}`}
+                        />
+                      </>}
                       <input
                         value={lead.message}
                         onChange={(e) => setLead({ ...lead, message: e.target.value })}
