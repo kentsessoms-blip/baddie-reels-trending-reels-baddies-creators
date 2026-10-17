@@ -44,9 +44,6 @@ export default function HomeNav() {
           <Link to="/jasmine" onClick={close}>Jasmine AI</Link>
           <Link to="/register-card" onClick={close}>Activate My Card</Link>
           <Link to="/help" onClick={close}>Help Center</Link>
-          <span className="bl-nav-sheet-divider" />
-          <Link to="/privacy-policy" onClick={close}>Privacy Policy</Link>
-          <Link to="/terms-of-use" onClick={close}>Terms of Use</Link>
           <Link to={accountTo} onClick={close}>{accountLabel}</Link>
         </nav>
       )}
