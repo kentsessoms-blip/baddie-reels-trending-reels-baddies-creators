@@ -37,7 +37,9 @@ export default function MyReelsManager({ profile, entitlement }) {
   const [uploading, setUploading] = useState(false);
   const [recordingOpen, setRecordingOpen] = useState(false);
   const [uploadStage, setUploadStage] = useState("");
+  const [uploadProgress, setUploadProgress] = useState(0);
   const uploadLock = useRef(false);
+  const uploadController = useRef(null);
   const fileInputRef = useRef(null);
   const isPremium = !!entitlement?.vibes_access;
   const vibesTrial = entitlement?.vibes_trial;
@@ -117,45 +119,66 @@ export default function MyReelsManager({ profile, entitlement }) {
     }
   };
 
-  const handleUpload = async (file, knownDuration) => {
+  const handleUpload = async (file, knownDuration, meta = {}) => {
     if (!file || !profile?.id || !isPremium || uploadLock.current) return false;
     uploadLock.current = true;
     setUploading(true);
+    setUploadProgress(0);
     setUploadStage("Checking video…");
+    uploadController.current = new AbortController();
+    let reel = null;
     try {
       await validateVibeVideo(file, knownDuration, entitlement?.plan === "vip" ? 300 : 180);
       const res = await createVibeUpload({ profileId: profile.id, file });
       if (res?.error) throw new Error(res.error);
-      const reel = res.reel;
+      reel = res.reel;
       if (!res?.upload?.url || !reel?.id) throw new Error("no_upload_url");
       setReels((items) => [...items, reel]);
       setAdding(false);
       setUploadStage("Uploading video…");
-      await putFileToMux(res.upload.url, file);
+      await putFileToMux(res.upload.url, file, {
+        onProgress: (loaded, total) => setUploadProgress(total > 0 ? Math.round((loaded / total) * 100) : 0),
+        signal: uploadController.current.signal,
+      });
       setUploadStage("Processing video…");
       await pollVibeUntilReady(reel.id, {
         onUpdate: (result) => {
           if (result?.reel) setReels((items) => items.map((item) => item.id === result.reel.id ? result.reel : item));
         },
       });
+      if (meta.caption || meta.theme) {
+        try {
+          const updated = await reelCall("manageReels", { action: "update", reel_id: reel.id, caption: meta.caption, theme: meta.theme });
+          if (updated?.reel) setReels((items) => items.map((item) => item.id === updated.reel.id ? updated.reel : item));
+        } catch {}
+      }
       toast({ title: "Posted to My Vibes", description: "Your video is ready on your profile. Submit it to the public feed for review." });
       return true;
     } catch (error) {
-      const code = error?.response?.data?.error || error?.message;
-      toast({
-        title: code === "premium_required" ? "Premium required" : "Video wasn't posted",
-        description: code === "uploads_disabled" ? "Uploads are temporarily off." : code === "daily_limit_reached" ? "You have reached today's upload limit." : code === "duration_exceeded" ? "Videos can be up to 3 minutes." : code === "file_too_large" ? "Keep your video under 200MB." : error.message || "Please try again.",
-        variant: "destructive",
-      });
+      if (error.message === "upload_cancelled" && reel) {
+        try { await deleteVibeAsset(reel.id); } catch {}
+        toast({ title: "Upload cancelled" });
+      } else {
+        const code = error?.response?.data?.error || error?.message;
+        toast({
+          title: code === "premium_required" ? "Premium required" : "Video wasn't posted",
+          description: code === "uploads_disabled" ? "Uploads are temporarily off." : code === "daily_limit_reached" ? "You have reached today's upload limit." : code === "duration_exceeded" ? "Videos can be up to 3 minutes." : code === "file_too_large" ? "Keep your video under 200MB." : error.message || "Please try again.",
+          variant: "destructive",
+        });
+      }
       await load();
       return false;
     } finally {
       uploadLock.current = false;
       setUploading(false);
       setUploadStage("");
+      setUploadProgress(0);
+      uploadController.current = null;
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
+
+  const cancelUpload = () => uploadController.current?.abort();
 
   const addReel = async (form) => {
     const res = await run({ action: "create", profile_id: profile.id, url: form.url, title: form.title, thumbnail: form.thumbnail, caption: form.caption, theme: form.theme, order: reels.length }, { message: "Vibe added ✨" });
@@ -266,7 +289,7 @@ export default function MyReelsManager({ profile, entitlement }) {
         Add a TikTok, Instagram or YouTube video link, upload a video (MP4/MOV/WebM), or record one here. Premium videos can be up to 3 minutes, VIP videos up to 5 minutes. Uploaded videos go through review before they join the public BaddieVibes feed.
       </p>
 
-      {recordingOpen && <VibeRecorder posting={uploading} stage={uploadStage} onClose={() => setRecordingOpen(false)} onPost={async (file, duration) => { if (await handleUpload(file, duration)) setRecordingOpen(false); }} />}
+      {recordingOpen && <VibeRecorder posting={uploading} stage={uploadStage} progress={uploadProgress} onCancelUpload={cancelUpload} onClose={() => setRecordingOpen(false)} onPost={async (file, duration, meta) => { if (await handleUpload(file, duration, meta)) setRecordingOpen(false); }} />}
       {uploading && !recordingOpen && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="h-4 w-4 animate-spin" />{uploadStage}</p>}
       {adding && <ReelEditorForm saving={saving} onSubmit={addReel} onCancel={() => setAdding(false)} submitLabel="Add vibe" />}
 
