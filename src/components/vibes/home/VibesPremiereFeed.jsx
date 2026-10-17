@@ -13,6 +13,7 @@ export default function VibesPremiereFeed({ feed, failed, tab, onTab, theme, onT
   const chips = [["all", "All"], ["lifestyle", "Lifestyle"], ["business", "Business"], ["beauty", "Beauty"]];
   return <section id="live-vibes" className="vp-live">
     <div className="vp-controls">
+      <div className="vp-feed-brand">Baddie<span className="vp-feed-brand-accent">Vibes</span></div>
       <div className="vp-controls-row">
         <div className="vp-tabs" role="tablist" aria-label="BaddieVibes feeds">
           {tabs.map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => onTab(key)} className={tab === key ? "vp-tab vp-tab-on" : "vp-tab"}>{label}</button>)}

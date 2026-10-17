@@ -33,7 +33,9 @@
   .vp-feed-wrap { flex:1; min-height:0; gap:16px; }
   .vp-phone { width:min(100%, 300px); height:auto; aspect-ratio:16/31; padding:10px; margin-inline:auto; }
   .vp-phone .vp-screen { height:100%; }
-  .vp-feed-card { width:100%; flex:1; min-height:0; height:auto; }
+  .vp-feed-card { width:100%; flex:1; min-height:0; height:auto; border-radius:0; border:0; box-shadow:none; }
+  .vp-feed-wrap { gap:0; }
+  .vp-feed-brand { font-size:24px; padding:12px 0 8px; }
   .vp-feed-card .vf-state { padding:24px 20px; }
   .vp-feed-state { width:100%; padding:24px 20px; overflow-wrap:anywhere; }
   .vp-feed-state p { font-size:24px; }
