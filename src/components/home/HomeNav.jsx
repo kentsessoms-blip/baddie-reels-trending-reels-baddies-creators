@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
@@ -14,6 +14,11 @@ export default function HomeNav() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const [accountLabel, accountTo] = isAuthenticated ? ["My account", "/dashboard"] : ["Log in", "/login"];
+  useEffect(() => {
+    if (open) document.body.classList.add('bl-nav-menu-open');
+    else document.body.classList.remove('bl-nav-menu-open');
+    return () => document.body.classList.remove('bl-nav-menu-open');
+  }, [open]);
 
   return (
     <header className="bl-nav">
@@ -33,6 +38,15 @@ export default function HomeNav() {
       {open && (
         <nav id="bl-nav-sheet" className="bl-nav-sheet" aria-label="Mobile">
           {LINKS.map(([label, to]) => <Link key={label} to={to} onClick={close}>{label}</Link>)}
+          <span className="bl-nav-sheet-divider" />
+          <Link to="/" onClick={close}>Home</Link>
+          <Link to="/vibes" onClick={close}>BaddieVibes</Link>
+          <Link to="/jasmine" onClick={close}>Jasmine AI</Link>
+          <Link to="/register-card" onClick={close}>Activate My Card</Link>
+          <Link to="/help" onClick={close}>Help Center</Link>
+          <span className="bl-nav-sheet-divider" />
+          <Link to="/privacy-policy" onClick={close}>Privacy Policy</Link>
+          <Link to="/terms-of-use" onClick={close}>Terms of Use</Link>
           <Link to={accountTo} onClick={close}>{accountLabel}</Link>
         </nav>
       )}
