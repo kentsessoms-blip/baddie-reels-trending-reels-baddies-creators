@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Home, Play, Plus, Bell, UserRound, Loader2 } from "lucide-react";
 import VibesSnapFeed from "@/components/vibes/feed/VibesSnapFeed";
 import VibesFeedState from "@/components/vibes/feed/VibesFeedState";
+import VibesFeedPreview from "@/components/vibes/home/VibesFeedPreview";
 import VibesSearchBar from '@/components/vibes/home/VibesSearchBar';
 import { base44 } from "@/api/base44Client";
 
@@ -23,7 +24,7 @@ export default function VibesPremiereFeed({ feed, failed, tab, onTab, theme, onT
       </div>
     </div>
     <div className="vp-feed-wrap">
-      <div className="vp-feed-card">{hasItems ? <VibesSnapFeed key={tab} items={feed.items} tab={tab} user={user} blocked={creating || !!action} focusedVibeId={focusedVibeId} onAction={onAction} onSearchTag={onSearchTag} /> : <VibesFeedState loading={feed.isPending} error={failed} restricted={feed.data?.restricted} trending={tab === "trending"} search={search} onRetry={feed.refetch} onCreate={onCreate} />}</div>
+      <div className="vp-feed-card">{hasItems ? <VibesSnapFeed key={tab} items={feed.items} tab={tab} user={user} blocked={creating || !!action} focusedVibeId={focusedVibeId} onAction={onAction} onSearchTag={onSearchTag} /> : feed.isPending || failed || feed.data?.restricted || search ? <VibesFeedState loading={feed.isPending} error={failed} restricted={feed.data?.restricted} trending={tab === "trending"} search={search} onRetry={feed.refetch} onCreate={onCreate} /> : <VibesFeedPreview />}</div>
       {showEmptyMessage && <aside className="vp-feed-state"><p>{search ? `No results for "${search}".` : tab === "trending" ? "No trending vibes yet." : "No vibes yet. Be the first."}</p>{search ? <button type="button" className="vp-cta" onClick={() => onSearch("")}>Clear search</button> : <button type="button" className="vp-cta" onClick={onCreate}>Create a vibe</button>}</aside>}
       {!failed && hasMore && <div className="mt-4 flex justify-center"><button type="button" className="vf-pill" onClick={onLoadMore} disabled={loadingMore}>{loadingMore ? <><Loader2 className="h-4 w-4 animate-spin" />Loading more</> : "Load more"}</button></div>}
     </div>
