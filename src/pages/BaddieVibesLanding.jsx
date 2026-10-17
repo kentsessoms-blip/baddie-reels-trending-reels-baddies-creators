@@ -6,15 +6,15 @@ import { useSeoMeta } from "@/hooks/useSeoMeta";
 import "@/pages/baddievibes-landing.css";
 
 const TRENDING = [
-  { img: "https://media.base44.com/files/public/6a43100d19920de86d298cb0/5685f4297_vibes1.jpg", cat: "NIGHTLIFE", caption: "When the beat drops, the city listens.", likes: "2.4K", comments: "180" },
-  { img: "https://media.base44.com/files/public/6a43100d19920de86d298cb0/09008ceef_vibes3.jpg", cat: "LIFESTYLE", caption: "City lights and good company. #rooftop", likes: "1.9K", comments: "142" },
-  { img: "https://media.base44.com/files/public/6a43100d19920de86d298cb0/a73e53565_vibes2.jpg", cat: "CREATORS", caption: "Your vibe, your card, your world. #linkinbio", likes: "1.5K", comments: "98" },
-  { img: "https://media.base44.com/files/public/6a43100d19920de86d298cb0/d3c80dc7e_vibes4.jpg", cat: "GOLDEN HOUR", caption: "Catch the vibe before the sun sets.", likes: "1.2K", comments: "76" },
+  { img: "https://media.base44.com/images/public/6ab041b4a106539f0880807e/b86e2b83f_generated_image.png", cat: "NIGHTLIFE", caption: "When the beat drops, the city listens.", likes: "2.4K", comments: "180" },
+  { img: "https://media.base44.com/images/public/6ab041b4a106539f0880807e/a44f30386_generated_image.png", cat: "LIFESTYLE", caption: "City lights and good company. #rooftop", likes: "1.9K", comments: "142" },
+  { img: "https://media.base44.com/images/public/6ab041b4a106539f0880807e/1dd750358_generated_image.png", cat: "CREATORS", caption: "Your vibe, your card, your world. #linkinbio", likes: "1.5K", comments: "98" },
+  { img: "https://media.base44.com/images/public/6ab041b4a106539f0880807e/a5df1a206_generated_image.png", cat: "GOLDEN HOUR", caption: "Catch the vibe before the sun sets.", likes: "1.2K", comments: "76" },
 ];
 
 const PHONE_FEED = [
-  { img: "https://media.base44.com/files/public/6a43100d19920de86d298cb0/5685f4297_vibes1.jpg", caption: "When the beat drops, the city listens. #nightlife" },
-  { img: "https://media.base44.com/files/public/6a43100d19920de86d298cb0/09008ceef_vibes3.jpg", caption: "City lights and good company. #rooftop" },
+  { img: "https://media.base44.com/images/public/6ab041b4a106539f0880807e/b86e2b83f_generated_image.png", caption: "When the beat drops, the city listens. #nightlife" },
+  { img: "https://media.base44.com/images/public/6ab041b4a106539f0880807e/a44f30386_generated_image.png", caption: "City lights and good company. #rooftop" },
 ];
 
 const FEATURES = [
