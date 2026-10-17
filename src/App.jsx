@@ -75,6 +75,7 @@ import HowItWorks from '@/pages/HowItWorks';
 import FeedPageChrome from '@/components/vibes/feed/FeedPageChrome';
 import PageDesigner from './pages/PageDesigner';
 import NfcPairingAssistant from './pages/NfcPairingAssistant';
+import BaddieVibesLanding from './pages/BaddieVibesLanding';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -94,6 +95,7 @@ const AuthenticatedApp = () => {
     <Routes>
       {/* Canonical feed and legacy aliases must precede the username fallback. */}
       <Route path="/vibes" element={<BaddieVibes />} />
+      <Route path="/baddievibes" element={<BaddieVibesLanding />} />
       <Route path="/vibes/welcome" element={<VibesWelcome />} />
       <Route path="/reels" element={<Navigate to="/vibes" replace />} />
       <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
