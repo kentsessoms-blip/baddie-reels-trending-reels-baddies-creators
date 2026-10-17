@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Play, Heart, MessageCircle, Share2, TrendingUp, Plus, Compass, UserRound, Film, Search, Sparkles, QrCode, Nfc, Music, MapPin, Calendar, ArrowRight } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
+import MarketingFeedPhone from "@/components/vibes/MarketingFeedPhone";
 import "@/pages/baddievibes-landing.css";
 
 const TRENDING = [
@@ -63,26 +64,9 @@ export default function BaddieVibesLanding() {
           </div>
           <p className="bv-hero-note">✦ First 1,000 members get a 30-day Premium free trial.</p>
         </div>
-        <div className="bv-hero-phone">
-          <div className="bv-phone-frame">
-            <div className="bv-phone-screen">
-              {PHONE_FEED.map((card, i) => (
-                <div key={i} className="bv-phone-card">
-                  <Image src={card.img} alt="" className="bv-phone-card-img" fittingType="fill" />
-                  <div className="bv-phone-card-scrim" />
-                  <div className="bv-phone-card-caption">
-                    <p className="bv-phone-card-handle">@baddievibes</p>
-                    <p className="bv-phone-card-text">{card.caption}</p>
-                  </div>
-                  <div className="bv-phone-card-rail">
-                    <div className="bv-phone-rail-avatar" />
-                    <Heart className="bv-phone-rail-icon" />
-                    <MessageCircle className="bv-phone-rail-icon" />
-                    <Share2 className="bv-phone-rail-icon" />
-                  </div>
-                </div>
-              ))}
-            </div>
+        <div className="bv-hero-phone" aria-label="BaddieVibes feed preview">
+          <div className="bv-phone-stack">
+            {TRENDING.map((vibe, i) => <MarketingFeedPhone key={vibe.cat} vibe={vibe} index={i} />)}
           </div>
         </div>
       </div>
