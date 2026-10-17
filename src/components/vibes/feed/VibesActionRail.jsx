@@ -4,12 +4,14 @@ import { Bookmark, Check, Flag, Heart, Loader2, MessageCircle, Play, Plus, Share
 import { Image } from "@/components/ui/image";
 import useVibeFollow from "@/components/vibes/feed/useVibeFollow";
 import useVibeSave from "@/components/vibes/feed/useVibeSave";
+import useVibeLike from "@/components/vibes/feed/useVibeLike";
 
 const count = (value) => value == null ? "—" : new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(value);
 export default function VibesActionRail({ vibe, user, active, onAction }) {
   const creator = vibe.creator || {};
   const follow = useVibeFollow(creator.profile_id, user, active);
   const save = useVibeSave(vibe.id, user, active);
+  const like = useVibeLike(vibe.id, user, active);
   const path = creator.username ? `/${encodeURIComponent(creator.username)}` : null;
   return <aside className="vf-actions" aria-label="Vibe actions">
     <div className="relative mb-2">
@@ -21,7 +23,7 @@ export default function VibesActionRail({ vibe, user, active, onAction }) {
       </button>}
     </div>
     <button type="button" onClick={() => onAction("watch", vibe)} className="vf-action" aria-label="Watch vibe"><Play className="h-7 w-7 fill-current" /><span>Watch</span></button>
-    <button type="button" onClick={() => onAction("likes", vibe)} className="vf-action" aria-label="Likes"><Heart className="vf-heart h-8 w-8" /><span>{count(vibe.counts?.likes ?? vibe.like_count)}</span></button>
+    <button type="button" onClick={like.toggle} disabled={like.busy} className="vf-action" aria-label={like.liked ? "Unlike vibe" : "Like vibe"} aria-pressed={like.liked}><Heart className={like.liked ? "vf-heart h-8 w-8 fill-current" : "vf-heart h-8 w-8"} /><span>{count(like.count || vibe.counts?.likes || vibe.like_count || 0)}</span></button>
     <button type="button" onClick={() => onAction("comments", vibe)} className="vf-action" aria-label="Comments"><MessageCircle className="h-8 w-8" />{vibe.counts?.comments != null && <span>{count(vibe.counts.comments)}</span>}</button>
     <button type="button" onClick={save.toggle} disabled={save.busy} className="vf-action" aria-label={save.saved ? "Unsave vibe" : "Save vibe"} aria-pressed={save.saved}><Bookmark className={save.saved ? "h-8 w-8 fill-current" : "h-8 w-8"} />{save.count > 0 && <span>{count(save.count)}</span>}</button>
     <button type="button" onClick={() => onAction("share", vibe)} className="vf-action" aria-label="Share vibe"><Share2 className="h-7 w-7" /><span>Share</span></button>
