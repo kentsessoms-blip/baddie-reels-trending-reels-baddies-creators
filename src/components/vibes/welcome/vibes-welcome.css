@@ -26,13 +26,48 @@
 .vw-btn-outline:hover{border-color:#FF3AA3;color:#FF3AA3}
 .vw-btn-primary:focus-visible,.vw-btn-outline:focus-visible,.vw-nav-cta:focus-visible,.vw-cat-chip:focus-visible,.vw-video-toggle:focus-visible{outline:2px solid #F7D7EB;outline-offset:3px}
 
-/* Video frame */
-.vw-hero-video{display:flex;justify-content:center}
-.vw-video-frame{position:relative;width:100%;max-width:320px;aspect-ratio:9/16;border-radius:24px;overflow:hidden;border:1px solid rgba(255,58,163,.25);box-shadow:0 0 60px rgba(255,58,163,.15),0 30px 60px rgba(0,0,0,.6);background:#14091A}
+/* Phone mockup */
+.vw-hero-visual{display:flex;justify-content:center}
+.vw-phone-mock{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px}
+.vw-phone-label{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(247,215,235,.5)}
+.vw-phone{width:100%;max-width:300px;aspect-ratio:9/16;border-radius:32px;border:3px solid rgba(247,215,235,.18);background:#000;padding:8px;box-shadow:0 0 50px rgba(255,58,163,.15),0 30px 60px rgba(0,0,0,.6)}
+.vw-phone-screen{position:relative;width:100%;height:100%;border-radius:24px;overflow:hidden;background:#14091A}
+.vw-phone-screen>*:first-child{position:absolute!important;inset:0;width:100%;height:100%}
+.vw-phone-art{width:100%;height:100%;object-fit:cover}
+.vw-phone-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,7,13,.55) 0%,transparent 22%,transparent 62%,rgba(9,7,13,.88) 100%);z-index:1}
+.vw-phone-head{position:absolute;top:10px;left:0;right:0;text-align:center;z-index:2}
+.vw-phone-head b{font-family:Georgia,"Times New Roman",serif;font-size:14px;color:#fff}
+.vw-phone-head b span{color:#FF3AA3}
+.vw-phone-nav{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-around;align-items:center;padding:8px 4px 10px;background:rgba(9,7,13,.72);z-index:2}
+.vw-phone-nav span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:7px;color:rgba(247,215,235,.65)}
+.vw-phone-nav svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+.vw-phone-active{color:#FF3AA3!important}
+.vw-phone-plus{width:30px;height:30px;border-radius:50%;background:#FF3AA3;display:grid;place-items:center;color:#09070D!important}
+.vw-phone-plus svg{stroke:#09070D;stroke-width:2.5}
+
+/* Preview section */
+.vw-preview-section{padding:60px 32px;max-width:1100px;margin:0 auto}
+.vw-preview-section h2{margin:0 0 6px;text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:clamp(24px,3vw,32px);color:#fff}
+.vw-preview-label{text-align:center;margin:0 0 36px;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(247,215,235,.5)}
+.vw-preview-layout{display:flex;gap:32px;align-items:center;justify-content:center;flex-wrap:wrap}
+.vw-preview-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:600px}
+.vw-preview-card{position:relative;width:100%;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid rgba(247,215,235,.1);background:#14091A}
+.vw-preview-card>*:first-child{position:absolute!important;inset:0;width:100%;height:100%}
+.vw-preview-img{width:100%;height:100%;object-fit:cover}
+.vw-preview-shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(9,7,13,.7));z-index:1;pointer-events:none}
+
+/* Secondary brand video */
+.vw-brand-video-secondary{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 32px 40px}
+.vw-brand-video-label{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(247,215,235,.4)}
+.vw-brand-video-secondary .vw-video-frame{max-width:200px;border-radius:16px}
+.vw-brand-video-secondary .vw-video-toggle{width:36px;height:36px;bottom:10px;right:10px}
+
+/* Video frame (kept for secondary brand video) */
+.vw-video-frame{position:relative;width:100%;aspect-ratio:9/16;border-radius:24px;overflow:hidden;border:1px solid rgba(255,58,163,.25);box-shadow:0 0 40px rgba(255,58,163,.12),0 20px 40px rgba(0,0,0,.5);background:#14091A}
 .vw-video-el{width:100%;height:100%;object-fit:cover;display:block}
-.vw-video-toggle{position:absolute;bottom:16px;right:16px;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:rgba(9,7,13,.7);color:#fff;cursor:pointer;backdrop-filter:blur(8px);transition:background .2s,color .2s}
+.vw-video-toggle{position:absolute;bottom:14px;right:14px;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:rgba(9,7,13,.7);color:#fff;cursor:pointer;backdrop-filter:blur(8px);transition:background .2s,color .2s}
 .vw-video-toggle:hover{background:rgba(255,58,163,.8);color:#09070D}
-.vw-video-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:8px 16px;border-radius:999px;background:rgba(9,7,13,.8);color:#fff;font-size:12px;font-weight:600;letter-spacing:1px;pointer-events:none}
+.vw-video-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:6px 14px;border-radius:999px;background:rgba(9,7,13,.8);color:#fff;font-size:11px;font-weight:600;letter-spacing:1px;pointer-events:none}
 
 /* Categories */
 .vw-categories{padding:60px 32px;text-align:center}
@@ -68,8 +103,13 @@
   .vw-hero{grid-template-columns:1fr;gap:32px;padding:48px 20px;text-align:center}
   .vw-hero-copy{display:flex;flex-direction:column;align-items:center}
   .vw-hero-sub{margin-left:auto;margin-right:auto}
-  .vw-video-frame{max-width:260px}
+  .vw-phone{max-width:260px}
   .vw-categories{padding:48px 20px}
+  .vw-preview-section{padding:48px 20px}
+  .vw-preview-layout{flex-direction:column;gap:28px}
+  .vw-preview-grid{grid-template-columns:repeat(2,1fr);gap:10px;max-width:340px}
+  .vw-brand-video-secondary{padding:16px 20px 32px}
+  .vw-brand-video-secondary .vw-video-frame{max-width:160px}
   .vw-steps{padding:48px 20px}
   .vw-steps-grid{grid-template-columns:1fr;gap:16px}
   .vw-steps article{padding:24px 20px}
@@ -87,7 +127,9 @@
   .vw-hero h1{font-size:32px}
   .vw-hero-sub{font-size:16px}
   .vw-btn-primary,.vw-btn-outline{min-height:48px;padding:12px 24px;font-size:13px}
-  .vw-video-frame{max-width:220px}
+  .vw-video-frame{max-width:180px}
+  .vw-phone{max-width:220px}
+  .vw-preview-grid{grid-template-columns:repeat(2,1fr);gap:8px}
 }
 
 @media(prefers-reduced-motion:reduce){

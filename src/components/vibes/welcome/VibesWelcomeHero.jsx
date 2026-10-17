@@ -1,10 +1,9 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Play, Video } from "lucide-react";
-import VibesBrandVideo from "./VibesBrandVideo";
+import VibesPhoneMock from "./VibesPhoneMock";
 
-const VIDEO_SRC = "https://base44.app/api/apps/6a55b9e7ca2863b45c4f7bdf/files/mp/public/6a55b9e7ca2863b45c4f7bdf/adf228aee_baddievibes-brand-intro.mp4";
-const POSTER_SRC = "https://base44.app/api/apps/6a55b9e7ca2863b45c4f7bdf/files/mp/public/6a55b9e7ca2863b45c4f7bdf/b06a93b3c_baddievibes-brand-intro-poster.jpg";
+const ROOFTOP_PARTY = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/6af519080_generated_image.png";
 
 export default function VibesWelcomeHero() {
   return (
@@ -18,8 +17,8 @@ export default function VibesWelcomeHero() {
           <Link to="/dashboard" className="vw-btn-outline"><Video className="h-4 w-4" /> Create a Vibe</Link>
         </div>
       </div>
-      <div className="vw-hero-video">
-        <VibesBrandVideo src={VIDEO_SRC} poster={POSTER_SRC} />
+      <div className="vw-hero-visual">
+        <VibesPhoneMock image={ROOFTOP_PARTY} />
       </div>
     </section>
   );

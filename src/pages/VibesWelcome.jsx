@@ -2,8 +2,10 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import VibesWelcomeHero from "@/components/vibes/welcome/VibesWelcomeHero";
+import VibesWelcomePreviewStrip from "@/components/vibes/welcome/VibesWelcomePreviewStrip";
 import VibesWelcomeSteps from "@/components/vibes/welcome/VibesWelcomeSteps";
 import VibesWelcomeFinalCta from "@/components/vibes/welcome/VibesWelcomeFinalCta";
+import VibesBrandVideo from "@/components/vibes/welcome/VibesBrandVideo";
 import "@/components/vibes/welcome/vibes-welcome.css";
 
 const CATEGORIES = [
@@ -11,6 +13,9 @@ const CATEGORIES = [
   { key: "business", label: "Business" },
   { key: "beauty", label: "Beauty" },
 ];
+
+const VIDEO_SRC = "https://base44.app/api/apps/6a55b9e7ca2863b45c4f7bdf/files/mp/public/6a55b9e7ca2863b45c4f7bdf/adf228aee_baddievibes-brand-intro.mp4";
+const POSTER_SRC = "https://base44.app/api/apps/6a55b9e7ca2863b45c4f7bdf/files/mp/public/6a55b9e7ca2863b45c4f7bdf/b06a93b3c_baddievibes-brand-intro-poster.jpg";
 
 export default function VibesWelcome() {
   useSeoMeta({ title: "BaddieVibes — Your Vibe. Your Videos. Your World.", description: "Watch short videos. Share your moments. Find your vibe on BaddieVibes." });
@@ -30,6 +35,11 @@ export default function VibesWelcome() {
           {CATEGORIES.map((cat) => <Link key={cat.key} to={`/vibes?theme=${cat.key}`} className="vw-cat-chip">{cat.label}</Link>)}
         </div>
       </section>
+      <VibesWelcomePreviewStrip />
+      <div className="vw-brand-video-secondary">
+        <span className="vw-brand-video-label">Brand intro</span>
+        <VibesBrandVideo src={VIDEO_SRC} poster={POSTER_SRC} />
+      </div>
       <VibesWelcomeSteps />
       <VibesWelcomeFinalCta />
       <footer className="vw-footer">
