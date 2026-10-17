@@ -23,6 +23,8 @@ export default function VibesMasthead({ user, onCreate }) {
       <Link to="/vibes/welcome" onClick={closeMenu} className="vp-masthead-mobile-link">Welcome</Link>
       <Link to="/" onClick={closeMenu} className="vp-masthead-mobile-link">BaddieLink</Link>
       <a href="https://baddieclubs.com" onClick={closeMenu} className="vp-masthead-mobile-link" target="_blank" rel="noreferrer">BaddieClubs</a>
+      <Link to="/terms-of-use" onClick={closeMenu} className="vp-masthead-mobile-link">Terms of Use</Link>
+      <Link to="/privacy-policy" onClick={closeMenu} className="vp-masthead-mobile-link">Privacy Policy</Link>
       {user ? <button type="button" className="vp-cta" onClick={() => { closeMenu(); onCreate(); }}><Plus />Create a vibe</button> : <Link to={account("/dashboard")} className="vp-cta" onClick={closeMenu}>Sign in</Link>}
     </nav>}
   </header>;

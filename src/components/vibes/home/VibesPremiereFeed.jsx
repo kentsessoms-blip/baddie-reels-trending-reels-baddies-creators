@@ -17,11 +17,6 @@ export default function VibesPremiereFeed({ feed, failed, tab, onTab, theme, onT
   const chips = [["all", "All"], ["lifestyle", "Lifestyle"], ["business", "Business"], ["beauty", "Beauty"]];
   return <section id="live-vibes" className="vp-live">
     <VibesDesktopSidebar tab={tab} onTab={onTab} theme={theme} onTheme={onTheme} search={search} onSearch={onSearch} user={user} onCreate={onCreate} />
-    <div className="vp-feed-wrap">
-      <div className="vp-feed-card">{hasItems ? <VibesSnapFeed key={tab} items={feed.items} tab={tab} user={user} blocked={creating || !!action} focusedVibeId={focusedVibeId} onAction={onAction} onSearchTag={onSearchTag} onActiveChange={setActiveVibe} /> : feed.isPending || failed || feed.data?.restricted || search ? <VibesFeedState loading={feed.isPending} error={failed} restricted={feed.data?.restricted} trending={tab === "trending"} search={search} onRetry={feed.refetch} onCreate={onCreate} /> : <VibesFeedPreview theme={theme} onCreate={onCreate} />}</div>
-      {!failed && hasMore && <div className="vp-load-more"><button type="button" className="vf-pill" onClick={onLoadMore} disabled={loadingMore}>{loadingMore ? <><Loader2 className="h-4 w-4 animate-spin" />Loading more</> : "Load more"}</button></div>}
-    </div>
-    <aside className="vp-desktop-rail">{activeVibe && <VibesActionRail vibe={activeVibe} user={user} active onAction={onAction} />}</aside>
     <div className="vp-controls vp-controls-mobile">
       <div className="vp-feed-brand">Baddie<span className="vp-feed-brand-accent">Vibes</span></div>
       <div className="vp-controls-row">
@@ -43,7 +38,12 @@ export default function VibesPremiereFeed({ feed, failed, tab, onTab, theme, onT
         </label>
       </div>
     </div>
-    <nav className="vp-bottom-nav" aria-label="Main navigation"><Link to="/"><Home />Home</Link><a className="vp-active" href="#live-vibes"><Play />Vibes</a><button type="button" onClick={onCreate}><Plus /></button><button type="button" onClick={() => user ? onNotifications() : base44.auth.redirectToLogin(window.location.href)}><Bell />Activity</button><Link to={account("/dashboard?tab=profile")}><UserRound />Profile</Link></nav>
+    <div className="vp-feed-wrap">
+      <div className="vp-feed-card">{hasItems ? <VibesSnapFeed key={tab} items={feed.items} tab={tab} user={user} blocked={creating || !!action} focusedVibeId={focusedVibeId} onAction={onAction} onSearchTag={onSearchTag} onActiveChange={setActiveVibe} /> : feed.isPending || failed || feed.data?.restricted || search ? <VibesFeedState loading={feed.isPending} error={failed} restricted={feed.data?.restricted} trending={tab === "trending"} search={search} onRetry={feed.refetch} onCreate={onCreate} /> : <VibesFeedPreview theme={theme} onCreate={onCreate} />}</div>
+      {!failed && hasMore && <div className="vp-load-more"><button type="button" className="vf-pill" onClick={onLoadMore} disabled={loadingMore}>{loadingMore ? <><Loader2 className="h-4 w-4 animate-spin" />Loading more</> : "Load more"}</button></div>}
+    </div>
+    <aside className="vp-desktop-rail">{activeVibe && <VibesActionRail vibe={activeVibe} user={user} active onAction={onAction} />}</aside>
+    <nav className="vp-bottom-nav" aria-label="Main navigation"><Link to="/"><Home /><span>Home</span></Link><a className="vp-active" href="#live-vibes"><Play /><span>Vibes</span></a><button type="button" className="vp-nav-create" onClick={onCreate} aria-label="Create a BaddieVibe"><Plus /></button><button type="button" className="vp-nav-bell" onClick={() => user ? onNotifications() : base44.auth.redirectToLogin(window.location.href)} aria-label="Activity"><Bell /><span>Activity</span></button><Link to={account("/dashboard?tab=profile")}><UserRound /><span>Profile</span></Link></nav>
     <VibesPromoToast user={user} />
   </section>;
 }
