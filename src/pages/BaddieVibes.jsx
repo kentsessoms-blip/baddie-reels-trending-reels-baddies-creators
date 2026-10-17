@@ -17,7 +17,7 @@ import "@/components/vibes/home/vibes-mobile.css";
 export default function BaddieVibes() {
   const { user } = useAuth();
   const [tab, setTab] = useState("for_you");
-  const [theme, setTheme] = useState("all");
+  const [theme, setTheme] = useState(() => { const p = new URLSearchParams(window.location.search); const t = p.get("theme"); return ["all", "lifestyle", "business", "beauty"].includes(t) ? t : "all"; });
   const [creating, setCreating] = useState(false);
   const [action, setAction] = useState(null);
   const [focusedVibeId, setFocusedVibeId] = useState(null);

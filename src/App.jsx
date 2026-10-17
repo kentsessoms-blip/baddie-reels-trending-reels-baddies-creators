@@ -11,6 +11,7 @@ import Home from './pages/Home';
 import Pricing from './pages/Pricing';
 import BaddieProfile from './pages/BaddieProfile';
 import BaddieVibes from './pages/BaddieVibes';
+import VibesWelcome from './pages/VibesWelcome';
 import VibesTrial from './pages/VibesTrial';
 import Dashboard from './pages/Dashboard';
 import CardStudio from './pages/CardStudio';
@@ -93,6 +94,7 @@ const AuthenticatedApp = () => {
     <Routes>
       {/* Canonical feed and legacy aliases must precede the username fallback. */}
       <Route path="/vibes" element={<BaddieVibes />} />
+      <Route path="/vibes/welcome" element={<VibesWelcome />} />
       <Route path="/reels" element={<Navigate to="/vibes" replace />} />
       <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
       <Route path="/" element={['baddie.miami', 'www.baddie.miami'].includes(window.location.hostname) ? <Navigate to="/florida/miami" replace /> : <Home />} />

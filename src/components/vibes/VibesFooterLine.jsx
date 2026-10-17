@@ -6,6 +6,7 @@ export default function VibesFooterLine() {
     <nav className="flex flex-wrap justify-center gap-x-5 gap-y-3 text-xs font-semibold text-vibes-muted" aria-label="BaddieVibes footer">
       <a href="https://baddieclubs.com" target="_blank" rel="noreferrer">BaddieClubs</a>
       <a href="https://baddielink.me" target="_blank" rel="noreferrer">BaddieLink.me</a>
+      <Link to="/vibes/welcome">Welcome</Link>
       <Link to="/terms-of-use">Terms of Use</Link>
       <Link to="/privacy-policy">Privacy Policy</Link>
     </nav>

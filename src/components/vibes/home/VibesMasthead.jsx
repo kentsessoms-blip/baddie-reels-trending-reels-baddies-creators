@@ -10,6 +10,7 @@ export default function VibesMasthead({ user, onCreate }) {
     <Link to="/vibes" className="vp-masthead-logo" aria-label="BaddieVibes home">Baddie<span className="vp-masthead-accent">Vibes</span><span className="vp-masthead-tv">.tv</span></Link>
     <nav className="vp-masthead-nav" aria-label="BaddieVibes navigation">
       <Link to="/vibes" className="vp-masthead-link vp-masthead-active">Vibes</Link>
+      <Link to="/vibes/welcome" className="vp-masthead-link">Welcome</Link>
       <Link to="/" className="vp-masthead-link">BaddieLink</Link>
       <a href="https://baddieclubs.com" className="vp-masthead-link" target="_blank" rel="noreferrer">BaddieClubs</a>
     </nav>
@@ -19,6 +20,7 @@ export default function VibesMasthead({ user, onCreate }) {
     <button type="button" className="vp-masthead-toggle" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen}>{menuOpen ? <X /> : <Menu />}</button>
     {menuOpen && <nav className="vp-masthead-mobile" aria-label="BaddieVibes mobile navigation">
       <Link to="/vibes" onClick={closeMenu} className="vp-masthead-mobile-link vp-masthead-active">Vibes</Link>
+      <Link to="/vibes/welcome" onClick={closeMenu} className="vp-masthead-mobile-link">Welcome</Link>
       <Link to="/" onClick={closeMenu} className="vp-masthead-mobile-link">BaddieLink</Link>
       <a href="https://baddieclubs.com" onClick={closeMenu} className="vp-masthead-mobile-link" target="_blank" rel="noreferrer">BaddieClubs</a>
       {user ? <button type="button" className="vp-cta" onClick={() => { closeMenu(); onCreate(); }}><Plus />Create a vibe</button> : <Link to={account("/dashboard")} className="vp-cta" onClick={closeMenu}>Sign in</Link>}
