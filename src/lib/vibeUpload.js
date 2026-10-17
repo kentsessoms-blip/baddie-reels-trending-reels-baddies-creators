@@ -19,15 +19,23 @@ export async function createVibeUpload({ profileId, file }) {
   return res?.data ?? res;
 }
 
-export async function putFileToMux(url, file) {
-  const res = await fetch(url, {
-    method: "PUT",
-    body: file,
-    headers: { "Content-Type": file.type || "video/mp4" },
-    signal: AbortSignal.timeout(300000),
+export function putFileToMux(url, file, { onProgress, signal } = {}) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && onProgress) onProgress(e.loaded, e.total);
+    };
+    xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve(true) : reject(new Error(`upload_failed (${xhr.status})`));
+    xhr.onerror = () => reject(new Error("upload_failed"));
+    xhr.onabort = () => reject(new Error("upload_cancelled"));
+    xhr.open("PUT", url);
+    xhr.setRequestHeader("Content-Type", file.type || "video/mp4");
+    if (signal) {
+      if (signal.aborted) { xhr.abort(); return; }
+      signal.addEventListener("abort", () => xhr.abort(), { once: true });
+    }
+    xhr.send(file);
   });
-  if (!res.ok) throw new Error(`upload_failed (${res.status})`);
-  return true;
 }
 
 export async function checkVibeAsset(reelId) {

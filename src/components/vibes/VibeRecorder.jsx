@@ -4,7 +4,7 @@ import useVibeRecorder from "@/components/vibes/useVibeRecorder";
 import VibeRecorderControls from "@/components/vibes/VibeRecorderControls";
 
 const clock = (seconds) => `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
-export default function VibeRecorder({ posting, stage, onPost, onClose }) {
+export default function VibeRecorder({ posting, stage, onPost, onClose, progress, onCancelUpload }) {
   const camera = useVibeRecorder();
   return (
     <section aria-label="Record a BaddieVibe" className="w-full min-w-0 space-y-4 overflow-hidden rounded-2xl border border-bl-ivory/20 bg-bl-panel p-4 text-bl-ivory">
@@ -18,7 +18,7 @@ export default function VibeRecorder({ posting, stage, onPost, onClose }) {
         <p role="timer" aria-label="Recording duration" className="absolute right-3 top-3 rounded-full bg-bl-ink/85 px-3 py-2 font-mono text-sm font-bold">{camera.recording && <span className="mr-2 text-destructive">●</span>}{clock(camera.elapsed)} / 03:00</p>
       </div>
       {camera.error && <p role="alert" className="rounded-xl border border-destructive/40 p-3 text-sm">{camera.error}</p>}
-      <VibeRecorderControls camera={camera} posting={posting} stage={stage} onPost={onPost} />
+      <VibeRecorderControls camera={camera} posting={posting} stage={stage} onPost={onPost} progress={progress} onCancelUpload={onCancelUpload} />
       <p className="text-center text-xs leading-relaxed text-bl-ivory/60">3 minutes maximum · 200MB maximum. Review before posting. Public feed submissions still need moderation.</p>
     </section>
   );

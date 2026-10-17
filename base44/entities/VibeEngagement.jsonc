@@ -15,7 +15,8 @@
       "title": "Engagement Type",
       "enum": [
         "like",
-        "comment"
+        "comment",
+        "save"
       ]
     },
     "body": {

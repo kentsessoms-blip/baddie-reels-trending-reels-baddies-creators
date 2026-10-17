@@ -14,20 +14,21 @@ export default function useVibeRecorder() {
   const [opening, setOpening] = useState(true);
   const [fallback, setFallback] = useState(false);
   const [error, setError] = useState("");
+  const [facing, setFacing] = useState("user");
   const release = () => {
     clearInterval(session.current.interval);
     clearTimeout(session.current.timeout);
     session.current.stream?.getTracks().forEach((track) => track.stop());
     session.current.stream = null;
   };
-  const openCamera = async () => {
+  const openCamera = async (mode = facing) => {
     setOpening(true); setError(""); setFile(null); setDuration(null); setElapsed(0);
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       setFallback(true); setOpening(false); return;
     }
     try {
       const camera = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 1280 } }, audio: true,
+        video: { facingMode: mode, width: { ideal: 720 }, height: { ideal: 1280 } }, audio: true,
       });
       if (!session.current.alive) { camera.getTracks().forEach((track) => track.stop()); return; }
       session.current.stream = camera; setStream(camera); setFallback(false);
@@ -95,6 +96,14 @@ export default function useVibeRecorder() {
       session.current.timeout = setTimeout(stop, VIBE_MAX_SECONDS * 1000);
     } catch { release(); setStream(null); setFallback(true); setError("In-app recording is unavailable. Use your device camera below."); }
   };
+  const flipCamera = async () => {
+    if (recording || opening) return;
+    const next = facing === "user" ? "environment" : "user";
+    setFacing(next);
+    release();
+    setStream(null);
+    await openCamera(next);
+  };
   const chooseCapture = async (captured) => {
     setError("");
     try {
@@ -102,5 +111,5 @@ export default function useVibeRecorder() {
       if (session.current.alive) { setFile(captured); setDuration(seconds); setElapsed(Math.round(seconds)); }
     } catch (failure) { if (session.current.alive) setError(failure.message); }
   };
-  return { videoRef, file, preview, duration, elapsed, recording, opening, fallback, error, ready: !!stream, start, stop, retry: openCamera, chooseCapture };
+  return { videoRef, file, preview, duration, elapsed, recording, opening, fallback, error, facing, ready: !!stream, start, stop, retry: openCamera, flipCamera, chooseCapture };
 }
