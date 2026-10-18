@@ -29,6 +29,11 @@ export default function AdminOrdersPage() {
     setBusyId(null);
   };
 
+  const fulfillmentLabel = (order) => {
+    const status = order.fulfillment_state || order.status || "new_order";
+    return status === "new_order" || status === "paid" ? "New" : status.replace(/_/g, " ");
+  };
+
   if (orders === null) return <div className="grid place-items-center py-20"><Loader2 className="w-7 h-7 animate-spin text-fuchsia-400" /></div>;
 
   return (
@@ -62,9 +67,9 @@ export default function AdminOrdersPage() {
                   <td className="px-4 py-3 text-fuchsia-400">@{o.handle || "—"}</td>
                   <td className="px-4 py-3 text-right">${(o.amount || 0).toFixed(2)}</td>
                   <td className="px-4 py-3"><span className={`px-2 py-1 rounded text-[11px] ${o.payment_status === "paid" ? "bg-emerald-500/20 text-emerald-300" : o.payment_status === "refunded" ? "bg-violet-500/20 text-violet-300" : "bg-amber-500/20 text-amber-300"}`}>{o.payment_status || "pending"}</span></td>
-                  <td className="px-4 py-3"><span className={`px-2 py-1 rounded text-[11px] ${o.fulfillment_state === "shipped" || o.fulfillment_state === "delivered" ? "bg-cyan-500/20 text-cyan-300" : "bg-white/5 text-white/50"}`}>{o.fulfillment_state || o.status}</span></td>
+                  <td className="px-4 py-3"><span className={`px-2 py-1 rounded text-[11px] ${o.fulfillment_state === "shipped" || o.fulfillment_state === "delivered" || o.status === "shipped" ? "bg-cyan-500/20 text-cyan-300" : "bg-white/5 text-white/50"}`}>{fulfillmentLabel(o)}</span></td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
-                    <button onClick={() => update(o, { fulfillment_state: o.fulfillment_state === "shipped" || o.fulfillment_state === "delivered" ? "paid" : "shipped", status: o.fulfillment_state === "shipped" || o.fulfillment_state === "delivered" ? "production" : "shipped" }, o.fulfillment_state === "shipped" || o.fulfillment_state === "delivered" ? "Marked unfulfilled" : "Marked fulfilled")} disabled={busyId === o.id} className="text-xs text-cyan-400 hover:text-cyan-300 mr-3 disabled:opacity-50"><Package className="inline h-3 w-3" /> {o.fulfillment_state === "shipped" || o.fulfillment_state === "delivered" ? "Unfulfill" : "Fulfill"}</button>
+                    <button onClick={() => update(o, { fulfillment_state: o.fulfillment_state === "shipped" || o.fulfillment_state === "delivered" ? "paid" : "shipped", status: o.fulfillment_state === "shipped" || o.fulfillment_state === "delivered" ? "production" : "shipped" }, o.fulfillment_state === "shipped" || o.fulfillment_state === "delivered" ? "Marked as new" : "Marked as shipped")} disabled={busyId === o.id} className="text-xs text-cyan-400 hover:text-cyan-300 mr-3 disabled:opacity-50"><Package className="inline h-3 w-3" /> {o.fulfillment_state === "shipped" || o.fulfillment_state === "delivered" ? "Mark new" : "Mark shipped"}</button>
                     <button onClick={() => update(o, { payment_status: "refunded" }, "Marked refunded")} disabled={busyId === o.id || o.payment_status === "refunded"} className="text-xs text-violet-400 hover:text-violet-300 disabled:opacity-50"><RotateCcw className="inline h-3 w-3" /> Refund</button>
                   </td>
                 </tr>
@@ -80,10 +85,10 @@ export default function AdminOrdersPage() {
               <p className="text-xs text-white/50">{o.customer_name} · @{o.handle || "—"}</p>
               <div className="flex gap-2 text-[11px]">
                 <span className={`px-2 py-0.5 rounded ${o.payment_status === "paid" ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"}`}>{o.payment_status}</span>
-                <span className="px-2 py-0.5 rounded bg-white/5 text-white/50">{o.fulfillment_state || o.status}</span>
+                <span className="px-2 py-0.5 rounded bg-white/5 text-white/50 capitalize">{fulfillmentLabel(o)}</span>
               </div>
               <div className="flex gap-3">
-                <button onClick={() => update(o, { fulfillment_state: o.fulfillment_state === "shipped" ? "paid" : "shipped" }, "Updated")} className="text-xs text-cyan-400">Toggle fulfilled</button>
+                <button onClick={() => update(o, { fulfillment_state: o.fulfillment_state === "shipped" ? "paid" : "shipped", status: o.fulfillment_state === "shipped" ? "new_order" : "shipped" }, o.fulfillment_state === "shipped" ? "Marked as new" : "Marked as shipped")} className="text-xs text-cyan-400">{o.fulfillment_state === "shipped" ? "Mark new" : "Mark shipped"}</button>
                 <button onClick={() => update(o, { payment_status: "refunded" }, "Refunded")} className="text-xs text-violet-400">Refund</button>
               </div>
             </div>
