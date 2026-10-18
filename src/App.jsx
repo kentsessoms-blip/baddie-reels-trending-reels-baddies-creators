@@ -34,10 +34,7 @@ import Onboarding from './pages/Onboarding';
 import MyTap from './pages/MyTap';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfUse from './pages/TermsOfUse';
-import BaddiesEurope from './pages/BaddiesEurope';
-import BaddiesAfrica from './pages/BaddiesAfrica';
-import BaddiesAsia from './pages/BaddiesAsia';
-import BaddiesSouthAmerica from './pages/BaddiesSouthAmerica';
+
 import BaddieTap from './pages/BaddieTap';
 import BaddiesFlorida from './pages/BaddiesFlorida';
 import BaddiesVegas from './pages/BaddiesVegas';
@@ -101,11 +98,7 @@ const AuthenticatedApp = () => {
       <Route path="/reels" element={<Navigate to="/vibes" replace />} />
       <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
       <Route path="/" element={['baddie.miami', 'www.baddie.miami'].includes(window.location.hostname) ? <Navigate to="/florida/miami" replace /> : <Home />} />
-      <Route path="/europe" element={<BaddiesEurope />} />
-      <Route path="/africa" element={<BaddiesAfrica />} />
       <Route path="/hbcu-baddies" element={<HBCUBaddies />} />
-      <Route path="/asia" element={<BaddiesAsia />} />
-      <Route path="/south-america" element={<BaddiesSouthAmerica />} />
       <Route path="/tap" element={<BaddieTap />} />
       <Route path="/florida" element={<BaddiesFlorida />} />
       <Route path="/vegas" element={<BaddiesVegas />} />
