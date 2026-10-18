@@ -6,6 +6,7 @@ import { Image } from '@/components/ui/image';
 import PublicProfileQr from '@/components/PublicProfileQr';
 import JasmineVoiceChat from '@/components/jasmine/JasmineVoiceChat';
 import JasmineLayers from '@/components/jasmine/JasmineLayers';
+import MobileNav from '@/components/nav/MobileNav';
 
 // Official Jasmine Baddie AI assistant landing page.
 // Scoped to the baddietap organization's /jasmine route only.
@@ -64,9 +65,12 @@ export default function JasmineAssistant() {
           <Link to="/" className="text-lg font-semibold tracking-tight" style={{ fontFamily: "'Playfair Display', serif" }}>
             BaddieLink<sup className="ml-0.5 text-[7px] text-fuchsia-400">™</sup>
           </Link>
-          <Link to="/" className="inline-flex items-center gap-1 text-xs text-white/50 hover:text-white transition focus:outline-none focus-visible:underline">
-            <ArrowLeft className="w-3.5 h-3.5" /> Home
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link to="/" className="inline-flex items-center gap-1 text-xs text-white/50 hover:text-white transition focus:outline-none focus-visible:underline">
+              <ArrowLeft className="w-3.5 h-3.5" /> Home
+            </Link>
+            <MobileNav />
+          </div>
         </div>
       </header>
 

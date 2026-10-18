@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import LandingSignupButton from '@/components/LandingSignupButton';
 import { Globe, ChevronDown, Crown } from "lucide-react";
+import MobileNav from "@/components/nav/MobileNav";
 
 export default function EuropeNav() {
   const { isAuthenticated } = useAuth();
@@ -100,6 +101,7 @@ export default function EuropeNav() {
 
           {isAuthenticated && <Link to="/dashboard" className="hidden sm:inline-flex text-xs font-bold">Dashboard</Link>}
           <LandingSignupButton />
+          <MobileNav />
         </div>
 
       </div>

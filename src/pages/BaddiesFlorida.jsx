@@ -6,6 +6,7 @@ import FloridaSEO from '@/components/florida/FloridaSEO';
 import FloridaExploreCities from '@/components/florida/FloridaExploreCities';
 import FloridaPhoneScreens from '@/components/florida/FloridaPhoneScreens';
 import FloridaSocialPhone from '@/components/florida/FloridaSocialPhone';
+import MobileNav from '@/components/nav/MobileNav';
 
 const artwork = '/images/florida-hero-no-store-badges.png';
 
@@ -15,7 +16,7 @@ export default function BaddiesFlorida() {
     <header className="border-b border-white/10 px-5 py-4 sm:px-8">
       <nav aria-label="Florida navigation" className="mx-auto flex max-w-7xl flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <Link to="/" className="font-serif text-2xl font-bold tracking-tight">Baddie<span className="text-pink-400 italic">Tap</span></Link>
-        <div className="flex flex-wrap items-center gap-4 text-sm font-semibold"><a href="#explore" className="hover:text-pink-300">Explore Florida</a><Link to="/pricing" className="hover:text-pink-300">Pricing</Link><LandingSignupButton /></div>
+        <div className="flex flex-wrap items-center gap-4 text-sm font-semibold"><a href="#explore" className="hover:text-pink-300">Explore Florida</a><Link to="/pricing" className="hover:text-pink-300">Pricing</Link><LandingSignupButton /><MobileNav /></div>
       </nav>
     </header>
     <main>

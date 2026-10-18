@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import MobileNav from "@/components/nav/MobileNav";
 
 // Shared shell for every app-controlled auth screen (log in, register,
 // password reset, MCP consent). BaddieLink-branded: dark brand backdrop,
@@ -8,6 +9,7 @@ import { Link } from "react-router-dom";
 export default function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
   return (
     <div className="auth-page">
+      <div className="auth-mobile-nav"><MobileNav /></div>
       <div className="auth-shell">
         <Link to="/" className="auth-brand" aria-label="BaddieLink home">BaddieLink<sup>™</sup></Link>
         <section className="auth-card">

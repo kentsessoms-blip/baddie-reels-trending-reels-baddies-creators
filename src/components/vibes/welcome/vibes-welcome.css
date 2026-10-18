@@ -98,6 +98,9 @@
 .vw-footer p{margin:0;color:rgba(247,215,235,.4);font-size:12px;letter-spacing:1px}
 
 /* Mobile */
+@media(max-width:1024px){
+  .vw-nav-link{display:none}
+}
 @media(max-width:767px){
   .vw-nav{padding:14px 20px}
   .vw-hero{grid-template-columns:1fr;gap:32px;padding:48px 20px;text-align:center}

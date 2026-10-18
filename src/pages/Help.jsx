@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Sparkles, User, KeyRound, CreditCard, Link2, Nfc, LifeBuoy } from 'lucide-react';
 import SupportRequestForm from '@/components/support/SupportRequestForm';
 import SupportTickets from '@/components/support/SupportTickets';
+import MobileNav from '@/components/nav/MobileNav';
 
 const TOPICS = [
   { icon: User, label: 'Account & Signup', to: '/register', desc: 'Create an account or finish onboarding.' },
@@ -20,7 +21,10 @@ export default function Help() {
   return (
     <main className="min-h-screen bg-background px-5 py-10 pb-28 text-foreground">
       <div className="mx-auto max-w-2xl space-y-6">
-        <Link to={user ? '/dashboard' : '/'} className="text-sm underline">Back to {user ? 'dashboard' : 'home'}</Link>
+        <div className="flex items-center justify-between gap-3">
+          <Link to={user ? '/dashboard' : '/'} className="text-sm underline">Back to {user ? 'dashboard' : 'home'}</Link>
+          <MobileNav />
+        </div>
         <header>
           <h1 className="text-3xl font-semibold">Help & Support</h1>
           <p className="mt-2 text-muted-foreground">Jasmine is our AI assistant for general guidance and drafts. For account problems that need a person, create a support ticket after signing in.</p>

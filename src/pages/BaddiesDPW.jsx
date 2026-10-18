@@ -5,6 +5,7 @@ import { Image } from '@/components/ui/image';
 import DPWSEO from '@/components/dpw/DPWSEO';
 import DPWExplore from '@/components/dpw/DPWExplore';
 import FloridaSocialPhone from '@/components/florida/FloridaSocialPhone';
+import MobileNav from '@/components/nav/MobileNav';
 
 const heroImage = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/b6664160f_generated_image.png';
 
@@ -14,7 +15,7 @@ export default function BaddiesDPW() {
     <header className="border-b border-white/10 px-5 py-4 sm:px-8">
       <nav aria-label="DPW navigation" className="mx-auto flex max-w-7xl flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <Link to="/" className="font-serif text-2xl font-bold tracking-tight">Baddie<span className="text-pink-400 italic">Tap</span></Link>
-        <div className="flex flex-wrap items-center gap-4 text-sm font-semibold"><a href="#explore" className="hover:text-pink-300">Explore DPW</a><Link to="/pricing" className="hover:text-pink-300">Pricing</Link><LandingSignupButton /></div>
+        <div className="flex flex-wrap items-center gap-4 text-sm font-semibold"><a href="#explore" className="hover:text-pink-300">Explore DPW</a><Link to="/pricing" className="hover:text-pink-300">Pricing</Link><LandingSignupButton /><MobileNav /></div>
       </nav>
     </header>
     <main>

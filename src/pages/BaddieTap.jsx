@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { Image } from "@/components/ui/image";
 import CreatorPhotoBand from "@/components/baddietap/CreatorPhotoBand";
-import { Crown, Menu, X, User, QrCode, Nfc, TrendingUp, Link2, BarChart3, Palette, Pencil, CreditCard, Smartphone, ArrowRight, ArrowDown, Gem } from "lucide-react";
+import { Crown, User, QrCode, Nfc, TrendingUp, Link2, BarChart3, Palette, Pencil, CreditCard, Smartphone, ArrowRight, ArrowDown, Gem } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import MobileNav from "@/components/nav/MobileNav";
 import "@/pages/baddietap-redesign.css";
 
 const heroImage = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/339f936a6_generated_image.png";
@@ -60,7 +61,6 @@ const phoneLinks = ["📸 Instagram", "🎵 TikTok", "▶️ YouTube", "🛍️ 
 
 export default function BaddieTap() {
   const { isAuthenticated } = useAuth();
-  const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => { base44.analytics.track({ eventName: "baddietap_page_viewed" }); }, []);
   const [accountLabel, accountTo] = isAuthenticated ? ["My Account", "/dashboard"] : ["Log In", "/login"];
 
@@ -75,17 +75,9 @@ export default function BaddieTap() {
         <div className="bt3-na">
           <Link to={accountTo} className="bt3-btn bt3-btn-out">{accountLabel}</Link>
           {!isAuthenticated && <Link to="/register" className="bt3-btn bt3-btn-fill">Create My BaddieTap</Link>}
-          <button type="button" className="bt3-menu-btn" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>
-            {menuOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
+          <MobileNav triggerClassName="bt3-menu-btn" />
         </div>
       </header>
-      {menuOpen && (
-        <nav className="bt3-mobile-sheet" aria-label="Mobile">
-          {NAV_LINKS.map(([label, to]) => <Link key={label} to={to} onClick={() => setMenuOpen(false)}>{label}</Link>)}
-          <Link to={accountTo} onClick={() => setMenuOpen(false)}>{accountLabel}</Link>
-        </nav>
-      )}
 
       {/* Hero */}
       <section className="bt3-hero" id="top">

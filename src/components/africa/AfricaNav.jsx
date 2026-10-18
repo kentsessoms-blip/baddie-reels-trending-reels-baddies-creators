@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { Globe, ChevronDown, Crown } from "lucide-react";
 import { launchCountries } from "@/components/africa/countryData";
+import MobileNav from "@/components/nav/MobileNav";
 
 export default function AfricaNav() {
   const { isAuthenticated } = useAuth();
@@ -104,6 +105,7 @@ export default function AfricaNav() {
               Join Now <span className="text-sm">→</span>
             </Link>
           )}
+          <MobileNav />
         </div>
 
       </div>

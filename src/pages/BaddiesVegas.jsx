@@ -5,6 +5,7 @@ import VegasSEO from '@/components/vegas/VegasSEO';
 import VegasExplore from '@/components/vegas/VegasExplore';
 import VegasHero from '@/components/vegas/VegasHero';
 import VegasPhone from '@/components/vegas/VegasPhone';
+import MobileNav from '@/components/nav/MobileNav';
 
 export default function BaddiesVegas() {
   return <div className="vg-page">
@@ -12,7 +13,7 @@ export default function BaddiesVegas() {
     <header className="vg-header">
       <nav aria-label="Vegas navigation" className="vg-nav">
         <Link to="/" className="vg-brand">Baddie<em>Tap</em></Link>
-        <div className="vg-nav-links"><a href="#explore">Explore Vegas</a><Link to="/pricing">Pricing</Link><LandingSignupButton /></div>
+        <div className="vg-nav-links"><a href="#explore">Explore Vegas</a><Link to="/pricing">Pricing</Link><LandingSignupButton /><MobileNav /></div>
       </nav>
     </header>
     <main>

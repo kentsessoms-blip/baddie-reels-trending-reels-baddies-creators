@@ -29,6 +29,7 @@ import BaddieAiPanel from "@/components/dashboard/BaddieAiPanel";
 import MyReelsManager from "@/components/dashboard/MyReelsManager";
 import CreatorSummaryDashboard from "@/components/dashboard/CreatorSummaryDashboard";
 import { trialDaysLabel } from "@/lib/premiumTrialCopy";
+import MobileNav from "@/components/nav/MobileNav";
 import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact, Heart, Sparkles, Brain, Hash, Smartphone, Film, TrendingUp } from "lucide-react";
 
 export default function Dashboard() {
@@ -135,6 +136,7 @@ export default function Dashboard() {
             </a>
             <Link to="/help" className="px-3 py-2 text-sm underline">Help / Support</Link>
             <Button onClick={logout} variant="ghost" size="sm" className="text-white/50 hover:text-white"><LogOut className="w-4 h-4" /></Button>
+            <MobileNav />
           </div>
         </div>
       </header>

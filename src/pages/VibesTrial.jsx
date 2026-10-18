@@ -7,6 +7,7 @@ import { Loader2, Film, CheckCircle2, Clock, Lock, Sparkles } from "lucide-react
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import { VIBES_PAGE_META } from "@/lib/vibesRoutes";
 import useVibesCounter from "@/hooks/useVibesCounter";
+import MobileNav from "@/components/nav/MobileNav";
 
 // First-1000 Vibes trial landing page. Public; the live counter comes from
 // getCountersVibesTrial. A signed-in member with a profile can claim; everyone
@@ -71,7 +72,10 @@ export default function VibesTrial() {
       <header className="border-b border-white/10">
         <div className="max-w-3xl mx-auto px-5 py-4 flex items-center justify-between">
           <Link to="/" className="font-serif text-lg font-semibold">BaddieLink<sup className="ml-0.5 text-[8px] text-fuchsia-400">™</sup></Link>
-          <Link to="/dashboard" className="text-sm text-white/60 hover:text-white">Dashboard</Link>
+          <div className="flex items-center gap-2">
+            <Link to="/dashboard" className="text-sm text-white/60 hover:text-white">Dashboard</Link>
+            <MobileNav />
+          </div>
         </div>
       </header>
 

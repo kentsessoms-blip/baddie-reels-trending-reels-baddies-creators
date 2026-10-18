@@ -9,6 +9,7 @@ import { Image } from '@/components/ui/image';
 import { toast } from '@/components/ui/use-toast';
 import { Nfc, ArrowLeft, Loader2, Check, Copy, ChevronDown, ChevronUp } from 'lucide-react';
 import { useQrDataUrl } from '@/hooks/useQrDataUrl';
+import MobileNav from '@/components/nav/MobileNav';
 
 const DRAFT_KEY = 'register-card-draft';
 
@@ -60,7 +61,10 @@ export default function RegisterCard() {
       <header className="border-b border-white/5 sticky top-0 z-20 bg-[#0b0b12]/80 backdrop-blur">
         <div className="max-w-2xl mx-auto px-5 py-3 flex items-center justify-between">
           <Link to="/" className="font-serif text-xl font-semibold">BaddieLink<sup className="ml-0.5 text-[8px]">™</sup></Link>
-          <Link to="/dashboard" className="text-sm text-white/60 hover:text-white">Dashboard</Link>
+          <div className="flex items-center gap-2">
+            <Link to="/dashboard" className="text-sm text-white/60 hover:text-white">Dashboard</Link>
+            <MobileNav />
+          </div>
         </div>
       </header>
       <section className="max-w-2xl mx-auto px-5 py-8 pb-28 space-y-6">

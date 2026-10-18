@@ -4,13 +4,14 @@ import { Link } from 'react-router-dom';
 import { Image } from '@/components/ui/image';
 import FloridaSEO from '@/components/florida/FloridaSEO';
 import { floridaCities } from '@/components/florida/floridaCities';
+import MobileNav from '@/components/nav/MobileNav';
 
 export default function FloridaCity({ city }) {
   return <div className="min-h-screen bg-[#08050a] text-white">
     <FloridaSEO city={city} />
     <header className="border-b border-white/10 px-5 py-4 sm:px-8"><nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4" aria-label="Florida city navigation">
       <Link to="/florida" className="font-serif text-xl font-bold">Baddie Florida</Link>
-      <LandingSignupButton />
+      <div className="flex items-center gap-3"><LandingSignupButton /><MobileNav /></div>
     </nav></header>
     <main className="mx-auto max-w-6xl px-5 pb-20 pt-12 sm:px-8 sm:pt-16">
       <p className="text-xs font-bold uppercase tracking-[0.3em] text-pink-300">Baddie Florida · {city.name}</p>
