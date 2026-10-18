@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Check, Clock, Minus } from "lucide-react";
 
 // Full 3-plan comparison matching the billing ladder: Free / Premium $10 / VIP $19.99.
-// Personal AI assistant and voice are not live — listed as "Coming soon".
+// Voice is not live and remains listed as "Coming soon".
 const TRIAL = "14-day Premium trial: no card, no automatic charges and no subscription created. You keep your Free profile when it ends.";
 
 const FREE_ITEMS = [
@@ -23,7 +23,7 @@ const PREMIUM_ITEMS = [
   "Premium themes (Neon + Luxury presets)",
   "Post your own BaddieVibes (up to 30 posts/month)",
   "Advanced analytics (profile, QR and tap insights)",
-  ["Personal AI assistant on your profile (Jasmine)", true],
+  "Personal AI assistant on your profile (Jasmine)",
   ["Voice features", true],
   "One free standard NFC card or tap sticker with your membership",
   "Priority support",
@@ -48,7 +48,7 @@ const ROWS = [
   { label: "Jasmine AI help chat on site", free: true, premium: true, vip: true },
   { label: "Browse BaddieVibes feed", free: true, premium: true, vip: true },
   { label: "Post your own BaddieVibes", free: false, premium: "30 / month", vip: "Unlimited" },
-  { label: "Personal AI assistant on profile", free: false, premium: "soon", vip: "soon" },
+  { label: "Personal AI assistant on profile", free: false, premium: true, vip: true },
   { label: "Voice features", free: false, premium: "soon", vip: "soon" },
   { label: "Free NFC card or tap sticker", free: false, premium: "1 standard", vip: "1 standard" },
   { label: "Report & safety tools", free: true, premium: true, vip: true },
