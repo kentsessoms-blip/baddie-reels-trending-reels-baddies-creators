@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
-import { Sparkles, Mic, Plus, Trash2, Lock, Loader2, AlertCircle, CheckCircle2, Clock } from "lucide-react";
+import { Sparkles, Plus, Trash2, Lock, Loader2 } from "lucide-react";
 
 const LINK_SOURCES = [
   { key: "social", label: "Social links" },
@@ -99,9 +99,6 @@ export default function PersonalAIPanel({ profile, entitlement }) {
     );
   }
 
-  const voice = data?.voice || {};
-  const readiness = voice?.readiness || {};
-
   return (
     <div className="space-y-5">
       {/* Header */}
@@ -191,62 +188,11 @@ export default function PersonalAIPanel({ profile, entitlement }) {
         </div>
       </div>
 
-      {/* Voice section */}
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-5 space-y-3">
-        <div className="flex items-center gap-2">
-          <Mic className="w-5 h-5 text-fuchsia-400" />
-          <h4 className="text-sm font-semibold">Voice assistant</h4>
-          <span className="ml-auto rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wider" style={{ background: voice.available ? "#22c55e20" : "#ffffff10", color: voice.available ? "#22c55e" : "#9a9a9e" }}>
-            {voice.status_label}
-          </span>
-        </div>
-        <p className="text-xs text-white/50">
-          {voice.available
-            ? "Voice is available. Visitors use your shared 20-minute monthly allowance."
-            : "Voice is coming soon. AI text is available with Premium today. No unlimited voice, no automatic top-ups."}
-        </p>
-        {voice.available && (
-          <div className="flex items-center gap-2">
-            <Switch id="voice-enabled" checked={config.voice_enabled} onCheckedChange={(v) => setConfig((c) => ({ ...c, voice_enabled: v }))} disabled={!voice.available} />
-            <Label htmlFor="voice-enabled" className="text-sm text-white/70">Enable voice on this profile</Label>
-          </div>
-        )}
-        <div className="rounded-lg bg-black/20 p-3 text-xs text-white/60 space-y-1">
-          <div className="flex justify-between"><span>Included monthly:</span><span className="text-white/80">{Math.floor((voice.included_seconds || 1200) / 60)} min</span></div>
-          <div className="flex justify-between"><span>Used this period:</span><span className="text-white/80">{voice.used_seconds || 0}s</span></div>
-          <div className="flex justify-between"><span>Remaining:</span><span className="text-fuchsia-300 font-semibold">{voice.remaining_label || "20 min"}</span></div>
-          {voice.reset_at && <div className="flex justify-between"><span>Resets:</span><span className="text-white/60">{new Date(voice.reset_at).toLocaleDateString()}</span></div>}
-        </div>
-        <p className="text-xs text-white/40">Extra minutes must be purchased explicitly. No automatic top-ups or surprise overages.</p>
-      </div>
-
-      {/* Readiness report (owner-only) */}
-      <div className="rounded-2xl border border-white/10 bg-black/30 p-5 space-y-2">
-        <h4 className="text-sm font-semibold flex items-center gap-2"><AlertCircle className="w-4 h-4 text-amber-400" /> Readiness report</h4>
-        <div className="space-y-1.5 text-xs">
-          <ReadinessRow label="UI implemented" ok={readiness.ui_implemented} />
-          <ReadinessRow label="Backend implemented" ok={readiness.backend_implemented} />
-          <ReadinessRow label="Provider configured" ok={readiness.provider_configured} />
-          <ReadinessRow label="Sandbox tested" ok={readiness.sandbox_tested} />
-          <ReadinessRow label="Production verified" ok={readiness.production_verified} />
-        </div>
-        <p className="text-xs text-white/40 pt-1">Voice is not sold as working until the provider is configured and verified. AI text is available today.</p>
-      </div>
-
       {/* Save */}
       <Button onClick={save} disabled={saving} className="w-full rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500 hover:from-fuchsia-600 hover:to-pink-600">
         {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
         {saving ? "Saving..." : "Save AI settings"}
       </Button>
-    </div>
-  );
-}
-
-function ReadinessRow({ label, ok }) {
-  return (
-    <div className="flex items-center justify-between">
-      <span className="text-white/60">{label}</span>
-      {ok ? <CheckCircle2 className="w-3.5 h-3.5 text-green-400" /> : <Clock className="w-3.5 h-3.5 text-white/30" />}
     </div>
   );
 }
