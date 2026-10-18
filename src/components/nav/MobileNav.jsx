@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
@@ -35,7 +36,7 @@ export default function MobileNav({ tone = "dark", triggerClassName = "" }) {
       <button type="button" className={trigger} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mn-sheet" onClick={() => setOpen((v) => !v)}>
         {open ? <X size={20} /> : <Menu size={20} />}
       </button>
-      {open && (
+      {open && createPortal(
         <div className="mn-sheet" id="mn-sheet" role="dialog" aria-modal="true" aria-label="Navigation menu">
           <div className="mn-topbar">
             <Link to="/" onClick={close} className="mn-brand">Baddie<em>Link</em></Link>
@@ -46,7 +47,8 @@ export default function MobileNav({ tone = "dark", triggerClassName = "" }) {
             <span className="mn-divider" />
             <Link to={accountTo} onClick={close} className="mn-link mn-account">{accountLabel}</Link>
           </nav>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
