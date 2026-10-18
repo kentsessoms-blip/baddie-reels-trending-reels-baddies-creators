@@ -53,6 +53,7 @@ import JosylnLauncher from '@/components/josyln/JosylnLauncher';
 import Help from '@/pages/Help';
 import RegisterCard from './pages/RegisterCard';
 import JasmineAssistant from './pages/JasmineAssistant';
+import JasmineConcierge from './pages/JasmineConcierge';
 import HBCUBaddies from '@/pages/HBCUBaddies';
 import BaddestBaddie from '@/pages/baddestbaddie/BaddestBaddie';
 import BBEnter from '@/pages/baddestbaddie/BBEnter';
@@ -125,7 +126,7 @@ const AuthenticatedApp = () => {
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       <Route path="/terms-of-use" element={<TermsOfUse />} />
       <Route path="/register-card" element={<RegisterCard />} />
-      <Route path="/jasmine" element={<JasmineAssistant />} />
+      <Route path="/jasmine" element={<JasmineConcierge />} />
       <Route path="/baddest-baddie" element={<BaddestBaddie />} />
       <Route path="/baddest-baddie/leaderboard/:roundId" element={<BBLeaderboard />} />
       <Route path="/baddest-baddie/entry/:entryId" element={<BBEntry />} />
