@@ -17,6 +17,7 @@ import { profileUrl } from '@/lib/profileUrl';
 import useDraftChanges from '@/components/dashboard/useDraftChanges';
 import ProfileBackgroundEditor from '@/components/ProfileBackgroundEditor';
 import ProfileLocationPanel from '@/components/profile/ProfileLocationPanel';
+import ProfileAiHelper from '@/components/profile/ProfileAiHelper';
 import ProfileAddLinkForm from '@/components/ProfileAddLinkForm';
 import VibesAnalyticsSummary from '@/components/analytics/VibesAnalyticsSummary';
 import { IMAGE_ACCEPT, ImageUploadError, prepareImageForUpload } from '@/lib/imageUpload';
@@ -89,6 +90,7 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
           occupation: form.occupation,
           website: form.website,
           theme_color: form.theme_color,
+          theme_preset: form.theme_preset,
           background_url: form.background_url,
           // A stored photo must also be declared as the "image" background, or the
           // public profile keeps rendering the theme gradient and the photo never
@@ -136,6 +138,7 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
       <p className="text-xs opacity-50">For best results use 800 × 800 pixels (square), with your face centred; 400 × 400 minimum. JPG, PNG, or WebP under 10 MB. iPhone HEIC photos are converted when your device supports it. Press Save Changes to publish.</p>
 
       <VibesAnalyticsSummary />
+      <ProfileAiHelper profile={form} onApply={(changes) => setForm((current) => ({ ...current, ...changes }))} />
 
       <div>
         <Label>Cover Banner</Label>
