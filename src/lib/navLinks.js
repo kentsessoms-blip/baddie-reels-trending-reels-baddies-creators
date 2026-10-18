@@ -1,0 +1,17 @@
+// Single canonical mobile navigation link list (Home first), shared by every
+// page's hamburger menu. Privacy Policy and Terms of Use stay in footers only.
+export const NAV_LINKS = [
+  ["Home", "/"],
+  ["Features", "/features"],
+  ["Pricing", "/pricing"],
+  ["How it works", "/how-it-works"],
+  ["Shop", "/tap"],
+  ["BaddieVibes", "/vibes"],
+  ["Jasmine AI", "/jasmine"],
+  ["Activate My Card", "/register-card"],
+  ["Help Center", "/help"],
+];
+
+export function getAccountLink(isAuthenticated) {
+  return isAuthenticated ? ["My account", "/dashboard"] : ["Log in", "/login"];
+}

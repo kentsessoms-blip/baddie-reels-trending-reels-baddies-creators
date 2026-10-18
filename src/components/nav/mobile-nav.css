@@ -1,0 +1,35 @@
+/* Shared mobile navigation menu (hamburger trigger + full-screen sheet).
+   The single canonical link list lives in src/lib/navLinks.js. Each page drops
+   <MobileNav /> into its existing header; the trigger is mobile-only and the
+   sheet is a fixed full-screen panel so it works regardless of header height. */
+
+.mn-trigger { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid hsl(var(--bl-ivory) / .16); border-radius: 12px; background: transparent; color: hsl(var(--bl-ivory)); cursor: pointer; transition: border-color .2s ease, color .2s ease; }
+.mn-trigger:hover { border-color: hsl(var(--bl-pink)); color: hsl(var(--bl-pink)); }
+.mn-trigger:focus-visible { outline: 2px solid hsl(var(--bl-pink)); outline-offset: 2px; }
+.mn-tone-light { border-color: rgba(0, 0, 0, .18); color: #1a1a1a; }
+.mn-tone-light:hover { border-color: hsl(var(--bl-pink)); color: hsl(var(--bl-pink-deep)); }
+@media (max-width: 1024px) { .mn-trigger { display: inline-flex; } }
+
+.mn-sheet { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: hsl(var(--bl-ink)); color: hsl(var(--bl-ivory)); font-family: 'Poppins', sans-serif; }
+.mn-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top, 0px)); border-bottom: 1px solid hsl(var(--bl-ivory) / .08); }
+.mn-brand { color: hsl(var(--bl-ivory)); font-size: 18px; font-weight: 800; letter-spacing: -.045em; text-decoration: none; }
+.mn-brand em { font-style: normal; color: hsl(var(--bl-pink)); }
+.mn-close { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid hsl(var(--bl-ivory) / .16); border-radius: 12px; background: transparent; color: hsl(var(--bl-ivory)); cursor: pointer; }
+.mn-close:hover { border-color: hsl(var(--bl-pink)); color: hsl(var(--bl-pink)); }
+.mn-close:focus-visible { outline: 2px solid hsl(var(--bl-pink)); outline-offset: 2px; }
+.mn-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 8px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.mn-link { min-height: 48px; display: flex; align-items: center; border-bottom: 1px solid hsl(var(--bl-ivory) / .06); color: hsl(var(--bl-ivory)); font-size: 16px; font-weight: 600; text-decoration: none; }
+.mn-link:hover, .mn-link:focus-visible { color: hsl(var(--bl-pink)); outline: none; }
+.mn-divider { height: 1px; margin: 6px 0; background: hsl(var(--bl-ivory) / .08); }
+.mn-account { color: hsl(var(--bl-pink)); }
+
+/* Background scroll lock while the shared menu is open. Reuses the same body
+   class HomeNav already toggled, and the existing rule that hides the Josyln
+   launcher button while the menu is open keeps Ask Jasmine from covering it. */
+body.bl-nav-menu-open { overflow: hidden; }
+
+/* Auth pages render a centered card with no header bar, so the trigger sits
+   fixed top-right (mobile only — the trigger itself is hidden on desktop). */
+.auth-mobile-nav { position: fixed; top: max(12px, env(safe-area-inset-top, 0px)); right: 12px; z-index: 50; }
+
+@media (prefers-reduced-motion: reduce) { .mn-trigger { transition: none; } }
