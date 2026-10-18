@@ -74,6 +74,7 @@ import PageDesigner from './pages/PageDesigner';
 import NfcPairingAssistant from './pages/NfcPairingAssistant';
 import BaddieVibesLanding from './pages/BaddieVibesLanding';
 import BillingThankYou from './pages/BillingThankYou';
+import DownloadApp from './pages/DownloadApp';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -120,6 +121,7 @@ const AuthenticatedApp = () => {
       <Route path="/features" element={<Features />} />
       <Route path="/how-it-works" element={<HowItWorks />} />
       <Route path="/help" element={<Help />} />
+      <Route path="/download" element={<DownloadApp />} />
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       <Route path="/terms-of-use" element={<TermsOfUse />} />
       <Route path="/register-card" element={<RegisterCard />} />

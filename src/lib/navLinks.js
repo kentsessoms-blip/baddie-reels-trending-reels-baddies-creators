@@ -10,6 +10,7 @@ export const NAV_LINKS = [
   ["Jasmine AI", "/jasmine"],
   ["Activate My Card", "/register-card"],
   ["Help Center", "/help"],
+  ["Download App", "/download"],
 ];
 
 export function getAccountLink(isAuthenticated) {
