@@ -29,8 +29,6 @@ export default function PersonalAIPanel({ profile, entitlement }) {
     custom_faq: [],
     permitted_link_sources: ["social", "contact"],
     collect_leads: true,
-    voice_enabled: false,
-    voice_provider_id: "",
   });
 
   const isPremium = !!entitlement?.personal_ai;
