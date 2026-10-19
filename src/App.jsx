@@ -95,7 +95,7 @@ const AuthenticatedApp = () => {
     <Routes>
       {/* Canonical feed and legacy aliases must precede the username fallback. */}
       <Route path="/vibes" element={<BaddieVibes />} />
-      <Route path="/baddievibes" element={<BaddieVibesLanding />} />
+      <Route path="/baddievibes" element={<Navigate to="/vibes/welcome" replace />} />
       <Route path="/vibes/welcome" element={<VibesWelcome />} />
       <Route path="/reels" element={<Navigate to="/vibes" replace />} />
       <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
