@@ -12,12 +12,16 @@ import { CreditCard, Loader2, Check, Sparkles } from "lucide-react";
 export default function BillingPanel({ profile }) {
   const [busy, setBusy] = useState("");
   const [purchase, setPurchase] = useState(null);
+  const [entitlement, setEntitlement] = useState(null);
 
   useEffect(() => {
     if (!profile?.id) return;
     base44.entities.Base44Purchase.filter({ profile_id: profile.id }, { sort: "-updated_date", limit: 1 })
       .then((page) => setPurchase(page.items?.[0] || null))
       .catch(() => setPurchase(null));
+    base44.functions.invoke("getPremiumEntitlement", {})
+      .then((res) => setEntitlement(res.data || null))
+      .catch(() => setEntitlement(null));
   }, [profile?.id]);
 
 
@@ -51,20 +55,21 @@ export default function BillingPanel({ profile }) {
   };
   const status = profile.subscription_status;
   const isFree = !profile.subscription_plan || profile.subscription_plan === "free";
+  const promoActive = entitlement?.source === "premium_promo";
 
   return (
     <div className="space-y-5">
       <div className="p-5 rounded-2xl bg-white/5 border border-white/10">
         <p className="text-xs uppercase tracking-widest text-white/40">Current plan</p>
-        <h2 className="text-xl font-bold mt-1 capitalize">{isFree ? "Free" : "BaddieLink Premium"}</h2>
-        <p className={`text-sm mt-1 ${status === "past_due" ? "text-red-300" : "text-white/50"}`}>{status === "past_due" ? "Payment failed — update your payment method." : status ? `Billing status: ${status}` : "No subscription required."}</p>
+        <h2 className="text-xl font-bold mt-1 capitalize">{promoActive ? "Premium, temporarily free" : isFree ? "Free" : "BaddieLink Premium"}</h2>
+        <p className={`text-sm mt-1 ${status === "past_due" ? "text-red-300" : "text-white/50"}`}>{promoActive ? "Premium is free for all members until Nov 18, 2026. No card is needed and there is no automatic paid conversion." : status === "past_due" ? "Payment failed — update your payment method." : status ? `Billing status: ${status}` : "No subscription required."}</p>
         {purchase?.status === "paid" && <Button onClick={cancel} disabled={!!busy} variant="outline" className="mt-4 rounded-full bg-transparent border-white/15 text-white hover:bg-white/10">{busy === "cancel" ? <Loader2 className="w-4 h-4 animate-spin" /> : "Cancel membership"}</Button>}
         {purchase?.status === "canceling" && <p className="mt-4 text-xs text-white/50">Your membership is set to end after the current billing period.</p>}
         {profile.stripe_customer_id && !purchase?.subscription_id && <Button onClick={portal} disabled={!!busy} variant="outline" className="mt-4 rounded-full bg-transparent border-white/15 text-white hover:bg-white/10"><CreditCard className="w-4 h-4 mr-2" />Manage legacy billing</Button>}
       </div>
 
 
-      {isFree && (
+      {isFree && !promoActive && (
         <div className="p-6 rounded-2xl bg-gradient-to-br from-fuchsia-600/15 to-purple-700/5 border border-fuchsia-500/20">
           <div className="flex items-center gap-2"><Sparkles className="w-5 h-5 text-fuchsia-400" /><h3 className="font-bold text-lg">BaddieLink Premium</h3></div>
           <p className="text-2xl font-black mt-2 text-fuchsia-300">$10<span className="text-sm font-medium text-white/40">/month</span></p>

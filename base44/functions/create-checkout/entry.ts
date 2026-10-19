@@ -1,5 +1,6 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 import { appUrl, premiumCheckoutPayload, PREMIUM_PRODUCT_ID, wixRequest } from "../../shared/base44Payments.ts";
+import { loadPremiumPromo } from "../../shared/premiumPromo.ts";
 
 export default async function(req: Request): Promise<Response> {
   try {
@@ -7,6 +8,8 @@ export default async function(req: Request): Promise<Response> {
     const user = await base44.auth.me().catch(() => null);
     const body = await req.json().catch(() => ({}));
     if (body?.productId !== PREMIUM_PRODUCT_ID) return Response.json({ error: "Invalid product" }, { status: 400 });
+    const promo = await loadPremiumPromo(base44);
+    if (promo.active) return Response.json({ error: "Premium is free for all members through Nov 18, 2026. No checkout is needed.", code: "premium_promo_active" }, { status: 409 });
     if (!user?.id) return Response.json({ error: "Sign in from your dashboard to activate Premium after checkout." }, { status: 400 });
 
     const profiles = await base44.asServiceRole.entities.BaddieProfile.filter({ created_by_id: user.id }, "-created_date", 1);

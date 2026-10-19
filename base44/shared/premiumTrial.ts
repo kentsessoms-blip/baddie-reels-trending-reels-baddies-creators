@@ -13,6 +13,7 @@
 //   can never unlock Apple/Google Wallet issuance.
 // - Verification is untouched: nothing here can set verified or membership_comped.
 import { planLabel } from "./walletUtils.ts";
+import { loadPremiumPromo } from "./premiumPromo.ts";
 
 export const TRIAL_DAYS = 14;
 export const TRIAL_ORG = "baddietap";
@@ -165,6 +166,8 @@ export async function startTrialForUser(base44: any, opts: {
 
   const profile = await findProfileForUser(base44, userId, opts.profileId);
   if (hasPaidEntitlement(profile)) return { created: false, reason: "already_paid", trial: null };
+  const promo = await loadPremiumPromo(base44, nowMs);
+  if (promo.active) return { created: false, reason: "promo_active", trial: null };
 
   const startedAt = new Date(nowMs).toISOString();
   const endsAt = trialEndsAt(nowMs, TRIAL_DAYS);
@@ -208,12 +211,14 @@ export async function entitlementFor(base44: any, opts: {
   const profile = opts.profile || await findProfileForUser(base44, userId);
 
   const paid = hasPaidEntitlement(profile);
+  const promo = await loadPremiumPromo(base44, nowMs);
   let trial = opts.trialRecord === undefined ? await loadTrial(base44, userId) : opts.trialRecord;
   if (trial) trial = await settleTrial(base44, trial, nowMs);
   const state = trialState(trial, nowMs);
 
   const trialPremium = !paid && !!state?.active;
-  const premium = paid || trialPremium;
+  const promoPremium = !paid && promo.active;
+  const premium = paid || promoPremium || trialPremium;
   const paidPlan = PAID_PLANS.includes(profile?.subscription_plan) ? profile.subscription_plan : TRIAL_PLAN;
 
   // First-1000 Vibes trial: a narrower, Vibes-only 30-day grant. It unlocks
@@ -227,9 +232,10 @@ export async function entitlementFor(base44: any, opts: {
   return {
     premium,
     vibes_access,
-    source: paid ? "paid" : trialPremium ? "trial" : vibesTrialActive ? "vibes_trial" : "free",
-    plan: paid ? paidPlan : trialPremium ? TRIAL_PLAN : "free",
-    plan_label: paid ? planLabel(paidPlan) : trialPremium ? "Premium trial" : "Free",
+    source: paid ? "paid" : promoPremium ? "premium_promo" : trialPremium ? "trial" : vibesTrialActive ? "vibes_trial" : "free",
+    plan: paid ? paidPlan : promoPremium || trialPremium ? TRIAL_PLAN : "free",
+    plan_label: paid ? planLabel(paidPlan) : promoPremium ? "Premium free through Nov 18, 2026" : trialPremium ? "Premium trial" : "Free",
+    promo,
     // Wallet passes stay gated on a purchased/comped plan.
     wallet_passes_included: WALLET_PASSES_INCLUDED,
     // Personal AI: Premium (paid + full trial) can configure and use a per-profile
@@ -238,7 +244,7 @@ export async function entitlementFor(base44: any, opts: {
     // Voice: 20 min (1200s) monthly shared per profile for Premium. 0 for Free.
     // Voice is "Coming soon" until a provider is configured (VoiceConfig).
     voice_minutes_monthly: premium ? 1200 : 0,
-    eligible_for_trial: !trial && !paid,
+    eligible_for_trial: !trial && !paid && !promo.active,
     trial: state,
     vibes_trial: vibesTrial,
     profile_id: profile?.id || null,

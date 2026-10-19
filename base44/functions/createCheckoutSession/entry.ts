@@ -3,6 +3,7 @@ import Stripe from 'npm:stripe@17.7.0';
 import { secrets } from 'base44:runtime';
 import { getSubscriptionPlan } from '../../shared/stripeConfig.ts';
 import { getOrCreateCustomer, verifiedPrice } from '../../shared/stripeCheckout.ts';
+import { loadPremiumPromo } from '../../shared/premiumPromo.ts';
 
 // BaddieLink Premium subscription checkout — the "Get Premium" / "Upgrade to
 // Premium" button in the dashboard billing panel.
@@ -19,6 +20,8 @@ export default async function(req: Request): Promise<Response> {
     if (!key || !key.startsWith('sk_test_')) return Response.json({ error: 'Stripe Test Mode is not configured' }, { status: 503 });
     const stripe = new Stripe(key, { apiVersion: '2024-11-20.acacia' });
     const body = await req.json();
+    const promo = await loadPremiumPromo(base44);
+    if (promo.active) return Response.json({ error: 'Premium is free for all members through Nov 18, 2026. No checkout is needed.', code: 'premium_promo_active' }, { status: 409 });
     const origin = typeof body?.origin === 'string' && /^https?:\/\//.test(body.origin) ? body.origin : new URL(req.url).origin;
 
     if (body.mode !== 'subscription') return Response.json({ error: 'Invalid checkout mode' }, { status: 400 });

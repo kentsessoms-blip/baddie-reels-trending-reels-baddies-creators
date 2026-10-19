@@ -1,5 +1,7 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { SUBSCRIPTION_PLANS, PLAN_LABELS } from '../../shared/stripeConfig.ts';
 import { MIN_MONTHLY_PRICE_CENTS, MIN_PREPAID_MONTHS } from '../../shared/cardBenefit.ts';
+import { loadPremiumPromo } from '../../shared/premiumPromo.ts';
 
 // Public pricing endpoint. Returns ONLY confirmed subscription plan prices
 // from the authoritative server-side stripeConfig — the frontend never
@@ -8,6 +10,8 @@ import { MIN_MONTHLY_PRICE_CENTS, MIN_PREPAID_MONTHS } from '../../shared/cardBe
 // BADDIE_TAP_CARD_PRICE_CENTS); this function does not read that secret.
 export default async function(req: Request): Promise<Response> {
   try {
+    const base44 = createClientFromRequest(req);
+    const promo = await loadPremiumPromo(base44);
     // Public pricing only exposes the single new-sale plan (Premium $10/mo).
     // Legacy plans (basic/pro/vip) are grandfathered — existing subscribers
     // manage them in the Stripe portal, not via new checkout sessions.
@@ -38,7 +42,13 @@ export default async function(req: Request): Promise<Response> {
 
     return Response.json({
       free: { amount_cents: 0, label: "Free" },
-      plans,
+      promo: {
+        active: promo.active,
+        starts_at: promo.starts_at,
+        ends_at: promo.ends_at,
+        message: promo.active ? "Premium is temporarily free for all members. No card is needed and there is no automatic paid conversion." : "",
+      },
+      plans: promo.active ? [] : plans,
       card: {
         name: "Baddie Tap Card",
         tier: "baddie-tap",

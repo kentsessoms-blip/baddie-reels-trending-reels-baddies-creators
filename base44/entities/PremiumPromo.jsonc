@@ -1,0 +1,63 @@
+{
+  "name": "PremiumPromo",
+  "type": "object",
+  "properties": {
+    "config_key": {
+      "type": "string",
+      "title": "Configuration Key"
+    },
+    "enabled": {
+      "type": "boolean",
+      "title": "Enabled",
+      "default": false
+    },
+    "starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Promotion Starts At"
+    },
+    "ends_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Promotion Ends At"
+    },
+    "label": {
+      "type": "string",
+      "title": "Promotion Label",
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "config_key",
+    "enabled",
+    "starts_at",
+    "ends_at"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
