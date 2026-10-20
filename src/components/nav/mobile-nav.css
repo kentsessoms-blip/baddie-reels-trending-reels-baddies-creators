@@ -22,6 +22,8 @@
 .mn-link:hover, .mn-link:focus-visible { color: hsl(var(--bl-pink)); outline: none; }
 .mn-divider { height: 1px; margin: 6px 0; background: hsl(var(--bl-ivory) / .08); }
 .mn-account { color: hsl(var(--bl-pink)); }
+.mn-logout { width: 100%; border: 0; background: transparent; cursor: pointer; color: hsl(var(--bl-ivory) / .7); font-family: inherit; text-align: left; }
+.mn-logout:hover, .mn-logout:focus-visible { color: hsl(var(--bl-pink)); outline: none; }
 
 /* Background scroll lock while the shared menu is open. Reuses the same body
    class HomeNav already toggled, and the existing rule that hides the Josyln

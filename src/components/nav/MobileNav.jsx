@@ -12,7 +12,7 @@ import "@/components/nav/mobile-nav.css";
 // `triggerClassName` lets a page reuse its own styled trigger button class
 // (with its own mobile breakpoint); omit it for the default mn-trigger style.
 export default function MobileNav({ tone = "dark", triggerClassName = "" }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [accountLabel, accountTo] = getAccountLink(isAuthenticated);
   const close = () => setOpen(false);
@@ -46,6 +46,7 @@ export default function MobileNav({ tone = "dark", triggerClassName = "" }) {
             {NAV_LINKS.map(([label, to]) => <Link key={label} to={to} onClick={close} className="mn-link">{label}</Link>)}
             <span className="mn-divider" />
             <Link to={accountTo} onClick={close} className="mn-link mn-account">{accountLabel}</Link>
+            {isAuthenticated && <button type="button" onClick={logout} className="mn-link mn-logout">Log out</button>}
           </nav>
         </div>,
         document.body
