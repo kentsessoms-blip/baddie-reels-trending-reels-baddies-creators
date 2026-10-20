@@ -265,11 +265,11 @@ export default function MyReelsManager({ profile, entitlement }) {
             disabled={uploading}
             size="sm"
             variant="outline"
-            className="min-h-11 flex-1 rounded-full border-bl-pink/40 text-bl-ivory sm:flex-none"
+            className="min-h-11 flex-1 rounded-full border-bl-pink/40 bg-bl-panel text-bl-ivory hover:bg-bl-panel sm:flex-none"
           >
             {uploading ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Upload className="mr-1 h-4 w-4" />} Upload video
           </Button>
-          <Button onClick={() => { setRecordingOpen(true); setAdding(false); setEditingId(null); }} disabled={uploading || recordingOpen} size="sm" variant="outline" className="min-h-11 flex-1 rounded-full border-bl-pink/40 text-bl-ivory sm:flex-none">
+          <Button onClick={() => { setRecordingOpen(true); setAdding(false); setEditingId(null); }} disabled={uploading || recordingOpen} size="sm" variant="outline" className="min-h-11 flex-1 rounded-full border-bl-pink/40 bg-bl-panel text-bl-ivory hover:bg-bl-panel sm:flex-none">
             <Camera className="h-4 w-4" /> Record video
           </Button>
           <Button onClick={() => { setAdding((open) => !open); setEditingId(null); }} disabled={uploading || recordingOpen} size="sm" className="min-h-11 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500">
