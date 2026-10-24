@@ -39,6 +39,7 @@ import { profileUrl as buildProfileUrl } from "@/lib/profileUrl";
 import { useProfileMetadata } from "@/components/profile/useProfileMetadata";
 import "@/components/profile/hyperpop-profile.css";
 import ProfileFooter from "@/components/profile/ProfileFooter";
+import ProfileSocialShareBar from "@/components/profile/ProfileSocialShareBar";
 
 const isValidPublicUrl = (u) => {
   if (!u) return false;
@@ -394,6 +395,7 @@ export default function BaddieProfile() {
             </div>
           )}
 
+          <ProfileSocialShareBar profile={profile} url={profileUrl} />
           <ProfileReelsStrip profile={profile} links={links} dark={dark} isOwner={isOwner} theme={theme} />
           <ProfileShortsSection profile={profile} dark={dark} theme={theme} />
 
