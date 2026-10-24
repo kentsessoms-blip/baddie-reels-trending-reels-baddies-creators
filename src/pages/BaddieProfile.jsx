@@ -356,15 +356,17 @@ export default function BaddieProfile() {
             {profile.photo_url ? <Image src={profile.photo_url} alt={profile.display_name} className="w-full h-full object-cover" /> : profile.display_name?.[0]?.toUpperCase()}
           </div>
           <div className="hp-identity-text">
-            <h1 className="hp-name mt-3.5 text-[26px] leading-tight font-bold tracking-tight flex items-center gap-1.5">
+            <h1 className="hp-name flex items-center">
               <span className="hp-name-text">{profile.display_name}</span>
               {profile.verified && <ShieldCheck className="w-5 h-5 shrink-0" style={{ color: theme }} aria-label="Verified" />}
-              <button onClick={() => setQrOpen(true)} aria-label="Show profile QR code" className="hp-qr ml-0.5 grid shrink-0 place-items-center rounded-full p-1 transition focus:outline-none">
-                <QrCode className="w-4 h-4" />
-              </button>
             </h1>
             <p className="hp-handle">@{profile.username}</p>
           </div>
+          {/* The QR control sits outside the text flow so a long display name
+              can wrap freely without squeezing it. */}
+          <button onClick={() => setQrOpen(true)} aria-label="Show profile QR code" className="hp-qr grid shrink-0 place-items-center rounded-full transition focus:outline-none">
+            <QrCode className="w-4 h-4" />
+          </button>
           </div>}
           <ProfileCoverBanner profile={profile} dark={dark} className="hp-cover mt-4" />
           {isOwner && (
