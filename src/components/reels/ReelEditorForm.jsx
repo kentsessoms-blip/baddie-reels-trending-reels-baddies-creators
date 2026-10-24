@@ -28,26 +28,26 @@ export default function ReelEditorForm({ initial = null, native = false, saving 
   };
 
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-2xl border border-fuchsia-500/30 bg-white/5 p-4">
+    <form onSubmit={submit} className="space-y-3 rounded-2xl border border-fuchsia-500/40 bg-white/[0.06] p-4 text-white">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-white/90">{initial ? "Edit vibe" : "Add a vibe"}</p>
+        <p className="text-sm font-semibold text-white">{initial ? "Edit vibe" : "Add a vibe"}</p>
         {onCancel && (
-          <button type="button" onClick={onCancel} aria-label="Close" className="text-white/40 hover:text-white">
+          <button type="button" onClick={onCancel} aria-label="Close" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/20 text-white/75 hover:text-white">
             <X className="h-4 w-4" />
           </button>
         )}
       </div>
 
       {!native && <div>
-        <Label className="text-xs">Video link</Label>
+        <Label className="text-xs font-semibold text-white/85">Video link</Label>
         <Input
           required
           value={draft.url}
           onChange={(e) => setDraft((d) => ({ ...d, url: e.target.value }))}
           placeholder="https://www.tiktok.com/@you/video/…"
-          className="mt-1.5 border-white/10 bg-white/5"
+          className="mt-1.5 border-white/20 bg-white/[0.06] text-white placeholder:text-white/60"
         />
-        <p className="mt-1.5 text-[11px] text-white/45">
+        <p className="mt-1.5 text-[11px] text-white/70">
           {meta ? (
             <span className="font-semibold" style={{ color: meta.color }}>
               {meta.label} detected
@@ -62,36 +62,36 @@ export default function ReelEditorForm({ initial = null, native = false, saving 
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <Label className="text-xs">Theme</Label>
-          <select value={draft.theme} onChange={(e) => setDraft((d) => ({ ...d, theme: e.target.value }))} className="mt-1.5 flex h-10 w-full rounded-md border border-white/10 bg-white/5 px-3 text-sm text-white">
+          <Label className="text-xs font-semibold text-white/85">Theme</Label>
+          <select value={draft.theme} onChange={(e) => setDraft((d) => ({ ...d, theme: e.target.value }))} className="mt-1.5 flex h-11 w-full rounded-md border border-white/20 bg-bl-panel px-3 text-sm text-white">
             <option value="lifestyle">Lifestyle</option><option value="business">Business</option><option value="beauty">Beauty</option>
           </select>
         </div>
         <div>
-          <Label className="text-xs">Title (optional)</Label>
+          <Label className="text-xs font-semibold text-white/85">Title (optional)</Label>
           <Input
             value={draft.title}
             onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))}
             placeholder="Get ready with me"
-            className="mt-1.5 border-white/10 bg-white/5"
+            className="mt-1.5 border-white/20 bg-white/[0.06] text-white placeholder:text-white/60"
           />
         </div>
         <div>
-          <Label className="text-xs">Caption and #hashtags</Label>
-          <Input value={draft.caption} onChange={(e) => setDraft((d) => ({ ...d, caption: e.target.value }))} maxLength={1000} placeholder="A little context #beauty" className="mt-1.5 border-white/10 bg-white/5" />
+          <Label className="text-xs font-semibold text-white/85">Caption and #hashtags</Label>
+          <Input value={draft.caption} onChange={(e) => setDraft((d) => ({ ...d, caption: e.target.value }))} maxLength={1000} placeholder="A little context #beauty" className="mt-1.5 border-white/20 bg-white/[0.06] text-white placeholder:text-white/60" />
         </div>
         <div>
-          <Label className="text-xs">Thumbnail image URL (optional)</Label>
+          <Label className="text-xs font-semibold text-white/85">Thumbnail image URL (optional)</Label>
           <Input
             value={draft.thumbnail}
             onChange={(e) => setDraft((d) => ({ ...d, thumbnail: e.target.value }))}
             placeholder="https://…"
-            className="mt-1.5 border-white/10 bg-white/5"
+            className="mt-1.5 border-white/20 bg-white/[0.06] text-white placeholder:text-white/60"
           />
         </div>
       </div>
 
-      <p className="text-[11px] leading-relaxed text-white/40">
+      <p className="text-[11px] leading-relaxed text-white/70">
         YouTube video links fill in their own thumbnail. TikTok and Instagram don’t publish one, so those cards use an
         image you paste here or a gradient in your theme colour.
       </p>

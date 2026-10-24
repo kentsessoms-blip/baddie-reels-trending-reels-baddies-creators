@@ -77,14 +77,14 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
     return (
       <div className="space-y-4">
         <div>
-          <h2 className="font-heading text-xl font-bold">My BaddieVibes</h2>
-          <p className="text-xs leading-relaxed text-white/50">BaddieVibes is a Premium feature.</p>
+          <h2 className="font-heading text-xl font-bold text-white">My BaddieVibes</h2>
+          <p className="text-xs leading-relaxed text-white/70">BaddieVibes is a Premium feature.</p>
         </div>
         <div className="rounded-2xl border border-fuchsia-400/25 bg-fuchsia-500/10 p-4">
-          <p className="flex items-center gap-1.5 text-sm font-bold text-white/90">
+          <p className="flex items-center gap-1.5 text-sm font-bold text-white">
             <Lock className="h-4 w-4 text-fuchsia-300" /> BaddieVibes is a Premium feature
           </p>
-          <ul className="mt-2 space-y-1 text-[11px] leading-relaxed text-white/60">
+          <ul className="mt-2 space-y-1 text-[11px] leading-relaxed text-white/75">
             <li>• A BaddieVibes strip on your profile, above your links</li>
             <li>• A Featured spot in the public BaddieVibes feed</li>
             <li>• Pin your best vibe to the top of your profile</li>
@@ -95,7 +95,7 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
           >
             Claim 1 month free
           </Link>
-          <p className="mt-2 text-[11px] leading-relaxed text-white/45">
+          <p className="mt-2 text-[11px] leading-relaxed text-white/70">
             First 1000 baddies get a month free. Prefer to go all-in? <Link to="/pricing" className="underline text-fuchsia-300">Go Premium ($10/mo)</Link>.
           </p>
         </div>
@@ -266,8 +266,8 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="font-heading text-xl font-bold">My BaddieVibes</h2>
-          <p className="text-xs leading-relaxed text-white/50">
+          <h2 className="font-heading text-xl font-bold text-white">My BaddieVibes</h2>
+          <p className="text-xs leading-relaxed text-white/70">
             Add a TikTok, Instagram or YouTube video link. BaddieVibes show on your profile right away — send one to
             the public BaddieVibes feed and it waits for review first.
           </p>
@@ -298,14 +298,14 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
         />
       </div>
 
-      <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-[11px] leading-relaxed text-white/45">
+      <p className="rounded-xl border border-white/15 bg-white/[0.06] p-3 text-[11px] leading-relaxed text-white/75">
         Add a TikTok, Instagram or YouTube video link, upload a video (MP4/MOV/WebM), or record one here. Premium videos can be up to 3 minutes, VIP videos up to 5 minutes. Uploaded videos go through review before they join the public BaddieVibes feed.
       </p>
 
       {uploadPrompt && !recordingOpen && (
         <div className="rounded-2xl border border-bl-pink/40 bg-bl-panel p-4 text-bl-ivory">
           <p className="text-sm font-bold">Upload a video</p>
-          <p className="mt-1 text-[11px] leading-relaxed text-bl-ivory/60">
+          <p className="mt-1 text-[11px] leading-relaxed text-bl-ivory/75">
             MP4, MOV or WebM · up to 200MB. Nothing uploads until you choose a file, and nothing posts until you review and submit it.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -324,9 +324,9 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
       {adding && <ReelEditorForm saving={saving} onSubmit={addReel} onCancel={() => setAdding(false)} submitLabel="Add vibe" />}
 
       {loading ? (
-        <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-white/40" /></div>
+        <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-white/60" /></div>
       ) : reels.length === 0 && !adding ? (
-        <p className="rounded-2xl border border-white/10 bg-white/5 py-10 text-center text-sm text-white/40">
+        <p className="rounded-2xl border border-white/15 bg-white/[0.06] py-10 text-center text-sm text-white/70">
           No vibes yet. Add your first short video link to get started.
         </p>
       ) : (
@@ -337,7 +337,7 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
                 {reels.map((reel, index) => (
                   <Draggable key={reel.id} draggableId={reel.id} index={index}>
                     {(drag) => (
-                      <div ref={drag.innerRef} {...drag.draggableProps} className="rounded-2xl border border-white/10 bg-white/5">
+                      <div ref={drag.innerRef} {...drag.draggableProps} className="rounded-2xl border border-white/15 bg-white/[0.06]">
                         {editingId === reel.id ? (
                           <ReelEditorForm
                             initial={{ url: reel.url, title: reel.label, caption: reel.description, thumbnail: reel.reel_thumbnail, theme: reel.subtitle }} native={reelIsNative(reel)}
@@ -347,17 +347,21 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
                             submitLabel="Save vibe"
                           />
                         ) : (
-                          <div className="flex gap-3 p-3">
-                            <span {...drag.dragHandleProps} className="mt-1 cursor-grab text-white/25" aria-label="Reorder vibe">
+                          <div className="flex flex-col gap-3 p-3 sm:flex-row">
+                            <span {...drag.dragHandleProps} className="grid h-9 w-9 shrink-0 cursor-grab place-items-center self-start rounded-full border border-white/20 bg-white/[0.06] text-white/60 sm:mt-1 sm:h-auto sm:w-auto sm:border-0 sm:bg-transparent sm:place-items-start" aria-label="Reorder vibe">
                               <GripVertical className="h-4 w-4" />
                             </span>
 
+                            {/* On phones the video gets its own centred preview area at a
+                                usable width with the whole frame visible (object-contain,
+                                letterboxed on black — never cropped or squeezed into a
+                                strip). From sm up it stays the compact side thumbnail. */}
                             <span
-                              className="relative block aspect-[9/16] w-16 shrink-0 overflow-hidden rounded-lg border border-white/10"
+                              className="relative mx-auto block aspect-[9/16] w-full max-w-[170px] shrink-0 overflow-hidden rounded-xl border border-white/15 bg-vibes-black sm:mx-0 sm:w-16 sm:max-w-none sm:rounded-lg"
                               style={reelThumbnailUrl(reel) ? undefined : reelPlaceholderStyle(profile?.theme_color, reel.reel_platform)}
                             >
                               {reelThumbnailUrl(reel) ? (
-                                <Image src={reelThumbnailUrl(reel)} alt="" className="h-full w-full object-cover" fittingType="fill" />
+                                <Image src={reelThumbnailUrl(reel)} alt="" className="h-full w-full object-contain" fittingType="fit" />
                               ) : reelIsNative(reel) && reel.mux_asset_state !== "ready" ? (
                                 <span className="grid h-full place-items-center bg-black/40">
                                   <Loader2 className="h-4 w-4 animate-spin text-fuchsia-300" />
@@ -366,8 +370,8 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
                             </span>
 
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-semibold text-white/90">{reel.label || "Untitled vibe"}</p>
-                              <p className="mt-0.5 text-[11px] text-white/45">
+                              <p className="truncate text-sm font-semibold text-white">{reel.label || "Untitled vibe"}</p>
+                              <p className="mt-0.5 text-[11px] text-white/70">
                                 {reelIsNative(reel) ? (reel.mux_asset_state === "ready" ? "Uploaded vibe" : reel.mux_asset_state === "error" ? "Upload failed" : "Processing") : (REEL_PLATFORM_META[reel.reel_platform]?.label || "Vibe")} · {reel.reel_tap_count || 0} tap{reel.reel_tap_count === 1 ? "" : "s"}
                                 {reel.reel_pinned ? " · Pinned" : ""}
                               </p>
@@ -376,30 +380,30 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
                                   {REEL_STATUS_LABELS[reel.reel_status] || "Profile only"}
                                 </span>
                                 {reel.reel_status === "rejected" && reel.reel_review_note && (
-                                  <span className="text-[10px] text-rose-200/80">{reel.reel_review_note}</span>
+                                  <span className="text-[10px] text-rose-200">{reel.reel_review_note}</span>
                                 )}
                               </div>
 
                               <VibeAudienceControl vibe={reel} />
                               <div className="mt-2 flex flex-wrap gap-1.5">
-                                <button type="button" disabled={busyId === reel.id || (reelIsNative(reel) && reel.mux_asset_state !== "ready")} onClick={() => toggleFeed(reel)} className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-[11px] font-bold text-white/75 transition hover:bg-white/10 disabled:opacity-50">
+                                <button type="button" disabled={busyId === reel.id || (reelIsNative(reel) && reel.mux_asset_state !== "ready")} onClick={() => toggleFeed(reel)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/20 px-3 text-[11px] font-bold text-white/90 transition hover:bg-white/15 disabled:opacity-60">
                                   {reel.reel_status === "published" || reel.reel_status === "pending_review" ? <><Undo2 className="h-3.5 w-3.5" /> Remove from feed</> : <><Send className="h-3.5 w-3.5" /> Send to BaddieVibes feed</>}
                                 </button>
 
                                 {isPremium ? (
-                                  <button type="button" disabled={busyId === reel.id} onClick={() => togglePin(reel)} className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-fuchsia-400/40 px-3 text-[11px] font-bold text-fuchsia-200 transition hover:bg-fuchsia-500/10 disabled:opacity-50">
+                                  <button type="button" disabled={busyId === reel.id} onClick={() => togglePin(reel)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-fuchsia-400/50 px-3 text-[11px] font-bold text-fuchsia-100 transition hover:bg-fuchsia-500/15 disabled:opacity-60">
                                     {reel.reel_pinned ? <><PinOff className="h-3.5 w-3.5" /> Unpin</> : <><Pin className="h-3.5 w-3.5" /> Pin to top</>}
                                   </button>
                                 ) : (
-                                  <Link to="/pricing" className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-fuchsia-400/30 bg-fuchsia-500/10 px-3 text-[11px] font-bold text-fuchsia-200">
+                                  <Link to="/pricing" className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-fuchsia-400/40 bg-fuchsia-500/15 px-3 text-[11px] font-bold text-fuchsia-100">
                                     <Crown className="h-3.5 w-3.5" /> Go Premium to pin
                                   </Link>
                                 )}
 
-                                <button type="button" onClick={() => { setEditingId(reel.id); setAdding(false); }} className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-[11px] font-bold text-white/75 transition hover:bg-white/10">
+                                <button type="button" onClick={() => { setEditingId(reel.id); setAdding(false); }} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/20 px-3 text-[11px] font-bold text-white/90 transition hover:bg-white/15">
                                   <PenLine className="h-3.5 w-3.5" /> Edit
                                 </button>
-                                <button type="button" disabled={busyId === reel.id} onClick={() => removeReel(reel)} className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-rose-400/30 px-3 text-[11px] font-bold text-rose-200 transition hover:bg-rose-500/10 disabled:opacity-50">
+                                <button type="button" disabled={busyId === reel.id} onClick={() => removeReel(reel)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-rose-400/40 px-3 text-[11px] font-bold text-rose-200 transition hover:bg-rose-500/15 disabled:opacity-60">
                                   <Trash2 className="h-3.5 w-3.5" /> Remove
                                 </button>
                               </div>

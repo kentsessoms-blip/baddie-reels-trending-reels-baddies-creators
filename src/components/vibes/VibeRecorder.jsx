@@ -10,7 +10,7 @@ export default function VibeRecorder({ posting, stage, onPost, onClose, progress
     <section aria-label="Record a BaddieVibe" className="w-full min-w-0 space-y-4 overflow-hidden rounded-2xl border border-bl-ivory/20 bg-bl-panel p-4 text-bl-ivory">
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-heading text-lg font-bold">Record a BaddieVibe</h3>
-        <button type="button" disabled={posting} onClick={onClose} aria-label="Close recorder" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-bl-ivory/20 disabled:opacity-50"><X className="h-5 w-5" /></button>
+        <button type="button" disabled={posting} onClick={onClose} aria-label="Close recorder" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-bl-ivory/25 text-bl-ivory disabled:opacity-60"><X className="h-5 w-5" /></button>
       </div>
       <div className="relative mx-auto aspect-[9/16] max-h-[55dvh] w-full max-w-[280px] overflow-hidden rounded-2xl bg-bl-ink">
         {camera.preview ? <video key="review" src={camera.preview} controls playsInline className="h-full w-full object-contain" aria-label="Review your recorded BaddieVibe" /> : <video key="camera" ref={camera.videoRef} muted playsInline autoPlay className="h-full w-full object-cover" aria-label="Live camera preview" />}
@@ -19,7 +19,7 @@ export default function VibeRecorder({ posting, stage, onPost, onClose, progress
       </div>
       {camera.error && <p role="alert" className="rounded-xl border border-destructive/40 p-3 text-sm">{camera.error}</p>}
       <VibeRecorderControls camera={camera} posting={posting} stage={stage} onPost={onPost} progress={progress} onCancelUpload={onCancelUpload} />
-      <p className="text-center text-xs leading-relaxed text-bl-ivory/60">3 minutes maximum · 200MB maximum. Review before posting. Public feed submissions still need moderation.</p>
+      <p className="text-center text-xs leading-relaxed text-bl-ivory/75">3 minutes maximum · 200MB maximum. Review before posting. Public feed submissions still need moderation.</p>
     </section>
   );
 }

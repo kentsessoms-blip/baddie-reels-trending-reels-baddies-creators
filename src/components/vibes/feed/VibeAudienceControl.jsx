@@ -19,7 +19,7 @@ export default function VibeAudienceControl({ vibe }) {
     setSaving(false);
   };
   return <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Who can watch this vibe">
-    {options.map(({ value, label, icon: Icon }) => <button key={value} type="button" disabled={saving} onClick={() => changeAudience(value)} className={audience === value ? "inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-fuchsia-400/50 bg-fuchsia-500/15 px-3 text-[11px] font-bold text-fuchsia-100" : "inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-[11px] font-bold text-white/60"}>
+    {options.map(({ value, label, icon: Icon }) => <button key={value} type="button" disabled={saving} onClick={() => changeAudience(value)} className={audience === value ? "inline-flex min-h-10 items-center gap-1.5 rounded-full border border-fuchsia-400/60 bg-fuchsia-500/20 px-3 text-[11px] font-bold text-fuchsia-100 disabled:opacity-60" : "inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/20 px-3 text-[11px] font-bold text-white/80 disabled:opacity-60"}>
       <Icon className="h-3.5 w-3.5" />{label}
     </button>)}
   </div>;
