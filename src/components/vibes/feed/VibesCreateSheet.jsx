@@ -7,6 +7,7 @@ import { reelCall } from "@/lib/reels";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import MyReelsManager from "@/components/dashboard/MyReelsManager";
 import VibesPremiumCard from "@/components/vibes/feed/VibesPremiumCard";
+import { VIBES_CREATE_PATH } from "@/lib/vibesCreateIntent";
 
 export default function VibesCreateSheet({ open, onClose, user }) {
   const access = useQuery({ queryKey: ["vibes-create-access", user?.id], queryFn: async () => {
@@ -24,7 +25,7 @@ export default function VibesCreateSheet({ open, onClose, user }) {
       {loading ? <div className="flex min-h-48 items-center justify-center" role="status"><Loader2 className="h-6 w-6 animate-spin" /><span className="sr-only">Checking access</span></div>
         : access.isError || profile.isError ? <p role="alert" className="py-8 text-sm">Couldn't load your account. <button type="button" className="underline" onClick={() => { access.refetch(); if (access.data?.profile_id) profile.refetch(); }}>Try again</button></p>
         : !premium ? <VibesPremiumCard user={user} />
-        : !profile.data ? <Link to="/onboarding" className="vf-primary mt-6">Set up your creator profile</Link>
+        : !profile.data ? <Link to={`/onboarding?returnTo=${encodeURIComponent(VIBES_CREATE_PATH)}`} className="vf-primary mt-6">Set up your creator profile</Link>
         : <div className="mt-6"><MyReelsManager profile={profile.data} entitlement={access.data} /></div>}
     </SheetContent>
   </Sheet>;

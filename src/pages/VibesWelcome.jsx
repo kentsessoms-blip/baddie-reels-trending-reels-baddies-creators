@@ -7,6 +7,7 @@ import VibesWelcomeSteps from "@/components/vibes/welcome/VibesWelcomeSteps";
 import VibesWelcomeFinalCta from "@/components/vibes/welcome/VibesWelcomeFinalCta";
 import VibesBrandVideo from "@/components/vibes/welcome/VibesBrandVideo";
 import MobileNav from "@/components/nav/MobileNav";
+import VibesCreateLink from "@/components/vibes/welcome/VibesCreateLink";
 import "@/components/vibes/welcome/vibes-welcome.css";
 
 const CATEGORIES = [
@@ -26,7 +27,7 @@ export default function VibesWelcome() {
         <Link to="/vibes/welcome" className="vw-wordmark">Baddie<i>Vibes</i></Link>
         <div className="vw-nav-actions">
           <Link to="/vibes" className="vw-nav-link">Watch</Link>
-          <Link to="/dashboard" className="vw-nav-cta">Create</Link>
+          <VibesCreateLink className="vw-nav-cta" label="Create" />
           <MobileNav />
         </div>
       </nav>
