@@ -27,7 +27,7 @@ const STATUS_STYLE = {
   rejected: "border-rose-400/30 bg-rose-500/10 text-rose-200",
 };
 
-export default function MyReelsManager({ profile, entitlement }) {
+export default function MyReelsManager({ profile, entitlement, initialAction = null }) {
   const [reels, setReels] = useState([]);
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
@@ -36,9 +36,11 @@ export default function MyReelsManager({ profile, entitlement }) {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [recordingOpen, setRecordingOpen] = useState(false);
+  const [uploadPrompt, setUploadPrompt] = useState(false);
   const [uploadStage, setUploadStage] = useState("");
   const [uploadProgress, setUploadProgress] = useState(0);
   const uploadLock = useRef(false);
+  const intentApplied = useRef(false);
   const uploadController = useRef(null);
   const fileInputRef = useRef(null);
   const isPremium = !!entitlement?.vibes_access;
@@ -56,6 +58,17 @@ export default function MyReelsManager({ profile, entitlement }) {
     if (isPremium) load();
     else setLoading(false);
   }, [profile?.id, isPremium]);
+
+  // Apply a mode requested by a dashboard shortcut exactly once. This only
+  // expands an existing control — it never picks a file, starts the camera, or
+  // posts anything on the member's behalf.
+  useEffect(() => {
+    if (!initialAction || intentApplied.current || !isPremium || !profile?.id) return;
+    intentApplied.current = true;
+    if (initialAction === "record") { setAdding(false); setRecordingOpen(true); }
+    else if (initialAction === "link") { setAdding(true); }
+    else if (initialAction === "upload") { setUploadPrompt(true); }
+  }, [initialAction, isPremium, profile?.id]);
 
   // Reels are a Premium feature (owner decision): a free member gets the upsell
   // here and no manager at all. The server refuses every reel mutation from a
@@ -281,13 +294,30 @@ export default function MyReelsManager({ profile, entitlement }) {
           type="file"
           accept={VIBE_ACCEPT}
           className="hidden"
-          onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUpload(f); }}
+          onChange={(e) => { const f = e.target.files?.[0]; setUploadPrompt(false); if (f) handleUpload(f); }}
         />
       </div>
 
       <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-[11px] leading-relaxed text-white/45">
         Add a TikTok, Instagram or YouTube video link, upload a video (MP4/MOV/WebM), or record one here. Premium videos can be up to 3 minutes, VIP videos up to 5 minutes. Uploaded videos go through review before they join the public BaddieVibes feed.
       </p>
+
+      {uploadPrompt && !recordingOpen && (
+        <div className="rounded-2xl border border-bl-pink/40 bg-bl-panel p-4 text-bl-ivory">
+          <p className="text-sm font-bold">Upload a video</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-bl-ivory/60">
+            MP4, MOV or WebM · up to 200MB. Nothing uploads until you choose a file, and nothing posts until you review and submit it.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button onClick={() => fileInputRef.current?.click()} disabled={uploading} className="min-h-11 rounded-full bg-bl-pink px-5 text-bl-ink">
+              <Upload className="mr-1 h-4 w-4" /> Choose video
+            </Button>
+            <Button onClick={() => setUploadPrompt(false)} disabled={uploading} variant="outline" className="min-h-11 rounded-full border-bl-ivory/25 bg-transparent text-bl-ivory">
+              Cancel
+            </Button>
+          </div>
+        </div>
+      )}
 
       {recordingOpen && <VibeRecorder posting={uploading} stage={uploadStage} progress={uploadProgress} onCancelUpload={cancelUpload} onClose={() => setRecordingOpen(false)} onPost={async (file, duration, meta) => { if (await handleUpload(file, duration, meta)) setRecordingOpen(false); }} />}
       {uploading && !recordingOpen && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="h-4 w-4 animate-spin" />{uploadStage}</p>}

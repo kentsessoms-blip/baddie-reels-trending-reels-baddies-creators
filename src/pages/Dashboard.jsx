@@ -28,6 +28,7 @@ import PremiumTrialPanel from "@/components/PremiumTrialPanel";
 import BaddieAiPanel from "@/components/dashboard/BaddieAiPanel";
 import MyReelsManager from "@/components/dashboard/MyReelsManager";
 import CreatorSummaryDashboard from "@/components/dashboard/CreatorSummaryDashboard";
+import VibeCreateActions from "@/components/dashboard/VibeCreateActions";
 import { trialDaysLabel } from "@/lib/premiumTrialCopy";
 import MobileNav from "@/components/nav/MobileNav";
 import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact, Heart, Sparkles, Brain, Hash, Smartphone, Film, TrendingUp } from "lucide-react";
@@ -185,6 +186,7 @@ export default function Dashboard() {
         {/* Content */}
         <div className="min-w-0 space-y-6">
           <MemberActions profile={profile} user={user} entitlement={entitlement} />
+          {tab === "summary" && <VibeCreateActions authenticated={!!user} />}
           {tab === "summary" && <CreatorSummaryDashboard user={user} profile={profile} />}
           {tab === "profile" && <TestimonialManager profile={profile} user={user} />}
           {tab === "identity" && <MemberIdentityPanel user={user} profile={profile} />}

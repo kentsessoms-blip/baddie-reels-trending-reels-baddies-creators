@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/AuthContext";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import { VIBES_PAGE_META } from "@/lib/vibesRoutes";
-import { hasVibesCreateIntent, clearVibesCreateIntent, vibesCreateHref, resolveVibesCreateIntent } from "@/lib/vibesCreateIntent";
+import { hasVibesCreateIntent, clearVibesCreateIntent, readVibesCreateAction, vibesCreateHrefFor, resolveVibesCreateIntent } from "@/lib/vibesCreateIntent";
 import useVibesFeed from "@/components/vibes/feed/useVibesFeed";
 import VibesCreateSheet from "@/components/vibes/feed/VibesCreateSheet";
 import VibesActionSheet from "@/components/vibes/feed/VibesActionSheet";
@@ -21,6 +21,8 @@ export default function BaddieVibes() {
   const [tab, setTab] = useState("for_you");
   const [theme, setTheme] = useState(() => { const p = new URLSearchParams(window.location.search); const t = p.get("theme"); return ["all", "lifestyle", "business", "beauty"].includes(t) ? t : "all"; });
   const [creating, setCreating] = useState(false);
+  // Which composer mode an entry point asked for (null = plain composer).
+  const [createAction, setCreateAction] = useState(null);
   const [action, setAction] = useState(null);
   const [focusedVibeId, setFocusedVibeId] = useState(null);
   const [search, setSearch] = useState("");
@@ -29,29 +31,32 @@ export default function BaddieVibes() {
   const feed = useVibesFeed(tab, theme, debouncedSearch);
   const failed = feed.isError || !!feed.data?.error;
   useSeoMeta(VIBES_PAGE_META["/vibes"]);
-  // Canonical creation intent (?create=1) — consumed once, so a refresh, the
-  // browser Back button, or closing the composer can never reopen it and never
-  // creates a duplicate draft/upload. Signed-in members get the existing
-  // composer; logged-out visitors sign in first and resume creation here.
-  const createIntent = hasVibesCreateIntent();
+  // Canonical creation intent (?create=1[&intent=upload|record|link]) —
+  // consumed once, so a refresh, the browser Back button, or closing the
+  // composer can never reopen it and never creates a duplicate draft/upload.
+  // Signed-in members get the existing composer in the requested mode;
+  // logged-out visitors sign in first and resume at that same mode.
   const intentConsumed = useRef(false);
+  const openComposer = (mode = null) => { setCreateAction(mode); setCreating(true); };
   useEffect(() => {
-    const resolution = resolveVibesCreateIntent({ user, isLoadingAuth, intent: createIntent });
+    // Read the mode while the URL still carries it, then strip the whole intent.
+    const requested = readVibesCreateAction();
+    const resolution = resolveVibesCreateIntent({ user, isLoadingAuth, intent: hasVibesCreateIntent() });
     if (resolution === "idle" || resolution === "wait" || intentConsumed.current) return;
     intentConsumed.current = true;
-    if (resolution === "redirect-login") { window.location.replace(vibesCreateHref(false)); return; }
+    if (resolution === "redirect-login") { window.location.replace(vibesCreateHrefFor(requested, false)); return; }
     clearVibesCreateIntent();
-    setCreating(true);
-  }, [createIntent, isLoadingAuth, user]);
+    openComposer(requested);
+  }, [isLoadingAuth, user]);
   const onSearchTag = (tag) => {
     setSearch(tag ? `#${tag}` : "");
     document.getElementById("live-vibes")?.scrollIntoView({ behavior: "smooth" });
   };
   return <main className="vp-page" data-baddievibes-feed>
-    <VibesMasthead user={user} onCreate={() => setCreating(true)} />
-    <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} search={search} onSearch={setSearch} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={() => setCreating(true)} onAction={(type, vibe) => setAction({ type, vibe })} onNotifications={() => setNotificationsOpen(true)} onSearchTag={onSearchTag} hasMore={feed.hasNextPage} loadingMore={feed.isFetchingNextPage} onLoadMore={feed.fetchNextPage} />
+    <VibesMasthead user={user} onCreate={openComposer} />
+    <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} search={search} onSearch={setSearch} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={openComposer} onAction={(type, vibe) => setAction({ type, vibe })} onNotifications={() => setNotificationsOpen(true)} onSearchTag={onSearchTag} hasMore={feed.hasNextPage} loadingMore={feed.isFetchingNextPage} onLoadMore={feed.fetchNextPage} />
     <VibesFooterLine />
-    <VibesCreateSheet open={creating} user={user} onClose={() => setCreating(false)} />
+    <VibesCreateSheet open={creating} user={user} initialAction={createAction} onClose={() => { setCreating(false); setCreateAction(null); }} />
     <VibesActionSheet action={action} user={user} onClose={() => setAction(null)} />
     <VibesNotificationsSheet open={notificationsOpen} user={user} onClose={() => setNotificationsOpen(false)} />
   </main>;
