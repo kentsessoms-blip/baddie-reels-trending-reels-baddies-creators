@@ -1,0 +1,17 @@
+import React from "react";
+import { Image } from "@/components/ui/image";
+import FollowButton from "@/components/FollowButton";
+import "./public-profile-identity.css";
+
+export default function PublicProfileIdentity({ profile, viewer }) {
+  const initial = (profile.display_name || profile.username || "B").charAt(0).toUpperCase();
+  return <section className="public-profile-identity">
+    <div className="public-profile-identity-avatar" aria-label={profile.display_name || profile.username}>
+      {profile.photo_url ? <Image src={profile.photo_url} alt={profile.display_name || profile.username || "Profile photo"} className="h-full w-full object-cover" /> : initial}
+    </div>
+    <h1 className="public-profile-identity-name">{profile.display_name || profile.username}</h1>
+    <div className="public-profile-identity-underline" aria-hidden="true" />
+    <p className="public-profile-identity-handle">@{profile.username}</p>
+    <FollowButton profile={profile} viewer={viewer} variant="identity" />
+  </section>;
+}

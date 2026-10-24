@@ -11,16 +11,15 @@ const RESERVED_USERNAMES = new Set([
   "contact", "blog", "search", "oauthconsent", "europe",
 ]);
 import { base44 } from "@/api/base44Client";
-import { ShieldCheck, Lock, MapPin, Briefcase, Globe, ArrowUpRight, ExternalLink, Share2, QrCode, Check, Download, UserPlus, Pencil, ShieldAlert } from "lucide-react";
+import { Lock, MapPin, Briefcase, Globe, ArrowUpRight, ExternalLink, Share2, QrCode, Check, Download, UserPlus, Pencil, ShieldAlert } from "lucide-react";
 import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/baddieServices";
-import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass, getAvatarBorderStyle, hasGoodContrast } from "@/lib/profileTheme";
+import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass, hasGoodContrast } from "@/lib/profileTheme";
 import { ServiceBadge } from "@/lib/serviceIcons.jsx";
 import { downloadVCard } from "@/lib/vcard";
 import VisitorContactForm from "@/components/VisitorContactForm";
 import ProfileReceptionist from "@/components/ai/ProfileReceptionist";
 import AgeGateInterstitial from "@/components/AgeGateInterstitial";
 import PublicProfileQr from "@/components/PublicProfileQr";
-import FollowButton from "@/components/FollowButton";
 import AdultsOnlyOverlay from "@/components/AdultsOnlyOverlay";
 import PrivateGate from "@/components/PrivateGate";
 import { Switch } from "@/components/ui/switch";
@@ -40,6 +39,7 @@ import { useProfileMetadata } from "@/components/profile/useProfileMetadata";
 import "@/components/profile/hyperpop-profile.css";
 import ProfileFooter from "@/components/profile/ProfileFooter";
 import ProfileSocialShareBar from "@/components/profile/ProfileSocialShareBar";
+import PublicProfileIdentity from "@/components/profile/PublicProfileIdentity";
 
 const isValidPublicUrl = (u) => {
   if (!u) return false;
@@ -333,42 +333,9 @@ export default function BaddieProfile() {
       )}
 
       <div className={`hp-shell max-w-md mx-auto px-5 pb-14 relative ${anim} ${verifiedTheme ? "vb-shell" : ""}`} style={verifiedTheme ? undefined : { paddingTop: "env(safe-area-inset-top)" }}>
-        <div className="hp-follow absolute right-0 top-0 z-30">
-          <FollowButton profile={profile} viewer={viewer} />
-        </div>
-        {/* Spacing only — no painted band. The old full-bleed themed header strip
-            and its cover overlay were leftovers from when the uploaded cover photo
-            rendered at the very top of the page; its fixed height and fade overlay
-            (which ended in solid white on the light style) cut a hard horizontal
-            seam across the page background. The background now runs uninterrupted
-            behind the identity block, which keeps the same 48px overlap. */}
-        {!verifiedTheme && <div className="h-32" aria-hidden="true" />}
-
         {/* Header / identity */}
-        <div className={`hp-header flex flex-col items-start text-left relative z-10 ${verifiedTheme ? "vb-header" : "-mt-12"}`}>
-          {verifiedTheme ? <VerifiedBaddieIdentity profile={profile} /> : <div className="hp-identity">
-          <div
-            className="hp-avatar w-24 h-24 rounded-full overflow-hidden grid place-items-center text-3xl font-bold text-white"
-            style={{
-              background: `linear-gradient(135deg, ${theme}, ${theme}aa)`,
-              boxShadow: [dark ? "0 8px 30px rgba(0,0,0,0.45)" : "0 8px 24px rgba(0,0,0,0.12)", getAvatarBorderStyle(profile).ring].filter(Boolean).join(", "),
-            }}
-          >
-            {profile.photo_url ? <Image src={profile.photo_url} alt={profile.display_name} className="w-full h-full object-cover" /> : profile.display_name?.[0]?.toUpperCase()}
-          </div>
-          <div className="hp-identity-text">
-            <h1 className="hp-name flex items-center">
-              <span className="hp-name-text">{profile.display_name}</span>
-              {profile.verified && <ShieldCheck className="w-5 h-5 shrink-0" style={{ color: theme }} aria-label="Verified" />}
-            </h1>
-            <p className="hp-handle">@{profile.username}</p>
-          </div>
-          {/* The QR control sits outside the text flow so a long display name
-              can wrap freely without squeezing it. */}
-          <button onClick={() => setQrOpen(true)} aria-label="Show profile QR code" className="hp-qr grid shrink-0 place-items-center rounded-full transition focus:outline-none">
-            <QrCode className="w-4 h-4" />
-          </button>
-          </div>}
+        <div className={`hp-header flex flex-col items-center text-center relative z-10 ${verifiedTheme ? "vb-header" : "pt-8"}`}>
+          {verifiedTheme ? <VerifiedBaddieIdentity profile={profile} /> : <PublicProfileIdentity profile={profile} viewer={viewer} />}
           <ProfileCoverBanner profile={profile} dark={dark} className="hp-cover mt-4" />
           {isOwner && (
             <Link
