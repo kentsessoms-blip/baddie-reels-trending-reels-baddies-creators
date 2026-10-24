@@ -38,6 +38,7 @@ import '@/components/verifiedBaddie.css';
 import { profileUrl as buildProfileUrl } from "@/lib/profileUrl";
 import { useProfileMetadata } from "@/components/profile/useProfileMetadata";
 import "@/components/profile/hyperpop-profile.css";
+import ProfileFooter from "@/components/profile/ProfileFooter";
 
 const isValidPublicUrl = (u) => {
   if (!u) return false;
@@ -556,12 +557,8 @@ export default function BaddieProfile() {
           <div className="hp-ai"><ProfileReceptionist profile={profile} assistant={assistant} dark={dark} theme={theme} /></div>
         )}
 
-        {/* Footer */}
-        <div className="mt-12 text-center">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-xs hover:opacity-80 focus:outline-none focus-visible:underline" style={{ color: dark ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.4)" }}>
-            <span className="font-bold tracking-tight">BaddieLink</span> · get yours
-          </Link>
-        </div>
+        {/* Own-brand footer (CTA + Report / Privacy / Terms / Explore / About / More) */}
+        <ProfileFooter profile={profile} theme={theme} />
       </div>
 
       <PublicProfileQr open={qrOpen} onClose={() => setQrOpen(false)} url={profileUrl} displayName={profile.display_name} />

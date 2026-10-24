@@ -6,6 +6,12 @@
       "type": "string",
       "title": "Reporter User ID"
     },
+    "reporter_ip_hash": {
+      "type": "string",
+      "title": "Hashed reporter connection (abuse control only)",
+      "description": "Salted hash of the reporter's connection for rate limiting anonymous reports. Never the raw IP, and never shown outside the admin review queue.",
+      "maxLength": 80
+    },
     "profile_id": {
       "type": "string",
       "title": "Reported Profile ID"

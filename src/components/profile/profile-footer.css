@@ -1,0 +1,73 @@
+/* BaddieLink public-profile footer. Own-brand only: no third-party names,
+   logos or links. Every public profile renders on the dark profile surface,
+   so link colors are chosen for contrast against #180828 (>= 4.5:1). */
+.hp-footer {
+  margin: 44px auto 0;
+  /* Extra bottom room keeps the floating "Ask Jasmine" launcher off the links. */
+  padding: 26px 2px 104px;
+  border-top: 1px solid rgba(237, 233, 254, 0.16);
+  text-align: center;
+}
+.hp-footer-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  box-shadow: 0 10px 26px rgba(255, 20, 147, 0.32);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.hp-footer-cta:hover { transform: translateY(-1px); box-shadow: 0 12px 32px rgba(255, 20, 147, 0.5); }
+.hp-footer-cta:focus-visible { outline: 2px solid #A3E635; outline-offset: 3px; }
+.hp-footer-tagline {
+  margin: 12px auto 0;
+  max-width: 20rem;
+  color: rgba(237, 233, 254, 0.66);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.hp-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 6px;
+  margin: 18px auto 0;
+  max-width: 24rem;
+}
+.hp-footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: rgba(237, 233, 254, 0.8);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.hp-footer-link:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.hp-footer-link:focus-visible { outline: 2px solid #A3E635; outline-offset: 2px; color: #fff; }
+.hp-footer-brand {
+  margin: 22px 0 0;
+  color: rgba(237, 233, 254, 0.58);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.hp-footer-brand strong { color: #fff; font-weight: 900; letter-spacing: -0.02em; }
+@media (prefers-reduced-motion: reduce) {
+  .hp-footer-cta { transition: none; }
+  .hp-footer-cta:hover { transform: none; }
+}
