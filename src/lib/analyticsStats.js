@@ -24,11 +24,13 @@ function buildSeries(visits, clicks, days) {
   const keyOf = (d) => format(d, days ? "yyyy-MM-dd" : "yyyy-MM");
   const labelOf = (d) => format(d, days ? "MMM d" : "MMM yyyy");
   const buckets = new Map();
-  if (days) for (let i = days - 1; i >= 0; i--) { const d = new Date(Date.now() - i * DAY); buckets.set(keyOf(d), { label: labelOf(d), views: 0, clicks: 0 }); }
+  // Every point carries its own period key as well as its label, so a period's
+  // clicks can be lined up with another source's daily counts.
+  if (days) for (let i = days - 1; i >= 0; i--) { const d = new Date(Date.now() - i * DAY); const k = keyOf(d); buckets.set(k, { date: k, label: labelOf(d), views: 0, clicks: 0 }); }
   const add = (record, field) => {
     const d = new Date(record.created_date);
     const k = keyOf(d);
-    if (!buckets.has(k)) buckets.set(k, { label: labelOf(d), views: 0, clicks: 0 });
+    if (!buckets.has(k)) buckets.set(k, { date: k, label: labelOf(d), views: 0, clicks: 0 });
     buckets.get(k)[field] += 1;
   };
   visits.forEach((r) => add(r, "views"));

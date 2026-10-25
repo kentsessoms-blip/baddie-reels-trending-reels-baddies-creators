@@ -8,6 +8,7 @@ import PlatformClicks from "@/components/analytics/PlatformClicks";
 import TopLinks from "@/components/analytics/TopLinks";
 import BaddieLinkPerformance from '@/components/analytics/BaddieLinkPerformance';
 import VibesAnalyticsSummary from '@/components/analytics/VibesAnalyticsSummary';
+import DailyPerformancePanel from '@/components/analytics/DailyPerformancePanel';
 
 const RANGES = [
   { id: "7", label: "7 days", days: 7 },
@@ -54,6 +55,7 @@ export default function AnalyticsDashboard({ profile }) {
       { label: "Top day", value: stats.topDay || "—", icon: CalendarDays },
       { label: "Top device", value: stats.topDevice || "—", icon: Smartphone },
     ]} />
+    <DailyPerformancePanel series={stats.series} days={range.days} />
     <PerformanceChart series={stats.series} title={range.days ? `Last ${range.label}` : "Lifetime"} />
     <PlatformClicks rows={stats.platforms} />
     <TopLinks rows={stats.linkRows} />
