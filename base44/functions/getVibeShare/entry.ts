@@ -10,6 +10,7 @@ import {
   reelGates,
   reelIsPlayable,
   reelMediaState,
+  reelViewCounts,
   toFeedReel,
 } from '../../shared/reels.ts';
 
@@ -58,11 +59,15 @@ export default async function (req: Request): Promise<Response> {
       ? (await base44.asServiceRole.entities.BaddieProfile.filter({ id: link.profile_id }, '-created_date', 1))[0] || null
       : null;
 
+    // The same view count the feed shows for this vibe: one de-duplicated play
+    // event per viewer who watched it.
+    const viewCount = (await reelViewCounts(base44, [link.id])).get(link.id) || 0;
+
     // The viewer projection carries only public creator fields and the source
     // the server itself normalized. The locked variant ships no source at all.
     const lockedView = (extra: any) => ({
       vibe: {
-        ...toFeedReel(link, profile),
+        ...toFeedReel(link, profile, viewCount),
         url: null,
         embed_url: null,
         mux_playback_id: null,
@@ -70,7 +75,7 @@ export default async function (req: Request): Promise<Response> {
       },
       ...extra,
     });
-    const openView = (extra: any) => ({ vibe: toFeedReel(link, profile), ...extra });
+    const openView = (extra: any) => ({ vibe: toFeedReel(link, profile, viewCount), ...extra });
 
     // An unpublished entry is never resolved for a visitor.
     if (link.reel_status !== REEL_STATUS_PUBLISHED) {

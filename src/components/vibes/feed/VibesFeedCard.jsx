@@ -2,7 +2,7 @@ import React, { useRef } from "react";
 import { Link } from "react-router-dom";
 import { Play } from "lucide-react";
 import { Image } from "@/components/ui/image";
-import { reelCall, reelDeviceType, reelMediaState, reelPlayback, reelThumbnailUrl, reelViewerSession } from "@/lib/reels";
+import { reelCall, reelDeviceType, reelMediaState, reelPlayback, reelThumbnailUrl, reelViewerSession, reelViewLabel } from "@/lib/reels";
 import MuxFeedVideo from "@/components/vibes/feed/MuxFeedVideo";
 import Html5VibeVideo from "@/components/vibes/feed/Html5VibeVideo";
 import VibesActionRail from "@/components/vibes/feed/VibesActionRail";
@@ -11,6 +11,7 @@ import VibesShareStrip from "@/components/vibes/feed/VibesShareStrip";
 export default function VibesFeedCard({ vibe, index, active, playing, user, onAction, onSearchTag }) {
   const recorded = useRef(false);
   const creator = vibe.creator || {};
+  const viewLabel = reelViewLabel(vibe.view_count);
   const renderCaption = (text) => {
     if (!text) return text;
     if (!onSearchTag) return text;
@@ -45,6 +46,7 @@ export default function VibesFeedCard({ vibe, index, active, playing, user, onAc
       {creator.location && <p className="mb-1 text-xs text-vibes-paper/80">{creator.location}</p>}
       {creator.username && <Link to={`/${encodeURIComponent(creator.username)}`} className="text-base font-extrabold tracking-tight">@{creator.username}</Link>}
       {(vibe.caption || vibe.title) && <p className="mt-1.5 line-clamp-2 break-words text-[13px] leading-relaxed text-vibes-paper/90">{renderCaption(vibe.caption || vibe.title)}</p>}
+      {viewLabel && <p className="mt-1 text-[11px] font-semibold text-vibes-paper/70">{viewLabel}</p>}
     </div>
     <VibesShareStrip vibe={vibe} compact />
     <VibesActionRail vibe={vibe} user={user} active={active} onAction={onAction} />

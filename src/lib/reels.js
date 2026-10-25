@@ -45,6 +45,19 @@ export function reelShareUrl(reel) {
   return `${origin}/vibe/${encodeURIComponent(reel.id)}`;
 }
 
+/**
+ * Human label for a vibe's view count, e.g. "1.2K views". The server sends the
+ * count it derived from real, de-duplicated plays; when it sends none, this
+ * returns null so a surface shows nothing rather than a number it cannot stand
+ * behind.
+ */
+export function reelViewLabel(value) {
+  const views = Number(value);
+  if (!Number.isFinite(views) || views < 0) return null;
+  const formatted = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(views);
+  return `${formatted} ${views === 1 ? "view" : "views"}`;
+}
+
 /** A native (Mux-uploaded) vibe carries a playback id instead of a platform link. */
 export function reelIsNative(reel) {
   return !!(reel && (reel.reel_source === "upload" || reel.source === "upload" || reel.mux_playback_id || reel.playback_id));

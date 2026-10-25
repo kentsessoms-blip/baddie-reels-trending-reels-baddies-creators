@@ -2,11 +2,13 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { UserRound } from "lucide-react";
 import { Image } from "@/components/ui/image";
+import { reelViewLabel } from "@/lib/reels";
 
 // The public identity block for a shared vibe: the creator, then the caption.
 export default function VibeShareIdentity({ vibe }) {
   const creator = vibe?.creator || {};
   const caption = vibe?.caption || vibe?.title || "";
+  const viewLabel = reelViewLabel(vibe?.view_count);
   return <div className="mt-4">
     <div className="flex items-center gap-3">
       {creator.photo_url
@@ -20,5 +22,6 @@ export default function VibeShareIdentity({ vibe }) {
       </div>
     </div>
     {caption && <p className="mt-3 break-words text-sm leading-relaxed text-vibes-paper/90">{caption}</p>}
+    {viewLabel && <p className="mt-2 text-xs font-semibold text-vibes-paper/70">{viewLabel}</p>}
   </div>;
 }

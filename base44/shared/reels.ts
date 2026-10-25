@@ -264,7 +264,7 @@ export function publicReelFilter(theme: string | null = null) {
 
 /** Presentation-only projection for a feed card. No contact or private data. */
 import { publicMemberLocation } from './memberLocation.ts';
-export function toFeedReel(link: any, profile: any) {
+export function toFeedReel(link: any, profile: any, viewCount = 0) {
   const premium = creatorIsPremium(profile);
   return {
     id: link.id,
@@ -286,6 +286,7 @@ export function toFeedReel(link: any, profile: any) {
     featured: premium && !!link.reel_pinned,
     tap_count: Number(link.reel_tap_count || 0),
     share_count: Number(link.reel_share_count || 0),
+    view_count: Math.max(0, Number(viewCount || 0)),
     theme: REEL_THEMES.includes(link.subtitle) ? link.subtitle : "lifestyle",
     created_date: link.created_date,
     creator: {
@@ -299,4 +300,30 @@ export function toFeedReel(link: any, profile: any) {
       premium,
     },
   };
+}
+
+/**
+ * Real view counts for a set of reels. A view is one de-duplicated play event
+ * per viewer (the same rows trending aggregates), so the number is people who
+ * actually watched rather than feed impressions. Returns a Map keyed by reel id;
+ * a reel nobody has played simply has no entry, and an unavailable aggregate
+ * degrades to no counts rather than breaking the feed.
+ */
+export async function reelViewCounts(base44: any, ids: string[]) {
+  const counts = new Map<string, number>();
+  const unique = Array.from(new Set((ids || []).map((id) => String(id || '')).filter(Boolean))).slice(0, 100);
+  if (!unique.length) return counts;
+  try {
+    const agg: any = await base44.asServiceRole.entities.ShortViewEvent.aggregate({
+      query: { short_id: { $in: unique }, event_type: 'play' },
+      groupBy: 'short_id',
+    });
+    for (const row of agg?.rows || []) {
+      const id = String(row.short_id || '');
+      if (id) counts.set(id, Math.max(0, Number(row.count || 0)));
+    }
+  } catch {
+    counts.clear();
+  }
+  return counts;
 }

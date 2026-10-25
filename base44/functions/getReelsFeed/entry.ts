@@ -5,6 +5,7 @@ import {
   publicReelFilter,
   reelGates,
   toFeedReel,
+  reelViewCounts,
   profileIsFeedEligible,
   reelIsPlayable,
   emptyReelPlayback,
@@ -118,10 +119,14 @@ export default async function (req: Request): Promise<Response> {
     // Playability was already applied to reach `eligible`; audience and premium
     // gating then happens per viewer inside toViewerReel.
     const matching = eligible;
+    // Real view counts for the page being served, so a creator sees how many
+    // people watched their vibe.
+    const viewCounts = await reelViewCounts(base44, matching.map((link: any) => link.id));
+
     const toViewerReel = (link: any) => {
       const audience = audienceByVibe.get(link.id) || 'public';
       const allowed = audience === 'public' || (audience === 'vip' && viewerPremium) || (audience === 'followers' && followedProfiles.has(String(link.profile_id)));
-      const feedReel = toFeedReel(link, profileById.get(link.profile_id));
+      const feedReel = toFeedReel(link, profileById.get(link.profile_id), viewCounts.get(link.id) || 0);
       // A viewer who is not entitled to this audience gets no playback source at
       // all — the normalized source is cleared too, not just the raw fields.
       return allowed
