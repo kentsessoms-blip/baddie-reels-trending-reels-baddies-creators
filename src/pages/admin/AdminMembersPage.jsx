@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { Loader2, Search, ExternalLink } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/use-toast";
+import AdminMemberIdLookup from "@/components/admin/AdminMemberIdLookup";
 
 const TIERS = ["free", "premium", "vip"];
 const DORMANT_DAYS = 14;
@@ -46,7 +47,17 @@ export default function AdminMembersPage() {
           base44.entities.AiUsageEvent.aggregate({ query: { month_key: monthKey }, groupBy: "user_id" }).then(a => a.rows || []).catch(() => []),
           base44.entities.NfcCard.filter({ claimed: true }, { sort: "-created_date", limit: 500, fields: ["owner_id"] }).then(p => p.items || []).catch(() => []),
         ]);
-        setUsers(userRes);
+        let list = userRes;
+        // Any member the app has not stamped yet is given their personal ID
+        // number now, then the list is read back so everyone shows one.
+        if (list.some((u) => !u.member_number)) {
+          await base44.functions.invoke("backfillMemberIdentities", {}).catch(() => {});
+          list = await base44.functions
+            .invoke("adminUserManagement", { action: "list", query: "", limit: 200 })
+            .then((r) => r.data.users || [])
+            .catch(() => list);
+        }
+        setUsers(list);
         setProfiles(profilePage);
         setVibeCounts(Object.fromEntries(vibeAgg.map(r => [r.created_by_id, r.count])));
         setAiCounts(Object.fromEntries(aiAgg.map(r => [r.user_id, r.count])));
@@ -118,6 +129,7 @@ export default function AdminMembersPage() {
         <h1 className="text-2xl font-bold">Members</h1>
         <p className="text-sm text-white/50 mt-1">{filtered.length} of {users?.length || 0} members</p>
       </div>
+      <AdminMemberIdLookup />
       <div className="flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
@@ -145,6 +157,7 @@ export default function AdminMembersPage() {
             <thead className="bg-white/5 text-white/50 text-xs uppercase tracking-wider">
               <tr>
                 <th className="text-left px-4 py-3 font-medium">Member</th>
+                <th className="text-left px-4 py-3 font-medium">ID number</th>
                 <th className="text-left px-4 py-3 font-medium">Tier</th>
                 <th className="text-left px-4 py-3 font-medium">Status</th>
                 <th className="text-left px-4 py-3 font-medium">Region</th>
@@ -163,6 +176,7 @@ export default function AdminMembersPage() {
                     <p className="text-xs text-white/40">{u.email}</p>
                     {u.username && <p className="text-xs text-fuchsia-400">@{u.username}</p>}
                   </td>
+                  <td className="px-4 py-3 font-mono text-xs tracking-wider text-fuchsia-300">{u.member_number || "—"}</td>
                   <td className="px-4 py-3">
                     <select value={u.tier} onChange={e => setTier(u, e.target.value)} disabled={!!busy}
                       className={`bg-white/5 border rounded px-2 py-1 text-xs ${tierColor(u.tier)}`}>
@@ -183,7 +197,7 @@ export default function AdminMembersPage() {
                   </td>
                 </tr>
               ))}
-              {filtered.length === 0 && <tr><td colSpan={9} className="px-4 py-10 text-center text-white/40">No members found.</td></tr>}
+              {filtered.length === 0 && <tr><td colSpan={10} className="px-4 py-10 text-center text-white/40">No members found.</td></tr>}
             </tbody>
           </table>
         </div>
@@ -194,6 +208,7 @@ export default function AdminMembersPage() {
                 <div><p className="font-medium">{u.name || "—"}</p><p className="text-xs text-fuchsia-400">@{u.username || "—"}</p></div>
                 <span className={`px-2 py-1 rounded text-[11px] ${tierColor(u.tier)}`}>{u.tier}</span>
               </div>
+              <p className="text-xs text-white/40">ID <span className="font-mono tracking-wider text-fuchsia-300">{u.member_number || "—"}</span></p>
               <div className="grid grid-cols-3 gap-2 text-xs text-white/50">
                 <div>Status: <span className="text-white/80">{u._status}</span></div>
                 <div>Vibes: <span className="text-white/80">{u.vibeCount}</span></div>

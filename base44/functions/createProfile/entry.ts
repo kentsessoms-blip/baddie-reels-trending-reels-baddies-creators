@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 import { normalizeMemberLocation } from '../../shared/memberLocation.ts';
+import { getOrCreateMemberIdentity } from '../../shared/memberIdentity.ts';
 
 // Single server-side entry point for BaddieProfile CREATION.
 // - Auth enforced; one profile per user.
@@ -62,7 +63,11 @@ export default async function(req: Request): Promise<Response> {
       verified: false,
       subscription_plan: "free",
     });
-    return Response.json({ profile: created });
+    // Every member is stamped with their own personal ID number the moment
+    // their profile exists: assigned once, collision-safe, never editable and
+    // never a credential. A failure here must not block the profile itself.
+    const identity = await getOrCreateMemberIdentity(base44.asServiceRole, user.id, created.id).catch(() => null);
+    return Response.json({ profile: created, member_number: identity?.member_number || "" });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

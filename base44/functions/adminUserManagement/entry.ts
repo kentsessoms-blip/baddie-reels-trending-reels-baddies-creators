@@ -100,10 +100,25 @@ export default async function(req: Request): Promise<Response> {
           if (p.created_by_id) profileByUserId[p.created_by_id] = p;
         });
 
+        // Personal ID numbers, read only: the stable member_number each user was
+        // stamped with. Assigning one is done by backfillMemberIdentities.
+        const identities = userIds.length > 0
+          ? asArray(
+              await base44.asServiceRole.entities.MemberIdentity.filter(
+                { user_id: { $in: userIds } },
+                "-created_date",
+                userIds.length
+              )
+            )
+          : [];
+        const numberByUserId: Record<string, string> = {};
+        identities.forEach((i: any) => { if (i.user_id) numberByUserId[i.user_id] = i.member_number || ""; });
+
         const result = users.map((u: any) => {
           const p = profileByUserId[u.id] || {};
           return {
             id: u.id,
+            member_number: numberByUserId[u.id] || null,
             ...locationTags(u.country_code ? u : p),
             profile_id: p.id || null,
             email: u.email,
@@ -116,6 +131,46 @@ export default async function(req: Request): Promise<Response> {
         });
 
         return Response.json({ users: result, count: result.length, next_before: hasMore ? users[users.length - 1]?.created_date : null });
+      }
+
+      case "lookup_member_id": {
+        // Admin-only: find one member by their personal ID number, never by
+        // username. Accepts the number with or without its leading M.
+        const raw = String(body.member_number || "").trim().toUpperCase().replace(/\s+/g, "");
+        if (!raw) return Response.json({ error: "member_number required" }, { status: 400 });
+        const memberNumber = /^\d+$/.test(raw) ? `M${raw}` : raw;
+        if (!/^M\d{8}$/.test(memberNumber)) {
+          return Response.json({ found: false, member_number: memberNumber });
+        }
+
+        const identities = asArray(
+          await base44.asServiceRole.entities.MemberIdentity.filter({ member_number: memberNumber }, "-created_date", 1)
+        );
+        const identity = identities[0];
+        if (!identity) return Response.json({ found: false, member_number: memberNumber });
+
+        const user = await base44.asServiceRole.entities.User.get(identity.user_id).catch(() => null);
+        if (!user) return Response.json({ found: false, member_number: memberNumber });
+
+        const profile = await getProfileForUser(base44, identity.user_id);
+
+        return Response.json({
+          found: true,
+          id: user.id,
+          member_number: identity.member_number,
+          email: user.email,
+          name: user.full_name,
+          role: user.role,
+          status: user.status || "active",
+          created_date: user.created_date,
+          profile_id: profile?.id || null,
+          username: profile?.username || null,
+          tier: profile?.subscription_plan || "free",
+          subscription_status: profile?.subscription_status || null,
+          is_pro: profile?.is_pro || false,
+          verified: profile?.verified || false,
+          ...locationTags(profile || user)
+        });
       }
 
       case "get": {
