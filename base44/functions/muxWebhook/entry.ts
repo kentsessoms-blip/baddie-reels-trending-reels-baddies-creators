@@ -82,6 +82,9 @@ export default async function (req: Request): Promise<Response> {
       const lookups: any[] = [];
       if (assetId) lookups.push({ mux_asset_id: assetId });
       if (uploadEventId) lookups.push({ mux_upload_id: uploadEventId });
+      // An asset carries the upload it came from, so a `video.asset.ready` event
+      // alone resolves the reel even if the earlier upload event never arrived.
+      if (!uploadEventId && data?.upload_id) lookups.push({ mux_upload_id: String(data.upload_id) });
       for (const lookup of lookups) {
         const rows = await base44.asServiceRole.entities.BaddieLink.filter(
           { ...lookup, category: REEL_CATEGORY, reel_source: REEL_SOURCE_UPLOAD },
