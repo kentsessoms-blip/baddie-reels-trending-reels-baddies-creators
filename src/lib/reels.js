@@ -36,13 +36,16 @@ export function reelEmbedUrl(reel) {
 }
 
 /**
- * The public link for one vibe: its own share page, so the post preview carries
- * the video's title, caption and thumbnail instead of a bare feed link.
+ * The public link for one vibe: its server-rendered card. Instagram, TikTok and
+ * the other unfurlers read a link's title and image from the HTML the server
+ * returns and never run the app's JavaScript, so the card has to be rendered
+ * there to carry the video's own thumbnail and title. Opening it goes straight
+ * to /vibe/{id}, the share page.
  */
 export function reelShareUrl(reel) {
   if (!reel || !reel.id) return null;
   const origin = typeof window === "undefined" ? "" : window.location.origin;
-  return `${origin}/vibe/${encodeURIComponent(reel.id)}`;
+  return `${origin}/functions/vibePreview?vibe_id=${encodeURIComponent(reel.id)}`;
 }
 
 /**

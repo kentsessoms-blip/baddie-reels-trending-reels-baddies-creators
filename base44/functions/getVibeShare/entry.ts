@@ -6,7 +6,7 @@ import {
   REEL_MEDIA_PROCESSING,
   REEL_STATUS_PUBLISHED,
   emptyReelPlayback,
-  profileIsFeedEligible,
+  isPubliclyShareableReel,
   reelGates,
   reelIsPlayable,
   reelMediaState,
@@ -87,11 +87,7 @@ export default async function (req: Request): Promise<Response> {
       // Hidden, member-protected (password / subscribers), 18+ and curated
       // example entries are not opened by a share link, and a vibe only comes
       // from a genuinely public profile.
-      if (link.enabled === false) return Response.json({ state: 'unavailable' });
-      if (link.access_level !== 'public' || link.is_18_plus === true || link.is_example === true) {
-        return Response.json({ state: 'unavailable' });
-      }
-      if (!profileIsFeedEligible(profile)) return Response.json({ state: 'unavailable' });
+      if (!isPubliclyShareableReel(link, profile)) return Response.json({ state: 'unavailable' });
     }
 
     let audience = 'public';

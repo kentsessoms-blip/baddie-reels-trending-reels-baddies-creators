@@ -146,6 +146,21 @@ export function profileIsFeedEligible(profile: any): boolean {
   return visibility === "public" && profile.allow_search_indexing === true && !profile.is_age_restricted && !profile.adults_only;
 }
 
+/**
+ * The visitor gate for one reel: whether someone signed out may see this vibe's
+ * page and its metadata at all. One rule, shared by the share page and the
+ * server-rendered link card, so a link preview can never be told more than the
+ * page itself shows.
+ */
+export function isPubliclyShareableReel(link: any, profile: any): boolean {
+  if (!link) return false;
+  if (link.category !== REEL_CATEGORY) return false;
+  if (link.reel_status !== REEL_STATUS_PUBLISHED) return false;
+  if (link.enabled === false) return false;
+  if (link.access_level !== "public" || link.is_18_plus === true || link.is_example === true) return false;
+  return profileIsFeedEligible(profile);
+}
+
 // ── What can actually play ──────────────────────────────────────────────────
 //
 // One rule, shared by the feed, the member's own panel and the viewer, so none
