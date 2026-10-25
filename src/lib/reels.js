@@ -14,8 +14,8 @@ export const REEL_PLATFORM_META = {
 
 export const REEL_STATUS_LABELS = {
   draft: "Profile only",
-  pending_review: "In review",
-  published: "In the BaddieVibes feed",
+  pending_review: "Pending review",
+  published: "Live on feed",
   rejected: "Not approved",
 };
 

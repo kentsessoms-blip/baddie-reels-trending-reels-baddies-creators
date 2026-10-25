@@ -9,8 +9,9 @@ import VibeRecorder from "@/components/vibes/VibeRecorder";
 import VibeAudienceControl from "@/components/vibes/feed/VibeAudienceControl";
 import validateVibeVideo from "@/lib/validateVibeVideo";
 import ReelEditorForm from "@/components/reels/ReelEditorForm";
+import VibeFeedStatusBadge from "@/components/reels/VibeFeedStatusBadge";
 import { Image } from "@/components/ui/image";
-import { reelCall, REEL_PLATFORM_META, REEL_STATUS_LABELS, reelThumbnailUrl, reelPlaceholderStyle, reelIsNative, reelMediaState } from "@/lib/reels";
+import { reelCall, REEL_PLATFORM_META, reelThumbnailUrl, reelPlaceholderStyle, reelIsNative, reelMediaState } from "@/lib/reels";
 import { VIBE_ACCEPT, createVibeUpload, putFileToMux, pollVibeUntilReady, deleteVibeAsset } from "@/lib/vibeUpload";
 
 // My BaddieVibes — the member's own manager.
@@ -34,13 +35,6 @@ function mediaSubtitle(reel) {
   if (!reelIsNative(reel)) return REEL_PLATFORM_META[reel.reel_platform]?.label || "Vibe";
   return MEDIA_SUBTITLE[reelMediaState(reel)] || MEDIA_SUBTITLE.unplayable;
 }
-
-const STATUS_STYLE = {
-  draft: "border-white/15 bg-white/5 text-white/60",
-  pending_review: "border-amber-400/30 bg-amber-500/10 text-amber-200",
-  published: "border-emerald-400/30 bg-emerald-500/10 text-emerald-200",
-  rejected: "border-rose-400/30 bg-rose-500/10 text-rose-200",
-};
 
 export default function MyReelsManager({ profile, entitlement, initialAction = null }) {
   const [reels, setReels] = useState([]);
@@ -402,9 +396,7 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
                                 {reel.reel_pinned ? " · Pinned" : ""}
                               </p>
                               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                                <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${STATUS_STYLE[reel.reel_status] || STATUS_STYLE.draft}`}>
-                                  {REEL_STATUS_LABELS[reel.reel_status] || "Profile only"}
-                                </span>
+                                <VibeFeedStatusBadge status={reel.reel_status} />
                                 {reel.reel_status === "rejected" && reel.reel_review_note && (
                                   <span className="text-[10px] text-rose-200">{reel.reel_review_note}</span>
                                 )}

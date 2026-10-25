@@ -2,6 +2,7 @@ import React from "react";
 import { Play } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { reelThumbnailUrl, reelPlaceholderStyle, REEL_PLATFORM_META } from "@/lib/reels";
+import VibeFeedStatusBadge from "@/components/reels/VibeFeedStatusBadge";
 
 // One reel card: thumbnail, play overlay, platform label. Used by the profile
 // strip and the dashboard manager. The embed itself is never loaded here — the
@@ -49,6 +50,7 @@ export default function ReelThumbCard({ reel, theme, onOpen, className = "" }) {
         )}
       </span>
       <span className="mt-1.5 block truncate text-xs font-semibold text-white/85">{title}</span>
+      <VibeFeedStatusBadge status={reel.reel_status} feedOnly className="mt-1" />
     </button>
   );
 }
