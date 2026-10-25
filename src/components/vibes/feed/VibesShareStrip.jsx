@@ -12,7 +12,7 @@ const SOCIAL_TARGETS = [
   { key: "x", label: "X", Icon: Send, hint: "Share on X", href: (url, title) => `https://twitter.com/intent/tweet?text=${encodeURIComponent(title || "Watch this vibe on BaddieVibes")}&url=${encodeURIComponent(url)}` },
 ];
 
-export default function VibesShareStrip({ vibe }) {
+export default function VibesShareStrip({ vibe, className = "" }) {
   const [state, setState] = useState("");
   const [error, setError] = useState("");
   const url = reelShareUrl(vibe);
@@ -39,7 +39,7 @@ export default function VibesShareStrip({ vibe }) {
     window.open(target.app_url, "_blank", "noopener");
   };
   const label = (key, fallback) => (state === key ? "Copied" : fallback);
-  return <div className="vf-share-strip" aria-label="Share this vibe">
+  return <div className={`vf-share-strip ${className}`.trim()} aria-label="Share this vibe">
     {canNativeShare && <button type="button" className="vf-share-btn" onClick={nativeShare} aria-label="Share vibe"><Share2 /><span>Share</span></button>}
     <button type="button" className="vf-share-btn" onClick={copyLink} aria-label="Copy vibe link">{state === "copy" ? <Check /> : <Link2 />}<span>{label("copy", "Copy")}</span></button>
     {SOCIAL_TARGETS.map((target) => target.href
