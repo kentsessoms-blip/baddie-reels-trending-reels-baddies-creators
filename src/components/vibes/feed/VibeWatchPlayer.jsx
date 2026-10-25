@@ -46,6 +46,7 @@ export default function VibeWatchPlayer({ vibe, onInteract }) {
             key={`mux-${playback.playback_id}-${attempt}`}
             playbackId={playback.playback_id}
             playing
+            interactive
             onInteract={onInteract || (() => {})}
           />
         </div>

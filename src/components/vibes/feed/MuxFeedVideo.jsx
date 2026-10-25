@@ -2,10 +2,17 @@ import React from "react";
 import { Loader2, Play, Volume2, VolumeX } from "lucide-react";
 import useMuxFeedPlayer from "@/components/vibes/feed/useMuxFeedPlayer";
 
-export default function MuxFeedVideo({ playbackId, playing, onInteract }) {
+export default function MuxFeedVideo({ playbackId, playing, onInteract, interactive = false }) {
   const player = useMuxFeedPlayer(playing);
-  const params = new URLSearchParams({ autoplay: "muted", muted: "true", loop: "true", playsinline: "true", "accent-color": "#ff3366", "metadata-video-title": "BaddieVibes" });
+  const params = new URLSearchParams({ autoplay: "muted", muted: "true", loop: "true", playsinline: "true", controls: "true", "accent-color": "#ff3366", "metadata-video-title": "BaddieVibes" });
   const tap = () => { player.tap(); onInteract(); };
+
+  if (interactive) {
+    return <div className="absolute inset-0">
+      <iframe src={`https://player.mux.com/${encodeURIComponent(playbackId)}?${params}`} title="BaddieVibes video" className="vf-mux-frame vf-mux-frame-interactive" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+    </div>;
+  }
+
   return <div className="absolute inset-0">
     <iframe ref={player.frame} src={`https://player.mux.com/${encodeURIComponent(playbackId)}?${params}`} title="BaddieVibes video" className="vf-mux-frame" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" onLoad={player.loaded} tabIndex={-1} />
     <button type="button" className="vf-play-surface" onClick={tap} disabled={!player.ready} aria-label={player.muted ? "Turn sound on" : player.paused ? "Play vibe" : "Pause vibe"}>

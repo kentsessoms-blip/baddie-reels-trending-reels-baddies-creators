@@ -11,6 +11,7 @@
 .vf-scroll::-webkit-scrollbar { display:none; }
 .vf-card { position:relative; width:100%; height:100%; overflow:hidden; scroll-snap-align:start; scroll-snap-stop:always; background:hsl(var(--vibes-feed-panel)); isolation:isolate; }
 .vf-mux-frame { position:absolute; inset:0; border:0; width:100%; height:100%; pointer-events:none; }
+.vf-mux-frame-interactive { pointer-events:auto; }
 .vf-play-surface { position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center; width:100%; height:100%; color:hsl(var(--vibes-paper)); touch-action:pan-y; }
 .vf-play-icon { display:grid; place-items:center; width:70px; height:70px; border:1px solid hsl(var(--vibes-paper) / .4); border-radius:50%; background:hsl(var(--vibes-black) / .25); backdrop-filter:blur(4px); }
 .vf-scrim { position:absolute; z-index:2; inset:0; pointer-events:none; background:linear-gradient(0deg,hsl(var(--vibes-black) / .8),hsl(var(--vibes-black) / .16) 24%,transparent 46%); }
