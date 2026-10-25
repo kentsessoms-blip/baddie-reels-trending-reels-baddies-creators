@@ -76,6 +76,40 @@
 .vw-cat-chip{display:inline-flex;align-items:center;min-height:44px;padding:10px 24px;border:1px solid rgba(247,215,235,.25);border-radius:999px;color:#F7D7EB;font-size:14px;font-weight:600;transition:border-color .2s,color .2s,background .2s}
 .vw-cat-chip:hover{border-color:#FF3AA3;color:#FF3AA3;background:rgba(255,58,163,.08)}
 
+/* Trending today */
+.vw-trending{padding:60px 32px;max-width:1100px;margin:0 auto}
+.vw-trending-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.vw-trending h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(24px,3vw,32px);color:#fff}
+.vw-trending h2 span{color:#FF3AA3}
+.vw-trending-note{margin:12px 0 28px;color:rgba(247,215,235,.6);font-size:13px}
+.vw-trending-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.vw-trend-card{display:flex;flex-direction:column}
+.vw-trend-media{position:relative;display:block;width:100%;aspect-ratio:9/16;border-radius:16px;overflow:hidden;border:1px solid rgba(247,215,235,.12);background:#14091A}
+.vw-trend-media>*:first-child{position:absolute!important;inset:0;width:100%;height:100%}
+.vw-trend-img{width:100%;height:100%;object-fit:cover}
+.vw-trend-shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 48%,rgba(9,7,13,.82));pointer-events:none}
+.vw-trend-rank{position:absolute;top:10px;left:10px;display:grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:#FF3AA3;color:#09070D;font-size:13px;font-weight:800}
+.vw-trend-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:rgba(9,7,13,.6);color:#fff;backdrop-filter:blur(6px);transition:background .2s}
+.vw-trend-media:hover .vw-trend-play,.vw-trend-media:focus-visible .vw-trend-play{background:rgba(255,58,163,.85);color:#09070D}
+.vw-trend-media:focus-visible{outline:2px solid #F7D7EB;outline-offset:3px}
+.vw-trend-meta{padding:12px 2px 0}
+.vw-trend-handle{display:block;margin-bottom:4px;color:#fff;font-size:13px;font-weight:700}
+.vw-trend-handle:hover{color:#FF3AA3}
+.vw-trend-caption{margin:0 0 8px;color:rgba(247,215,235,.72);font-size:12px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vw-trend-views{display:flex;align-items:center;gap:6px;margin:0;color:#FF3AA3;font-size:12px;font-weight:700}
+.vw-trend-empty{max-width:520px;margin:0;padding:24px 26px;border:1px dashed rgba(247,215,235,.2);border-radius:18px;color:rgba(247,215,235,.75);font-size:14px;line-height:1.6}
+.vw-trend-empty a{color:#FF3AA3;font-weight:700}
+.vw-trend-skeleton{display:block;aspect-ratio:9/16;border-radius:16px;border:1px solid rgba(247,215,235,.08);background:linear-gradient(120deg,#14091A,#1e1026,#14091A);animation:vw-trend-pulse 1.6s ease-in-out infinite}
+@keyframes vw-trend-pulse{0%,100%{opacity:.5}50%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.vw-trend-skeleton{animation:none}}
+@media(max-width:1024px){.vw-trending-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:767px){
+  .vw-trending{padding:48px 20px}
+  .vw-trending-grid{grid-template-columns:repeat(2,1fr);gap:14px}
+  .vw-trending-head .vw-btn-outline{width:100%;justify-content:center}
+  .vw-trend-empty{padding:20px}
+}
+
 /* Steps */
 .vw-steps{padding:60px 32px;max-width:1100px;margin:0 auto}
 .vw-steps h2{margin:0 0 40px;text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:clamp(24px,3vw,32px);color:#fff}

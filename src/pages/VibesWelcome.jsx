@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import VibesWelcomeHero from "@/components/vibes/welcome/VibesWelcomeHero";
 import VibesWelcomePreviewStrip from "@/components/vibes/welcome/VibesWelcomePreviewStrip";
+import VibesTrendingToday from "@/components/vibes/welcome/VibesTrendingToday";
 import VibesWelcomeSteps from "@/components/vibes/welcome/VibesWelcomeSteps";
 import VibesWelcomeFinalCta from "@/components/vibes/welcome/VibesWelcomeFinalCta";
 import VibesBrandVideo from "@/components/vibes/welcome/VibesBrandVideo";
@@ -38,6 +39,7 @@ export default function VibesWelcome() {
           {CATEGORIES.map((cat) => <Link key={cat.key} to={`/vibes?theme=${cat.key}`} className="vw-cat-chip">{cat.label}</Link>)}
         </div>
       </section>
+      <VibesTrendingToday />
       <VibesWelcomePreviewStrip />
       <div className="vw-brand-video-secondary">
         <span className="vw-brand-video-label">Brand intro</span>
