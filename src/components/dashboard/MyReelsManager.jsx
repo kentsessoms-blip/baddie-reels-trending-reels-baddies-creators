@@ -136,7 +136,7 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
             : code === "unsupported_reel_link"
               ? "Use a TikTok, Instagram or YouTube video link."
               : code === "profile_not_public"
-                ? "Your profile needs to be public before a vibe can join the feed."
+                ? "The public feed is discoverable, so it needs a public profile with 'Allow search engines to index my page' turned on. Your vibe stays on your profile either way."
                 : "Please try again.",
         variant: "destructive",
       });
