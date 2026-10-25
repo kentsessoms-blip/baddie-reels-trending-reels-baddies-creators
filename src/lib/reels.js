@@ -40,6 +40,82 @@ export function reelIsNative(reel) {
   return !!(reel && (reel.reel_source === "upload" || reel.source === "upload" || reel.mux_playback_id || reel.playback_id));
 }
 
+const NO_PLAYBACK = { kind: "none", playback_id: null, file_url: null, embed_url: null, external_url: null, platform: null };
+
+/** Recover a Mux playback id from a stored player URL (legacy rows stored one). */
+function playbackIdFromPlayerUrl(raw) {
+  try {
+    const url = new URL(String(raw || "").trim());
+    if (url.hostname.toLowerCase() !== "player.mux.com") return null;
+    const id = url.pathname.replace(/^\/+/, "").split("/")[0];
+    return /^[A-Za-z0-9_-]{6,}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A direct video file — never a player page, an embed page or a website. */
+function isDirectVideoUrl(raw) {
+  try {
+    const url = new URL(String(raw || "").trim());
+    if (url.protocol !== "http:" && url.protocol !== "https:") return false;
+    return /\.(mp4|mov|m4v|webm|ogv|ogg)$/i.test(url.pathname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The only place that decides what can actually play: a Mux playback id, a
+ * direct video file, a supported platform embed, or nothing. The feed ships the
+ * server's own normalized source, which wins when present so the viewer can
+ * never disagree with the server about what is playable.
+ */
+export function reelPlayback(reel) {
+  if (!reel) return { ...NO_PLAYBACK };
+  if (reel.playback && typeof reel.playback.kind === "string") return { ...NO_PLAYBACK, ...reel.playback };
+
+  const playbackId =
+    String(reel.mux_playback_id || reel.playback_id || "").trim() || playbackIdFromPlayerUrl(reel.url);
+
+  if (reelIsNative(reel)) {
+    if (playbackId) return { ...NO_PLAYBACK, kind: "mux", playback_id: playbackId };
+    if (isDirectVideoUrl(reel.url)) return { ...NO_PLAYBACK, kind: "file", file_url: String(reel.url) };
+    return { ...NO_PLAYBACK };
+  }
+
+  const embed = reelEmbedUrl(reel);
+  if (embed) {
+    return {
+      ...NO_PLAYBACK,
+      kind: "embed",
+      embed_url: embed,
+      external_url: reel.url ? String(reel.url) : null,
+      platform: reel.reel_platform || reel.platform || null,
+    };
+  }
+  if (isDirectVideoUrl(reel.url)) return { ...NO_PLAYBACK, kind: "file", file_url: String(reel.url) };
+  return { ...NO_PLAYBACK };
+}
+
+/** True only when a real source can play right now — mirrors the server rule. */
+export function reelIsPlayable(reel) {
+  const playback = reelPlayback(reel);
+  if (playback.kind === "none") return false;
+  if (playback.kind !== "mux") return true;
+  const stage = String(reel?.mux_asset_state || "");
+  return stage === "" || stage === "ready";
+}
+
+/** ready | processing | failed | unplayable — mirrors the server rule. */
+export function reelMediaState(reel) {
+  if (reel?.media_state) return reel.media_state;
+  if (String(reel?.mux_asset_state || "") === "error") return "failed";
+  if (reelIsPlayable(reel)) return "ready";
+  const stage = String(reel?.mux_asset_state || "");
+  return stage === "uploading" || stage === "processing" ? "processing" : "unplayable";
+}
+
 export function muxThumbnailUrl(playbackId) {
   return playbackId ? `https://image.mux.com/${playbackId}/thumbnail.jpg` : null;
 }

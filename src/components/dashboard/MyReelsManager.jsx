@@ -4,13 +4,13 @@ import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
-import { Camera, Clock, Crown, GripVertical, Loader2, Lock, PenLine, Pin, PinOff, Send, Trash2, Undo2, Upload } from "lucide-react";
+import { Camera, Clock, Crown, GripVertical, Loader2, Lock, PenLine, Pin, PinOff, Send, Trash2, Undo2, Upload, VideoOff } from "lucide-react";
 import VibeRecorder from "@/components/vibes/VibeRecorder";
 import VibeAudienceControl from "@/components/vibes/feed/VibeAudienceControl";
 import validateVibeVideo from "@/lib/validateVibeVideo";
 import ReelEditorForm from "@/components/reels/ReelEditorForm";
 import { Image } from "@/components/ui/image";
-import { reelCall, REEL_PLATFORM_META, REEL_STATUS_LABELS, reelThumbnailUrl, reelPlaceholderStyle, reelIsNative } from "@/lib/reels";
+import { reelCall, REEL_PLATFORM_META, REEL_STATUS_LABELS, reelThumbnailUrl, reelPlaceholderStyle, reelIsNative, reelMediaState } from "@/lib/reels";
 import { VIBE_ACCEPT, createVibeUpload, putFileToMux, pollVibeUntilReady, deleteVibeAsset } from "@/lib/vibeUpload";
 
 // My BaddieVibes — the member's own manager.
@@ -19,6 +19,21 @@ import { VIBE_ACCEPT, createVibeUpload, putFileToMux, pollVibeUntilReady, delete
 // link, and there is deliberately no upload here. Vibes appear on the member's
 // profile immediately; sending one to the public /vibes feed puts it in the
 // review queue first.
+
+// The saved item's own playback state, from the same shared rule the server
+// uses, so this panel never reports a video as usable when it has no playable
+// source — and never hides the item, which stays here for diagnosis.
+const MEDIA_SUBTITLE = {
+  ready: "Video playable",
+  processing: "Processing video",
+  failed: "Processing failed — not playable",
+  unplayable: "No playable video saved",
+};
+
+function mediaSubtitle(reel) {
+  if (!reelIsNative(reel)) return REEL_PLATFORM_META[reel.reel_platform]?.label || "Vibe";
+  return MEDIA_SUBTITLE[reelMediaState(reel)] || MEDIA_SUBTITLE.unplayable;
+}
 
 const STATUS_STYLE = {
   draft: "border-white/15 bg-white/5 text-white/60",
@@ -362,9 +377,13 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
                             >
                               {reelThumbnailUrl(reel) ? (
                                 <Image src={reelThumbnailUrl(reel)} alt="" className="h-full w-full object-contain" fittingType="fit" />
-                              ) : reelIsNative(reel) && reel.mux_asset_state !== "ready" ? (
+                              ) : reelIsNative(reel) && reelMediaState(reel) === "processing" ? (
                                 <span className="grid h-full place-items-center bg-black/40">
                                   <Loader2 className="h-4 w-4 animate-spin text-fuchsia-300" />
+                                </span>
+                              ) : reelIsNative(reel) ? (
+                                <span className="grid h-full place-items-center bg-black/40">
+                                  <VideoOff className="h-4 w-4 text-white/60" />
                                 </span>
                               ) : null}
                             </span>
@@ -372,7 +391,7 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm font-semibold text-white">{reel.label || "Untitled vibe"}</p>
                               <p className="mt-0.5 text-[11px] text-white/70">
-                                {reelIsNative(reel) ? (reel.mux_asset_state === "ready" ? "Uploaded vibe" : reel.mux_asset_state === "error" ? "Upload failed" : "Processing") : (REEL_PLATFORM_META[reel.reel_platform]?.label || "Vibe")} · {reel.reel_tap_count || 0} tap{reel.reel_tap_count === 1 ? "" : "s"}
+                                {mediaSubtitle(reel)} · {reel.reel_tap_count || 0} tap{reel.reel_tap_count === 1 ? "" : "s"}
                                 {reel.reel_pinned ? " · Pinned" : ""}
                               </p>
                               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -386,6 +405,7 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
 
                               <VibeAudienceControl vibe={reel} />
                               <div className="mt-2 flex flex-wrap gap-1.5">
+                                {/* Kept aligned with the server's own submit rule (Mux readiness for uploads) so the button never appears active for a submission the server would refuse. */}
                                 <button type="button" disabled={busyId === reel.id || (reelIsNative(reel) && reel.mux_asset_state !== "ready")} onClick={() => toggleFeed(reel)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/20 px-3 text-[11px] font-bold text-white/90 transition hover:bg-white/15 disabled:opacity-60">
                                   {reel.reel_status === "published" || reel.reel_status === "pending_review" ? <><Undo2 className="h-3.5 w-3.5" /> Remove from feed</> : <><Send className="h-3.5 w-3.5" /> Send to BaddieVibes feed</>}
                                 </button>

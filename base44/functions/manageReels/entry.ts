@@ -32,7 +32,9 @@ export default async function (req: Request): Promise<Response> {
 
     const loadOwnReel = async (reelId: string) => {
       if (!reelId) return null;
-      const rows = await base44.entities.BaddieLink.filter({ id: reelId, category: REEL_CATEGORY }, '-created_date', 1);
+      // Read with the service role and re-verify ownership below, so the caller's
+      // row is only ever their own — RLS alone is not treated as the check.
+      const rows = await base44.asServiceRole.entities.BaddieLink.filter({ id: reelId, category: REEL_CATEGORY }, '-created_date', 1);
       const reel = rows[0];
       if (!reel) return null;
       if (reel.created_by_id !== user.id && user.role !== 'admin') return null;
@@ -41,7 +43,9 @@ export default async function (req: Request): Promise<Response> {
 
     const loadOwnProfile = async (profileId: string) => {
       if (!profileId) return null;
-      const rows = await base44.entities.BaddieProfile.filter({ id: profileId }, '-created_date', 1);
+      // Same rule as loadOwnReel: service-role read plus an explicit owner/admin
+      // check, so admin support flows keep working and nothing else is exposed.
+      const rows = await base44.asServiceRole.entities.BaddieProfile.filter({ id: profileId }, '-created_date', 1);
       const profile = rows[0];
       if (!profile) return null;
       if (profile.created_by_id !== user.id && user.role !== 'admin') return null;
@@ -155,7 +159,8 @@ export default async function (req: Request): Promise<Response> {
       const items = Array.isArray(body?.items) ? body.items.slice(0, 50) : [];
       const ids = items.map((item: any) => String(item?.id || '')).filter(Boolean);
       if (!ids.length) return Response.json({ error: 'missing_items' }, { status: 400 });
-      const mine = await base44.entities.BaddieLink.filter({ id: { $in: ids }, category: REEL_CATEGORY }, '-created_date', 100);
+      // Scoped to the caller: only their own vibes can be reordered.
+      const mine = await base44.entities.BaddieLink.filter({ id: { $in: ids }, category: REEL_CATEGORY, created_by_id: user.id }, '-created_date', 100);
       const allowed = new Set((mine || []).map((r: any) => r.id));
       const updates = items
         .filter((item: any) => allowed.has(String(item.id)))

@@ -16,7 +16,9 @@ export default async function (req: Request): Promise<Response> {
     const reelId = String(body?.reel_id || '');
     if (!reelId) return Response.json({ error: 'missing_reel_id' }, { status: 400 });
 
-    const rows = await base44.entities.BaddieLink.filter({ id: reelId, category: REEL_CATEGORY }, '-created_date', 1);
+    // Read with the service role, then re-verify ownership right here — the
+    // record is only ever removed for its own owner or an admin.
+    const rows = await base44.asServiceRole.entities.BaddieLink.filter({ id: reelId, category: REEL_CATEGORY }, '-created_date', 1);
     const reel = rows[0];
     if (!reel) return Response.json({ error: 'not_found' }, { status: 404 });
     if (reel.created_by_id !== user.id && user.role !== 'admin') {

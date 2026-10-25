@@ -6,6 +6,8 @@ import {
   reelGates,
   toFeedReel,
   profileIsFeedEligible,
+  reelIsPlayable,
+  emptyReelPlayback,
   REEL_CATEGORY,
   REEL_CANDIDATE_LIMIT,
   REEL_FEED_LIMIT,
@@ -73,9 +75,19 @@ export default async function (req: Request): Promise<Response> {
       reelQuery,
       { sort: '-created_date', limit: REEL_FEED_LIMIT, cursor }
     );
-    const candidates = (publishedPage.items || []).filter(
-      (link: any) => link.enabled !== false && link.reel_status === REEL_STATUS_PUBLISHED && link.category === REEL_CATEGORY
+    const published = (publishedPage.items || []).filter(
+      (link: any) =>
+        link.enabled !== false &&
+        link.reel_status === REEL_STATUS_PUBLISHED &&
+        link.category === REEL_CATEGORY
     );
+
+    // Published is necessary but not sufficient: the stored entry must also carry
+    // a real playable source. An image-only or unfinished entry is never shown as
+    // a working reel, and it is never deleted or rewritten either — the count is
+    // reported to admins so those stored rows can still be diagnosed and fixed.
+    const hiddenUnplayable = published.filter((link: any) => !reelIsPlayable(link)).length;
+    const candidates = published.filter((link: any) => reelIsPlayable(link));
 
     const profileIds = Array.from(new Set(candidates.map((l: any) => l.profile_id).filter(Boolean)));
     const profiles = profileIds.length
@@ -103,12 +115,18 @@ export default async function (req: Request): Promise<Response> {
     // Search occurs only after the public-discovery and profile eligibility gates
     // have been enforced. Only public creator fields and published caption/title
     // text participate, never contact, billing, or private profile data.
+    // Playability was already applied to reach `eligible`; audience and premium
+    // gating then happens per viewer inside toViewerReel.
     const matching = eligible;
     const toViewerReel = (link: any) => {
       const audience = audienceByVibe.get(link.id) || 'public';
       const allowed = audience === 'public' || (audience === 'vip' && viewerPremium) || (audience === 'followers' && followedProfiles.has(String(link.profile_id)));
       const feedReel = toFeedReel(link, profileById.get(link.profile_id));
-      return allowed ? { ...feedReel, audience } : { ...feedReel, audience, access: audience, url: null, embed_url: null, mux_playback_id: null };
+      // A viewer who is not entitled to this audience gets no playback source at
+      // all — the normalized source is cleared too, not just the raw fields.
+      return allowed
+        ? { ...feedReel, audience }
+        : { ...feedReel, audience, access: audience, url: null, embed_url: null, mux_playback_id: null, playback: emptyReelPlayback() };
     };
     const items = matching.slice(0, REEL_FEED_LIMIT).map(toViewerReel);
 
@@ -169,6 +187,9 @@ export default async function (req: Request): Promise<Response> {
       theme,
       search: rawSearch,
       next_cursor: publishedPage.has_more ? publishedPage.next_cursor : null,
+      // Admins get a count of stored entries that have no playable media, so the
+      // records can be diagnosed without exposing them to viewers.
+      ...(user?.role === 'admin' ? { diagnostics: { hidden_unplayable: hiddenUnplayable } } : {}),
       viewer: { signed_in: !!user?.id, premium: viewerPremium },
     });
   } catch (error: any) {

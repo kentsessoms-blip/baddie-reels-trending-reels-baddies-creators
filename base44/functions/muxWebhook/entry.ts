@@ -1,10 +1,12 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { waitUntil } from 'base44:runtime';
 import { verifyWebhookSignature, muxConfig, ESTIMATED_ENCODE_CENTS_PER_MINUTE } from '../../shared/muxClient.ts';
+import { muxThumbnailUrl, muxPlayerEmbedUrl } from '../../shared/muxVibe.ts';
 import { loadShortsConfig, SHORTS_ORG_ID } from '../../shared/shortsConfig.ts';
 import { recordProviderSpendCents } from '../../shared/shortsQuota.ts';
+import { REEL_CATEGORY, REEL_SOURCE_UPLOAD } from '../../shared/reels.ts';
 
-// Mux webhook receiver.
+// Mux webhook receiver — Baddie Shorts and native BaddieVibes uploads.
 // - Authenticity is verified against the RAW request body signature; the endpoint
 //   is otherwise public, so nothing is trusted before that check.
 // - Replays are absorbed by the WebhookEvent dedupe table plus a per-short
@@ -12,7 +14,10 @@ import { recordProviderSpendCents } from '../../shared/shortsQuota.ts';
 // - Internal failures return 500 so Mux retries (bounded retries live with Mux);
 //   duplicate deliveries return 200 immediately.
 //
-// Uploads never go public here: a processed asset lands in `pending_review`.
+// Shorts: a processed asset lands in `pending_review` — never public here.
+// Vibes: only the media/processing fields are written (playback id, thumbnail,
+// stage). The review state is deliberately untouched, so an upload still needs
+// the owner to submit it and a human to approve it before it can be published.
 
 export default async function (req: Request): Promise<Response> {
   try {
@@ -54,6 +59,9 @@ export default async function (req: Request): Promise<Response> {
     const data = event?.data || {};
     const passthrough = String(data?.passthrough || data?.new_asset_settings?.passthrough || '');
     const assetId = String(data?.asset_id || data?.id || '');
+    // On upload events `data.id` is the upload id; on asset events it is the asset.
+    const isUploadEvent = eventType.startsWith('video.upload.');
+    const uploadEventId = isUploadEvent ? String(data?.id || '') : '';
 
     // Resolve the short either by passthrough (short id) or by asset id.
     let short: any = null;
@@ -66,14 +74,83 @@ export default async function (req: Request): Promise<Response> {
       short = rows[0] || null;
     }
 
+    // A native BaddieVibes upload is matched by the Mux ids we stored ourselves —
+    // createVibeUpload saves mux_upload_id, so processing completes here even if
+    // the member never reopens the panel that polls checkVibeAsset.
+    let reel: any = null;
     if (!short) {
+      const lookups: any[] = [];
+      if (assetId) lookups.push({ mux_asset_id: assetId });
+      if (uploadEventId) lookups.push({ mux_upload_id: uploadEventId });
+      for (const lookup of lookups) {
+        const rows = await base44.asServiceRole.entities.BaddieLink.filter(
+          { ...lookup, category: REEL_CATEGORY, reel_source: REEL_SOURCE_UPLOAD },
+          '-created_date',
+          1
+        );
+        if (rows[0]) {
+          reel = rows[0];
+          break;
+        }
+      }
+    }
+
+    if (!short && !reel) {
       await base44.asServiceRole.entities.WebhookEvent.update(logRow.id, {
         status: 'processed',
-        detail: 'no_matching_short',
+        detail: 'no_matching_short_or_vibe',
       });
       return Response.json({ received: true, matched: false });
     }
 
+    if (reel) {
+      const patch: any = {};
+      if (eventType === 'video.upload.asset_created') {
+        patch.mux_asset_id = String(data.asset_id || reel.mux_asset_id || '');
+        // Never move a settled record back to "processing".
+        if (reel.mux_asset_state !== 'ready') patch.mux_asset_state = 'processing';
+      } else if (eventType === 'video.asset.created') {
+        patch.mux_asset_id = String(data.id || reel.mux_asset_id || '');
+        if (reel.mux_asset_state !== 'ready') patch.mux_asset_state = 'processing';
+      } else if (eventType === 'video.asset.ready') {
+        const playbackIds = Array.isArray(data.playback_ids) ? data.playback_ids : [];
+        const playback =
+          playbackIds.find((p: any) => p?.policy === 'public') || playbackIds[0] || null;
+        patch.mux_asset_id = String(data.id || reel.mux_asset_id || '');
+        if (playback?.id) {
+          patch.mux_playback_id = String(playback.id);
+          patch.mux_asset_state = 'ready';
+          if (!reel.reel_thumbnail) patch.reel_thumbnail = muxThumbnailUrl(playback.id) || '';
+          patch.url = muxPlayerEmbedUrl(playback.id) || reel.url || '';
+        } else {
+          patch.mux_asset_state = 'error';
+          patch.reel_review_note = 'The provider returned no playback id for this video.';
+        }
+      } else if (eventType === 'video.asset.errored' || eventType === 'video.upload.errored') {
+        patch.mux_asset_state = 'error';
+        patch.reel_review_note = String(
+          data?.errors?.[0]?.message || data?.error?.message || 'provider_error'
+        ).slice(0, 300);
+      } else {
+        await base44.asServiceRole.entities.WebhookEvent.update(logRow.id, {
+          status: 'processed',
+          detail: `ignored_event_type:${eventType}`,
+        });
+        return Response.json({ received: true, ignored: true });
+      }
+
+      // Media fields only: reel_status, reel_submitted_at and the review fields
+      // are never written here, so manual review stays the gate.
+      await base44.asServiceRole.entities.BaddieLink.update(reel.id, patch);
+      await base44.asServiceRole.entities.WebhookEvent.update(logRow.id, { status: 'processed' });
+      return Response.json({
+        received: true,
+        vibe_id: reel.id,
+        mux_asset_state: patch.mux_asset_state || reel.mux_asset_state,
+      });
+    }
+
+    // ── Baddie Shorts (unchanged behaviour) ──────────────────────────────────
     // Out-of-order protection: ignore events older than the last applied one.
     const eventAt = Number(event?.created_at || 0);
     if (eventAt && Number(short.last_provider_event_at || 0) > eventAt) {

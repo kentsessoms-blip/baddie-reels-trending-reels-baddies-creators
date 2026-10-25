@@ -146,6 +146,108 @@ export function profileIsFeedEligible(profile: any): boolean {
   return visibility === "public" && profile.allow_search_indexing === true && !profile.is_age_restricted && !profile.adults_only;
 }
 
+// ── What can actually play ──────────────────────────────────────────────────
+//
+// One rule, shared by the feed, the member's own panel and the viewer, so none
+// of them can disagree about whether an entry has a real video behind it. A
+// published entry with no playable source is never presented as a working reel;
+// the stored record is left untouched for its owner and for admin diagnosis.
+
+export const REEL_MEDIA_READY = "ready";
+export const REEL_MEDIA_PROCESSING = "processing";
+export const REEL_MEDIA_FAILED = "failed";
+export const REEL_MEDIA_UNPLAYABLE = "unplayable";
+
+const MUX_PLAYER_HOST = "player.mux.com";
+const DIRECT_VIDEO_PATTERN = /\.(mp4|mov|m4v|webm|ogv|ogg)$/i;
+
+/**
+ * Legacy native rows stored the Mux player URL in `url`; the playback id is the
+ * only thing that plays, so it is recovered from that URL rather than trusted.
+ */
+function playbackIdFromPlayerUrl(raw: any): string | null {
+  try {
+    const url = new URL(String(raw || "").trim());
+    if (url.hostname.toLowerCase() !== MUX_PLAYER_HOST) return null;
+    const id = url.pathname.replace(/^\/+/, "").split("/")[0];
+    return /^[A-Za-z0-9_-]{6,}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A direct video file — never a player page, an embed page or a website. */
+export function isDirectVideoUrl(raw: any): boolean {
+  try {
+    const url = new URL(String(raw || "").trim());
+    if (url.protocol !== "http:" && url.protocol !== "https:") return false;
+    return DIRECT_VIDEO_PATTERN.test(url.pathname);
+  } catch {
+    return false;
+  }
+}
+
+export type ReelPlayback = {
+  kind: "mux" | "file" | "embed" | "none";
+  playback_id: string | null;
+  file_url: string | null;
+  embed_url: string | null;
+  external_url: string | null;
+  platform: string | null;
+};
+
+export function emptyReelPlayback(): ReelPlayback {
+  return { kind: "none", playback_id: null, file_url: null, embed_url: null, external_url: null, platform: null };
+}
+
+/**
+ * Resolves the real playback source from what is stored. An uploaded entry only
+ * plays through its Mux playback id (or a direct file); an image-only entry, or
+ * one whose processing never finished, resolves to "none" — never to a guess.
+ */
+export function reelPlayback(link: any): ReelPlayback {
+  const none = emptyReelPlayback();
+  if (!link) return none;
+
+  const native = link.reel_source === REEL_SOURCE_UPLOAD;
+  const playbackId =
+    String(link.mux_playback_id || link.playback_id || "").trim() || playbackIdFromPlayerUrl(link.url) || "";
+
+  if (native) {
+    if (playbackId) return { ...none, kind: "mux", playback_id: playbackId };
+    if (isDirectVideoUrl(link.url)) return { ...none, kind: "file", file_url: String(link.url) };
+    return none;
+  }
+
+  const detected = detectReel(link.url);
+  const embed = String(link.reel_embed_url || "").trim() || detected?.embed_url || "";
+  const platform = link.reel_platform || detected?.platform || null;
+  if (embed) {
+    return { ...none, kind: "embed", embed_url: embed, external_url: link.url ? String(link.url) : null, platform };
+  }
+  if (isDirectVideoUrl(link.url)) return { ...none, kind: "file", file_url: String(link.url) };
+  return none;
+}
+
+/** True only when a real source can play this entry right now. */
+export function reelIsPlayable(link: any): boolean {
+  const playback = reelPlayback(link);
+  if (playback.kind === "none") return false;
+  if (playback.kind !== "mux") return true;
+  // A stored public playback id with no stage recorded is still a real source.
+  const stage = String(link?.mux_asset_state || "");
+  return stage === "" || stage === REEL_MEDIA_READY;
+}
+
+/** ready | processing | failed | unplayable — derived from stored state only. */
+export function reelMediaState(link: any): string {
+  const stage = String(link?.mux_asset_state || "");
+  if (stage === "error") return REEL_MEDIA_FAILED;
+  if (reelIsPlayable(link)) return REEL_MEDIA_READY;
+  if (stage === "uploading" || stage === "processing") return REEL_MEDIA_PROCESSING;
+  return REEL_MEDIA_UNPLAYABLE;
+}
+
 export function publicReelFilter(theme: string | null = null) {
   return {
     category: REEL_CATEGORY,
@@ -175,6 +277,10 @@ export function toFeedReel(link: any, profile: any) {
     thumbnail: link.reel_thumbnail || null,
     source: link.reel_source || REEL_SOURCE_EMBED,
     mux_playback_id: link.mux_playback_id || null,
+    // The viewer plays from this normalized source, so no surface has to
+    // re-derive what a stored entry can play from.
+    media_state: reelMediaState(link),
+    playback: reelPlayback(link),
     is_example: !!link.is_example,
     pinned: !!link.reel_pinned,
     featured: premium && !!link.reel_pinned,
