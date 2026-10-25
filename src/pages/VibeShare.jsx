@@ -85,7 +85,7 @@ export default function VibeShare() {
         Only you can see this link — this vibe is {OWNER_STATUS[data?.review_status] || "not in the public feed yet"}.
       </p>}
       <VibeShareIdentity vibe={vibe} />
-      {state === "playable" && <VibesShareStrip vibe={vibe} className="vf-share-strip-static mt-5" />}
+      {state === "playable" && <VibesShareStrip vibe={vibe} className="vf-share-strip-static mt-5" surface="share_page" />}
       <Link to="/vibes" className="vf-primary mt-5 w-full">Watch more BaddieVibes</Link>
     </>);
   }

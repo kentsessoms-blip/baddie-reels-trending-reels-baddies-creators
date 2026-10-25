@@ -285,6 +285,7 @@ export function toFeedReel(link: any, profile: any) {
     pinned: !!link.reel_pinned,
     featured: premium && !!link.reel_pinned,
     tap_count: Number(link.reel_tap_count || 0),
+    share_count: Number(link.reel_share_count || 0),
     theme: REEL_THEMES.includes(link.subtitle) ? link.subtitle : "lifestyle",
     created_date: link.created_date,
     creator: {

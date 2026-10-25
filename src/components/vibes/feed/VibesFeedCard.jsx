@@ -46,7 +46,7 @@ export default function VibesFeedCard({ vibe, index, active, playing, user, onAc
       {creator.username && <Link to={`/${encodeURIComponent(creator.username)}`} className="text-base font-extrabold tracking-tight">@{creator.username}</Link>}
       {(vibe.caption || vibe.title) && <p className="mt-1.5 line-clamp-2 break-words text-[13px] leading-relaxed text-vibes-paper/90">{renderCaption(vibe.caption || vibe.title)}</p>}
     </div>
-    <VibesShareStrip vibe={vibe} />
+    <VibesShareStrip vibe={vibe} compact />
     <VibesActionRail vibe={vibe} user={user} active={active} onAction={onAction} />
   </article>;
 }

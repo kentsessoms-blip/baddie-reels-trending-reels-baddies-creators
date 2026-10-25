@@ -211,6 +211,22 @@ export async function reelCall(fn, payload = {}) {
   return res?.data ?? res;
 }
 
+/**
+ * Counts one share of a vibe. The server decides whether this viewer is a new
+ * share and returns the vibe's total, so callers just display it: a failure here
+ * must never stop the share itself, which is why callers ignore rejections.
+ */
+export async function recordVibeShare(vibe, surface = "reels_feed") {
+  if (!vibe?.id) return null;
+  const res = await reelCall("shareVibe", {
+    vibe_id: vibe.id,
+    surface,
+    viewer_session: reelViewerSession(),
+    device_type: reelDeviceType(),
+  });
+  return res?.counted ? res.shares : null;
+}
+
 export function reelDeviceType() {
   if (typeof window === "undefined") return "desktop";
   const w = window.innerWidth;

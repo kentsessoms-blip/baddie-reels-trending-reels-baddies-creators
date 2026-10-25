@@ -294,6 +294,12 @@
       "description": "Server-managed count.",
       "default": 0
     },
+    "reel_share_count": {
+      "type": "number",
+      "title": "Reel Share Count",
+      "description": "Server-managed count of in-app shares; one per viewer session.",
+      "default": 0
+    },
     "order": {
       "type": "number",
       "title": "Order",

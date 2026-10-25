@@ -26,7 +26,8 @@
     },
     "event_type": {
       "type": "string",
-      "title": "Playback Event",
+      "title": "Viewer Event",
+      "description": "Playback events; 'share' records a share of the vibe and carries no ranking weight.",
       "enum": [
         "impression",
         "play",
@@ -35,7 +36,8 @@
         "50_percent",
         "75_percent",
         "completed",
-        "replay"
+        "replay",
+        "share"
       ]
     },
     "weight": {
