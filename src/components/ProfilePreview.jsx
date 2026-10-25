@@ -2,6 +2,7 @@ import React from "react";
 import { ShieldCheck } from "lucide-react";
 import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass, getAvatarBorderStyle } from "@/lib/profileTheme";
 import { ServiceBadge } from "@/lib/serviceIcons.jsx";
+import { CATEGORY_LABELS } from "@/lib/baddieServices";
 import { Image } from '@/components/ui/image';
 import BaddiePageMedia from '@/components/BaddiePageMedia';
 import VerifiedBaddieIdentity from '@/components/VerifiedBaddieIdentity';
@@ -32,12 +33,18 @@ export default function ProfilePreview({ profile, links }) {
     { label: "Cash App", url: "https://cash.app/$baddietap" },
   ];
 
+  // The profile's own links, in order, with section headings drawn exactly as
+  // the public page draws them: a link whose category differs from the one above
+  // it opens a group, unless smart ordering mixes the groups together.
+  const rows = (links || sample).filter((l) => l.enabled !== false && l.category !== "promo").slice(0, 8);
+  const showHeadings = !profile.smart_links && profile.theme_preset !== "verified_baddie";
+
   if (verifiedTheme) return <div className="mx-auto w-full max-w-[300px] bg-black p-2" style={{ fontFamily: font }}>
     <div className="rounded-[2rem] border border-white/15 bg-[linear-gradient(180deg,#4a1c31_0%,#1b0c18_35%,#090609_100%)] px-5 pb-8 pt-9 text-white shadow-2xl">
       <VerifiedBaddieIdentity profile={profile} compact />
       <ProfileCoverBanner profile={profile} dark className="mt-5" />
       <div className="mt-7 flex flex-col gap-2.5">
-        {(links || sample).filter(l => l.enabled !== false && l.category !== 'promo').slice(0, 8).map((l, i) => <div key={l.id || i} className="relative isolate flex min-h-12 items-center justify-center overflow-hidden rounded-[14px] border border-white/20 bg-[#1c161c]/90 px-3 text-center text-sm font-medium text-white"><LinkBackgroundPhoto src={l.background_image} /><span className="relative z-10">{l.label}</span></div>)}
+        {rows.map((l, i) => <div key={l.id || i} className="relative isolate flex min-h-12 items-center justify-center overflow-hidden rounded-[14px] border border-white/20 bg-[#1c161c]/90 px-3 text-center text-sm font-medium text-white"><LinkBackgroundPhoto src={l.background_image} /><span className="relative z-10">{l.label}</span></div>)}
       </div>
       <BaddiePageMedia profile={profile} theme={theme} dark />
     </div>
@@ -84,18 +91,26 @@ export default function ProfilePreview({ profile, links }) {
           className={`px-5 pb-6 ${profile.layout_mode === "grid" ? "grid grid-cols-2" : "flex flex-col"}`}
           style={{ gap: profile.link_spacing != null ? Number(profile.link_spacing) : 10 }}
         >
-          {(links || sample).filter(l => l.enabled !== false && l.category !== 'promo').slice(0, 8).map((l, i) => {
+          {rows.map((l, i) => {
             const s = getButtonStyle(profile);
+            const previous = rows[i - 1];
+            const heading = showHeadings && l.category !== "profile" && previous?.category !== l.category ? CATEGORY_LABELS[l.category] : null;
             return (
-              <div
-                key={i}
-                style={{ ...s.style, ...(l.background_image ? { color: '#fff' } : {}) }}
-                className={`relative isolate flex items-center gap-2.5 overflow-hidden px-3.5 py-3 rounded-2xl border transition-all duration-200 hover:-translate-y-1 hover:shadow-lg cursor-pointer ${s.className} ${profile.layout_mode === "list" ? "rounded-none border-x-0" : ""}`}
-              >
-                <LinkBackgroundPhoto src={l.background_image} />
-                <span className="relative z-10"><ServiceBadge link={l} size={28} /></span>
-                <span className="relative z-10 font-medium text-sm flex-1 text-left">{l.label}</span>
-              </div>
+              <React.Fragment key={l.id || i}>
+                {heading && (
+                  <p className={`${profile.layout_mode === "grid" ? "col-span-2 " : ""}-mb-1 mt-2 px-1 text-[10px] font-semibold uppercase tracking-[0.18em] ${isLight ? "text-neutral-400" : "text-white/40"}`}>
+                    {heading}
+                  </p>
+                )}
+                <div
+                  style={{ ...s.style, ...(l.background_image ? { color: '#fff' } : {}) }}
+                  className={`relative isolate flex items-center gap-2.5 overflow-hidden px-3.5 py-3 rounded-2xl border transition-all duration-200 hover:-translate-y-1 hover:shadow-lg cursor-pointer ${s.className} ${profile.layout_mode === "list" ? "rounded-none border-x-0" : ""}`}
+                >
+                  <LinkBackgroundPhoto src={l.background_image} />
+                  <span className="relative z-10"><ServiceBadge link={l} size={28} /></span>
+                  <span className="relative z-10 font-medium text-sm flex-1 text-left">{l.label}</span>
+                </div>
+              </React.Fragment>
             );
           })}
         </div>

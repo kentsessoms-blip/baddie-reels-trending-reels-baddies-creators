@@ -17,10 +17,15 @@ const STYLES = [
   { value: "pill", label: "Pill" },
 ];
 
-export default function AddLinkPanel({ profileId, order = 0, onAdded, onClose, initialMode = "pick", autoFocusUrl = true }) {
-  const [mode, setMode] = useState(initialMode); // pick | custom
+const EMPTY_DRAFT = { category: "social", label: "", url: "", icon: "", custom_image: "", background_image: "", button_style: "default", featured: false, is_18_plus: false, access_level: "public", access_password: "", subscriber_emails: [] };
+
+// `initialService` opens the form already filled with one catalog service, so a
+// suggested link can be added in a single tap.
+export default function AddLinkPanel({ profileId, order = 0, onAdded, onClose, initialMode = "pick", autoFocusUrl = true, initialService = null }) {
+  const preset = initialService ? findService(initialService) : null;
+  const [mode, setMode] = useState(preset ? "custom" : initialMode); // pick | custom
   const [query, setQuery] = useState("");
-  const [draft, setDraft] = useState({ category: "social", label: "", url: "", icon: "", custom_image: "", background_image: "", button_style: "default", featured: false, is_18_plus: false, access_level: "public", access_password: "", subscriber_emails: [] });
+  const [draft, setDraft] = useState(preset ? { ...EMPTY_DRAFT, category: preset.category, label: preset.label, icon: preset.emoji, url: preset.urlPrefix || "" } : EMPTY_DRAFT);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [backgroundUploading, setBackgroundUploading] = useState(false);
