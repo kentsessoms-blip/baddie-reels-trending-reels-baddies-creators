@@ -15,7 +15,13 @@
 .vf-play-surface { position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center; width:100%; height:100%; color:hsl(var(--vibes-paper)); touch-action:pan-y; }
 .vf-play-icon { display:grid; place-items:center; width:70px; height:70px; border:1px solid hsl(var(--vibes-paper) / .4); border-radius:50%; background:hsl(var(--vibes-black) / .25); backdrop-filter:blur(4px); }
 .vf-scrim { position:absolute; z-index:2; inset:0; pointer-events:none; background:linear-gradient(0deg,hsl(var(--vibes-black) / .8),hsl(var(--vibes-black) / .16) 24%,transparent 46%); }
-.vf-caption { position:absolute; z-index:4; left:20px; right:78px; bottom:28px; text-shadow:0 1px 10px hsl(var(--vibes-black) / .45); }
+.vf-caption { position:absolute; z-index:4; left:20px; right:78px; bottom:74px; text-shadow:0 1px 10px hsl(var(--vibes-black) / .45); }
+/* Share row under every vibe: the creator's own posting path plus a direct link. */
+.vf-share-strip { position:absolute; z-index:4; left:20px; right:78px; bottom:18px; display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.vf-share-btn { display:inline-flex; min-height:38px; align-items:center; gap:6px; padding:0 12px; border:1px solid hsl(var(--vibes-paper) / .22); border-radius:999px; background:hsl(var(--vibes-black) / .5); backdrop-filter:blur(6px); color:hsl(var(--vibes-paper)); font-size:11px; font-weight:700; text-decoration:none; }
+.vf-share-btn svg { width:15px; height:15px; flex:none; }
+.vf-share-btn:hover, .vf-share-btn:focus-visible { border-color:hsl(var(--vibes-paper) / .55); background:hsl(var(--vibes-black) / .75); }
+.vf-share-status { flex-basis:100%; margin:0; color:hsl(var(--vibes-paper) / .78); font-size:11px; }
 .vf-actions { position:absolute; z-index:5; right:12px; bottom:98px; display:flex; flex-direction:column; align-items:center; gap:18px; }
 .vf-avatar { width:46px; height:46px; display:grid; place-items:center; overflow:hidden; border:1.5px solid hsl(var(--vibes-paper)); border-radius:50%; background:hsl(var(--vibes-feed-panel)); }
 .vf-follow-badge { position:absolute; left:50%; bottom:-9px; transform:translateX(-50%); width:23px; height:23px; display:grid; place-items:center; border:2px solid hsl(var(--vibes-black)); border-radius:50%; background:hsl(var(--vibes-pink)); color:hsl(var(--vibes-paper)); }
@@ -78,7 +84,7 @@
 .vf-watch-btn-primary:hover { background:hsl(var(--vibes-pink) / .85); color:hsl(var(--vibes-black)); }
 /* An entry with no playable video is labelled, never given a working-looking play button. */
 .vf-media-notice { position:absolute; inset:auto 0 0; z-index:3; padding:10px 14px; background:hsl(var(--vibes-black) / .75); color:hsl(var(--vibes-paper) / .85); font-size:11px; font-weight:700; text-align:center; }
-@media(max-height:640px) { .vf-actions { gap:12px; bottom:100px; } .vf-caption { bottom:18px; } .vf-caption p { -webkit-line-clamp:2; } }
+@media(max-height:640px) { .vf-actions { gap:12px; bottom:100px; } .vf-caption { bottom:64px; } .vf-caption p { -webkit-line-clamp:2; } .vf-share-strip { bottom:14px; } .vf-share-btn { width:38px; padding:0; justify-content:center; } .vf-share-btn span { display:none; } }
 @media(prefers-reduced-motion:reduce) { .vf-scroll { scroll-behavior:auto; } }
 
 .vp-search { position:relative; max-width:340px; margin:16px auto 0; }

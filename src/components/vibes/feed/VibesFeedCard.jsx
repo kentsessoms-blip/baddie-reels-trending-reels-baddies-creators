@@ -6,6 +6,7 @@ import { reelCall, reelDeviceType, reelMediaState, reelPlayback, reelThumbnailUr
 import MuxFeedVideo from "@/components/vibes/feed/MuxFeedVideo";
 import Html5VibeVideo from "@/components/vibes/feed/Html5VibeVideo";
 import VibesActionRail from "@/components/vibes/feed/VibesActionRail";
+import VibesShareStrip from "@/components/vibes/feed/VibesShareStrip";
 
 export default function VibesFeedCard({ vibe, index, active, playing, user, onAction, onSearchTag }) {
   const recorded = useRef(false);
@@ -45,6 +46,7 @@ export default function VibesFeedCard({ vibe, index, active, playing, user, onAc
       {creator.username && <Link to={`/${encodeURIComponent(creator.username)}`} className="text-base font-extrabold tracking-tight">@{creator.username}</Link>}
       {(vibe.caption || vibe.title) && <p className="mt-1.5 line-clamp-2 break-words text-[13px] leading-relaxed text-vibes-paper/90">{renderCaption(vibe.caption || vibe.title)}</p>}
     </div>
+    <VibesShareStrip vibe={vibe} />
     <VibesActionRail vibe={vibe} user={user} active={active} onAction={onAction} />
   </article>;
 }

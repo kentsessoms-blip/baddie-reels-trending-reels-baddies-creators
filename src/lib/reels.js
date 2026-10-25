@@ -35,6 +35,13 @@ export function reelEmbedUrl(reel) {
   return null;
 }
 
+/** The public link for one vibe. The feed opens it on load, so it is safe to post anywhere. */
+export function reelShareUrl(reel) {
+  if (!reel || !reel.id) return null;
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  return `${origin}/vibes?show=${encodeURIComponent(reel.id)}`;
+}
+
 /** A native (Mux-uploaded) vibe carries a playback id instead of a platform link. */
 export function reelIsNative(reel) {
   return !!(reel && (reel.reel_source === "upload" || reel.source === "upload" || reel.mux_playback_id || reel.playback_id));

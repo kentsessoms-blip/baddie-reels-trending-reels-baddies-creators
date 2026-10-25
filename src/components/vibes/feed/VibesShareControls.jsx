@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
 import VibesSocialShareLinks from "@/components/vibes/feed/VibesSocialShareLinks";
+import { reelShareUrl } from "@/lib/reels";
 
 export default function VibesShareControls({ vibe }) {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
-  const url = new URL(`/vibes?show=${encodeURIComponent(vibe.id)}`, window.location.origin).href;
+  const url = reelShareUrl(vibe);
   const copy = async () => {
     try { await navigator.clipboard.writeText(url); setCopied(true); setError(""); }
     catch { setError("Select and copy the link below."); }
