@@ -8,6 +8,13 @@
   border-top: 1px solid rgba(237, 233, 254, 0.16);
   text-align: center;
 }
+.hp-footer-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
 .hp-footer-cta {
   display: inline-flex;
   align-items: center;
@@ -25,6 +32,19 @@
 }
 .hp-footer-cta:hover { transform: translateY(-1px); box-shadow: 0 12px 32px rgba(255, 20, 147, 0.5); }
 .hp-footer-cta:focus-visible { outline: 2px solid #A3E635; outline-offset: 3px; }
+/* Secondary CTA: same pill, quieter surface, so the profile's own link CTA
+   stays the primary action. */
+.hp-footer-cta-vibe {
+  background: rgba(237, 233, 254, 0.08);
+  border: 1px solid rgba(237, 233, 254, 0.28);
+  color: #fff;
+  box-shadow: none;
+}
+.hp-footer-cta-vibe:hover { background: rgba(237, 233, 254, 0.16); box-shadow: none; }
+@media (max-width: 480px) {
+  .hp-footer-ctas { flex-direction: column; }
+  .hp-footer-ctas .hp-footer-cta { width: 100%; }
+}
 .hp-footer-tagline {
   margin: 12px auto 0;
   max-width: 20rem;

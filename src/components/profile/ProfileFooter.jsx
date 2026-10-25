@@ -1,14 +1,18 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Sparkles } from "lucide-react";
+import { Clapperboard, Sparkles } from "lucide-react";
 import { hasGoodContrast } from "@/lib/profileTheme";
 import ProfileReportDialog from "@/components/profile/ProfileReportDialog";
 import ProfileAboutDialog from "@/components/profile/ProfileAboutDialog";
+import VibesCreateLink from "@/components/vibes/welcome/VibesCreateLink";
 import "@/components/profile/profile-footer.css";
 
 // Own-brand footer for public BaddieLink profiles.
 // Destinations are real routes/features only:
 //   Create Your BaddieLink -> /register          (the signup + onboarding entry point)
+//   Create a Vibe          -> /vibes?create=1    (the canonical BaddieVibes
+//                             composer; logged-out visitors sign in first and
+//                             resume at the composer instead of their profile)
 //   Privacy                -> /privacy-policy    (BaddieLink policy)
 //   Terms                  -> /terms-of-use      (BaddieLink policy)
 //   Explore                -> /vibes             (public BaddieVibes discovery feed)
@@ -21,14 +25,17 @@ export default function ProfileFooter({ profile, theme = "#ec4899" }) {
 
   return (
     <footer className="hp-footer">
-      <Link
-        to="/register"
-        className="hp-footer-cta"
-        style={{ background: `linear-gradient(135deg, ${theme}, ${theme}cc)`, color: ctaText }}
-      >
-        <Sparkles className="h-4 w-4" aria-hidden="true" />
-        Create Your BaddieLink
-      </Link>
+      <div className="hp-footer-ctas">
+        <Link
+          to="/register"
+          className="hp-footer-cta"
+          style={{ background: `linear-gradient(135deg, ${theme}, ${theme}cc)`, color: ctaText }}
+        >
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+          Create Your BaddieLink
+        </Link>
+        <VibesCreateLink className="hp-footer-cta hp-footer-cta-vibe" icon={Clapperboard} />
+      </div>
 
       <p className="hp-footer-tagline">Your Link. Your Look. Your World. One profile for everything you do.</p>
 
