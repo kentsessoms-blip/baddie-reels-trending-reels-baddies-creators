@@ -4,8 +4,9 @@ import { Image } from "@/components/ui/image";
 import { reelCall, REEL_PLATFORM_META, reelThumbnailUrl } from "@/lib/reels";
 
 // Admin moderation queue for vibes submitted to the public /vibes feed.
-// Nothing is automated: a human approves or rejects every submission, and each
-// decision is written to the BaddieVibes moderation log server-side.
+// The automated first pass only approves the clearly safe submissions; anything
+// it flags, cannot judge or cannot read arrives here, and a human decides it.
+// Each decision is written to the BaddieVibes moderation log server-side.
 
 const TABS = [
   { id: "pending", label: "Pending Review" },
@@ -81,6 +82,19 @@ export default function AdminReelsQueue() {
             {reel.tap_count ? ` · ${reel.tap_count} taps` : ""}
           </p>
           {reel.review_note && <p className="mt-0.5 text-[11px] text-white/45">Note: {reel.review_note}</p>}
+          {reel.status === "pending_review" && reel.ai_held && (
+            <p className="mt-1.5 rounded-lg border border-amber-400/25 bg-amber-500/10 px-2 py-1 text-[11px] leading-relaxed text-amber-100">
+              <span className="font-bold">Held by automatic review</span>
+              {reel.ai_reason ? ` — ${reel.ai_reason}` : ""}
+              {reel.ai_categories?.length ? ` · flagged: ${reel.ai_categories.join(", ")}` : ""}
+            </p>
+          )}
+          {reel.status === "pending_review" && reel.ai_verdict === "unavailable" && (
+            <p className="mt-1.5 rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-[11px] leading-relaxed text-white/70">
+              Could not be reviewed automatically — needs a person.
+              {reel.ai_reason ? ` ${reel.ai_reason}` : ""}
+            </p>
+          )}
           <a href={reel.url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-fuchsia-300 hover:underline">
             Watch on {reel.platform_label} <ExternalLink className="h-3 w-3" />
           </a>
@@ -115,7 +129,7 @@ export default function AdminReelsQueue() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-heading text-lg font-bold">BaddieVibes feed</h3>
-          <p className="text-xs text-white/50">Links members submitted to the public BaddieVibes feed. Approved vibes go live immediately.</p>
+          <p className="text-xs text-white/50">Vibes members submitted to the public BaddieVibes feed. Clearly safe vibes are published automatically; everything held here was flagged, unclear or unscreenable, and your decision is what publishes or rejects it.</p>
         </div>
         <button type="button" onClick={load} className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-white/15 px-4 text-xs font-semibold text-white/75">
           <RefreshCw className="h-3.5 w-3.5" /> Refresh

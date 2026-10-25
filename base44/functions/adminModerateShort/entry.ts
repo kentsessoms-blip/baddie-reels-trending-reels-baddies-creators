@@ -32,6 +32,7 @@ const BOOLEAN_KEYS = [
   'uploads_enabled',
   'public_launch_enabled',
   'manual_review_required',
+  'ai_review_enabled',
   'age_assurance_required',
   'teen_environment_isolation',
   'analytics_enabled',

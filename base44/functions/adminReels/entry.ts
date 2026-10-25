@@ -10,9 +10,10 @@ import {
   REEL_STATUS_REJECTED,
 } from '../../shared/reels.ts';
 
-// Admin Reels moderation queue. Nothing is automated: a human approves or
-// rejects every reel that was submitted to the public feed, and each decision
-// is written to the append-only Shorts moderation log.
+// Admin Reels moderation queue. The automated first pass only ever approves the
+// clearly safe submissions; everything it flags, cannot judge, or cannot read
+// arrives here, and a human approves or rejects it. Each decision is written to
+// the append-only Shorts moderation log along with what the automated pass said.
 
 import { locationQuery, locationTags } from '../../shared/memberLocation.ts';
 const QUEUE_LIMIT = 50;
@@ -51,6 +52,14 @@ export default async function (req: Request): Promise<Response> {
           submitted_at: link.reel_submitted_at || null,
           reviewed_at: link.reel_reviewed_at || null,
           review_note: link.reel_review_note || '',
+          // The automated first pass, so the queue can separate what it held from
+          // what is simply waiting, and show the reason it gave.
+          ai_verdict: link.reel_ai_verdict || '',
+          ai_held: link.reel_ai_verdict === 'review',
+          ai_reason: link.reel_ai_reason || '',
+          ai_categories: Array.isArray(link.reel_ai_categories) ? link.reel_ai_categories.slice(0, 6) : [],
+          ai_confidence: Number(link.reel_ai_confidence || 0),
+          ai_checked_at: link.reel_ai_checked_at || null,
           tap_count: Number(link.reel_tap_count || 0),
           created_date: link.created_date,
           creator: {
@@ -132,6 +141,11 @@ export default async function (req: Request): Promise<Response> {
         reason,
         prior_state: priorState,
         new_state: nextState,
+        // What the automated first pass said about this submission, so a decision
+        // can always be read back against the reason it was held.
+        description: reel.reel_ai_verdict
+          ? `Automated first pass: ${reel.reel_ai_verdict}${reel.reel_ai_reason ? ` — ${reel.reel_ai_reason}` : ''}`
+          : null,
       });
 
       return Response.json({ ok: true, status: nextState, updated });

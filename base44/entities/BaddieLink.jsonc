@@ -249,7 +249,7 @@
     "reel_status": {
       "type": "string",
       "title": "Reel Feed Status",
-      "description": "Public feed publication requires human approval.",
+      "description": "Public feed publication requires approval: an automated first pass publishes only clearly safe submissions, and a human decides the rest.",
       "enum": [
         "draft",
         "pending_review",
@@ -276,6 +276,48 @@
       "type": "string",
       "title": "Reel Review Note",
       "maxLength": 300
+    },
+    "reel_ai_verdict": {
+      "type": "string",
+      "title": "Automated Review Verdict",
+      "description": "Result of the automated first pass over the submitted video. safe = published without a human; review = held for a human; unavailable = could not be screened, so it is held. Server-written only. The automated pass never rejects.",
+      "enum": [
+        "",
+        "safe",
+        "review",
+        "unavailable"
+      ],
+      "default": ""
+    },
+    "reel_ai_reason": {
+      "type": "string",
+      "title": "Automated Review Note",
+      "description": "Short, human-readable reason for the automated verdict. Reason only \u2014 never a frame or an excerpt of the video.",
+      "maxLength": 300
+    },
+    "reel_ai_categories": {
+      "type": "array",
+      "title": "Automated Review Reason Codes",
+      "description": "Policy categories the automated pass flagged. Empty when nothing was flagged.",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "reel_ai_confidence": {
+      "type": "number",
+      "title": "Automated Review Confidence (0-1)",
+      "default": 0
+    },
+    "reel_ai_checked_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Automated Review Checked At"
+    },
+    "reel_ai_model": {
+      "type": "string",
+      "title": "Automated Review Model",
+      "maxLength": 60
     },
     "reel_pinned": {
       "type": "boolean",

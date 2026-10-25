@@ -248,9 +248,16 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
     const withdrawing = reel.reel_status === "pending_review" || reel.reel_status === "published";
     const res = await run(
       { action: withdrawing ? "unsubmit" : "submit", reel_id: reel.id },
-      { message: withdrawing ? "Removed from the BaddieVibes feed" : "Sent to the BaddieVibes feed for review" }
+      withdrawing ? { message: "Removed from the BaddieVibes feed" } : {}
     );
     if (res?.reel) setReels((items) => items.map((item) => (item.id === res.reel.id ? res.reel : item)));
+    if (!withdrawing) {
+      toast(
+        res?.ai_review?.verdict === "safe"
+          ? { title: "Live in the BaddieVibes feed", description: "Automatic review found nothing to flag." }
+          : { title: "Sent to the BaddieVibes feed for review", description: "Anything flagged or unclear is checked by an admin." }
+      );
+    }
   };
 
   const togglePin = async (reel) => {
@@ -314,7 +321,7 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
       </div>
 
       <p className="rounded-xl border border-white/15 bg-white/[0.06] p-3 text-[11px] leading-relaxed text-white/75">
-        Add a TikTok, Instagram or YouTube video link, upload a video (MP4/MOV/WebM), or record one here. Premium videos can be up to 3 minutes, VIP videos up to 5 minutes. Uploaded videos go through review before they join the public BaddieVibes feed.
+        Add a TikTok, Instagram or YouTube video link, upload a video (MP4/MOV/WebM), or record one here. Premium videos can be up to 3 minutes, VIP videos up to 5 minutes. Submitted vibes are checked automatically first: safe ones go live in the feed, and anything flagged or unclear waits for an admin.
       </p>
 
       {uploadPrompt && !recordingOpen && (
@@ -400,6 +407,11 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
                                 </span>
                                 {reel.reel_status === "rejected" && reel.reel_review_note && (
                                   <span className="text-[10px] text-rose-200">{reel.reel_review_note}</span>
+                                )}
+                                {reel.reel_status === "pending_review" && reel.reel_ai_verdict === "review" && (
+                                  <span className="text-[10px] text-amber-200">
+                                    Held for admin review{reel.reel_ai_reason ? ` — ${reel.reel_ai_reason}` : ""}
+                                  </span>
                                 )}
                               </div>
 

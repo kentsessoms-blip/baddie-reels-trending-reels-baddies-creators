@@ -12,6 +12,14 @@ import {
   REEL_STATUS_PUBLISHED,
   REEL_THEMES,
 } from '../../shared/reels.ts';
+import {
+  alreadyScreened,
+  clearModerationFields,
+  moderationFields,
+  screenVibeForFeed,
+  VIBE_AI_VERDICT_REVIEW,
+  VIBE_AI_VERDICT_SAFE,
+} from '../../shared/vibeModeration.ts';
 
 // A member's own Reels: create, edit, reorder, remove, submit to the public
 // feed, and pin (Premium).
@@ -136,10 +144,12 @@ export default async function (req: Request): Promise<Response> {
         changes.reel_embed_url = detected.embed_url;
         if (changes.reel_thumbnail === undefined && detected.thumbnail_url) changes.reel_thumbnail = detected.thumbnail_url;
         if (targetChanged && (reel.reel_status === REEL_STATUS_PUBLISHED || reel.reel_status === REEL_STATUS_PENDING)) {
-          // A different video needs a fresh human review before it returns.
+          // A different video needs a fresh look before it returns, so the stored
+          // screening is cleared rather than left attached to the old video.
           changes.reel_status = REEL_STATUS_PENDING;
           changes.reel_submitted_at = new Date().toISOString();
           changes.reel_review_note = '';
+          Object.assign(changes, clearModerationFields());
           requeued = true;
         }
       }
@@ -192,15 +202,42 @@ export default async function (req: Request): Promise<Response> {
       if (!profile) return Response.json({ error: 'profile_not_found' }, { status: 404 });
       if (!profileIsFeedEligible(profile)) return Response.json({ error: 'profile_not_public' }, { status: 403 });
 
-      // Manual review is the default: a submission waits for a human unless the
-      // config explicitly turns review off.
-      const autoPublish = !nativeUpload && config.manual_review_required === false;
-      const updated = await base44.entities.BaddieLink.update(reel.id, {
+      // The automated first pass decides the routine cases, and it can only
+      // approve: a clearly safe submission publishes, and anything flagged,
+      // uncertain or unscreenable stays out of the feed for a human to decide.
+      // With it switched off, submissions fall back to the plain manual gate.
+      const aiEnabled = config.ai_review_enabled !== false;
+      let screening: any = null;
+      if (aiEnabled) {
+        // A submission already screened for this exact submission is not screened
+        // again: a repeated click can never produce a second, different decision.
+        screening = alreadyScreened(reel)
+          ? {
+              verdict: reel.reel_ai_verdict || VIBE_AI_VERDICT_REVIEW,
+              reason: reel.reel_ai_reason || '',
+              categories: Array.isArray(reel.reel_ai_categories) ? reel.reel_ai_categories : [],
+              confidence: Number(reel.reel_ai_confidence || 0),
+            }
+          : await screenVibeForFeed(base44, reel);
+      }
+      const autoPublish = aiEnabled
+        ? screening.verdict === VIBE_AI_VERDICT_SAFE
+        : !nativeUpload && config.manual_review_required === false;
+
+      const patch: any = {
         reel_status: autoPublish ? REEL_STATUS_PUBLISHED : REEL_STATUS_PENDING,
         reel_submitted_at: new Date().toISOString(),
         reel_review_note: '',
+        ...(aiEnabled ? moderationFields(screening as any) : clearModerationFields()),
+      };
+      const updated = await base44.entities.BaddieLink.update(reel.id, patch);
+      return Response.json({
+        reel: updated,
+        needs_review: !autoPublish,
+        ai_review: aiEnabled
+          ? { verdict: patch.reel_ai_verdict, reason: patch.reel_ai_reason, categories: patch.reel_ai_categories }
+          : null,
       });
-      return Response.json({ reel: updated, needs_review: !autoPublish });
     }
 
     if (action === 'pin' || action === 'unpin') {

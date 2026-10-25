@@ -31,6 +31,13 @@
     "manual_review_required": {
       "type": "boolean",
       "title": "Manual Pre-Publication Review Required",
+      "description": "The plain manual gate, used when the automated first pass is switched off: every submission then waits for a human.",
+      "default": true
+    },
+    "ai_review_enabled": {
+      "type": "boolean",
+      "title": "Automated First-Pass Review (BaddieVibes)",
+      "description": "A clearly safe submission publishes automatically; anything flagged, uncertain or unscreenable is held for a human, who still decides every held case. Never rejects.",
       "default": true
     },
     "age_assurance_required": {

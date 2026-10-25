@@ -15,6 +15,10 @@ export const DEFAULT_SHORTS_CONFIG = {
   uploads_enabled: false,
   public_launch_enabled: false,
   manual_review_required: true,
+  // BaddieVibes only: an automated first pass over the submitted video. A clearly
+  // safe result publishes the vibe; anything flagged or unclear waits for a human.
+  // Turning this off returns submissions to the plain manual gate below.
+  ai_review_enabled: true,
   age_assurance_required: true,
   age_assurance_provider: "none",
   teen_environment_isolation: true,
