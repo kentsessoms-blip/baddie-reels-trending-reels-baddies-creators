@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 import { entitlementFor, PREMIUM_THEME_PRESETS } from '../../shared/premiumTrial.ts';
 import { sha256Hex } from '../../shared/competition.ts';
+import { scheduleProblem } from '../../shared/profileSchedule.ts';
 
 // Single server-side entry point for BaddieProfile UPDATES.
 // - Auth + ownership enforced: caller must own the profile or be admin.
@@ -17,7 +18,7 @@ const EDITABLE = new Set([
   "button_style", "button_bg_color", "button_text_color", "button_radius", "button_border",
   "avatar_border", "avatar_border_color", "cover_overlay", "cover_overlay_color", "cover_overlay_strength",
   "link_spacing", "font", "layout_mode", "animation", "theme_preset", "dark_mode", "smart_links",
-  "visibility", "approved_emails", "is_private", "profile_password", "show_contact_form",
+  "visibility", "schedule_enabled", "schedule_go_live_at", "schedule_hide_at", "approved_emails", "is_private", "profile_password", "show_contact_form",
   "gallery", "video_url", "music_url", "phone_number", "email_button", "phone_button", "text_button", "store_url", "tip_url", "featured_link_id",
   "is_age_restricted", "age_restriction_reason", "requires_verified_age", "adults_only",
   "allow_search_indexing",
@@ -61,6 +62,32 @@ export default async function(req: Request): Promise<Response> {
       if (['video_url','music_url','store_url','tip_url'].includes(k) && v && (typeof v !== 'string' || v.length > 500 || !/^https:\/\//.test(v))) return Response.json({ error: 'Links must start with https://.' }, { status: 400 });
       clean[k] = k === "bio" ? sanitizeBio(v) : v;
     }
+    // Scheduled visibility window. Validated server-side so a schedule can never
+    // be stored in a state that leaves the profile stuck: an enabled schedule
+    // needs at least one date, both dates must be real, and the go-live date must
+    // come first. Dates are normalized to UTC; an empty string clears one, and a
+    // disabled schedule is never blocked by dormant dates.
+    if (['schedule_enabled', 'schedule_go_live_at', 'schedule_hide_at'].some((k) => clean[k] !== undefined)) {
+      const next = { ...profile, ...clean };
+      const enabled = next.schedule_enabled === true;
+      const iso = (v: any) => {
+        if (!v) return '';
+        const time = new Date(String(v)).getTime();
+        return Number.isFinite(time) ? new Date(time).toISOString() : null;
+      };
+      const goLive = iso(next.schedule_go_live_at);
+      const hide = iso(next.schedule_hide_at);
+      if (enabled && (scheduleProblem(next.schedule_go_live_at, next.schedule_hide_at) || goLive === null || hide === null)) {
+        return Response.json({ error: 'Check your schedule: your go-live date must come before your hide date.' }, { status: 400 });
+      }
+      if (enabled && !goLive && !hide) {
+        return Response.json({ error: 'Add a go-live date, a hide date, or both.' }, { status: 400 });
+      }
+      clean.schedule_enabled = enabled;
+      clean.schedule_go_live_at = goLive || '';
+      clean.schedule_hide_at = hide || '';
+    }
+
     // Hash profile_password server-side before storing. Never store plaintext.
     // If the incoming value is already a 64-char hex hash (from a previous save
     // being round-tripped through the editor), skip re-hashing — it's unchanged.

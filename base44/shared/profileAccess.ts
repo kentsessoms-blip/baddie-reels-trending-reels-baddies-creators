@@ -1,6 +1,8 @@
 // Pure access decisions for private profiles and protected links.
 // Kept free of runtime imports so they can be regression-tested in plain Node.
 
+import { effectiveProfileVisibility } from "./profileSchedule.ts";
+
 export type ProfileAccess = "owner" | "admin" | "paused" | "locked" | "open";
 
 export function profileVisibility(profile: any): string {
@@ -17,7 +19,9 @@ export function decideAccess(input: { profile: any; viewer: any; grantOk: boolea
   const isOwner = !!viewer?.id && !!profile?.created_by_id && viewer.id === profile.created_by_id;
   if (isOwner) return "owner";
   if (viewer?.role === "admin") return "admin";
-  const visibility = profileVisibility(profile);
+  // A scheduled window is part of visibility: outside its dates the profile
+  // reads exactly like a paused one.
+  const visibility = effectiveProfileVisibility(profile);
   if (visibility === "paused") return "paused";
   const email = String(viewer?.email || "").toLowerCase();
   const approved = !!email && (profile?.approved_emails || []).some((e: string) => String(e).toLowerCase() === email);

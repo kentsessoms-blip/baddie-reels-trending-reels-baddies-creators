@@ -326,6 +326,24 @@
       ],
       "default": "paused"
     },
+    "schedule_enabled": {
+      "type": "boolean",
+      "title": "Scheduled Visibility Window",
+      "description": "When on, the profile is live inside its own go-live / hide window and reads as paused outside it. A private profile is never published by a schedule.",
+      "default": false
+    },
+    "schedule_go_live_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Scheduled Go-Live At",
+      "description": "Server-enforced: the profile goes public at this moment, including from the default paused state."
+    },
+    "schedule_hide_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Scheduled Hide At",
+      "description": "Server-enforced: the profile hides again at this moment."
+    },
     "approved_emails": {
       "type": "array",
       "title": "Approved Viewer Emails",

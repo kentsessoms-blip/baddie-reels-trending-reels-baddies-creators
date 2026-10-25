@@ -7,6 +7,7 @@
 // only reach the public feed through the server's own validation and queue.
 
 import { SHORTS_ORG_ID } from "./shortsConfig.ts";
+import { effectiveProfileVisibility } from "./profileSchedule.ts";
 
 export const REEL_CATEGORY = "reel";
 export const REEL_PLATFORMS = ["tiktok", "instagram", "youtube"];
@@ -139,10 +140,14 @@ export function reelGates(config: any, user: any): { live: boolean; reason: stri
   return { live: true, reason: null };
 }
 
-/** A profile only contributes to the public feed when it is genuinely public. */
+/**
+ * A profile only contributes to the public feed when it is genuinely public —
+ * including inside its own scheduled window, so a profile that hides on a date
+ * leaves the feed when that date arrives.
+ */
 export function profileIsFeedEligible(profile: any): boolean {
   if (!profile) return false;
-  const visibility = profile.visibility || (profile.is_private ? "private" : "public");
+  const visibility = effectiveProfileVisibility(profile);
   return visibility === "public" && profile.allow_search_indexing === true && !profile.is_age_restricted && !profile.adults_only;
 }
 

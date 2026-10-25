@@ -100,6 +100,9 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
             ? (form.background_type && form.background_type !== "none" ? form.background_type : "image")
             : (form.background_type || "none"),
           visibility: form.visibility || (form.is_private ? "private" : "public"),
+          schedule_enabled: !!form.schedule_enabled,
+          schedule_go_live_at: form.schedule_go_live_at || '',
+          schedule_hide_at: form.schedule_hide_at || '',
           approved_emails: form.approved_emails || [],
           is_private: (form.visibility || "public") === "private",
           profile_password: form.profile_password,

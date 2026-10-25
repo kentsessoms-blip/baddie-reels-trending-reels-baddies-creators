@@ -4,6 +4,8 @@
 // read eligibility, geography, projection and ranking from here, so the rules
 // exist in exactly one place and can never drift between surfaces.
 
+import { effectiveProfileVisibility } from "./profileSchedule.ts";
+
 export const ORGANIZATION_ID = 'baddietap';
 export const AUDIENCE_FRESH_DAYS = 30;
 export const CANDIDATE_POOL = 120;
@@ -205,7 +207,8 @@ export function isShowcaseEligible(showcase: any, profile: any) {
   if (showcase.showcase_status !== SHOWCASE_STATUS.APPROVED) return { eligible: false, reason: 'not_approved' };
   if (!profile) return { eligible: false, reason: 'missing_profile' };
   if (!profile.username || !profile.photo_url) return { eligible: false, reason: 'incomplete_profile' };
-  const visibility = profile.visibility || (profile.is_private === true ? 'private' : 'public');
+  // A scheduled profile is only public inside its own window.
+  const visibility = effectiveProfileVisibility(profile);
   if (visibility !== 'public') return { eligible: false, reason: 'profile_not_public' };
   if (profile.is_age_restricted === true || profile.adults_only === true) return { eligible: false, reason: 'age_restricted_profile' };
   return { eligible: true, reason: null };
