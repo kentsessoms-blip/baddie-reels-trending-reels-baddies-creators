@@ -41,15 +41,16 @@ export default async function (req: Request): Promise<Response> {
       const messages = stored.slice().reverse();
 
       // Opening the thread is what marks it read, on both the messages and the
-      // conversation row, so the badge and the thread can never disagree.
-      const unreadMessages = rows(await base44.asServiceRole.entities.DirectMessage.filter(
-        { conversation_id: conversationId, recipient_user_id: user.id, read_at: { $exists: false } },
-        '-created_date',
-        100,
-      ));
+      // conversation row, so the badge and the thread can never disagree. The
+      // unread ones are taken from the window already loaded rather than
+      // re-queried: an `$exists: false` filter matches nothing on this entity, and
+      // the badge itself follows the conversation flag above, so nothing here
+      // depends on how far back the history goes.
+      const unreadMessages = messages.filter((item: any) => !item.read_at && String(item.recipient_user_id) === user.id);
       if (unreadMessages.length) {
         const readAt = new Date().toISOString();
         await base44.asServiceRole.entities.DirectMessage.bulkUpdate(unreadMessages.map((item: any) => ({ id: item.id, read_at: readAt })));
+        unreadMessages.forEach((item: any) => { item.read_at = readAt; });
       }
       if (Array.isArray(conversation.unread_by) && conversation.unread_by.includes(user.id)) {
         await base44.asServiceRole.entities.Conversation.update(conversationId, {
