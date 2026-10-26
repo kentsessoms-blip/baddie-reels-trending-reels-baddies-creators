@@ -1,0 +1,52 @@
+/* ===== BaddieVibes inbox page ===== */
+/* One screen for the whole message history: the conversation list sits beside the
+   open thread so a reply is a tap away, and below the two-pane breakpoint the
+   screen collapses to a single pane with a back button. All class names are vi-*
+   so nothing here reaches the feed, the sheet or the profile. */
+.vi-page { min-height:100dvh; display:flex; flex-direction:column; background:hsl(var(--vibes-black)); color:hsl(var(--vibes-paper)); font-family:var(--font-body); }
+.vi-page button:focus-visible, .vi-page a:focus-visible, .vi-page textarea:focus-visible { outline:2px solid hsl(var(--vibes-pink)); outline-offset:3px; }
+.vi-head { flex:none; display:flex; align-items:center; gap:16px; padding:calc(14px + env(safe-area-inset-top, 0px)) 18px 14px; border-bottom:1px solid hsl(var(--vibes-paper) / .12); }
+.vi-back { flex:none; display:inline-flex; min-height:40px; align-items:center; gap:7px; padding:0 14px; border:1px solid hsl(var(--vibes-paper) / .22); border-radius:999px; background:transparent; color:hsl(var(--vibes-paper)); font-size:12px; font-weight:700; text-decoration:none; }
+.vi-back svg { width:15px; height:15px; }
+.vi-back:hover, .vi-back:focus-visible { border-color:hsl(var(--vibes-pink)); color:hsl(var(--vibes-pink)); }
+.vi-head-copy { min-width:0; }
+.vi-title { margin:0; font-family:var(--font-vibes-display); font-size:26px; font-weight:400; letter-spacing:-.02em; }
+.vi-sub { margin:2px 0 0; color:hsl(var(--vibes-paper) / .62); font-size:12px; }
+.vi-sub-unread { color:hsl(var(--vibes-pink)); font-weight:700; }
+.vi-grid { flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr); }
+.vi-pane { min-height:0; display:flex; flex-direction:column; padding:16px 18px calc(16px + env(safe-area-inset-bottom, 0px)); }
+.vi-pane-title { flex:none; margin:0 0 12px; color:hsl(var(--vibes-paper) / .62); font-size:11px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+/* The list scrolls inside the pane, so the page heading never moves. */
+.vi-list-scroll { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+.vi-list-scroll .vf-inbox, .vi-list-scroll .vf-notice { margin-top:0; }
+.vi-loading { flex:1 1 auto; display:grid; place-items:center; min-height:120px; color:hsl(var(--vibes-paper) / .7); }
+/* One pane at a time until the screen is wide enough for both. */
+.vi-thread-pane { display:none; }
+.vi-page[data-thread="1"] .vi-list-pane { display:none; }
+.vi-page[data-thread="1"] .vi-thread-pane { display:flex; }
+.vi-thread-head { flex:none; display:flex; align-items:center; gap:12px; }
+.vi-thread-back { flex:none; display:inline-flex; min-height:38px; align-items:center; gap:6px; padding:0 12px; border:1px solid hsl(var(--vibes-paper) / .22); border-radius:999px; background:transparent; color:hsl(var(--vibes-paper)); font-size:12px; font-weight:700; }
+.vi-thread-back svg { width:14px; height:14px; }
+.vi-thread-back:hover, .vi-thread-back:focus-visible { border-color:hsl(var(--vibes-pink)); color:hsl(var(--vibes-pink)); }
+.vi-thread-who { min-width:0; display:flex; flex-direction:column; }
+.vi-thread-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:17px; font-weight:700; }
+.vi-thread-handle { color:hsl(var(--vibes-paper) / .55); font-size:12px; }
+/* The message log scrolls; the composer stays pinned under it. */
+.vi-thread-pane .vi-thread-body { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+.vi-thread-pane .vi-thread-body .vf-thread { flex:1 1 auto; min-height:0; max-height:none; margin-top:12px; overflow-y:auto; overscroll-behavior:contain; }
+.vi-thread-pane .vi-thread-body .vf-composer, .vi-thread-pane .vi-thread-body .vf-notice, .vi-thread-pane .vi-thread-body .vi-alert { flex:none; }
+.vi-thread-pane .vi-thread-body .vf-composer { margin-top:12px; }
+.vi-alert { margin:12px 0 0; padding:10px 12px; border:1px solid hsl(var(--vibes-pink) / .5); border-radius:12px; background:hsl(var(--vibes-pink) / .1); font-size:12px; font-weight:600; }
+.vi-empty { flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:40px 24px; color:hsl(var(--vibes-paper) / .6); text-align:center; }
+.vi-empty svg { width:24px; height:24px; color:hsl(var(--vibes-pink)); }
+.vi-empty p { max-width:330px; margin:0; font-size:13px; line-height:1.6; }
+@media (min-width:880px) {
+  .vi-grid { grid-template-columns:minmax(300px, 360px) minmax(0, 1fr); }
+  .vi-title { font-size:30px; }
+  .vi-list-pane { display:flex; border-right:1px solid hsl(var(--vibes-paper) / .12); }
+  /* Both panes stay visible, whichever one is open. */
+  .vi-page[data-thread="1"] .vi-list-pane { display:flex; }
+  .vi-thread-pane { display:flex; }
+  .vi-thread-back { display:none; }
+}
+@media (prefers-reduced-motion:reduce) { .vi-page { scroll-behavior:auto; } }

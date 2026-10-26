@@ -8,7 +8,8 @@
 export const MESSAGE_MAX_LENGTH = 2000;
 export const MESSAGE_PREVIEW_LENGTH = 140;
 // Deep links in an alert email must point at the live app, never a guessed host.
-export const MESSAGES_URL = 'https://baddie.id/vibes';
+// It opens the inbox screen, which reads ?thread=<id> and lands on that thread.
+export const MESSAGES_URL = 'https://baddie.id/messages';
 
 /** Service-role queries answer with an array or a page depending on the call. */
 export function rows(result: any): any[] {
@@ -109,8 +110,8 @@ export async function emailMessageAlert(base44: any, options: {
       return;
     }
     const inboxUrl = options.conversationId
-      ? `${MESSAGES_URL}?messages=1&thread=${encodeURIComponent(options.conversationId)}`
-      : `${MESSAGES_URL}?messages=1`;
+      ? `${MESSAGES_URL}?thread=${encodeURIComponent(options.conversationId)}`
+      : MESSAGES_URL;
     await base44.asServiceRole.integrations.Core.SendEmail({
       to: email,
       template_name: 'NewDirectMessage',

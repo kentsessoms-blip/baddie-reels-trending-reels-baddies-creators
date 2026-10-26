@@ -175,6 +175,8 @@
 .vf-inbox-row { display:flex; align-items:center; gap:12px; width:100%; padding:10px 12px; border:1px solid hsl(var(--vibes-paper) / .12); border-radius:14px; background:hsl(var(--vibes-black) / .3); color:hsl(var(--vibes-paper)); text-align:left; }
 .vf-inbox-row:hover, .vf-inbox-row:focus-visible { border-color:hsl(var(--vibes-pink) / .5); }
 .vf-inbox-row-unread { border-color:hsl(var(--vibes-pink) / .55); background:hsl(var(--vibes-pink) / .08); }
+/* The conversation the inbox page is currently reading. */
+.vf-inbox-row-active { border-color:hsl(var(--vibes-paper) / .38); background:hsl(var(--vibes-paper) / .07); }
 .vf-inbox-avatar { flex:none; display:grid; place-items:center; width:42px; height:42px; overflow:hidden; border-radius:50%; background:hsl(var(--vibes-feed-panel)); font-size:16px; font-weight:800; }
 .vf-inbox-copy { flex:1; min-width:0; display:grid; gap:2px; }
 .vf-inbox-name { display:flex; align-items:baseline; gap:6px; min-width:0; font-size:13px; font-weight:700; }

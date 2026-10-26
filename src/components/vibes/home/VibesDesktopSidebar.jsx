@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Search, Home, Sparkles, Compass, TrendingUp, Plus, UserRound, X, Bell, MessageCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 
-export default function VibesDesktopSidebar({ tab, onTab, theme, onTheme, search, onSearch, user, onCreate, onNotifications, unreadCount = 0, activityOpen = false, onMessages, unreadMessages = 0, messagesOpen = false }) {
+export default function VibesDesktopSidebar({ tab, onTab, theme, onTheme, search, onSearch, user, onCreate, onNotifications, unreadCount = 0, activityOpen = false, unreadMessages = 0 }) {
   const account = (path) => user ? path : `/login?returnTo=${encodeURIComponent(path)}`;
   const chips = [["all", "All"], ["lifestyle", "Lifestyle"], ["business", "Business"], ["beauty", "Beauty"]];
   return <aside className="vp-sidebar">
@@ -21,7 +21,9 @@ export default function VibesDesktopSidebar({ tab, onTab, theme, onTheme, search
       {/* Activity was only reachable from the mobile bar, so on desktop a new
           follower had nowhere to show up at all. */}
       <button type="button" className={activityOpen ? "vp-sidebar-item vp-sidebar-item-active" : "vp-sidebar-item"} onClick={() => user ? onNotifications?.() : base44.auth.redirectToLogin(window.location.href)}><span className="vp-sidebar-icon-wrap"><Bell />{unreadCount > 0 && <span className="vp-sidebar-badge" aria-label={`${unreadCount} new`}>{unreadCount > 9 ? "9+" : unreadCount}</span>}</span><span>Activity</span></button>
-      <button type="button" className={messagesOpen ? "vp-sidebar-item vp-sidebar-item-active" : "vp-sidebar-item"} onClick={() => user ? onMessages?.() : base44.auth.redirectToLogin(window.location.href)}><span className="vp-sidebar-icon-wrap"><MessageCircle />{unreadMessages > 0 && <span className="vp-sidebar-badge" aria-label={`${unreadMessages} unread`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}</span><span>Messages</span></button>
+      {/* Messages has a screen of its own now, so the sidebar links to it and the
+          unread badge travels with the link. */}
+      <Link to={account("/messages")} className="vp-sidebar-item"><span className="vp-sidebar-icon-wrap"><MessageCircle />{unreadMessages > 0 && <span className="vp-sidebar-badge" aria-label={`${unreadMessages} unread`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}</span><span>Messages</span></Link>
       <button type="button" className="vp-sidebar-item" onClick={onCreate}><Plus /><span>Upload</span></button>
       <Link to={account("/dashboard?tab=profile")} className="vp-sidebar-item"><UserRound /><span>Profile</span></Link>
     </nav>

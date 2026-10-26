@@ -9,14 +9,14 @@ import VibesActionRail from "@/components/vibes/feed/VibesActionRail";
 import VibesPromoToast from "@/components/vibes/home/VibesPromoToast";
 import { base44 } from "@/api/base44Client";
 
-export default function VibesPremiereFeed({ feed, failed, tab, onTab, theme, onTheme, search, onSearch, user, creating, action, focusedVibeId, onCreate, onAction, onNotifications, unreadCount = 0, activityOpen = false, onMessages, unreadMessages = 0, messagesOpen = false, onSearchTag, hasMore, loadingMore, onLoadMore }) {
+export default function VibesPremiereFeed({ feed, failed, tab, onTab, theme, onTheme, search, onSearch, user, creating, action, focusedVibeId, onCreate, onAction, onNotifications, unreadCount = 0, activityOpen = false, unreadMessages = 0, onSearchTag, hasMore, loadingMore, onLoadMore }) {
   const [activeVibe, setActiveVibe] = useState(null);
   const account = (path) => user ? path : `/login?returnTo=${encodeURIComponent(path)}`;
   const hasItems = !feed.isPending && !failed && feed.items.length > 0;
   const tabs = [["for_you", "For You"], ["newest", "Newest"], ["trending", "Trending"]];
   const chips = [["all", "All"], ["lifestyle", "Lifestyle"], ["business", "Business"], ["beauty", "Beauty"]];
   return <section id="live-vibes" className="vp-live">
-    <VibesDesktopSidebar tab={tab} onTab={onTab} theme={theme} onTheme={onTheme} search={search} onSearch={onSearch} user={user} onCreate={onCreate} onNotifications={onNotifications} unreadCount={unreadCount} activityOpen={activityOpen} onMessages={onMessages} unreadMessages={unreadMessages} messagesOpen={messagesOpen} />
+    <VibesDesktopSidebar tab={tab} onTab={onTab} theme={theme} onTheme={onTheme} search={search} onSearch={onSearch} user={user} onCreate={onCreate} onNotifications={onNotifications} unreadCount={unreadCount} activityOpen={activityOpen} unreadMessages={unreadMessages} />
     <div className="vp-controls vp-controls-mobile">
       <div className="vp-feed-brand">Baddie<span className="vp-feed-brand-accent">Vibes</span></div>
       <div className="vp-controls-row">
@@ -43,7 +43,7 @@ export default function VibesPremiereFeed({ feed, failed, tab, onTab, theme, onT
       {!failed && hasMore && <div className="vp-load-more"><button type="button" className="vf-pill" onClick={onLoadMore} disabled={loadingMore}>{loadingMore ? <><Loader2 className="h-4 w-4 animate-spin" />Loading more</> : "Load more"}</button></div>}
     </div>
     <aside className="vp-desktop-rail">{activeVibe && <VibesActionRail vibe={activeVibe} user={user} active onAction={onAction} />}</aside>
-    <nav className="vp-bottom-nav" aria-label="Main navigation"><Link to="/"><Home /><span>Home</span></Link><a className="vp-active" href="#live-vibes"><Play /><span>Vibes</span></a><button type="button" className="vp-nav-create" onClick={onCreate} aria-label="Create a BaddieVibe"><Plus /></button><button type="button" className="vp-nav-bell" onClick={() => user ? onNotifications() : base44.auth.redirectToLogin(window.location.href)} aria-label={unreadCount > 0 ? `Activity — ${unreadCount} new` : "Activity"}><Bell /><span>Activity{unreadCount > 0 ? ` (${unreadCount > 9 ? "9+" : unreadCount})` : ""}</span></button><button type="button" className="vp-nav-bell" onClick={() => user ? onMessages?.() : base44.auth.redirectToLogin(window.location.href)} aria-label={unreadMessages > 0 ? `Messages — ${unreadMessages} unread` : "Messages"}><MessageCircle /><span>Messages{unreadMessages > 0 ? ` (${unreadMessages > 9 ? "9+" : unreadMessages})` : ""}</span></button><Link to={account("/dashboard?tab=profile")}><UserRound /><span>Profile</span></Link></nav>
+    <nav className="vp-bottom-nav" aria-label="Main navigation"><Link to="/"><Home /><span>Home</span></Link><a className="vp-active" href="#live-vibes"><Play /><span>Vibes</span></a><button type="button" className="vp-nav-create" onClick={onCreate} aria-label="Create a BaddieVibe"><Plus /></button><button type="button" className="vp-nav-bell" onClick={() => user ? onNotifications() : base44.auth.redirectToLogin(window.location.href)} aria-label={unreadCount > 0 ? `Activity — ${unreadCount} new` : "Activity"}><Bell /><span>Activity{unreadCount > 0 ? ` (${unreadCount > 9 ? "9+" : unreadCount})` : ""}</span></button><Link to={account("/messages")} className="vp-nav-bell" aria-label={unreadMessages > 0 ? `Messages — ${unreadMessages} unread` : "Messages"}><MessageCircle /><span>Messages{unreadMessages > 0 ? ` (${unreadMessages > 9 ? "9+" : unreadMessages})` : ""}</span></Link><Link to={account("/dashboard?tab=profile")}><UserRound /><span>Profile</span></Link></nav>
     <VibesPromoToast user={user} />
   </section>;
 }

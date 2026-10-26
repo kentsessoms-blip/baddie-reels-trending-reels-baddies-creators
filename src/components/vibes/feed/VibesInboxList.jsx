@@ -9,7 +9,7 @@ function when(value) {
   return new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(date);
 }
 
-export default function VibesInboxList({ items, onOpen }) {
+export default function VibesInboxList({ items, onOpen, activeId = "" }) {
   if (!items?.length) {
     return (
       <div className="vf-notice">
@@ -25,7 +25,8 @@ export default function VibesInboxList({ items, onOpen }) {
           key={item.id}
           type="button"
           onClick={() => onOpen(item.id)}
-          className={item.unread ? "vf-inbox-row vf-inbox-row-unread" : "vf-inbox-row"}
+          aria-current={item.id === activeId ? "true" : undefined}
+          className={["vf-inbox-row", item.unread ? "vf-inbox-row-unread" : "", item.id === activeId ? "vf-inbox-row-active" : ""].filter(Boolean).join(" ")}
         >
           <span className="vf-inbox-avatar">
             {item.other?.photo_url

@@ -77,6 +77,7 @@ import NfcPairingAssistant from './pages/NfcPairingAssistant';
 import BaddieVibesLanding from './pages/BaddieVibesLanding';
 import BillingThankYou from './pages/BillingThankYou';
 import DownloadApp from './pages/DownloadApp';
+import VibesInbox from './pages/VibesInbox';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -143,6 +144,7 @@ const AuthenticatedApp = () => {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/messages" element={<VibesInbox />} />
         <Route path="/page-designer" element={<PageDesigner />} />
         <Route path="/nfc-pairing" element={<NfcPairingAssistant />} />
         <Route path="/order" element={<CardStudio />} />
