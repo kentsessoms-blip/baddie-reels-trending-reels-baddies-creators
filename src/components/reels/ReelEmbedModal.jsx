@@ -5,6 +5,9 @@ import { reelEmbedUrl, reelPlatformLabel, reelIsNative, muxPlayerEmbedUrl } from
 import { canPlayHls } from "@/lib/muxPlayback";
 import MuxHlsVideo from "@/components/vibes/feed/MuxHlsVideo";
 import VibesReportForm from "@/components/vibes/feed/VibesReportForm";
+// The in-document player's frame/state/sound styling travels with it, so this
+// modal renders the same player the feed does wherever it is opened from.
+import "@/components/vibes/feed/VibesFeed.css";
 
 // The player is created only when this modal opens, so a profile or feed page
 // never loads one until the viewer taps a card. An uploaded vibe plays on a real

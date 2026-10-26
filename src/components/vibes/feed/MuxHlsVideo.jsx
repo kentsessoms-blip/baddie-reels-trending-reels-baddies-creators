@@ -65,13 +65,15 @@ export default function MuxHlsVideo({ playbackId, playing, onInteract, className
     };
   }, [src, attempt]);
 
-  // Muted inline autoplay while the card is on screen. A refused play() is not an
+  // Muted inline autoplay while the card is on screen. Only an explicit false
+  // pauses (the feed passes the card's on-screen state; the Watch viewer, where
+  // the viewer asked for this one video, passes none). A refused play() is not an
   // error: it asks for the tap every mobile browser does accept.
   useEffect(() => {
     const el = video.current;
     if (!el) return;
     el.muted = muted;
-    if (!playing || paused) {
+    if (playing === false || paused) {
       try { el.pause(); } catch { /* nothing playing */ }
       return;
     }
