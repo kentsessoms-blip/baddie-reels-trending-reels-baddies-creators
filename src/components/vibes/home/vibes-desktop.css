@@ -274,17 +274,21 @@
   .vp-promo-toast { display: none; }
 }
 
-/* Unread activity count on the sidebar's Activity entry. */
+/* Unread activity count, pinned to the Activity icon like the reference apps. */
+.vp-sidebar-icon-wrap { position: relative; display: inline-flex; flex: none; }
 .vp-sidebar-badge {
-  margin-left: auto;
+  position: absolute;
+  top: -7px;
+  right: -9px;
   display: grid;
   place-items: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   border-radius: 999px;
   background: #ff2d78;
   color: #0b0b0f;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
+  line-height: 1;
 }

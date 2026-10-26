@@ -9,14 +9,14 @@ import VibesActionRail from "@/components/vibes/feed/VibesActionRail";
 import VibesPromoToast from "@/components/vibes/home/VibesPromoToast";
 import { base44 } from "@/api/base44Client";
 
-export default function VibesPremiereFeed({ feed, failed, tab, onTab, theme, onTheme, search, onSearch, user, creating, action, focusedVibeId, onCreate, onAction, onNotifications, unreadCount = 0, onSearchTag, hasMore, loadingMore, onLoadMore }) {
+export default function VibesPremiereFeed({ feed, failed, tab, onTab, theme, onTheme, search, onSearch, user, creating, action, focusedVibeId, onCreate, onAction, onNotifications, unreadCount = 0, activityOpen = false, onSearchTag, hasMore, loadingMore, onLoadMore }) {
   const [activeVibe, setActiveVibe] = useState(null);
   const account = (path) => user ? path : `/login?returnTo=${encodeURIComponent(path)}`;
   const hasItems = !feed.isPending && !failed && feed.items.length > 0;
   const tabs = [["for_you", "For You"], ["newest", "Newest"], ["trending", "Trending"]];
   const chips = [["all", "All"], ["lifestyle", "Lifestyle"], ["business", "Business"], ["beauty", "Beauty"]];
   return <section id="live-vibes" className="vp-live">
-    <VibesDesktopSidebar tab={tab} onTab={onTab} theme={theme} onTheme={onTheme} search={search} onSearch={onSearch} user={user} onCreate={onCreate} onNotifications={onNotifications} unreadCount={unreadCount} />
+    <VibesDesktopSidebar tab={tab} onTab={onTab} theme={theme} onTheme={onTheme} search={search} onSearch={onSearch} user={user} onCreate={onCreate} onNotifications={onNotifications} unreadCount={unreadCount} activityOpen={activityOpen} />
     <div className="vp-controls vp-controls-mobile">
       <div className="vp-feed-brand">Baddie<span className="vp-feed-brand-accent">Vibes</span></div>
       <div className="vp-controls-row">
