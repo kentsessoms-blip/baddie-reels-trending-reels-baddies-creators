@@ -405,8 +405,11 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
                                   <span className="text-[10px] text-rose-200">{reel.reel_review_note}</span>
                                 )}
                                 {reel.reel_status === "pending_review" && reel.reel_ai_verdict === "review" && (
+                                  // The first pass's own technical note ("frames blurry", and so on)
+                                  // is for the reviewer, not the creator, so the member only reads
+                                  // what is happening and never a verdict on their own video.
                                   <span className="text-[10px] text-amber-200">
-                                    Held for admin review{reel.reel_ai_reason ? ` — ${reel.reel_ai_reason}` : ""}
+                                    Waiting for a quick human check before it goes into the feed
                                   </span>
                                 )}
                               </div>

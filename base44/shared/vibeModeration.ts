@@ -10,6 +10,7 @@
 import { screenText, redactedExcerpt } from './aiGuard.ts';
 import { parseJson } from './aiEngine.ts';
 import { REEL_PLATFORM_LABELS } from './reels.ts';
+import { getAsset, muxAccess } from './muxVibe.ts';
 
 export const VIBE_AI_VERDICT_SAFE = 'safe';
 export const VIBE_AI_VERDICT_REVIEW = 'review';
@@ -83,11 +84,36 @@ function httpUrl(value: any): string | null {
  * the video; the other platforms only have whatever still the creator saved, and
  * an entry with no readable frame is reviewed by a human instead.
  */
-export function vibeFrameUrls(reel: any): string[] {
+/**
+ * Where the stills come from. A native upload's own length is known, so the
+ * three stills are spread across the whole clip: a phone recording often opens
+ * on a blurry or dark first second, and judging only the opening is how an
+ * ordinary clip gets held for a human. With no known length the old fixed
+ * offsets stand, so this never asks for a still the video does not have.
+ */
+function frameTimes(durationSec: number): number[] {
+  if (!(Number.isFinite(durationSec) && durationSec > 0)) return [1, 3, 6];
+  return [0.2, 0.5, 0.8].map((share) => Math.max(0.4, Math.round(durationSec * share * 10) / 10));
+}
+
+/** The real length of a native upload, read from Mux. 0 when it cannot be read. */
+async function vibeDurationSec(reel: any): Promise<number> {
+  const assetId = String(reel?.mux_asset_id || '').trim();
+  if (!assetId) return 0;
+  try {
+    const asset = await getAsset(muxAccess(), assetId);
+    const duration = Number(asset?.duration || 0);
+    return Number.isFinite(duration) && duration > 0 ? duration : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function vibeFrameUrls(reel: any, durationSec = 0): string[] {
   const frames: string[] = [];
   const playbackId = String(reel?.mux_playback_id || reel?.playback_id || '').trim();
   if (playbackId) {
-    for (const at of [1, 3, 6]) {
+    for (const at of frameTimes(durationSec)) {
       frames.push(`https://image.mux.com/${playbackId}/thumbnail.jpg?time=${at}&width=640`);
     }
   }
@@ -163,7 +189,7 @@ export async function screenVibeForFeed(base44: any, reel: any): Promise<VibeScr
     };
   }
 
-  const frames = vibeFrameUrls(reel);
+  const frames = vibeFrameUrls(reel, await vibeDurationSec(reel));
   if (!frames.length) {
     return {
       verdict: VIBE_AI_VERDICT_UNAVAILABLE,
