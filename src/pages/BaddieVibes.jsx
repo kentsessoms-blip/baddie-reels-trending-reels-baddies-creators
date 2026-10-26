@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import { VIBES_PAGE_META } from "@/lib/vibesRoutes";
@@ -7,6 +8,7 @@ import useVibesFeed from "@/components/vibes/feed/useVibesFeed";
 import VibesCreateSheet from "@/components/vibes/feed/VibesCreateSheet";
 import VibesActionSheet from "@/components/vibes/feed/VibesActionSheet";
 import VibesNotificationsSheet from "@/components/vibes/feed/VibesNotificationsSheet";
+import VibesMessagesSheet from "@/components/vibes/feed/VibesMessagesSheet";
 import VibesPremiereFeed from "@/components/vibes/home/VibesPremiereFeed";
 import VibesMasthead from "@/components/vibes/home/VibesMasthead";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
@@ -29,6 +31,12 @@ export default function BaddieVibes() {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search, 300);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  // The followers-only inbox: the conversation list, or one thread opened from
+  // an activity alert, an email link, or a creator's profile.
+  const [messagesOpen, setMessagesOpen] = useState(false);
+  const [messageTarget, setMessageTarget] = useState(null);
+  const [messageConversationId, setMessageConversationId] = useState("");
+  const [unreadMessages, setUnreadMessages] = useState(0);
   // Unread activity (new follows, likes, comments) so the Activity entry point
   // itself says something is waiting. Refreshed when the sheet closes and on a
   // slow interval, so a new follower shows up without reloading the page.
@@ -39,12 +47,42 @@ export default function BaddieVibes() {
       .then((res) => setUnreadActivity(Number(res.data?.unread || 0)))
       .catch(() => {});
   };
-  useEffect(() => { loadUnreadActivity(); }, [user?.id]);
+  const loadUnreadMessages = () => {
+    if (!user) { setUnreadMessages(0); return; }
+    base44.functions.invoke("manageMessages", { action: "unread" })
+      .then((res) => setUnreadMessages(Number(res.data?.unread || 0)))
+      .catch(() => {});
+  };
+  useEffect(() => { loadUnreadActivity(); loadUnreadMessages(); }, [user?.id]);
   useEffect(() => {
     if (!user) return;
-    const timer = setInterval(loadUnreadActivity, 60000);
+    const timer = setInterval(() => { loadUnreadActivity(); loadUnreadMessages(); }, 60000);
     return () => clearInterval(timer);
   }, [user?.id]);
+  const openMessages = (options = {}) => {
+    setMessageTarget(options.target || null);
+    setMessageConversationId(options.conversationId || "");
+    setMessagesOpen(true);
+  };
+  const closeMessages = () => {
+    setMessagesOpen(false);
+    setMessageTarget(null);
+    setMessageConversationId("");
+    loadUnreadMessages();
+  };
+  // A creator's profile hands the target over in navigation state; an alert
+  // email links straight to one thread with ?messages=1&thread=<id>.
+  const location = useLocation();
+  const messageEntryHandled = useRef(false);
+  useEffect(() => {
+    if (messageEntryHandled.current) return;
+    const incoming = location.state?.messageTarget;
+    const params = new URLSearchParams(window.location.search);
+    const linked = params.get("messages");
+    if (!incoming && !linked) return;
+    messageEntryHandled.current = true;
+    openMessages({ target: incoming, conversationId: linked ? (params.get("thread") || "") : "" });
+  }, [location.state]);
   const feed = useVibesFeed(tab, theme, debouncedSearch);
   const failed = feed.isError || !!feed.data?.error;
   useSeoMeta(VIBES_PAGE_META["/vibes"]);
@@ -71,10 +109,11 @@ export default function BaddieVibes() {
   };
   return <main className="vp-page" data-baddievibes-feed>
     <VibesMasthead user={user} onCreate={openComposer} />
-    <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} search={search} onSearch={setSearch} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={openComposer} onAction={(type, vibe) => setAction({ type, vibe })} onNotifications={() => setNotificationsOpen(true)} unreadCount={unreadActivity} activityOpen={notificationsOpen} onSearchTag={onSearchTag} hasMore={feed.hasNextPage} loadingMore={feed.isFetchingNextPage} onLoadMore={feed.fetchNextPage} />
+    <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} search={search} onSearch={setSearch} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={openComposer} onAction={(type, vibe) => setAction({ type, vibe })} onNotifications={() => setNotificationsOpen(true)} unreadCount={unreadActivity} activityOpen={notificationsOpen} onMessages={() => openMessages({})} unreadMessages={unreadMessages} messagesOpen={messagesOpen} onSearchTag={onSearchTag} hasMore={feed.hasNextPage} loadingMore={feed.isFetchingNextPage} onLoadMore={feed.fetchNextPage} />
     <VibesFooterLine />
     <VibesCreateSheet open={creating} user={user} initialAction={createAction} onClose={() => { setCreating(false); setCreateAction(null); }} />
     <VibesActionSheet action={action} user={user} onClose={() => setAction(null)} />
-    <VibesNotificationsSheet open={notificationsOpen} user={user} onClose={() => { setNotificationsOpen(false); loadUnreadActivity(); }} />
+    <VibesNotificationsSheet open={notificationsOpen} user={user} onClose={() => { setNotificationsOpen(false); loadUnreadActivity(); }} onOpenConversation={(conversationId) => { setNotificationsOpen(false); loadUnreadActivity(); openMessages({ conversationId }); }} />
+    <VibesMessagesSheet open={messagesOpen} user={user} initialConversationId={messageConversationId} target={messageTarget} onClose={closeMessages} />
   </main>;
 }

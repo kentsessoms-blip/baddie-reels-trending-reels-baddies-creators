@@ -1,0 +1,140 @@
+import { useCallback, useEffect, useState } from "react";
+import { base44 } from "@/api/base44Client";
+
+// Client state for the BaddieVibes inbox: the caller's conversations, one open
+// thread, and sending. Every rule about who may message whom is decided by the
+// server; this only presents what it allows. Nothing here reads another member's
+// records: an inbox and a thread are both asked for as the signed-in user.
+
+const ERROR_COPY = {
+  not_following: "Messages are followers only. Follow this creator, then send again.",
+  cannot_message_self: "You can't message yourself.",
+  not_a_participant: "This conversation isn't yours.",
+  conversation_not_found: "That conversation is no longer available.",
+  profile_not_found: "That profile is no longer available.",
+  empty_message: "Write something first.",
+  not_signed_in: "Sign in to send messages.",
+};
+
+export const messageErrorCopy = (code) => ERROR_COPY[code] || "That didn't send. Please try again.";
+
+/** One idempotency token per send attempt, so a retry cannot post twice. */
+export function newMessageToken() {
+  return window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+export default function useVibesMessages(user, open) {
+  const [inbox, setInbox] = useState(null);
+  const [state, setState] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
+  const loadInbox = useCallback(async () => {
+    if (!user) {
+      setInbox({ items: [], unread: 0 });
+      return;
+    }
+    try {
+      const res = await base44.functions.invoke("manageMessages", { action: "inbox" });
+      const data = res?.data ?? res;
+      setInbox({ items: data?.items || [], unread: data?.unread || 0 });
+    } catch {
+      setInbox({ items: [], unread: 0 });
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (open) loadInbox();
+  }, [open, loadInbox]);
+
+  const closeThread = useCallback(() => {
+    setState(null);
+    setError("");
+  }, []);
+
+  const openThread = useCallback(async (conversationId) => {
+    setError("");
+    setLoading(true);
+    setState({ conversation: { id: conversationId }, other: null, messages: [], canReply: true, target: null });
+    try {
+      const res = await base44.functions.invoke("manageMessages", { action: "thread", conversation_id: conversationId });
+      const data = res?.data ?? res;
+      if (data?.error) throw new Error(data.error);
+      setState({ conversation: data.conversation, other: data.other, messages: data.messages || [], canReply: !!data.can_reply, target: null });
+    } catch (e) {
+      setError(messageErrorCopy(e?.message));
+      setState(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Opening from a creator's profile: the thread does not exist until the first
+  // message is sent, so this shows an empty composer and asks the server whether
+  // this member is already a follower.
+  const openTarget = useCallback(async (target) => {
+    setError("");
+    setLoading(true);
+    setState({
+      conversation: null,
+      other: {
+        user_id: target?.target_user_id || "",
+        username: target?.username || "",
+        display_name: target?.display_name || target?.username || "A Baddie",
+        photo_url: target?.photo_url || "",
+      },
+      messages: [],
+      canReply: false,
+      target: target || null,
+    });
+    try {
+      const res = await base44.functions.invoke("getFollowState", { profile_id: target?.profile_id });
+      const following = !!(res?.data ?? res)?.following;
+      setState((prev) => (prev ? { ...prev, canReply: following } : prev));
+    } catch {
+      // Leave the composer closed; the send is refused server-side regardless.
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const followTarget = useCallback(async () => {
+    const profileId = state?.target?.profile_id;
+    if (!profileId) return;
+    try {
+      await base44.functions.invoke("toggleFollow", { profile_id: profileId });
+      setState((prev) => (prev ? { ...prev, canReply: true } : prev));
+    } catch {
+      setError("Couldn't follow this creator. Please try again.");
+    }
+  }, [state?.target?.profile_id]);
+
+  const send = useCallback(async (rawBody) => {
+    const text = String(rawBody || "").trim();
+    if (!text || sending) return false;
+    setSending(true);
+    setError("");
+    const payload = state?.conversation?.id
+      ? { conversation_id: state.conversation.id, body: text, client_token: newMessageToken() }
+      : { target_profile_id: state?.target?.profile_id, target_user_id: state?.target?.target_user_id, body: text, client_token: newMessageToken() };
+    try {
+      const res = await base44.functions.invoke("sendDirectMessage", payload);
+      const data = res?.data ?? res;
+      if (data?.error) {
+        setError(messageErrorCopy(data.error));
+        return false;
+      }
+      setState((prev) => (prev ? { ...prev, conversation: data.conversation, messages: [...prev.messages, data.message], canReply: true } : prev));
+      loadInbox();
+      return true;
+    } catch (e) {
+      setError(messageErrorCopy(e?.message));
+      return false;
+    } finally {
+      setSending(false);
+    }
+  }, [state?.conversation?.id, state?.target?.profile_id, state?.target?.target_user_id, sending, loadInbox]);
+
+  return { inbox, state, loading, sending, error, loadInbox, openThread, openTarget, followTarget, send, closeThread };
+}

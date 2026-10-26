@@ -1,0 +1,77 @@
+{
+  "name": "DirectMessage",
+  "type": "object",
+  "properties": {
+    "conversation_id": {
+      "type": "string",
+      "title": "Conversation ID"
+    },
+    "sender_user_id": {
+      "type": "string",
+      "title": "Sender User ID"
+    },
+    "recipient_user_id": {
+      "type": "string",
+      "title": "Recipient User ID"
+    },
+    "body": {
+      "type": "string",
+      "title": "Message",
+      "maxLength": 2000
+    },
+    "client_token": {
+      "type": "string",
+      "title": "Client idempotency token",
+      "description": "Supplied by the sender so a double tap or a retry returns the message already stored instead of writing a second one and alerting twice.",
+      "maxLength": 80
+    },
+    "read_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Read at"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "conversation_id",
+    "sender_user_id",
+    "recipient_user_id",
+    "body"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.sender_user_id": "{{user.id}}"
+        },
+        {
+          "data.recipient_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

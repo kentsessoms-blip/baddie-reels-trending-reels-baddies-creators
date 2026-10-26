@@ -1,6 +1,7 @@
 import React from "react";
 import { Image } from "@/components/ui/image";
 import FollowButton from "@/components/FollowButton";
+import VibesMessageButton from "@/components/vibes/feed/VibesMessageButton";
 import "./public-profile-identity.css";
 
 export default function PublicProfileIdentity({ profile, viewer }) {
@@ -13,5 +14,6 @@ export default function PublicProfileIdentity({ profile, viewer }) {
     <div className="public-profile-identity-underline" aria-hidden="true" />
     <p className="public-profile-identity-handle">@{profile.username}</p>
     <FollowButton profile={profile} viewer={viewer} variant="identity" />
+    <VibesMessageButton profile={profile} viewer={viewer} className="profile-identity-message-button" />
   </section>;
 }

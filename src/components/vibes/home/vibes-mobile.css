@@ -50,7 +50,7 @@
   .vp-feed-card .vf-state { padding:24px 20px; }
   .vp-feed-state { width:100%; padding:24px 20px; overflow-wrap:anywhere; }
   .vp-feed-state p { font-size:24px; }
-  .vp-bottom-nav { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; flex:none; width:100%; margin:0; padding:8px 4px calc(8px + env(safe-area-inset-bottom)); border-radius:0; background:rgba(9,7,13,.95); backdrop-filter:blur(12px); border-top:1px solid rgba(255,58,163,.2); }
+  .vp-bottom-nav { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:2px; flex:none; width:100%; margin:0; padding:8px 4px calc(8px + env(safe-area-inset-bottom)); border-radius:0; background:rgba(9,7,13,.95); backdrop-filter:blur(12px); border-top:1px solid rgba(255,58,163,.2); }
   .vp-bottom-nav a, .vp-bottom-nav .vp-nav-bell { padding:6px 0; font-size:9px; letter-spacing:0; }
   .vp-bottom-nav .vp-nav-create { width:46px; height:46px; justify-self:center; }
   .vp-bottom-nav .vp-nav-bell span { font-size:9px; }

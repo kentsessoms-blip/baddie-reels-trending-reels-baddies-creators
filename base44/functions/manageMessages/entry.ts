@@ -1,0 +1,88 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import {
+  canMessage,
+  otherParticipant,
+  otherParticipantId,
+  participantIdsOf,
+  rows,
+} from '../../shared/directMessages.ts';
+
+// Reads the caller's own inbox and threads, and marks what they have opened as
+// read. Every conversation here is scoped to the signed-in member: the inbox is
+// queried by their participation, and a thread is refused outright when they are
+// not one of its two participants.
+export default async function (req: Request): Promise<Response> {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me().catch((e: any) => (e.status === 401 ? null : Promise.reject(e)));
+    if (!user?.id) return Response.json({ error: 'not_signed_in' }, { status: 401 });
+
+    const body = await req.json().catch(() => ({}));
+    const action = String(body?.action || 'inbox');
+
+    if (action === 'unread') {
+      const unread = await base44.asServiceRole.entities.Conversation.count({
+        participant_ids: { $in: [user.id] },
+        unread_by: { $in: [user.id] },
+      });
+      return Response.json({ unread: unread || 0 });
+    }
+
+    if (action === 'thread') {
+      const conversationId = String(body?.conversation_id || '');
+      if (!conversationId) return Response.json({ error: 'missing_conversation_id' }, { status: 400 });
+
+      const conversation = await base44.asServiceRole.entities.Conversation.get(conversationId)
+        .catch((e: any) => (e.status === 404 ? null : Promise.reject(e)));
+      if (!conversation) return Response.json({ error: 'conversation_not_found' }, { status: 404 });
+      if (!participantIdsOf(conversation).includes(user.id)) return Response.json({ error: 'not_a_participant' }, { status: 403 });
+
+      const stored = rows(await base44.asServiceRole.entities.DirectMessage.filter({ conversation_id: conversationId }, '-created_date', 50));
+      const messages = stored.slice().reverse();
+
+      // Opening the thread is what marks it read, on both the messages and the
+      // conversation row, so the badge and the thread can never disagree.
+      const unreadMessages = rows(await base44.asServiceRole.entities.DirectMessage.filter(
+        { conversation_id: conversationId, recipient_user_id: user.id, read_at: { $exists: false } },
+        '-created_date',
+        100,
+      ));
+      if (unreadMessages.length) {
+        const readAt = new Date().toISOString();
+        await base44.asServiceRole.entities.DirectMessage.bulkUpdate(unreadMessages.map((item: any) => ({ id: item.id, read_at: readAt })));
+      }
+      if (Array.isArray(conversation.unread_by) && conversation.unread_by.includes(user.id)) {
+        await base44.asServiceRole.entities.Conversation.update(conversationId, {
+          unread_by: conversation.unread_by.filter((id: string) => id !== user.id),
+        });
+      }
+
+      const otherId = otherParticipantId(conversation, user.id);
+      return Response.json({
+        conversation,
+        messages,
+        other: otherParticipant(conversation, user.id),
+        can_reply: await canMessage(base44, user.id, otherId),
+      });
+    }
+
+    const conversations = rows(await base44.asServiceRole.entities.Conversation.filter(
+      { participant_ids: { $in: [user.id] } },
+      '-last_message_at',
+      30,
+    ));
+    const items = conversations.map((conversation: any) => ({
+      id: conversation.id,
+      other: otherParticipant(conversation, user.id),
+      last_message_at: conversation.last_message_at || conversation.updated_date || conversation.created_date || '',
+      preview: String(conversation.last_message_preview || ''),
+      last_sender_user_id: String(conversation.last_sender_user_id || ''),
+      unread: Array.isArray(conversation.unread_by) && conversation.unread_by.includes(user.id),
+      message_count: Number(conversation.message_count || 0),
+    }));
+    return Response.json({ items, unread: items.filter((item) => item.unread).length });
+  } catch (error: any) {
+    console.log('manageMessages failed:', error?.message || String(error));
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+}

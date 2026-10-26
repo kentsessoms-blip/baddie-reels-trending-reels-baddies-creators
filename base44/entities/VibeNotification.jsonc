@@ -16,12 +16,19 @@
       "enum": [
         "follow",
         "like",
-        "comment"
+        "comment",
+        "message"
       ]
     },
     "vibe_id": {
       "type": "string",
       "title": "BaddieVibe ID"
+    },
+    "conversation_id": {
+      "type": "string",
+      "title": "Conversation ID",
+      "description": "Set on a message notification so tapping it opens that thread.",
+      "default": ""
     },
     "actor_name": {
       "type": "string",

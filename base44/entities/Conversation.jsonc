@@ -1,0 +1,115 @@
+{
+  "name": "Conversation",
+  "type": "object",
+  "properties": {
+    "pair_key": {
+      "type": "string",
+      "title": "Stable pair key (sorted participant ids)",
+      "description": "One thread per pair of members; the send path looks a conversation up by this key so a second one is never created.",
+      "maxLength": 80
+    },
+    "participant_ids": {
+      "type": "array",
+      "title": "Participant user IDs (exactly two)",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "participants": {
+      "type": "array",
+      "title": "Participant display snapshots",
+      "items": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "photo_url": {
+            "type": "string"
+          }
+        }
+      },
+      "default": []
+    },
+    "starter_user_id": {
+      "type": "string",
+      "title": "Who opened the conversation"
+    },
+    "started_from_profile_id": {
+      "type": "string",
+      "title": "Profile the conversation was started from"
+    },
+    "last_message_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last message at"
+    },
+    "last_message_preview": {
+      "type": "string",
+      "title": "Last message preview",
+      "maxLength": 160
+    },
+    "last_sender_user_id": {
+      "type": "string",
+      "title": "Last sender user ID"
+    },
+    "message_count": {
+      "type": "number",
+      "title": "Message count",
+      "default": 0
+    },
+    "unread_by": {
+      "type": "array",
+      "title": "Participants with unread messages",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "pair_key",
+    "participant_ids"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.participant_ids": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
