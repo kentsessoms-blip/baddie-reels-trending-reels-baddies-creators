@@ -5,7 +5,7 @@ import usePublicVibes from "@/hooks/usePublicVibes";
 import PublicVibeCard from "@/components/vibes/PublicVibeCard";
 import ReelEmbedModal from "@/components/reels/ReelEmbedModal";
 import HomeVibesCta from "@/components/home/HomeVibesCta";
-import { reelCall, reelDeviceType, reelIsNative, reelViewerSession } from "@/lib/reels";
+import { reelCall, reelDeviceType, reelIsPlayable, reelViewerSession } from "@/lib/reels";
 
 export default function HomeVibesCarousel() {
   const { isAuthenticated } = useAuth();
@@ -13,7 +13,11 @@ export default function HomeVibesCarousel() {
   const [active, setActive] = useState(null);
   const open = (vibe) => {
     reelCall("recordReelTap", { reel_id: vibe.id, surface: "reels_feed", viewer_session: reelViewerSession(), device_type: reelDeviceType() }).catch(() => {});
-    if (reelIsNative(vibe)) setActive(vibe);
+    // Every entry with a real source opens in the in-app player — an uploaded
+    // file, a Mux upload or a supported platform embed alike. Opening an embed
+    // in a new tab was what left a tapped card looking blank in an in-app
+    // browser, where the popup is blocked.
+    if (reelIsPlayable(vibe)) setActive(vibe);
     else if (vibe.url) window.open(vibe.url, "_blank", "noopener,noreferrer");
   };
   return (

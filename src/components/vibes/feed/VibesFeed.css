@@ -215,3 +215,13 @@
 .vf-welcome-cta:hover { background:#ff79c1; transform:translateY(-2px); }
 .vf-welcome-cta svg { width:18px; height:18px; fill:currentColor; }
 @media(max-width:640px) { .vf-welcome-shade { background:linear-gradient(0deg,rgba(22,3,15,.92) 0%,rgba(22,3,15,.52) 48%,rgba(22,3,15,.12) 100%); } .vf-welcome-copy { justify-content:flex-end; padding:28px 22px calc(42px + env(safe-area-inset-bottom,0px)); } .vf-welcome h1 { font-size:50px; } .vf-welcome-copy > p:not(.vf-welcome-kicker) { font-size:14px; margin:14px 0 22px; } }
+
+/* The same player, opened in the tap-to-play dialog (ReelEmbedModal).
+   That dialog carries its own header and footer above and below the frame, so
+   the frame's width budget is what the dialog has left (~176px of chrome), not
+   the watch sheet's 97dvh. Sized as if it owned the whole screen, the frame
+   pushed a vertical video past the bottom of a phone. */
+.vf-watch-dialog .vf-watch-frame { --vf-frame-w:max(268px, min(400px, calc((96dvh - 176px) * 9 / 16))); }
+.vf-watch-dialog .vf-watch-frame-portrait { min-width:min(268px, 100%); }
+.vf-watch-dialog .vf-watch-frame-landscape { max-width:min(100%, calc((96dvh - 176px) * 16 / 9)); }
+.vf-watch-dialog-body { width:100%; }

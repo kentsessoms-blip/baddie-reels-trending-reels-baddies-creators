@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Lock } from "lucide-react";
 import ReelThumbCard from "@/components/reels/ReelThumbCard";
 import ReelEmbedModal from "@/components/reels/ReelEmbedModal";
-import { reelCall, reelDeviceType, reelViewerSession } from "@/lib/reels";
+import { reelCall, reelDeviceType, reelIsPlayable, reelViewerSession } from "@/lib/reels";
 
 // The BaddieVibes strip on a Baddie Profile.
 //
@@ -26,7 +26,10 @@ export default function ProfileReelsStrip({ profile, links, dark = true, isOwner
   const premium = (profile?.is_pro === true && profile?.entitlement_source !== "free") || profile?.vibes_access === true;
 
   const reels = (links || [])
-    .filter((link) => link.category === "reel" && link.enabled !== false && link.reel_status !== "rejected" && (link.reel_source !== "upload" || link.mux_asset_state === "ready"))
+    // An upload qualifies on its own real source, the same rule the feed and the
+    // server use. Testing only for a ready Mux stage hid every direct-file upload
+    // — a playable video the creator had already published here — from the page.
+    .filter((link) => link.category === "reel" && link.enabled !== false && link.reel_status !== "rejected" && (link.reel_source !== "upload" || reelIsPlayable(link)))
     .sort((a, b) => Number(!!b.reel_pinned) - Number(!!a.reel_pinned) || (a.order ?? 0) - (b.order ?? 0));
 
   const label = `mb-3 text-[11px] uppercase tracking-[0.18em] font-semibold ${dark ? "text-white/40" : "text-neutral-400"}`;
