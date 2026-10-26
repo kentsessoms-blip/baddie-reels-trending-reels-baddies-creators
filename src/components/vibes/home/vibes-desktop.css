@@ -273,3 +273,18 @@
   .vp-desktop-rail { display: none; }
   .vp-promo-toast { display: none; }
 }
+
+/* Unread activity count on the sidebar's Activity entry. */
+.vp-sidebar-badge {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #ff2d78;
+  color: #0b0b0f;
+  font-size: 11px;
+  font-weight: 800;
+}

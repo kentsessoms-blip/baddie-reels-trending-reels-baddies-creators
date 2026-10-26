@@ -11,6 +11,7 @@ import VibesPremiereFeed from "@/components/vibes/home/VibesPremiereFeed";
 import VibesMasthead from "@/components/vibes/home/VibesMasthead";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
 import VibesFooterLine from "@/components/vibes/VibesFooterLine";
+import { base44 } from "@/api/base44Client";
 import "@/components/vibes/feed/VibesFeed.css";
 import "@/components/vibes/home/vibes-premiere.css";
 import "@/components/vibes/home/vibes-mobile.css";
@@ -28,6 +29,22 @@ export default function BaddieVibes() {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search, 300);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  // Unread activity (new follows, likes, comments) so the Activity entry point
+  // itself says something is waiting. Refreshed when the sheet closes and on a
+  // slow interval, so a new follower shows up without reloading the page.
+  const [unreadActivity, setUnreadActivity] = useState(0);
+  const loadUnreadActivity = () => {
+    if (!user) { setUnreadActivity(0); return; }
+    base44.functions.invoke("manageVibeNotifications", { action: "list" })
+      .then((res) => setUnreadActivity(Number(res.data?.unread || 0)))
+      .catch(() => {});
+  };
+  useEffect(() => { loadUnreadActivity(); }, [user?.id]);
+  useEffect(() => {
+    if (!user) return;
+    const timer = setInterval(loadUnreadActivity, 60000);
+    return () => clearInterval(timer);
+  }, [user?.id]);
   const feed = useVibesFeed(tab, theme, debouncedSearch);
   const failed = feed.isError || !!feed.data?.error;
   useSeoMeta(VIBES_PAGE_META["/vibes"]);
@@ -54,10 +71,10 @@ export default function BaddieVibes() {
   };
   return <main className="vp-page" data-baddievibes-feed>
     <VibesMasthead user={user} onCreate={openComposer} />
-    <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} search={search} onSearch={setSearch} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={openComposer} onAction={(type, vibe) => setAction({ type, vibe })} onNotifications={() => setNotificationsOpen(true)} onSearchTag={onSearchTag} hasMore={feed.hasNextPage} loadingMore={feed.isFetchingNextPage} onLoadMore={feed.fetchNextPage} />
+    <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} search={search} onSearch={setSearch} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={openComposer} onAction={(type, vibe) => setAction({ type, vibe })} onNotifications={() => setNotificationsOpen(true)} unreadCount={unreadActivity} onSearchTag={onSearchTag} hasMore={feed.hasNextPage} loadingMore={feed.isFetchingNextPage} onLoadMore={feed.fetchNextPage} />
     <VibesFooterLine />
     <VibesCreateSheet open={creating} user={user} initialAction={createAction} onClose={() => { setCreating(false); setCreateAction(null); }} />
     <VibesActionSheet action={action} user={user} onClose={() => setAction(null)} />
-    <VibesNotificationsSheet open={notificationsOpen} user={user} onClose={() => setNotificationsOpen(false)} />
+    <VibesNotificationsSheet open={notificationsOpen} user={user} onClose={() => { setNotificationsOpen(false); loadUnreadActivity(); }} />
   </main>;
 }

@@ -1,8 +1,9 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Search, Home, Users, Compass, TrendingUp, Plus, UserRound, X } from "lucide-react";
+import { Search, Home, Users, Compass, TrendingUp, Plus, UserRound, X, Bell } from "lucide-react";
+import { base44 } from "@/api/base44Client";
 
-export default function VibesDesktopSidebar({ tab, onTab, theme, onTheme, search, onSearch, user, onCreate }) {
+export default function VibesDesktopSidebar({ tab, onTab, theme, onTheme, search, onSearch, user, onCreate, onNotifications, unreadCount = 0 }) {
   const account = (path) => user ? path : `/login?returnTo=${encodeURIComponent(path)}`;
   const chips = [["all", "All"], ["lifestyle", "Lifestyle"], ["business", "Business"], ["beauty", "Beauty"]];
   return <aside className="vp-sidebar">
@@ -17,6 +18,9 @@ export default function VibesDesktopSidebar({ tab, onTab, theme, onTheme, search
       <button type="button" className="vp-sidebar-item" onClick={() => onTab("for_you")}><Users /><span>Following</span></button>
       <Link to="/vibes/welcome" className="vp-sidebar-item"><Compass /><span>Explore</span></Link>
       <button type="button" className={tab === "trending" ? "vp-sidebar-item vp-sidebar-item-active" : "vp-sidebar-item"} onClick={() => onTab("trending")}><TrendingUp /><span>Trending</span></button>
+      {/* Activity was only reachable from the mobile bar, so on desktop a new
+          follower had nowhere to show up at all. */}
+      <button type="button" className="vp-sidebar-item" onClick={() => user ? onNotifications?.() : base44.auth.redirectToLogin(window.location.href)}><Bell /><span>Activity</span>{unreadCount > 0 && <span className="vp-sidebar-badge" aria-label={`${unreadCount} new`}>{unreadCount > 9 ? "9+" : unreadCount}</span>}</button>
       <a href="https://baddieclubs.com" target="_blank" rel="noreferrer" className="vp-sidebar-item"><span className="vp-sidebar-club-icon">B</span><span>Clubs</span></a>
       <button type="button" className="vp-sidebar-item" onClick={onCreate}><Plus /><span>Upload</span></button>
       <Link to={account("/dashboard?tab=profile")} className="vp-sidebar-item"><UserRound /><span>Profile</span></Link>
