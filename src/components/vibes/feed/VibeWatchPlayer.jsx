@@ -16,11 +16,13 @@ export default function VibeWatchPlayer({ vibe, onInteract }) {
   const file = useRef(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  // The frame is width-driven and takes the shape the stored source actually
-  // has: a vertical clip (TikTok, Instagram, YouTube Shorts, an upload) or a
-  // landscape YouTube video. A single fixed portrait box made the desktop frame
-  // narrower than TikTok's own minimum embed width, which is what clipped the
-  // player and gave it an internal scrollbar.
+  // The frame takes the shape the stored source actually has: a vertical clip
+  // (TikTok, Instagram, YouTube Shorts, an upload) or a landscape YouTube video.
+  // Its width is derived from the room the screen can give the player (see
+  // .vf-watch-frame-* in VibesFeed.css): never below the provider's own minimum
+  // embed width, never a clamped box that squeezes the provider's controls out of
+  // the video area, and never so tall that the sheet has to be scrolled to reach
+  // the player.
   const frameClass = `vf-watch-frame vf-watch-frame-${playback.orientation === "landscape" ? "landscape" : "portrait"}`;
 
   // Browser playback: start muted (autoplay rules) and never treat a refused

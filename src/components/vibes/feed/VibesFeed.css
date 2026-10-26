@@ -82,19 +82,39 @@
 .vf-create-sheet.vf-create-sheet > button { display:grid; place-items:center; width:44px; height:44px; border-radius:999px; background:hsl(var(--vibes-black) / .5); color:hsl(var(--vibes-paper)); opacity:1; }
 @media(min-width:640px) { .vf-stage { width:min(100%,calc((100dvh - var(--vf-nav-height)) * 9 / 16)); } .vf-bottom-nav { max-width:520px; margin-inline:auto; } .vf-sheet.vf-sheet { max-width:560px; margin-inline:auto; } }
 
-/* Watch sheet: the real player. Width-driven with the height capped, because a
-   height-driven portrait box on a desktop sheet came out ~258px wide — under
-   TikTok's own minimum embed width — so the provider's player overflowed inside
-   the iframe and showed its own vertical scrollbar, and a landscape YouTube
-   video was pillarboxed into the same narrow strip. The frame now takes the
-   shape the stored source actually has, keeps the whole video visible (never
-   cropped), and the sheet around it stays the only scroll container. */
-.vf-watch-frame { position:relative; width:100%; margin:16px auto 0; overflow:hidden; border-radius:16px; border:1px solid hsl(var(--vibes-paper) / .14); background:hsl(var(--vibes-black)); }
-.vf-watch-frame-portrait { max-width:360px; aspect-ratio:9/16; max-height:min(62dvh,560px); }
-.vf-watch-frame-landscape { max-width:100%; aspect-ratio:16/9; }
+/* Watch sheet: the real player.
+   The frame is sized from the viewport budget up front, never clamped after the
+   fact. Two earlier attempts both failed here: a height-driven portrait box came
+   out ~258px wide on a desktop sheet (under TikTok's own minimum embed width, so
+   the provider's player overflowed inside its iframe and drew its own vertical
+   scrollbar), and capping the height of a width-driven box squeezed a 9:16 embed
+   into a ~0.64 box on a phone, which pushed the provider's own controls outside
+   the video area — the clipping. So now: the width comes from the height the
+   screen can actually give the player, the aspect ratio is never broken, and the
+   width never drops below the provider's minimum (~325px for TikTok). A
+   landscape YouTube video gets a true 16:9 box. */
+.vf-watch-frame { position:relative; width:100%; margin:10px auto 0; overflow:hidden; border-radius:16px; border:1px solid hsl(var(--vibes-paper) / .14); background:hsl(var(--vibes-black)); }
+.vf-watch-frame-portrait { max-width:min(360px, calc((97dvh - 210px) * 9 / 16)); min-width:min(325px, 100%); aspect-ratio:9/16; }
+.vf-watch-frame-landscape { max-width:min(100%, calc((97dvh - 210px) * 16 / 9)); aspect-ratio:16/9; }
+/* The watch sheet gets the whole screen: a 9:16 player plus its title, note and
+   buttons does not fit in 85dvh, and asking the reader to scroll a modal to see
+   the video is the complaint. Scrolling stays available as a fallback for very
+   short viewports (a phone under ~700px tall genuinely cannot show a full-width
+   vertical player and its controls at once), never as the normal path. */
+.vf-sheet.vf-watch-sheet { max-height:97dvh; padding:14px 20px calc(16px + env(safe-area-inset-bottom, 0px)); overscroll-behavior:contain; }
 .vf-watch-frame .vf-sound { top:auto; bottom:12px; left:12px; z-index:7; }
 .vf-watch-video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:hsl(var(--vibes-black)); }
 .vf-watch-embed { display:block; width:100%; height:100%; border:0; overflow:hidden; }
+/* Phone chrome, trimmed to the frame's budget: the headline and the creator line
+   are tightened, the note loses a point of size, and the buttons keep one row so
+   the numbers above hold on a 360px screen. */
+@media (max-width:640px) {
+  .vf-sheet.vf-watch-sheet > h2 { font-size:16px; line-height:1.25; }
+  .vf-sheet.vf-watch-sheet > p { margin-top:4px; font-size:12px; line-height:1.35; }
+  .vf-sheet.vf-watch-sheet .vf-watch-note { margin-top:10px; font-size:11px; }
+  .vf-sheet.vf-watch-sheet .vf-watch-btn { padding:0 14px; font-size:12px; }
+  .vf-sheet.vf-watch-sheet .vf-watch-actions { margin-top:10px; }
+}
 /* An embedded player enforces its own minimum width (TikTok's is ~325px). On a
    narrow phone the sheet's 24px side padding left less than that, so the watch
    sheet trims its padding and gives the frame the room to keep the provider's

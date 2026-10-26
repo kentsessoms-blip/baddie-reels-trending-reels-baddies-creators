@@ -110,12 +110,35 @@ describe("watch frame geometry: width-driven, provider minimum respected", () =>
     expect(frame).not.toContain("width:auto");
   });
 
-  it("takes the shape of the source instead of one fixed portrait box", () => {
-    expect(block(css, ".vf-watch-frame-portrait")).toContain("aspect-ratio:9/16");
-    expect(block(css, ".vf-watch-frame-portrait")).toContain("max-height:min(62dvh,560px)");
-    expect(block(css, ".vf-watch-frame-landscape")).toContain("aspect-ratio:16/9");
-    // Wide enough for TikTok's own minimum embed width on a desktop sheet.
-    expect(Number(block(css, ".vf-watch-frame-portrait").match(/max-width:(\d+)px/)?.[1])).toBeGreaterThanOrEqual(325);
+  it("takes the exact shape of the source instead of one fixed portrait box", () => {
+    const portrait = block(css, ".vf-watch-frame-portrait");
+    const landscape = block(css, ".vf-watch-frame-landscape");
+    expect(portrait).toContain("aspect-ratio:9/16");
+    expect(landscape).toContain("aspect-ratio:16/9");
+    // No max-height clamp anywhere on the frame: clamping the height of a
+    // width-driven box squeezed a 9:16 embed into a ~0.64 box on a phone, so the
+    // provider drew its own controls outside the video area.
+    expect(portrait).not.toContain("max-height");
+    expect(landscape).not.toContain("max-height");
+    // The width is derived from the height the sheet itself can give the player
+    // (97dvh, minus its own chrome) — measured against the sheet's cap, not the
+    // raw viewport, so the two cannot disagree and push the modal into scrolling.
+    expect(portrait).toContain("calc((97dvh - 210px) * 9 / 16)");
+    expect(landscape).toContain("calc((97dvh - 210px) * 16 / 9)");
+    expect(block(css, ".vf-sheet.vf-watch-sheet")).toContain("max-height:97dvh");
+    // Never narrower than the provider's own minimum embed width (~325px), so
+    // the player can never overflow into a scrollbar of its own.
+    expect(Number(portrait.match(/min-width:min\((\d+)px/)?.[1])).toBeGreaterThanOrEqual(325);
+  });
+
+  it("keeps the player inside one screen instead of scrolling inside the modal", () => {
+    const sheet = block(css, ".vf-sheet.vf-watch-sheet");
+    expect(Number(sheet.match(/max-height:(\d+)dvh/)?.[1])).toBeGreaterThanOrEqual(92);
+    expect(sheet).toContain("overscroll-behavior:contain");
+    // Phone chrome is trimmed so the frame's stated budget is real.
+    const phone = css.slice(css.indexOf("@media (max-width:640px)"), css.indexOf("@media (max-width:420px)"));
+    expect(phone).toContain(".vf-sheet.vf-watch-sheet > h2");
+    expect(phone).toContain(".vf-sheet.vf-watch-sheet .vf-watch-btn");
   });
 
   it("gives the embedded player the provider's minimum width on a narrow phone", () => {
