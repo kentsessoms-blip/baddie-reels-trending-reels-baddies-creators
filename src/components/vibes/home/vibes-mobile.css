@@ -2,7 +2,15 @@
 .vp-hero-mobile-art { display:none; }
 
 @media (max-width:700px) {
-  .vp-page { width:100%; min-width:0; max-width:100%; overflow-x:clip; }
+  /* The page must have a definite height here. The feed is sized by a chain of
+     `flex:1` boxes (page → live section → feed wrap → feed card) and the card's
+     own contents are laid out with `height:100%` (scroll area, then each card),
+     while every element inside a card is absolutely positioned. With only
+     `min-height` on the page the parent heights stay indefinite, so those
+     `height:100%` children computed to `auto` and the feed painted as an empty
+     box — nothing at all under the tabs. The big-screen layout pins the page to
+     the viewport the same way; this mirrors it for phones. */
+  .vp-page { width:100%; min-width:0; max-width:100%; height:100vh; height:100svh; overflow-x:clip; }
   .vp-page *, .vp-page *::before, .vp-page *::after { min-width:0; }
   .vp-page img, .vp-page video, .vp-page iframe { max-width:100%; }
   .vp-hero { height:auto; min-height:0; padding:0; overflow:visible; display:flex; flex-direction:column; justify-content:flex-start; }
@@ -33,7 +41,10 @@
   .vp-feed-wrap { flex:1; min-height:0; gap:16px; }
   .vp-phone { width:min(100%, 300px); height:auto; aspect-ratio:16/31; padding:10px; margin-inline:auto; }
   .vp-phone .vp-screen { height:100%; }
-  .vp-feed-card { width:100%; flex:1; min-height:300px; height:auto; border-radius:0; border:0; box-shadow:none; }
+  /* No forced minimum: the card takes whatever the definite page height leaves
+     after the controls and the bottom nav, so the feed always fits the screen
+     and the nav is never pushed below it. */
+  .vp-feed-card { width:100%; flex:1; min-height:0; height:auto; border-radius:0; border:0; box-shadow:none; }
   .vp-feed-wrap { gap:0; }
   .vp-feed-brand { font-size:24px; padding:12px 0 8px; }
   .vp-feed-card .vf-state { padding:24px 20px; }
