@@ -10,7 +10,7 @@ export default function VibesActionSheet({ action, user, onClose }) {
   const kind = action?.type;
   const title = kind === "share" ? "Share this vibe" : kind === "likes" ? "Likes" : kind === "watch" ? "Watch vibe" : kind === "report" ? "Report vibe" : "Comments";
   return <Sheet open={!!action} onOpenChange={(next) => { if (!next) onClose(); }}>
-    <SheetContent side="bottom" className="vf-sheet">
+    <SheetContent side="bottom" className={kind === "watch" ? "vf-sheet vf-watch-sheet" : "vf-sheet"}>
       <SheetTitle className="text-vibes-paper">{title}</SheetTitle>
       <SheetDescription className="mt-2 text-vibes-paper/60">{vibe?.creator?.username ? `@${vibe.creator.username} · BaddieVibes` : "BaddieVibes"}</SheetDescription>
       {vibe && (kind === "share" ? <VibesShareControls key={vibe.id} vibe={vibe} /> : kind === "report" ? <VibesReportForm key={vibe.id} vibe={vibe} onClose={onClose} /> : kind === "likes" || kind === "comments" ? <VibesEngagementPanel kind={kind} vibe={vibe} user={user} /> : <VibeWatchPlayer vibe={vibe} />)}

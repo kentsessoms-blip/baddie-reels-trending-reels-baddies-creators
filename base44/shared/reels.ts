@@ -239,10 +239,39 @@ export type ReelPlayback = {
   embed_url: string | null;
   external_url: string | null;
   platform: string | null;
+  orientation: string;
 };
 
+export const REEL_ORIENTATION_PORTRAIT = "portrait";
+export const REEL_ORIENTATION_LANDSCAPE = "landscape";
+
 export function emptyReelPlayback(): ReelPlayback {
-  return { kind: "none", playback_id: null, file_url: null, embed_url: null, external_url: null, platform: null };
+  return {
+    kind: "none",
+    playback_id: null,
+    file_url: null,
+    embed_url: null,
+    external_url: null,
+    platform: null,
+    orientation: REEL_ORIENTATION_PORTRAIT,
+  };
+}
+
+/**
+ * The shape a player should take, decided only by what the stored record says.
+ * A TikTok or Instagram reel and a YouTube `/shorts/` link are vertical; every
+ * other YouTube link is an ordinary landscape video, which is that provider's
+ * own default rather than an assumption about the file. An uploaded video keeps
+ * the vertical feed frame.
+ */
+export function reelOrientation(link: any): string {
+  if (!link) return REEL_ORIENTATION_PORTRAIT;
+  if (link.reel_source === REEL_SOURCE_UPLOAD) return REEL_ORIENTATION_PORTRAIT;
+  const platform = link.reel_platform || detectReel(link.url)?.platform || null;
+  if (platform === "youtube") {
+    return /\/shorts\//i.test(String(link.url || "")) ? REEL_ORIENTATION_PORTRAIT : REEL_ORIENTATION_LANDSCAPE;
+  }
+  return REEL_ORIENTATION_PORTRAIT;
 }
 
 /**
@@ -251,7 +280,7 @@ export function emptyReelPlayback(): ReelPlayback {
  * one whose processing never finished, resolves to "none" — never to a guess.
  */
 export function reelPlayback(link: any): ReelPlayback {
-  const none = emptyReelPlayback();
+  const none = { ...emptyReelPlayback(), orientation: reelOrientation(link) };
   if (!link) return none;
 
   const native = link.reel_source === REEL_SOURCE_UPLOAD;

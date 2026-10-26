@@ -21,18 +21,52 @@ export const REEL_STATUS_LABELS = {
 
 export const REEL_PLATFORM_SUPPORTED = "TikTok, Instagram or YouTube";
 
+/**
+ * YouTube's embed endpoint accepts its own supported playback parameters.
+ * Added without changing the endpoint, so the frame a stored row already points
+ * at stays the one provider-supported player it always was.
+ */
+function withEmbedParams(url) {
+  try {
+    const parsed = new URL(String(url || "").trim());
+    const host = parsed.hostname.toLowerCase().replace(/^(www|m)\./, "");
+    if (host !== "youtube.com" || !parsed.pathname.startsWith("/embed/")) return url;
+    parsed.searchParams.set("rel", "0");
+    parsed.searchParams.set("playsinline", "1");
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
 /** Reels never autoplay: this is the URL loaded into the iframe on tap. */
 export function reelEmbedUrl(reel) {
   if (!reel) return null;
   if (reel.embed_url) return reel.embed_url;
-  if (reel.reel_embed_url) return reel.reel_embed_url;
+  if (reel.reel_embed_url) return withEmbedParams(reel.reel_embed_url);
   const platform = reel.reel_platform || reel.platform;
   const id = reel.reel_video_id || reel.video_id;
   if (!platform || !id) return null;
   if (platform === "tiktok") return `https://www.tiktok.com/embed/v2/${id}`;
   if (platform === "instagram") return `https://www.instagram.com/reel/${id}/embed/`;
-  if (platform === "youtube") return `https://www.youtube.com/embed/${id}`;
+  if (platform === "youtube") return withEmbedParams(`https://www.youtube.com/embed/${id}`);
   return null;
+}
+
+/**
+ * Mirror of the server's orientation rule: only what the stored record says
+ * decides whether the player is vertical or landscape. A YouTube `/shorts/`
+ * link is vertical; any other YouTube link is an ordinary landscape video.
+ * Anything uploaded from a phone keeps the vertical feed frame.
+ */
+export function reelOrientation(reel) {
+  if (!reel) return "portrait";
+  if (reelIsNative(reel)) return "portrait";
+  const platform = reel.reel_platform || reel.platform;
+  if (platform === "youtube") {
+    return /\/shorts\//i.test(String(reel.url || "")) ? "portrait" : "landscape";
+  }
+  return "portrait";
 }
 
 /**
@@ -66,7 +100,7 @@ export function reelIsNative(reel) {
   return !!(reel && (reel.reel_source === "upload" || reel.source === "upload" || reel.mux_playback_id || reel.playback_id));
 }
 
-const NO_PLAYBACK = { kind: "none", playback_id: null, file_url: null, embed_url: null, external_url: null, platform: null };
+const NO_PLAYBACK = { kind: "none", playback_id: null, file_url: null, embed_url: null, external_url: null, platform: null, orientation: "portrait" };
 
 /** Recover a Mux playback id from a stored player URL (legacy rows stored one). */
 function playbackIdFromPlayerUrl(raw) {
@@ -104,24 +138,27 @@ export function reelPlayback(reel) {
   const playbackId =
     String(reel.mux_playback_id || reel.playback_id || "").trim() || playbackIdFromPlayerUrl(reel.url);
 
+  const orient = reelOrientation(reel);
+
   if (reelIsNative(reel)) {
-    if (playbackId) return { ...NO_PLAYBACK, kind: "mux", playback_id: playbackId };
-    if (isDirectVideoUrl(reel.url)) return { ...NO_PLAYBACK, kind: "file", file_url: String(reel.url) };
-    return { ...NO_PLAYBACK };
+    if (playbackId) return { ...NO_PLAYBACK, orientation: orient, kind: "mux", playback_id: playbackId };
+    if (isDirectVideoUrl(reel.url)) return { ...NO_PLAYBACK, orientation: orient, kind: "file", file_url: String(reel.url) };
+    return { ...NO_PLAYBACK, orientation: orient };
   }
 
   const embed = reelEmbedUrl(reel);
   if (embed) {
     return {
       ...NO_PLAYBACK,
+      orientation: orient,
       kind: "embed",
       embed_url: embed,
       external_url: reel.url ? String(reel.url) : null,
       platform: reel.reel_platform || reel.platform || null,
     };
   }
-  if (isDirectVideoUrl(reel.url)) return { ...NO_PLAYBACK, kind: "file", file_url: String(reel.url) };
-  return { ...NO_PLAYBACK };
+  if (isDirectVideoUrl(reel.url)) return { ...NO_PLAYBACK, orientation: orient, kind: "file", file_url: String(reel.url) };
+  return { ...NO_PLAYBACK, orientation: orient };
 }
 
 /** True only when a real source can play right now — mirrors the server rule. */

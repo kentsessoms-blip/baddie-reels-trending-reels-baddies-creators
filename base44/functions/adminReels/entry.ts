@@ -4,10 +4,15 @@ import {
   detectReel,
   REEL_CATEGORY,
   REEL_PLATFORM_LABELS,
+  REEL_ORIENTATION_LANDSCAPE,
+  REEL_SOURCE_UPLOAD,
   REEL_STATUS_DRAFT,
   REEL_STATUS_PENDING,
   REEL_STATUS_PUBLISHED,
   REEL_STATUS_REJECTED,
+  reelIsPlayable,
+  reelMediaState,
+  reelOrientation,
 } from '../../shared/reels.ts';
 
 // Admin Reels moderation queue. The automated first pass only ever approves the
@@ -40,12 +45,28 @@ export default async function (req: Request): Promise<Response> {
       const byId = new Map<string, any>((profiles || []).map((p: any) => [p.id, p]));
       return (links || []).map((link: any) => {
         const profile = byId.get(link.profile_id) || null;
+        // A phone/direct upload is not a platform link at all. Presenting it as
+        // one ("Short video", with a Watch-on link that goes nowhere) is what made
+        // a genuine upload look like a broken external link in this queue.
+        const upload = link.reel_source === REEL_SOURCE_UPLOAD;
+        const orientation = reelOrientation(link);
+        // An ordinary youtube.com/watch link is a landscape video, not a Short,
+        // so it is named for what it actually is.
+        const label = upload
+          ? 'BaddieVibes upload'
+          : link.reel_platform === 'youtube' && orientation === REEL_ORIENTATION_LANDSCAPE
+            ? 'YouTube'
+            : REEL_PLATFORM_LABELS[link.reel_platform] || 'Short video';
         return {
           id: link.id,
           title: link.label || 'Untitled reel',
-          url: link.url,
-          platform: link.reel_platform || detectReel(link.url)?.platform || null,
-          platform_label: REEL_PLATFORM_LABELS[link.reel_platform] || 'Short video',
+          url: link.url || null,
+          source: link.reel_source || 'embed',
+          orientation,
+          media_state: reelMediaState(link),
+          playable: reelIsPlayable(link),
+          platform: upload ? 'upload' : link.reel_platform || detectReel(link.url)?.platform || null,
+          platform_label: label,
           embed_url: link.reel_embed_url || null,
           thumbnail: link.reel_thumbnail || null,
           status: link.reel_status || REEL_STATUS_DRAFT,
@@ -116,6 +137,18 @@ export default async function (req: Request): Promise<Response> {
       } else if (action === 'remove') {
         nextState = REEL_STATUS_DRAFT;
         logAction = 'reel_remove';
+      } else if (reel.reel_source === REEL_SOURCE_UPLOAD) {
+        // A video uploaded from a phone plays through its own Mux source, so the
+        // platform-link check must never be applied to it — that check is what
+        // refused to approve a genuine upload. Its real state is reported instead,
+        // and the stored record is left untouched so it can be approved as soon as
+        // the provider finishes it: no re-upload is required to publish it.
+        if (!reelIsPlayable(reel)) {
+          return Response.json(
+            { error: 'video_not_ready', media_state: reelMediaState(reel) },
+            { status: 400 }
+          );
+        }
       } else if (!detectReel(reel.url)) {
         return Response.json({ error: 'unsupported_reel_link' }, { status: 400 });
       }

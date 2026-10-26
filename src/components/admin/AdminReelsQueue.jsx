@@ -14,6 +14,28 @@ const TABS = [
   { id: "rejected", label: "Rejected" },
 ];
 
+// What a stored entry's own state says about an upload. Reported as it is: a
+// video the provider has not finished yet is pending, not broken, and it never
+// has to be uploaded again to be approved.
+const UPLOAD_STATE = {
+  ready: "Ready to play",
+  processing: "Still processing at the video provider",
+  failed: "Processing failed at the video provider",
+  unplayable: "No playable video stored on this record",
+};
+
+// What actually stopped an action, in a moderator's words. A bare error code
+// left the reviewer guessing whether the video, the link or the record was at
+// fault.
+const ACTION_ERRORS = {
+  unsupported_reel_link:
+    "That vibe's link is not a supported TikTok, Instagram or YouTube video, so it can't be published to the feed.",
+  video_not_ready:
+    "This uploaded video isn't playable yet — the video provider hasn't finished with it. Nothing needs to be uploaded again; approve it as soon as it's ready.",
+  not_found: "That vibe could no longer be found. Refresh the queue.",
+  forbidden: "Your account doesn't have permission to review vibes.",
+};
+
 export default function AdminReelsQueue() {
   const [queue, setQueue] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -44,10 +66,11 @@ export default function AdminReelsQueue() {
     setError(null);
     try {
       const res = await reelCall("adminReels", { action, reel_id: reel.id, reason: reasons[reel.id] || "" });
-      if (res?.error) setError(res.error);
+      if (res?.error) setError(ACTION_ERRORS[res.error] || res.error);
       await load();
     } catch (e) {
-      setError(e?.response?.data?.error || "That action failed.");
+      const code = e?.response?.data?.error;
+      setError(ACTION_ERRORS[code] || "That action failed.");
     }
     setBusyId(null);
   };
@@ -95,9 +118,15 @@ export default function AdminReelsQueue() {
               {reel.ai_reason ? ` ${reel.ai_reason}` : ""}
             </p>
           )}
-          <a href={reel.url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-fuchsia-300 hover:underline">
-            Watch on {reel.platform_label} <ExternalLink className="h-3 w-3" />
-          </a>
+          {reel.source === "upload" ? (
+            <p className="mt-1 text-[11px] font-semibold text-fuchsia-200">
+              BaddieVibes upload · {UPLOAD_STATE[reel.media_state] || "State unavailable"}
+            </p>
+          ) : reel.url ? (
+            <a href={reel.url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-fuchsia-300 hover:underline">
+              Watch on {reel.platform_label} <ExternalLink className="h-3 w-3" />
+            </a>
+          ) : null}
         </div>
       </div>
 

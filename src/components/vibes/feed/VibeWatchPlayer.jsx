@@ -16,6 +16,12 @@ export default function VibeWatchPlayer({ vibe, onInteract }) {
   const file = useRef(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // The frame is width-driven and takes the shape the stored source actually
+  // has: a vertical clip (TikTok, Instagram, YouTube Shorts, an upload) or a
+  // landscape YouTube video. A single fixed portrait box made the desktop frame
+  // narrower than TikTok's own minimum embed width, which is what clipped the
+  // player and gave it an internal scrollbar.
+  const frameClass = `vf-watch-frame vf-watch-frame-${playback.orientation === "landscape" ? "landscape" : "portrait"}`;
 
   // Browser playback: start muted (autoplay rules) and never treat a refused
   // play() as an error. The cleanup pauses the element, so closing the sheet
@@ -41,7 +47,7 @@ export default function VibeWatchPlayer({ vibe, onInteract }) {
   if (playback.kind === "mux") {
     return (
       <>
-        <div className="vf-watch-frame">
+        <div className={frameClass}>
           <MuxFeedVideo
             key={`mux-${playback.playback_id}-${attempt}`}
             playbackId={playback.playback_id}
@@ -62,7 +68,7 @@ export default function VibeWatchPlayer({ vibe, onInteract }) {
     }
     return (
       <>
-        <div className="vf-watch-frame">
+        <div className={frameClass}>
           <video
             key={`file-${playback.file_url}-${attempt}`}
             ref={file}
@@ -86,7 +92,7 @@ export default function VibeWatchPlayer({ vibe, onInteract }) {
     const label = reelPlatformLabel(playback.platform);
     return (
       <>
-        <div className="vf-watch-frame">
+        <div className={frameClass}>
           <iframe
             key={`embed-${playback.embed_url}-${attempt}`}
             src={playback.embed_url}
