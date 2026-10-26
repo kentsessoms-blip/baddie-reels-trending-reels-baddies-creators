@@ -91,11 +91,23 @@
    into a ~0.64 box on a phone, which pushed the provider's own controls outside
    the video area — the clipping. So now: the width comes from the height the
    screen can actually give the player, the aspect ratio is never broken, and the
-   width never drops below the provider's minimum (~325px for TikTok). A
-   landscape YouTube video gets a true 16:9 box. */
-.vf-watch-frame { position:relative; width:100%; margin:10px auto 0; overflow:hidden; border-radius:16px; border:1px solid hsl(var(--vibes-paper) / .14); background:hsl(var(--vibes-black)); }
-.vf-watch-frame-portrait { max-width:min(360px, calc((97dvh - 210px) * 9 / 16)); min-width:min(325px, 100%); aspect-ratio:9/16; }
+   width never drops below the provider's own minimum embed width — 330px clears
+   TikTok's ~325px and Instagram's own 326px. A landscape video gets a true 16:9
+   box. Platforms that embed a whole post rather than a bare player take a card
+   frame instead, below. */
+.vf-watch-frame { --vf-frame-w:max(330px, min(360px, calc((97dvh - 210px) * 9 / 16))); position:relative; width:100%; margin:10px auto 0; overflow:hidden; border-radius:16px; border:1px solid hsl(var(--vibes-paper) / .14); background:hsl(var(--vibes-black)); }
+.vf-watch-frame-portrait { max-width:var(--vf-frame-w); min-width:min(330px, 100%); aspect-ratio:9/16; }
 .vf-watch-frame-landscape { max-width:min(100%, calc((97dvh - 210px) * 16 / 9)); aspect-ratio:16/9; }
+/* Card frames: Instagram and X embed a whole post, not just a player — their own
+   header, caption and action row sit above and below the media, so a media-shaped
+   box leaves that chrome to overflow and the provider scrolls inside the iframe.
+   These reserve the media at its own ratio plus room for that chrome, which makes
+   the box taller than the screen on a phone: the sheet scrolls to it, the
+   provider's card stays whole, and nothing scrolls inside the player. */
+.vf-watch-frame-card { max-width:min(100%, var(--vf-frame-w)); min-width:min(330px, 100%); height:calc(var(--vf-frame-w) * var(--vf-card-media) + var(--vf-card-chrome)); }
+.vf-watch-frame-instagram { --vf-card-media:1.7778; --vf-card-chrome:190px; }
+.vf-watch-frame-instagram-square { --vf-card-media:1; --vf-card-chrome:190px; }
+.vf-watch-frame-x { --vf-card-media:0.5625; --vf-card-chrome:170px; }
 /* The watch sheet gets the whole screen: a 9:16 player plus its title, note and
    buttons does not fit in 85dvh, and asking the reader to scroll a modal to see
    the video is the complaint. Scrolling stays available as a fallback for very

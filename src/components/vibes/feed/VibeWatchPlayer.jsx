@@ -16,14 +16,24 @@ export default function VibeWatchPlayer({ vibe, onInteract }) {
   const file = useRef(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  // The frame takes the shape the stored source actually has: a vertical clip
-  // (TikTok, Instagram, YouTube Shorts, an upload) or a landscape YouTube video.
-  // Its width is derived from the room the screen can give the player (see
+  // The frame takes the shape the stored source actually has. A bare provider
+  // player (TikTok, YouTube, Facebook's video plugin, a phone upload) gets the
+  // media's own shape — vertical for a clip, landscape for a widescreen video. A
+  // provider that embeds a whole post, its media plus its own header, caption and
+  // action row, gets a card frame with that chrome reserved below the media, so
+  // the provider's own card is never forced to scroll inside the iframe.
+  // Widths come from the room the screen can give the player (see
   // .vf-watch-frame-* in VibesFeed.css): never below the provider's own minimum
-  // embed width, never a clamped box that squeezes the provider's controls out of
-  // the video area, and never so tall that the sheet has to be scrolled to reach
-  // the player.
-  const frameClass = `vf-watch-frame vf-watch-frame-${playback.orientation === "landscape" ? "landscape" : "portrait"}`;
+  // embed width, and never a clamped box that squeezes the provider's controls
+  // out of the video area.
+  const instagramPost = /\/p\/|\/tv\//i.test(String(playback.external_url || ""));
+  const cardFrame =
+    playback.platform === "instagram" ? (instagramPost ? "instagram-square" : "instagram")
+    : playback.platform === "x" ? "x"
+    : null;
+  const frameClass = cardFrame
+    ? `vf-watch-frame vf-watch-frame-card vf-watch-frame-${cardFrame}`
+    : `vf-watch-frame vf-watch-frame-${playback.orientation === "landscape" ? "landscape" : "portrait"}`;
 
   // Browser playback: start muted (autoplay rules) and never treat a refused
   // play() as an error. The cleanup pauses the element, so closing the sheet

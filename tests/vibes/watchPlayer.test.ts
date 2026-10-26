@@ -123,12 +123,14 @@ describe("watch frame geometry: width-driven, provider minimum respected", () =>
     // The width is derived from the height the sheet itself can give the player
     // (97dvh, minus its own chrome) — measured against the sheet's cap, not the
     // raw viewport, so the two cannot disagree and push the modal into scrolling.
-    expect(portrait).toContain("calc((97dvh - 210px) * 9 / 16)");
+    expect(block(css, ".vf-watch-frame")).toContain("--vf-frame-w:max(330px, min(360px, calc((97dvh - 210px) * 9 / 16)))");
+    expect(portrait).toContain("max-width:var(--vf-frame-w)");
     expect(landscape).toContain("calc((97dvh - 210px) * 16 / 9)");
     expect(block(css, ".vf-sheet.vf-watch-sheet")).toContain("max-height:97dvh");
-    // Never narrower than the provider's own minimum embed width (~325px), so
-    // the player can never overflow into a scrollbar of its own.
-    expect(Number(portrait.match(/min-width:min\((\d+)px/)?.[1])).toBeGreaterThanOrEqual(325);
+    // Never narrower than the provider's own minimum embed width: TikTok's is
+    // ~325px and Instagram's own stylesheet sets 326px, so the floor clears both
+    // and the player can never overflow into a scrollbar of its own.
+    expect(Number(portrait.match(/min-width:min\((\d+)px/)?.[1])).toBeGreaterThanOrEqual(326);
   });
 
   it("keeps the player inside one screen instead of scrolling inside the modal", () => {
@@ -234,5 +236,62 @@ describe("a phone upload is never routed through link-only validation", () => {
     // approve action, which still records who reviewed it and when.
     expect(adminReels).toContain("reel_reviewed_by: user.id");
     expect(queue).not.toContain("autoApprove");
+  });
+});
+
+describe("Instagram cards, and Facebook and X as embed sources", () => {
+  const facebookReel = { reel_source: "embed", reel_platform: "facebook", url: "https://www.facebook.com/reel/123456789012345/" };
+  const facebookVideo = { reel_source: "embed", reel_platform: "facebook", url: "https://www.facebook.com/baddie/videos/123456789012345/" };
+  const xPost = { reel_source: "embed", reel_platform: "x", url: "https://x.com/baddie/status/1234567890123456789" };
+
+  it("reads a Facebook reel, a Facebook video and an X post from the link itself", () => {
+    expect(reelPlayback(facebookReel).platform).toBe("facebook");
+    expect(reelPlayback(facebookVideo).platform).toBe("facebook");
+    expect(reelPlayback(xPost).platform).toBe("x");
+    // The other spellings people actually paste.
+    expect(reelPlayback({ reel_source: "embed", url: "https://www.facebook.com/watch/?v=123456789012345" }).platform).toBe("facebook");
+    expect(reelPlayback({ reel_source: "embed", url: "https://twitter.com/baddie/status/1234567890123456789" }).platform).toBe("x");
+  });
+
+  it("plays a Facebook video through Facebook's own video plugin, at the public video URL", () => {
+    const playback = reelPlayback(facebookVideo);
+    expect(playback.kind).toBe("embed");
+    expect(playback.embed_url).toContain("https://www.facebook.com/plugins/video.php?href=");
+    expect(decodeURIComponent(String(playback.embed_url))).toContain("https://www.facebook.com/baddie/videos/123456789012345");
+    expect(playback.orientation).toBe(REEL_ORIENTATION_LANDSCAPE);
+  });
+
+  it("keeps a Facebook reel vertical", () => {
+    expect(reelOrientation(facebookReel)).toBe(REEL_ORIENTATION_PORTRAIT);
+    expect(String(reelPlayback(facebookReel).embed_url)).toContain("facebook.com%2Freel%2F123456789012345");
+  });
+
+  it("plays an X post through X's own embed document, with X's tracking off", () => {
+    const playback = reelPlayback(xPost);
+    expect(playback.kind).toBe("embed");
+    expect(playback.embed_url).toContain("https://platform.twitter.com/embed/Tweet.html?id=1234567890123456789");
+    expect(playback.embed_url).toContain("dnt=true");
+    expect(playback.orientation).toBe(REEL_ORIENTATION_LANDSCAPE);
+  });
+
+  it("gives a post-style embed a card frame with room for the provider's own chrome", () => {
+    expect(player).toContain('playback.platform === "instagram"');
+    expect(player).toContain("vf-watch-frame-card");
+    // The media at its own ratio, then the provider's header, caption and action
+    // row — never a media-only box that leaves that chrome to scroll inside the
+    // iframe, which is what made Instagram scroll on a phone.
+    const card = block(css, ".vf-watch-frame-card");
+    expect(card).toContain("height:calc(var(--vf-frame-w) * var(--vf-card-media) + var(--vf-card-chrome))");
+    expect(block(css, ".vf-watch-frame-instagram")).toContain("--vf-card-media:1.7778");
+    expect(block(css, ".vf-watch-frame-instagram-square")).toContain("--vf-card-media:1;");
+    expect(block(css, ".vf-watch-frame-x")).toContain("--vf-card-media:0.5625");
+  });
+
+  it("mirrors the same platforms and the same provider endpoints in the client", () => {
+    expect(clientReels).toContain("facebook.com/plugins/video.php?href=");
+    expect(clientReels).toContain("platform.twitter.com/embed/Tweet.html?id=");
+    expect(clientReels).toContain('facebook: { label: "Facebook"');
+    expect(clientReels).toContain('x: { label: "X"');
+    expect(clientReels).toContain("TikTok, Instagram, YouTube, Facebook or X");
   });
 });

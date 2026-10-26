@@ -1,7 +1,7 @@
 // Baddie Reels (Phase 1 — embed-first) shared rules. Server-side only.
 //
-// Phase 1 hosts NO video: a reel is a link to a short video on TikTok,
-// Instagram Reels or YouTube Shorts, and the embed is loaded only when a viewer
+// Phase 1 hosts NO video: a reel is a link to a video on TikTok, Instagram,
+// YouTube, Facebook or X, and the embed is loaded only when a viewer
 // taps the card. Nothing here trusts a client-supplied platform, embed URL or
 // moderation state — every value is derived from the stored link, so a reel can
 // only reach the public feed through the server's own validation and queue.
@@ -10,7 +10,7 @@ import { SHORTS_ORG_ID } from "./shortsConfig.ts";
 import { effectiveProfileVisibility } from "./profileSchedule.ts";
 
 export const REEL_CATEGORY = "reel";
-export const REEL_PLATFORMS = ["tiktok", "instagram", "youtube"];
+export const REEL_PLATFORMS = ["tiktok", "instagram", "youtube", "facebook", "x"];
 export const REEL_STATUS_DRAFT = "draft";
 export const REEL_STATUS_PENDING = "pending_review";
 export const REEL_STATUS_PUBLISHED = "published";
@@ -43,6 +43,8 @@ function platformForHost(host: string): string | null {
   if (h === "instagram.com" || h.endsWith(".instagram.com")) return "instagram";
   if (h === "youtu.be") return "youtube";
   if (h === "youtube.com" || h.endsWith(".youtube.com")) return "youtube";
+  if (h === "fb.watch" || h === "facebook.com" || h.endsWith(".facebook.com")) return "facebook";
+  if (h === "x.com" || h.endsWith(".x.com") || h === "twitter.com" || h.endsWith(".twitter.com")) return "x";
   return null;
 }
 
@@ -99,6 +101,46 @@ export function detectReel(rawUrl: string): DetectedReel | null {
     };
   }
 
+  if (platform === "facebook") {
+    const reelMatch = path.match(/\/reel\/([A-Za-z0-9_-]{5,})/);
+    const videoMatch = path.match(/\/videos\/(?:[^/]+\/)?(\d{5,})/);
+    const watchId = url.searchParams.get("v") || "";
+    const shortCode = url.hostname.toLowerCase() === "fb.watch" ? path.replace(/^\//, "") : "";
+    const id = reelMatch ? reelMatch[1] : videoMatch ? videoMatch[1] : /^\d{5,}$/.test(watchId) ? watchId : shortCode;
+    if (!/^[A-Za-z0-9_-]{5,}$/.test(id)) return null;
+    const canonical = reelMatch
+      ? `https://www.facebook.com/reel/${id}`
+      : videoMatch
+        ? `https://www.facebook.com${path}`
+        : shortCode
+          ? url.toString()
+          : `https://www.facebook.com/watch/?v=${id}`;
+    return {
+      platform: "facebook",
+      video_id: id,
+      // Facebook's own video plugin, pointed at the canonical public video URL.
+      // Facebook renders the player, so nothing here is an embed bypass.
+      embed_url: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(canonical)}&show_text=false&autoplay=false`,
+      thumbnail_url: null,
+      url: url.toString(),
+    };
+  }
+
+  if (platform === "x") {
+    const m = path.match(/\/(?:status|statuses)\/(\d{5,})/);
+    if (!m) return null;
+    return {
+      platform: "x",
+      video_id: m[1],
+      // X's own embed document — the same one its official widgets.js loads.
+      // Loaded directly so no third-party script runs on our page, and `dnt`
+      // leaves X's tracking off.
+      embed_url: `https://platform.twitter.com/embed/Tweet.html?id=${m[1]}&dnt=true&theme=dark`,
+      thumbnail_url: null,
+      url: url.toString(),
+    };
+  }
+
   // YouTube: Shorts, youtu.be short links and watch links all resolve to an id.
   if (url.hostname.toLowerCase().replace(/^(www|m)\./, "") === "youtu.be") {
     const id = path.replace(/^\//, "");
@@ -115,6 +157,8 @@ export const REEL_PLATFORM_LABELS: Record<string, string> = {
   tiktok: "TikTok",
   instagram: "Instagram Reels",
   youtube: "YouTube Shorts",
+  facebook: "Facebook",
+  x: "X",
 };
 
 /**
@@ -259,10 +303,11 @@ export function emptyReelPlayback(): ReelPlayback {
 
 /**
  * The shape a player should take, decided only by what the stored record says.
- * A TikTok or Instagram reel and a YouTube `/shorts/` link are vertical; every
- * other YouTube link is an ordinary landscape video, which is that provider's
- * own default rather than an assumption about the file. An uploaded video keeps
- * the vertical feed frame.
+ * A TikTok, Instagram or Facebook reel and a YouTube `/shorts/` link are
+ * vertical; every other YouTube or Facebook link is an ordinary landscape video,
+ * which is that provider's own default rather than an assumption about the file.
+ * An X post shows in X's own landscape card. An uploaded video keeps the
+ * vertical feed frame.
  */
 export function reelOrientation(link: any): string {
   if (!link) return REEL_ORIENTATION_PORTRAIT;
@@ -271,6 +316,10 @@ export function reelOrientation(link: any): string {
   if (platform === "youtube") {
     return /\/shorts\//i.test(String(link.url || "")) ? REEL_ORIENTATION_PORTRAIT : REEL_ORIENTATION_LANDSCAPE;
   }
+  if (platform === "facebook") {
+    return /\/reel\//i.test(String(link.url || "")) ? REEL_ORIENTATION_PORTRAIT : REEL_ORIENTATION_LANDSCAPE;
+  }
+  if (platform === "x") return REEL_ORIENTATION_LANDSCAPE;
   return REEL_ORIENTATION_PORTRAIT;
 }
 

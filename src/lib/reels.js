@@ -10,6 +10,8 @@ export const REEL_PLATFORM_META = {
   tiktok: { label: "TikTok", color: "#25F4EE" },
   instagram: { label: "Instagram", color: "#E1306C" },
   youtube: { label: "YouTube", color: "#FF0033" },
+  facebook: { label: "Facebook", color: "#1877F2" },
+  x: { label: "X", color: "#1D9BF0" },
 };
 
 export const REEL_STATUS_LABELS = {
@@ -19,7 +21,7 @@ export const REEL_STATUS_LABELS = {
   rejected: "Not approved",
 };
 
-export const REEL_PLATFORM_SUPPORTED = "TikTok, Instagram or YouTube";
+export const REEL_PLATFORM_SUPPORTED = "TikTok, Instagram, YouTube, Facebook or X";
 
 /**
  * YouTube's embed endpoint accepts its own supported playback parameters.
@@ -50,13 +52,21 @@ export function reelEmbedUrl(reel) {
   if (platform === "tiktok") return `https://www.tiktok.com/embed/v2/${id}`;
   if (platform === "instagram") return `https://www.instagram.com/reel/${id}/embed/`;
   if (platform === "youtube") return withEmbedParams(`https://www.youtube.com/embed/${id}`);
+  if (platform === "facebook") {
+    // Only a numeric Facebook video id can be rebuilt into a public video URL.
+    if (!/^\d{5,}$/.test(String(id))) return null;
+    const canonical = `https://www.facebook.com/watch/?v=${id}`;
+    return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(canonical)}&show_text=false&autoplay=false`;
+  }
+  if (platform === "x") return `https://platform.twitter.com/embed/Tweet.html?id=${id}&dnt=true&theme=dark`;
   return null;
 }
 
 /**
  * Mirror of the server's orientation rule: only what the stored record says
- * decides whether the player is vertical or landscape. A YouTube `/shorts/`
- * link is vertical; any other YouTube link is an ordinary landscape video.
+ * decides whether the player is vertical or landscape. A YouTube `/shorts/` or
+ * Facebook `/reel/` link is vertical; any other YouTube or Facebook link is an
+ * ordinary landscape video, and an X post shows in X's own landscape card.
  * Anything uploaded from a phone keeps the vertical feed frame.
  */
 export function reelOrientation(reel) {
@@ -66,6 +76,10 @@ export function reelOrientation(reel) {
   if (platform === "youtube") {
     return /\/shorts\//i.test(String(reel.url || "")) ? "portrait" : "landscape";
   }
+  if (platform === "facebook") {
+    return /\/reel\//i.test(String(reel.url || "")) ? "portrait" : "landscape";
+  }
+  if (platform === "x") return "landscape";
   return "portrait";
 }
 
@@ -236,6 +250,20 @@ export function detectReelClient(raw) {
       const m = path.match(/\/(?:shorts|embed)\/([A-Za-z0-9_-]{6,})/);
       const id = m ? m[1] : url.searchParams.get("v") || "";
       return /^[A-Za-z0-9_-]{6,}$/.test(id) ? { platform: "youtube", video_id: id } : null;
+    }
+    if (host === "fb.watch") {
+      const code = path.replace(/^\//, "");
+      return /^[A-Za-z0-9_-]{5,}$/.test(code) ? { platform: "facebook", video_id: code } : null;
+    }
+    if (host.endsWith("facebook.com")) {
+      const m = path.match(/\/reel\/([A-Za-z0-9_-]{5,})/) || path.match(/\/videos\/(?:[^/]+\/)?(\d{5,})/);
+      const watchId = url.searchParams.get("v") || "";
+      const id = m ? m[1] : /^\d{5,}$/.test(watchId) ? watchId : "";
+      return id ? { platform: "facebook", video_id: id } : null;
+    }
+    if (host.endsWith("x.com") || host.endsWith("twitter.com")) {
+      const m = path.match(/\/(?:status|statuses)\/(\d{5,})/);
+      return m ? { platform: "x", video_id: m[1] } : null;
     }
     return null;
   } catch {
