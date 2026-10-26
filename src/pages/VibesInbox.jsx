@@ -47,7 +47,13 @@ export default function VibesInbox() {
         </div>
       </header>
       <div className="vi-grid">
-        <VibesInboxListPane inbox={messages.inbox} activeId={openId} onOpen={openConversation} />
+        <VibesInboxListPane
+          inbox={messages.inbox}
+          activeId={openId}
+          onOpen={openConversation}
+          onLoadMore={messages.loadMoreInbox}
+          loadingMore={messages.loadingMore}
+        />
         <VibesInboxThreadPane
           state={messages.state}
           loading={messages.loading}
@@ -56,6 +62,9 @@ export default function VibesInbox() {
           sending={messages.sending}
           onSend={messages.send}
           onBack={messages.closeThread}
+          onLoadEarlier={messages.loadEarlier}
+          hasEarlier={messages.hasEarlier}
+          loadingEarlier={messages.loadingEarlier}
         />
       </div>
     </main>

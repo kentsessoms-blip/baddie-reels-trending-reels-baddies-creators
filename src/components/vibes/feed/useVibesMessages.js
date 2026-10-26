@@ -28,21 +28,44 @@ export default function useVibesMessages(user, open) {
   const [state, setState] = useState(null);
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadingEarlier, setLoadingEarlier] = useState(false);
   const [error, setError] = useState("");
 
   const loadInbox = useCallback(async () => {
     if (!user) {
-      setInbox({ items: [], unread: 0 });
+      setInbox({ items: [], unread: 0, cursor: "" });
       return;
     }
     try {
       const res = await base44.functions.invoke("manageMessages", { action: "inbox" });
       const data = res?.data ?? res;
-      setInbox({ items: data?.items || [], unread: data?.unread || 0 });
+      setInbox({ items: data?.items || [], unread: data?.unread || 0, cursor: data?.next_cursor || "" });
     } catch {
-      setInbox({ items: [], unread: 0 });
+      setInbox({ items: [], unread: 0, cursor: "" });
     }
   }, [user?.id]);
+
+  // The rest of the history, one page at a time: the newest conversations show
+  // first and the older ones are asked for only when the creator wants them.
+  const loadMoreInbox = useCallback(async () => {
+    const cursor = inbox?.cursor;
+    if (!cursor || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const res = await base44.functions.invoke("manageMessages", { action: "inbox", cursor });
+      const data = res?.data ?? res;
+      setInbox((prev) => (prev ? {
+        items: [...prev.items, ...(data?.items || [])],
+        unread: data?.unread ?? prev.unread,
+        cursor: data?.next_cursor || "",
+      } : prev));
+    } catch {
+      // The button stays in place, so the page can be asked for again.
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [inbox?.cursor, loadingMore]);
 
   useEffect(() => {
     if (open) loadInbox();
@@ -56,12 +79,12 @@ export default function useVibesMessages(user, open) {
   const openThread = useCallback(async (conversationId) => {
     setError("");
     setLoading(true);
-    setState({ conversation: { id: conversationId }, other: null, messages: [], canReply: true, target: null });
+    setState({ conversation: { id: conversationId }, other: null, messages: [], canReply: true, target: null, earlier_cursor: "" });
     try {
       const res = await base44.functions.invoke("manageMessages", { action: "thread", conversation_id: conversationId });
       const data = res?.data ?? res;
       if (data?.error) throw new Error(data.error);
-      setState({ conversation: data.conversation, other: data.other, messages: data.messages || [], canReply: !!data.can_reply, target: null });
+      setState({ conversation: data.conversation, other: data.other, messages: data.messages || [], canReply: !!data.can_reply, target: null, earlier_cursor: data?.next_cursor || "" });
     } catch (e) {
       setError(messageErrorCopy(e?.message));
       setState(null);
@@ -69,6 +92,28 @@ export default function useVibesMessages(user, open) {
       setLoading(false);
     }
   }, []);
+
+  // The page of history before the one on screen, prepended so a conversation
+  // reads continuously from its first message to its last.
+  const loadEarlier = useCallback(async () => {
+    const conversationId = state?.conversation?.id;
+    const cursor = state?.earlier_cursor;
+    if (!conversationId || !cursor || loadingEarlier) return;
+    setLoadingEarlier(true);
+    try {
+      const res = await base44.functions.invoke("manageMessages", { action: "thread", conversation_id: conversationId, cursor });
+      const data = res?.data ?? res;
+      setState((prev) => (prev ? {
+        ...prev,
+        messages: [...(data?.messages || []), ...prev.messages],
+        earlier_cursor: data?.next_cursor || "",
+      } : prev));
+    } catch {
+      // Leave the earlier history unloaded; the button remains to try again.
+    } finally {
+      setLoadingEarlier(false);
+    }
+  }, [state?.conversation?.id, state?.earlier_cursor, loadingEarlier]);
 
   // Opening from a creator's profile: the thread does not exist until the first
   // message is sent, so this shows an empty composer and asks the server whether
@@ -87,6 +132,7 @@ export default function useVibesMessages(user, open) {
       messages: [],
       canReply: false,
       target: target || null,
+      earlier_cursor: "",
     });
     try {
       const res = await base44.functions.invoke("getFollowState", { profile_id: target?.profile_id });
@@ -136,5 +182,10 @@ export default function useVibesMessages(user, open) {
     }
   }, [state?.conversation?.id, state?.target?.profile_id, state?.target?.target_user_id, sending, loadInbox]);
 
-  return { inbox, state, loading, sending, error, loadInbox, openThread, openTarget, followTarget, send, closeThread };
+  return {
+    inbox, state, loading, sending, error, loadInbox, openThread, openTarget, followTarget, send, closeThread,
+    // History on demand: what is still unloaded, and how to ask for it.
+    hasMoreInbox: !!inbox?.cursor, loadingMore, loadMoreInbox,
+    hasEarlier: !!state?.earlier_cursor, loadingEarlier, loadEarlier,
+  };
 }

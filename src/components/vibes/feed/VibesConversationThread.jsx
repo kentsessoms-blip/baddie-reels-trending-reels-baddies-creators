@@ -3,7 +3,7 @@ import { Loader2, Send } from "lucide-react";
 
 // One conversation. The composer only appears when the follower rule is met, so
 // an ineligible member is never invited to type something the server will refuse.
-export default function VibesConversationThread({ messages, user, canReply, sending, onSend, notice }) {
+export default function VibesConversationThread({ messages, user, canReply, sending, onSend, notice, header }) {
   const [draft, setDraft] = useState("");
 
   const submit = async () => {
@@ -14,6 +14,7 @@ export default function VibesConversationThread({ messages, user, canReply, send
   return (
     <>
       <div className="vf-thread" role="log" aria-label="Conversation">
+        {header}
         {!messages?.length
           ? <p className="vf-thread-empty">No messages yet. Say hi.</p>
           : messages.map((message) => (

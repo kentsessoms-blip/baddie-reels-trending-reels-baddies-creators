@@ -7,6 +7,11 @@
 
 export const MESSAGE_MAX_LENGTH = 2000;
 export const MESSAGE_PREVIEW_LENGTH = 140;
+// A creator's history is longer than one screen. The newest page loads on its own
+// and older pages are asked for by cursor, so opening the inbox never pulls a
+// whole message history at once.
+export const MESSAGE_PAGE_SIZE = 50;
+export const CONVERSATION_PAGE_SIZE = 30;
 // Deep links in an alert email must point at the live app, never a guessed host.
 // It opens the inbox screen, which reads ?thread=<id> and lands on that thread.
 export const MESSAGES_URL = 'https://baddie.id/messages';
@@ -16,6 +21,20 @@ export function rows(result: any): any[] {
   if (Array.isArray(result)) return result;
   if (Array.isArray(result?.items)) return result.items;
   return [];
+}
+
+/**
+ * One normalized cursor page from a service-role filter, whatever shape it
+ * answers (a bare array when the call had no options, a page object when it did).
+ * `next_cursor` is null on the last page, which is how the client knows to stop
+ * offering the earlier history.
+ */
+export function cursorPage(result: any) {
+  const items = rows(result);
+  return {
+    items,
+    next_cursor: result?.has_more ? (result?.next_cursor || null) : null,
+  };
 }
 
 /** Stable key for the unordered pair, so a thread is never created twice. */

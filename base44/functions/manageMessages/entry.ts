@@ -1,10 +1,12 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import {
   canMessage,
+  CONVERSATION_PAGE_SIZE,
+  cursorPage,
+  MESSAGE_PAGE_SIZE,
   otherParticipant,
   otherParticipantId,
   participantIdsOf,
-  rows,
 } from '../../shared/directMessages.ts';
 
 // Reads the caller's own inbox and threads, and marks what they have opened as
@@ -19,6 +21,8 @@ export default async function (req: Request): Promise<Response> {
 
     const body = await req.json().catch(() => ({}));
     const action = String(body?.action || 'inbox');
+    // Which page of history: absent means the newest one.
+    const cursor = typeof body?.cursor === 'string' && body.cursor ? body.cursor : undefined;
 
     if (action === 'unread') {
       const unread = await base44.asServiceRole.entities.Conversation.count({
@@ -37,8 +41,13 @@ export default async function (req: Request): Promise<Response> {
       if (!conversation) return Response.json({ error: 'conversation_not_found' }, { status: 404 });
       if (!participantIdsOf(conversation).includes(user.id)) return Response.json({ error: 'not_a_participant' }, { status: 403 });
 
-      const stored = rows(await base44.asServiceRole.entities.DirectMessage.filter({ conversation_id: conversationId }, '-created_date', 50));
-      const messages = stored.slice().reverse();
+      // The newest page of the history, oldest first. `next_cursor` asks for the
+      // page before it, so a long conversation reads all the way back.
+      const page = cursorPage(await base44.asServiceRole.entities.DirectMessage.filter(
+        { conversation_id: conversationId },
+        { sort: '-created_date', limit: MESSAGE_PAGE_SIZE, cursor },
+      ));
+      const messages = page.items.slice().reverse();
 
       // Opening the thread is what marks it read, on both the messages and the
       // conversation row, so the badge and the thread can never disagree. The
@@ -64,15 +73,22 @@ export default async function (req: Request): Promise<Response> {
         messages,
         other: otherParticipant(conversation, user.id),
         can_reply: await canMessage(base44, user.id, otherId),
+        next_cursor: page.next_cursor,
       });
     }
 
-    const conversations = rows(await base44.asServiceRole.entities.Conversation.filter(
+    // Newest conversation first, one page at a time. The unread figure is a count
+    // over the whole account, so the badge stays right however much of the list is
+    // loaded; the per-row flag only marks the threads on screen.
+    const page = cursorPage(await base44.asServiceRole.entities.Conversation.filter(
       { participant_ids: { $in: [user.id] } },
-      '-last_message_at',
-      30,
+      { sort: '-last_message_at', limit: CONVERSATION_PAGE_SIZE, cursor },
     ));
-    const items = conversations.map((conversation: any) => ({
+    const unreadCount = await base44.asServiceRole.entities.Conversation.count({
+      participant_ids: { $in: [user.id] },
+      unread_by: { $in: [user.id] },
+    });
+    const items = page.items.map((conversation: any) => ({
       id: conversation.id,
       other: otherParticipant(conversation, user.id),
       last_message_at: conversation.last_message_at || conversation.updated_date || conversation.created_date || '',
@@ -81,7 +97,7 @@ export default async function (req: Request): Promise<Response> {
       unread: Array.isArray(conversation.unread_by) && conversation.unread_by.includes(user.id),
       message_count: Number(conversation.message_count || 0),
     }));
-    return Response.json({ items, unread: items.filter((item) => item.unread).length });
+    return Response.json({ items, unread: unreadCount || 0, next_cursor: page.next_cursor });
   } catch (error: any) {
     console.log('manageMessages failed:', error?.message || String(error));
     return Response.json({ error: error.message }, { status: 500 });

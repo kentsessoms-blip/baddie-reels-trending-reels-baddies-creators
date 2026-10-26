@@ -40,6 +40,15 @@
 .vi-empty { flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:40px 24px; color:hsl(var(--vibes-paper) / .6); text-align:center; }
 .vi-empty svg { width:24px; height:24px; color:hsl(var(--vibes-pink)); }
 .vi-empty p { max-width:330px; margin:0; font-size:13px; line-height:1.6; }
+/* "Load earlier" — the history is read a page at a time, from the conversation
+   list and from inside an open thread. */
+.vi-more { display:flex; width:100%; min-height:44px; align-items:center; justify-content:center; gap:8px; padding:0 14px; border:1px solid hsl(var(--vibes-paper) / .22); border-radius:999px; background:transparent; color:hsl(var(--vibes-paper)); font-size:12px; font-weight:700; }
+.vi-more svg { flex:none; width:15px; height:15px; }
+.vi-more:hover:not(:disabled), .vi-more:focus-visible { border-color:hsl(var(--vibes-pink)); color:hsl(var(--vibes-pink)); }
+.vi-more:disabled { opacity:.6; }
+.vi-list-scroll .vi-more { margin-top:12px; }
+/* Inside the log it sits at the top of the history it would add to. */
+.vi-thread-more { margin-bottom:12px; }
 @media (min-width:880px) {
   .vi-grid { grid-template-columns:minmax(300px, 360px) minmax(0, 1fr); }
   .vi-title { font-size:30px; }
