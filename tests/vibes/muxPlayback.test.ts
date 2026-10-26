@@ -48,7 +48,7 @@ describe("the in-document player", () => {
   });
 
   it("offers a direct tap when autoplay is refused, and never a blank panel", () => {
-    expect(player).toContain("started.catch(() => setNeedsTap(true))");
+    expect(player).toContain("if (ready) setNeedsTap(true)");
     expect(player).toContain('className="vf-play-surface" onClick={start}');
     expect(player).toContain('className="vf-video-state"');
     expect(player).toContain("Retry video");
@@ -57,6 +57,23 @@ describe("the in-document player", () => {
   it("never fabricates a file rendition", () => {
     expect(player).not.toMatch(/mp4_url|\.mp4/);
     expect(read("src/lib/muxPlayback.js")).not.toMatch(/mp4_url|\.mp4/);
+  });
+});
+
+describe("the direct-file player used by the feed", () => {
+  const player = read("src/components/vibes/feed/Html5VibeVideo.jsx");
+
+  it("stays muted, inline and looping, and asks for a tap only when refused", () => {
+    expect(player).toContain("playsInline");
+    expect(player).toContain("muted={muted}");
+    expect(player).toContain("loop");
+    expect(player).toContain("started.catch(() => setNeedsTap(true))");
+  });
+
+  it("shows loading and a retry instead of a still frame with no explanation", () => {
+    expect(player).toContain('className="vf-video-state"');
+    expect(player).toContain("Retry video");
+    expect(player).toContain("onError={() => setFailed(true)}");
   });
 });
 

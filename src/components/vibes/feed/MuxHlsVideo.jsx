@@ -78,8 +78,19 @@ export default function MuxHlsVideo({ playbackId, playing, onInteract, className
       return;
     }
     const started = el.play();
-    if (started?.catch) started.catch(() => setNeedsTap(true));
+    // Only ask for the tap once there is media to play: the early rejection on a
+    // poster-only element is not a refusal, and a play button over a playing
+    // video reads as "won't play".
+    if (started?.catch) started.catch(() => { if (ready) setNeedsTap(true); });
   }, [playing, paused, muted, ready, src]);
+
+  // A stall must never look like a black panel that is simply not streaming: if
+  // nothing becomes playable within a bounded time, show the failure and a retry.
+  useEffect(() => {
+    if (ready || failed) return;
+    const timer = setTimeout(() => setFailed(true), 15000);
+    return () => clearTimeout(timer);
+  }, [ready, failed, src, attempt]);
 
   const interact = () => { setNeedsTap(false); onInteract?.(); };
   const start = () => {
@@ -133,6 +144,7 @@ export default function MuxHlsVideo({ playbackId, playing, onInteract, className
         preload="metadata"
         onLoadedMetadata={() => setReady(true)}
         onCanPlay={() => setReady(true)}
+        onPlay={() => setNeedsTap(false)}
         onError={() => setFailed(true)}
         onClick={togglePlay}
       />
