@@ -1,5 +1,7 @@
 import React, { useRef } from "react";
+import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUp, Loader2, MessageCircle } from "lucide-react";
+import { Image } from "@/components/ui/image";
 import VibesConversationThread from "@/components/vibes/feed/VibesConversationThread";
 
 // The open conversation: who it is with, the whole history, and the composer
@@ -34,8 +36,15 @@ export default function VibesInboxThreadPane({ state, loading, error, user, send
         <button type="button" className="vi-thread-back" onClick={onBack}>
           <ArrowLeft /> Inbox
         </button>
+        <span className="vi-thread-avatar">
+          {other.photo_url
+            ? <Image src={other.photo_url} alt={name} className="h-full w-full" fittingType="fill" />
+            : <span aria-hidden="true">{name.charAt(0).toUpperCase()}</span>}
+        </span>
         <div className="vi-thread-who">
-          <span className="vi-thread-name">{name}</span>
+          {other.username
+            ? <Link to={`/${encodeURIComponent(other.username)}`} className="vi-thread-name">{name}</Link>
+            : <span className="vi-thread-name">{name}</span>}
           {other.username ? <span className="vi-thread-handle">@{other.username}</span> : null}
         </div>
       </div>

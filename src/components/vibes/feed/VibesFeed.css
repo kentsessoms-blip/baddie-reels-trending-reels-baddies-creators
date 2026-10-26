@@ -163,9 +163,15 @@
 .vf-thread-error { margin:12px 0 0; padding:10px 12px; border:1px solid hsl(var(--vibes-pink) / .5); border-radius:12px; background:hsl(var(--vibes-pink) / .1); font-size:12px; font-weight:600; }
 .vf-thread { display:flex; flex-direction:column; gap:8px; margin-top:14px; max-height:44dvh; overflow-y:auto; overscroll-behavior:contain; padding-right:2px; }
 .vf-thread-empty { margin:12px 0; text-align:center; font-size:12px; color:hsl(var(--vibes-paper) / .55); }
-.vf-bubble { max-width:82%; padding:9px 13px; border-radius:16px; font-size:13px; line-height:1.45; overflow-wrap:anywhere; white-space:pre-wrap; }
+.vf-bubble { display:flex; flex-direction:column; gap:2px; max-width:82%; padding:9px 13px; border-radius:16px; font-size:13px; line-height:1.45; overflow-wrap:anywhere; }
 .vf-bubble-mine { align-self:flex-end; border-bottom-right-radius:6px; background:hsl(var(--vibes-pink)); color:hsl(var(--vibes-black)); }
 .vf-bubble-theirs { align-self:flex-start; border-bottom-left-radius:6px; background:hsl(var(--vibes-paper) / .1); color:hsl(var(--vibes-paper)); }
+/* When the history reads: the message itself, the clock time under it, and the
+   day it belongs to. */
+.vf-bubble-body { margin:0; white-space:pre-wrap; }
+.vf-bubble-time { align-self:flex-start; opacity:.6; font-size:10px; font-weight:600; }
+.vf-bubble-mine .vf-bubble-time { align-self:flex-end; }
+.vf-thread-day { align-self:center; margin:6px 0 2px; color:hsl(var(--vibes-paper) / .5); font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
 .vf-composer { display:flex; align-items:flex-end; gap:8px; margin-top:14px; }
 .vf-composer textarea { flex:1; min-height:46px; max-height:120px; padding:12px; border:1px solid hsl(var(--vibes-paper) / .18); border-radius:14px; background:hsl(var(--vibes-black) / .4); color:hsl(var(--vibes-paper)); font-family:inherit; font-size:13px; line-height:1.4; resize:none; }
 .vf-composer textarea:focus { border-color:hsl(var(--vibes-pink) / .6); outline:none; }

@@ -28,8 +28,11 @@
 .vi-thread-back { flex:none; display:inline-flex; min-height:38px; align-items:center; gap:6px; padding:0 12px; border:1px solid hsl(var(--vibes-paper) / .22); border-radius:999px; background:transparent; color:hsl(var(--vibes-paper)); font-size:12px; font-weight:700; }
 .vi-thread-back svg { width:14px; height:14px; }
 .vi-thread-back:hover, .vi-thread-back:focus-visible { border-color:hsl(var(--vibes-pink)); color:hsl(var(--vibes-pink)); }
+.vi-thread-avatar { flex:none; display:grid; place-items:center; width:38px; height:38px; overflow:hidden; border-radius:50%; background:hsl(var(--vibes-feed-panel)); font-size:15px; font-weight:800; }
 .vi-thread-who { min-width:0; display:flex; flex-direction:column; }
-.vi-thread-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:17px; font-weight:700; }
+/* The name opens the sender's profile, so a reply is never answered blind. */
+.vi-thread-name { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:hsl(var(--vibes-paper)); font-size:17px; font-weight:700; text-decoration:none; }
+a.vi-thread-name:hover, a.vi-thread-name:focus-visible { color:hsl(var(--vibes-pink)); }
 .vi-thread-handle { color:hsl(var(--vibes-paper) / .55); font-size:12px; }
 /* The message log scrolls; the composer stays pinned under it. */
 .vi-thread-pane .vi-thread-body { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
@@ -57,5 +60,11 @@
   .vi-page[data-thread="1"] .vi-list-pane { display:flex; }
   .vi-thread-pane { display:flex; }
   .vi-thread-back { display:none; }
+}
+@media (max-width:420px) {
+  /* The header carries the back button, the sender and their face: the face gives
+     up a little width so the name is never the thing that has to. */
+  .vi-thread-avatar { width:32px; height:32px; font-size:13px; }
+  .vi-thread-name { font-size:16px; }
 }
 @media (prefers-reduced-motion:reduce) { .vi-page { scroll-behavior:auto; } }
