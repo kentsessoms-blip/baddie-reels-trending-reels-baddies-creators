@@ -20,6 +20,7 @@ import {
   VIBE_AI_VERDICT_REVIEW,
   VIBE_AI_VERDICT_SAFE,
 } from '../../shared/vibeModeration.ts';
+import { notifyAdminsOfPendingVibe } from '../../shared/vibeReviewNotify.ts';
 
 // A member's own Reels: create, edit, reorder, remove, submit to the public
 // feed, and pin (Premium).
@@ -155,6 +156,7 @@ export default async function (req: Request): Promise<Response> {
       }
 
       const updated = await base44.entities.BaddieLink.update(reel.id, changes);
+      if (requeued) await notifyAdminsOfPendingVibe(base44, updated, 'The video link changed, so this vibe needs a fresh review.');
       return Response.json({ reel: updated, requeued });
     }
 
@@ -237,6 +239,9 @@ export default async function (req: Request): Promise<Response> {
         ...(aiEnabled ? moderationFields(screening as any) : clearModerationFields()),
       };
       const updated = await base44.entities.BaddieLink.update(reel.id, patch);
+      // A held submission is announced to the review team; a published one needs
+      // no alert. The alert never changes what the member gets back.
+      if (!autoPublish) await notifyAdminsOfPendingVibe(base44, updated, patch.reel_ai_reason || '');
       return Response.json({
         reel: updated,
         needs_review: !autoPublish,
