@@ -183,7 +183,7 @@ describe("watch frame geometry: width-driven, provider minimum respected", () =>
   });
 
   it("uses only provider-supported embed endpoints and parameters", () => {
-    expect(clientReels).toContain("https://www.tiktok.com/embed/v2/");
+    expect(clientReels).toContain("https://www.tiktok.com/player/v1/");
     expect(clientReels).toContain("https://www.instagram.com/reel/");
     expect(clientReels).toContain("https://www.youtube.com/embed/");
     expect(clientReels).toContain('parsed.searchParams.set("rel", "0")');

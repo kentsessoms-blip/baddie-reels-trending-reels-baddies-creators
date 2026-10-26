@@ -23,15 +23,18 @@ export const REEL_STATUS_LABELS = {
 
 export const REEL_PLATFORM_SUPPORTED = "TikTok, Instagram, YouTube, Facebook or X";
 
-/**
- * YouTube's embed endpoint accepts its own supported playback parameters.
- * Added without changing the endpoint, so the frame a stored row already points
- * at stays the one provider-supported player it always was.
+/** Use TikTok's responsive video player, not its full /embed/v2 post card.
+ * Normalize saved URLs too, so existing reels and cached feed responses update.
+ * YouTube keeps its supported playback parameters.
  */
 function withEmbedParams(url) {
   try {
     const parsed = new URL(String(url || "").trim());
     const host = parsed.hostname.toLowerCase().replace(/^(www|m)\./, "");
+    if (host === "tiktok.com") {
+      const match = parsed.pathname.match(/^\/(?:embed\/v2|player\/v1)\/(\d{6,})\/?$/);
+      if (match) return `https://www.tiktok.com/player/v1/${match[1]}?controls=1&description=0&music_info=0&autoplay=0`;
+    }
     if (host !== "youtube.com" || !parsed.pathname.startsWith("/embed/")) return url;
     parsed.searchParams.set("rel", "0");
     parsed.searchParams.set("playsinline", "1");
@@ -44,12 +47,12 @@ function withEmbedParams(url) {
 /** Reels never autoplay: this is the URL loaded into the iframe on tap. */
 export function reelEmbedUrl(reel) {
   if (!reel) return null;
-  if (reel.embed_url) return reel.embed_url;
+  if (reel.embed_url) return withEmbedParams(reel.embed_url);
   if (reel.reel_embed_url) return withEmbedParams(reel.reel_embed_url);
   const platform = reel.reel_platform || reel.platform;
   const id = reel.reel_video_id || reel.video_id;
   if (!platform || !id) return null;
-  if (platform === "tiktok") return `https://www.tiktok.com/embed/v2/${id}`;
+  if (platform === "tiktok") return withEmbedParams(`https://www.tiktok.com/player/v1/${id}`);
   if (platform === "instagram") return `https://www.instagram.com/reel/${id}/embed/`;
   if (platform === "youtube") return withEmbedParams(`https://www.youtube.com/embed/${id}`);
   if (platform === "facebook") {
@@ -147,7 +150,11 @@ function isDirectVideoUrl(raw) {
  */
 export function reelPlayback(reel) {
   if (!reel) return { ...NO_PLAYBACK };
-  if (reel.playback && typeof reel.playback.kind === "string") return { ...NO_PLAYBACK, ...reel.playback };
+  if (reel.playback && typeof reel.playback.kind === "string") {
+    const playback = { ...NO_PLAYBACK, ...reel.playback };
+    if (playback.kind === "embed") playback.embed_url = withEmbedParams(playback.embed_url);
+    return playback;
+  }
 
   const playbackId =
     String(reel.mux_playback_id || reel.playback_id || "").trim() || playbackIdFromPlayerUrl(reel.url);

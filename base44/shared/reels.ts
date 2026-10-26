@@ -82,7 +82,7 @@ export function detectReel(rawUrl: string): DetectedReel | null {
     return {
       platform: "tiktok",
       video_id: m[1],
-      embed_url: `https://www.tiktok.com/embed/v2/${m[1]}`,
+      embed_url: `https://www.tiktok.com/player/v1/${m[1]}?controls=1&description=0&music_info=0&autoplay=0`,
       thumbnail_url: null,
       url: url.toString(),
     };
@@ -343,7 +343,11 @@ export function reelPlayback(link: any): ReelPlayback {
   }
 
   const detected = detectReel(link.url);
-  const embed = String(link.reel_embed_url || "").trim() || detected?.embed_url || "";
+  // Old TikTok rows save a full post card. Resolve the responsive video player
+  // at read time instead; no migration or resubmission is needed.
+  const embed = detected?.platform === "tiktok"
+    ? detected.embed_url
+    : String(link.reel_embed_url || "").trim() || detected?.embed_url || "";
   const platform = link.reel_platform || detected?.platform || null;
   if (embed) {
     return { ...none, kind: "embed", embed_url: embed, external_url: link.url ? String(link.url) : null, platform };

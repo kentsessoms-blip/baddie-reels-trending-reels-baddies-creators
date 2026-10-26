@@ -27,7 +27,7 @@ export default function ReelEmbedModal({ reel, open, onClose }) {
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose?.(); }}>
-      <DialogContent className="max-w-[420px] gap-0 border-white/10 bg-[#0b0b12] p-0 text-white [&>button]:hidden">
+      <DialogContent className={`max-w-[420px] gap-0 border-white/10 bg-[#0b0b12] p-0 text-white [&>button]:hidden${platform === "tiktok" ? " vf-tiktok-dialog" : ""}`}>
         <DialogTitle className="sr-only">{reel?.title || "Vibe"}</DialogTitle>
 
         <div className="flex items-center justify-between gap-3 px-4 py-3">
@@ -45,7 +45,7 @@ export default function ReelEmbedModal({ reel, open, onClose }) {
           </button>
         </div>
 
-        <div className="aspect-[9/16] w-full bg-black">
+        <div className={`aspect-[9/16] w-full bg-black${platform === "tiktok" ? " vf-tiktok-modal-frame" : ""}`}>
           {reporting ? <div className="h-full overflow-y-auto px-4"><VibesReportForm vibe={reel} onClose={() => { setReporting(false); onClose?.(); }} /></div> : open && muxPlaybackId && canPlayHls() ? (
             <div className="relative h-full w-full bg-black">
               <MuxHlsVideo playbackId={muxPlaybackId} playing />

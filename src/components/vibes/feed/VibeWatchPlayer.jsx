@@ -31,9 +31,10 @@ export default function VibeWatchPlayer({ vibe, onInteract }) {
     playback.platform === "instagram" ? (instagramPost ? "instagram-square" : "instagram")
     : playback.platform === "x" ? "x"
     : null;
-  const frameClass = cardFrame
+  const frameClass = (cardFrame
     ? `vf-watch-frame vf-watch-frame-card vf-watch-frame-${cardFrame}`
-    : `vf-watch-frame vf-watch-frame-${playback.orientation === "landscape" ? "landscape" : "portrait"}`;
+    : `vf-watch-frame vf-watch-frame-${playback.orientation === "landscape" ? "landscape" : "portrait"}`)
+    + (playback.platform === "tiktok" ? " vf-watch-frame-tiktok" : "");
 
   // Browser playback: start muted (autoplay rules) and never treat a refused
   // play() as an error. The cleanup pauses the element, so closing the sheet

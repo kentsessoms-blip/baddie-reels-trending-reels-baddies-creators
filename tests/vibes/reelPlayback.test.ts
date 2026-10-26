@@ -163,7 +163,7 @@ describe("supported external reel", () => {
   it("resolves the platform embed and keeps a labelled external link", () => {
     const playback = reelPlayback(external);
     expect(playback.kind).toBe("embed");
-    expect(playback.embed_url).toContain("tiktok.com/embed");
+    expect(playback.embed_url).toContain("tiktok.com/player/v1/");
     expect(playback.external_url).toBe(external.url);
     expect(playback.platform).toBe("tiktok");
     expect(reelMediaState(external)).toBe("ready");
