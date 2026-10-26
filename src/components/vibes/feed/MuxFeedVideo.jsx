@@ -1,25 +1,16 @@
 import React from "react";
-import { Loader2, Play, Volume2, VolumeX } from "lucide-react";
-import useMuxFeedPlayer from "@/components/vibes/feed/useMuxFeedPlayer";
+import MuxHlsVideo from "@/components/vibes/feed/MuxHlsVideo";
+import MuxPlayerEmbed from "@/components/vibes/feed/MuxPlayerEmbed";
+import { canPlayHls } from "@/lib/muxPlayback";
 
+// Plays one uploaded BaddieVibe, on whichever player this browser can actually
+// run. The asset's only rendition is HLS, so it plays on a real <video> in our
+// own document — natively where the browser supports HLS, through hls.js over
+// Media Source where it does not (Android Chrome and in-app tabs). Only a
+// browser that can do neither falls back to the Mux player iframe.
 export default function MuxFeedVideo({ playbackId, playing, onInteract, interactive = false }) {
-  const player = useMuxFeedPlayer(playing);
-  const params = new URLSearchParams({ autoplay: "muted", muted: "true", loop: "true", playsinline: "true", controls: "true", "accent-color": "#ff3366", "metadata-video-title": "BaddieVibes" });
-  const tap = () => { player.tap(); onInteract(); };
-
-  if (interactive) {
-    return <div className="absolute inset-0">
-      <iframe src={`https://player.mux.com/${encodeURIComponent(playbackId)}?${params}`} title="BaddieVibes video" className="vf-mux-frame vf-mux-frame-interactive" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
-    </div>;
+  if (canPlayHls()) {
+    return <MuxHlsVideo playbackId={playbackId} playing={playing} onInteract={onInteract} />;
   }
-
-  return <div className="absolute inset-0">
-    <iframe ref={player.frame} src={`https://player.mux.com/${encodeURIComponent(playbackId)}?${params}`} title="BaddieVibes video" className="vf-mux-frame" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" onLoad={player.loaded} tabIndex={-1} />
-    <button type="button" className="vf-play-surface" onClick={tap} disabled={!player.ready} aria-label={player.muted ? "Turn sound on" : player.paused ? "Play vibe" : "Pause vibe"}>
-      {!player.ready ? <Loader2 className="h-7 w-7 animate-spin" /> : player.paused ? <span className="vf-play-icon"><Play className="ml-1 h-8 w-8 fill-current" /></span> : null}
-    </button>
-    <button type="button" className="vf-sound" onClick={() => { player.toggleMute(); onInteract(); }} disabled={!player.ready} aria-label={player.muted ? "Turn sound on" : "Mute video"}>
-      {player.muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-    </button>
-  </div>;
+  return <MuxPlayerEmbed playbackId={playbackId} playing={playing} onInteract={onInteract} interactive={interactive} />;
 }

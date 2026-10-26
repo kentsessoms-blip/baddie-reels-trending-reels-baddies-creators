@@ -2,11 +2,16 @@ import React, { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ExternalLink, Flag, X } from "lucide-react";
 import { reelEmbedUrl, reelPlatformLabel, reelIsNative, muxPlayerEmbedUrl } from "@/lib/reels";
+import { canPlayHls } from "@/lib/muxPlayback";
+import MuxHlsVideo from "@/components/vibes/feed/MuxHlsVideo";
 import VibesReportForm from "@/components/vibes/feed/VibesReportForm";
 
-// The third-party embed is created only when this modal opens, so a profile or
-// feed page never loads a player until the viewer taps a card. Nothing here
-// autoplays on its own: the platform's own player controls playback.
+// The player is created only when this modal opens, so a profile or feed page
+// never loads one until the viewer taps a card. An uploaded vibe plays on a real
+// <video> in this document where the browser can run HLS (native on iOS, hls.js
+// over Media Source elsewhere), so an in-app mobile browser no longer depends on
+// a third-party frame to start playback; the Mux iframe stays only as the
+// fallback for a browser that can do neither. Nothing autoplays by itself.
 
 export default function ReelEmbedModal({ reel, open, onClose }) {
   const isNative = reelIsNative(reel);
@@ -38,7 +43,11 @@ export default function ReelEmbedModal({ reel, open, onClose }) {
         </div>
 
         <div className="aspect-[9/16] w-full bg-black">
-          {reporting ? <div className="h-full overflow-y-auto px-4"><VibesReportForm vibe={reel} onClose={() => { setReporting(false); onClose?.(); }} /></div> : open && playerUrl ? (
+          {reporting ? <div className="h-full overflow-y-auto px-4"><VibesReportForm vibe={reel} onClose={() => { setReporting(false); onClose?.(); }} /></div> : open && muxPlaybackId && canPlayHls() ? (
+            <div className="relative h-full w-full bg-black">
+              <MuxHlsVideo playbackId={muxPlaybackId} playing />
+            </div>
+          ) : open && playerUrl ? (
             <iframe
               key={playerUrl}
               src={playerUrl}
