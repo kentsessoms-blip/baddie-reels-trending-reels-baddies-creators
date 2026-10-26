@@ -6,7 +6,10 @@ import {
   reelIsPlayable,
   reelMediaState,
   toFeedReel,
+  feedEligibility,
   profileIsFeedEligible,
+  profileAllowsIndexing,
+  isPubliclyShareableReel,
   publicReelFilter,
 } from "../../base44/shared/reels.ts";
 
@@ -185,8 +188,32 @@ describe("supported external reel", () => {
 describe("private / review-pending entries", () => {
   it("a non-public profile never contributes a feed reel, even with a real video", () => {
     expect(profileIsFeedEligible({ ...publicProfile, visibility: "private" })).toBe(false);
-    expect(profileIsFeedEligible({ ...publicProfile, allow_search_indexing: false })).toBe(false);
+    expect(profileIsFeedEligible({ ...publicProfile, visibility: "paused" })).toBe(false);
+    expect(profileIsFeedEligible({ ...publicProfile, is_age_restricted: true })).toBe(false);
+    expect(profileIsFeedEligible({ ...publicProfile, adults_only: true })).toBe(false);
+    expect(profileIsFeedEligible(null)).toBe(false);
     expect(profileIsFeedEligible(publicProfile)).toBe(true);
+  });
+
+  it("a public page reaches the in-app feed whether or not it consents to indexing", () => {
+    expect(profileIsFeedEligible({ ...publicProfile, allow_search_indexing: false })).toBe(true);
+    expect(profileIsFeedEligible({ ...publicProfile, allow_search_indexing: undefined })).toBe(true);
+  });
+
+  it("names the exact gate that blocked a submission, never an SEO setting", () => {
+    expect(feedEligibility({ ...publicProfile, visibility: "paused" }).reason).toBe("profile_not_public");
+    expect(feedEligibility({ ...publicProfile, visibility: "private" }).reason).toBe("profile_not_public");
+    expect(feedEligibility({ ...publicProfile, is_age_restricted: true }).reason).toBe("profile_age_restricted");
+    expect(feedEligibility({ ...publicProfile, allow_search_indexing: false })).toEqual({ eligible: true, reason: null });
+  });
+
+  it("crawler surfaces still require indexing consent from a public page", () => {
+    const published = { ...external, reel_status: "published", enabled: true, access_level: "public" };
+    expect(profileAllowsIndexing(publicProfile)).toBe(true);
+    expect(profileAllowsIndexing({ ...publicProfile, allow_search_indexing: false })).toBe(false);
+    expect(profileAllowsIndexing({ ...publicProfile, visibility: "private" })).toBe(false);
+    expect(isPubliclyShareableReel(published, publicProfile)).toBe(true);
+    expect(isPubliclyShareableReel(published, { ...publicProfile, allow_search_indexing: false })).toBe(false);
   });
 
   it("video discovery only ever queries published, public, non-example entries", () => {
@@ -216,6 +243,14 @@ describe("feed and webhook wiring guards", () => {
 
   it("a viewer who is not entitled to an audience gets no playback source at all", () => {
     expect(feed).toContain("playback: emptyReelPlayback()");
+  });
+
+  it("neither the feed query nor the submission gate ever asks about indexing consent", () => {
+    const manage = read("base44/functions/manageReels/entry.ts");
+    expect(feed).not.toContain("allow_search_indexing");
+    expect(manage).not.toContain("allow_search_indexing");
+    expect(manage).toContain("const feedGate = feedEligibility(profile);");
+    expect(manage).toContain("error: feedGate.reason");
   });
 
   it("the Mux webhook persists a vibe's media state but never its review state", () => {

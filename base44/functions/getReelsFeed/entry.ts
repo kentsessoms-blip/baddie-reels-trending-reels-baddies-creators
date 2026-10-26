@@ -61,7 +61,9 @@ export default async function (req: Request): Promise<Response> {
       if (!rawSearch.startsWith('#')) {
         let creatorCursor;
         do {
-          const page = await base44.asServiceRole.entities.BaddieProfile.filter({ visibility: 'public', allow_search_indexing: true, is_age_restricted: { $ne: true }, adults_only: { $ne: true }, $or: [{ username: { $regex: pattern, $options: 'i' } }, { display_name: { $regex: pattern, $options: 'i' } }] }, { limit: 100, fields: ['id'], cursor: creatorCursor });
+          // In-app search of the feed: a public, non-18+ page is findable by name
+          // whether or not its owner also consents to crawler indexing.
+          const page = await base44.asServiceRole.entities.BaddieProfile.filter({ visibility: 'public', is_age_restricted: { $ne: true }, adults_only: { $ne: true }, $or: [{ username: { $regex: pattern, $options: 'i' } }, { display_name: { $regex: pattern, $options: 'i' } }] }, { limit: 100, fields: ['id'], cursor: creatorCursor });
           creatorIds.push(...page.items.map(profile => profile.id));
           creatorCursor = page.has_more ? page.next_cursor : null;
         } while (creatorCursor);

@@ -36,6 +36,17 @@ function mediaSubtitle(reel) {
   return MEDIA_SUBTITLE[reelMediaState(reel)] || MEDIA_SUBTITLE.unplayable;
 }
 
+// What to tell a member when the server refuses a submission. Appearing in the
+// in-app BaddieVibes feed and being indexed by search engines are separate
+// permissions, so a refusal is always about the page's own privacy state (or the
+// video) — never about a search-engine setting, and nothing here turns one on.
+const RUN_REFUSAL_COPY = {
+  premium_required: "Upgrade to Premium to pin a vibe to the top and take the Featured spot in the feed.",
+  unsupported_reel_link: "Use a TikTok, Instagram or YouTube video link.",
+  profile_not_public: "Your page has to be public (not paused or private) to be listed in the BaddieVibes feed. Your vibe stays on your profile either way.",
+  profile_age_restricted: "18+ and adults-only pages are not listed in the BaddieVibes feed. Your vibe stays on your profile either way.",
+};
+
 export default function MyReelsManager({ profile, entitlement, initialAction = null }) {
   const [reels, setReels] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -124,14 +135,7 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
       const code = e?.response?.data?.error || e?.message;
       toast({
         title: code === "premium_required" ? "Pin to top is a Premium feature" : "That didn't go through",
-        description:
-          code === "premium_required"
-            ? "Upgrade to Premium to pin a vibe to the top and take the Featured spot in the feed."
-            : code === "unsupported_reel_link"
-              ? "Use a TikTok, Instagram or YouTube video link."
-              : code === "profile_not_public"
-                ? "The public feed is discoverable, so it needs a public profile with 'Allow search engines to index my page' turned on. Your vibe stays on your profile either way."
-                : "Please try again.",
+        description: RUN_REFUSAL_COPY[code] || "Please try again.",
         variant: "destructive",
       });
       throw e;

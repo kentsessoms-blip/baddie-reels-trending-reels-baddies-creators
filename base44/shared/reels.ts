@@ -141,14 +141,36 @@ export function reelGates(config: any, user: any): { live: boolean; reason: stri
 }
 
 /**
- * A profile only contributes to the public feed when it is genuinely public —
- * including inside its own scheduled window, so a profile that hides on a date
- * leaves the feed when that date arrives.
+ * Feed eligibility, and the exact reason when it fails.
+ *
+ * Two different permissions meet here, and they are deliberately NOT the same:
+ *
+ *  - In-app discovery (the BaddieVibes feed) needs the page to be genuinely
+ *    public — including inside its own scheduled window, so a profile that
+ *    hides on a date leaves the feed when that date arrives.
+ *  - Crawler indexing (`allow_search_indexing`) is a separate consent that
+ *    governs search engines only. It is never a condition for a member to
+ *    submit their own public vibe to the in-app feed, and this function never
+ *    reads or writes it.
  */
+export function feedEligibility(profile: any): { eligible: boolean; reason: string | null } {
+  if (!profile) return { eligible: false, reason: "profile_not_found" };
+  if (effectiveProfileVisibility(profile) !== "public") return { eligible: false, reason: "profile_not_public" };
+  if (profile.is_age_restricted || profile.adults_only) return { eligible: false, reason: "profile_age_restricted" };
+  return { eligible: true, reason: null };
+}
+
+/** A profile only contributes to the public feed when it is genuinely public. */
 export function profileIsFeedEligible(profile: any): boolean {
-  if (!profile) return false;
-  const visibility = effectiveProfileVisibility(profile);
-  return visibility === "public" && profile.allow_search_indexing === true && !profile.is_age_restricted && !profile.adults_only;
+  return feedEligibility(profile).eligible;
+}
+
+/**
+ * The separate crawler consent: a public, non-18+ page whose owner has opted
+ * into search engines. Read-only — nothing here toggles it.
+ */
+export function profileAllowsIndexing(profile: any): boolean {
+  return profileIsFeedEligible(profile) && profile?.allow_search_indexing === true;
 }
 
 /**
@@ -163,7 +185,10 @@ export function isPubliclyShareableReel(link: any, profile: any): boolean {
   if (link.reel_status !== REEL_STATUS_PUBLISHED) return false;
   if (link.enabled === false) return false;
   if (link.access_level !== "public" || link.is_18_plus === true || link.is_example === true) return false;
-  return profileIsFeedEligible(profile);
+  // Visitor crawler surfaces keep the indexing requirement exactly as before:
+  // a page whose owner has not opted into search engines stays out of them, so
+  // no noindex/canonical policy moves. In-app feed eligibility is separate.
+  return profileAllowsIndexing(profile);
 }
 
 // ── What can actually play ──────────────────────────────────────────────────

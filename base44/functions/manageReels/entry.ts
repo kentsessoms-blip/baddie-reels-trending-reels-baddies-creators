@@ -4,7 +4,7 @@ import { loadShortsConfig } from '../../shared/shortsConfig.ts';
 import { entitlementFor } from '../../shared/premiumTrial.ts';
 import {
   detectReel,
-  profileIsFeedEligible,
+  feedEligibility,
   REEL_CATEGORY,
   REEL_PLATFORM_LABELS,
   REEL_STATUS_DRAFT,
@@ -200,7 +200,13 @@ export default async function (req: Request): Promise<Response> {
 
       const profile = await loadOwnProfile(reel.profile_id);
       if (!profile) return Response.json({ error: 'profile_not_found' }, { status: 404 });
-      if (!profileIsFeedEligible(profile)) return Response.json({ error: 'profile_not_public' }, { status: 403 });
+      // Feed eligibility only: the page has to be genuinely public and not 18+.
+      // Consenting to search-engine indexing is a separate permission, so a
+      // member who keeps their page out of search engines can still submit a
+      // public vibe to the in-app BaddieVibes feed. The exact blocking gate is
+      // reported so the member sees the real reason, never an SEO setting.
+      const feedGate = feedEligibility(profile);
+      if (!feedGate.eligible) return Response.json({ error: feedGate.reason }, { status: 403 });
 
       // The automated first pass decides the routine cases, and it can only
       // approve: a clearly safe submission publishes, and anything flagged,
