@@ -35,6 +35,20 @@
       "title": "Actor Name",
       "maxLength": 120
     },
+    "actor_username": {
+      "type": "string",
+      "title": "Actor Username",
+      "description": "Handle of the member who acted, so a follow alert can open their profile.",
+      "maxLength": 80,
+      "default": ""
+    },
+    "actor_photo_url": {
+      "type": "string",
+      "title": "Actor Photo URL",
+      "description": "Snapshot of the actor's profile photo at the time of the alert, so the row shows a face without a per-row lookup.",
+      "maxLength": 500,
+      "default": ""
+    },
     "comment_preview": {
       "type": "string",
       "title": "Comment Preview",

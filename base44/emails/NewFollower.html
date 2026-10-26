@@ -1,0 +1,50 @@
+<mjml>
+  <mj-head>
+    <mj-title>{{follower_name}} started following you</mj-title>
+    <mj-preview>{{follower_name}} just followed your profile on BaddieLink.</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="'DM Serif Display', Georgia, 'Times New Roman', serif" />
+      <mj-text color="#1a1a1a" font-size="15px" line-height="1.65" padding="0" />
+      <mj-button background-color="#ff2e96" color="#000000" border-radius="24px" font-family="'Poppins', Arial, sans-serif" font-size="14px" font-weight="700" inner-padding="15px 32px" align="left" />
+      <mj-class name="h" font-family="'Poppins', Arial, sans-serif" font-weight="700" />
+      <mj-class name="muted" color="#1a1a1a" font-size="13px" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#ffffff">
+    <mj-section background-color="#ff2e96" padding="26px 36px 24px">
+      <mj-column>
+        <mj-image src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/bb078dce3_logo.png" alt="BaddieLink" width="138px" align="left" padding="0" />
+        <mj-text mj-class="h" color="#000000" font-size="12px" letter-spacing="2px" padding="12px 0 0">BADDIEVIBES FOLLOWERS</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="40px 36px 24px">
+      <mj-column>
+        <mj-text mj-class="h" font-size="32px" line-height="1.15">You have a new follower, {{recipient_name}}</mj-text>
+        <mj-text mj-class="muted" padding="14px 0 0">{{follower_name}} just followed your profile on BaddieLink.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="0 36px 8px">
+      <mj-column border="1px solid #e5e7eb" border-radius="24px" padding="24px 26px">
+        <mj-text mj-class="h" font-size="12px" letter-spacing="1.5px" padding="0 0 14px">NEW FOLLOWER</mj-text>
+        <mj-text font-size="14px" padding="0 0 12px"><span style="font-family:'Poppins',Arial,sans-serif;font-weight:700;">Member</span><br />{{follower_name}}</mj-text>
+        <mj-text mj-class="muted" padding="0">They can message you now that they follow you. Follow them back and the conversation stays open from both sides.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="26px 36px 34px">
+      <mj-column>
+        <mj-button href="{{followers_url}}">See your followers</mj-button>
+        <mj-text mj-class="muted" padding="18px 0 0">Your full follower list lives in your dashboard, newest first.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#ffffff" padding="0 36px 34px">
+      <mj-column>
+        <mj-divider border-color="#e5e7eb" border-width="1px" padding="0 0 20px" />
+        <mj-text mj-class="muted" font-size="12px" padding="0">You get this email because {{app_name}} tells you when someone new follows you. It is sent once per new follower.</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

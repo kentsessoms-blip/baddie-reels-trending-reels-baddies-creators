@@ -89,7 +89,12 @@ describe("player wiring", () => {
   it("the feed, the watch viewer and the profile/preview modal all resolve to it", () => {
     expect(read("src/components/vibes/feed/VibesFeedCard.jsx")).toContain("MuxFeedVideo");
     expect(read("src/components/vibes/feed/VibeWatchPlayer.jsx")).toContain("MuxFeedVideo");
-    expect(read("src/components/reels/ReelEmbedModal.jsx")).toContain("MuxHlsVideo");
-    expect(read("src/components/reels/ReelEmbedModal.jsx")).toContain("canPlayHls()");
+    // The modal no longer resolves the media itself — re-deriving it locally is
+    // what sent a direct-file upload down the Mux "still processing" path. It
+    // renders the shared player, so MuxHlsVideo and canPlayHls reach it through
+    // VibeWatchPlayer → MuxFeedVideo, which the case above asserts.
+    const modal = read("src/components/reels/ReelEmbedModal.jsx");
+    expect(modal).toContain("<VibeWatchPlayer vibe={reel} />");
+    expect(modal).not.toContain("canPlayHls()");
   });
 });

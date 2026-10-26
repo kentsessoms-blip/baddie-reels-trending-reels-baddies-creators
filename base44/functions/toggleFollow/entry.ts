@@ -1,9 +1,13 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { waitUntil } from 'base44:runtime';
+import { createFollowerAlert, emailFollowerAlert } from '../../shared/followAlerts.ts';
 
 // Follow / unfollow a profile. Requires a signed-in user. The follow record is
 // created/deleted with the user-scoped client so RLS enforces ownership, and
 // follower_user_id is always the authenticated user (never caller-supplied).
 // The returned follower_count uses the service role so the new total is public.
+// A new follow also alerts the creator — an in-app Activity row plus one email,
+// both written by base44/shared/followAlerts.ts.
 export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
@@ -28,7 +32,11 @@ export default async function(req: Request): Promise<Response> {
         target_user_id: profile.created_by_id,
         profile_id: profileId,
       });
-      await base44.asServiceRole.entities.VibeNotification.create({ recipient_user_id: profile.created_by_id, actor_user_id: user.id, actor_name: user.full_name || 'A Baddie', type: 'follow' });
+      // The creator's alert: the Activity row is written now, so it is there the
+      // moment they open the app, and the email is deferred so a mail problem can
+      // never fail the follow itself.
+      const alert = await createFollowerAlert(base44, { followerUserId: user.id, recipientUserId: profile.created_by_id });
+      if (alert) waitUntil(emailFollowerAlert(base44, alert.recipientUserId, alert.follower.display_name));
       following = true;
     }
     const follower_count = await base44.asServiceRole.entities.Follow.count({ profile_id: profileId });

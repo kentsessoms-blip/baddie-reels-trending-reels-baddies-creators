@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import { VIBES_PAGE_META } from "@/lib/vibesRoutes";
@@ -73,6 +73,7 @@ export default function BaddieVibes() {
   // A creator's profile hands the target over in navigation state; an alert
   // email links straight to one thread with ?messages=1&thread=<id>.
   const location = useLocation();
+  const navigate = useNavigate();
   const messageEntryHandled = useRef(false);
   useEffect(() => {
     if (messageEntryHandled.current) return;
@@ -113,7 +114,7 @@ export default function BaddieVibes() {
     <VibesFooterLine />
     <VibesCreateSheet open={creating} user={user} initialAction={createAction} onClose={() => { setCreating(false); setCreateAction(null); }} />
     <VibesActionSheet action={action} user={user} onClose={() => setAction(null)} />
-    <VibesNotificationsSheet open={notificationsOpen} user={user} onClose={() => { setNotificationsOpen(false); loadUnreadActivity(); }} onOpenConversation={(conversationId) => { setNotificationsOpen(false); loadUnreadActivity(); openMessages({ conversationId }); }} />
+    <VibesNotificationsSheet open={notificationsOpen} user={user} onClose={() => { setNotificationsOpen(false); loadUnreadActivity(); }} onOpenConversation={(conversationId) => { setNotificationsOpen(false); loadUnreadActivity(); openMessages({ conversationId }); }} onOpenProfile={(username) => { setNotificationsOpen(false); loadUnreadActivity(); navigate(`/${encodeURIComponent(username)}`); }} />
     <VibesMessagesSheet open={messagesOpen} user={user} initialConversationId={messageConversationId} target={messageTarget} onClose={closeMessages} />
   </main>;
 }
