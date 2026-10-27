@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import { VIBES_PAGE_META } from "@/lib/vibesRoutes";
 import { hasVibesCreateIntent, clearVibesCreateIntent, readVibesCreateAction, vibesCreateHrefFor, resolveVibesCreateIntent } from "@/lib/vibesCreateIntent";
+import { readVibesContentTab, contentTabSearch } from "@/lib/vibesContentTabs";
 import useVibesFeed from "@/components/vibes/feed/useVibesFeed";
 import VibesCreateSheet from "@/components/vibes/feed/VibesCreateSheet";
 import VibesActionSheet from "@/components/vibes/feed/VibesActionSheet";
@@ -18,10 +19,15 @@ import "@/components/vibes/feed/VibesFeed.css";
 import "@/components/vibes/home/vibes-premiere.css";
 import "@/components/vibes/home/vibes-mobile.css";
 import "@/components/vibes/home/vibes-desktop.css";
+import "@/components/vibes/home/vibes-content-tabs.css";
 
 export default function BaddieVibes() {
   const { user, isLoadingAuth } = useAuth();
   const [tab, setTab] = useState("for_you");
+  // Which content the page shows: Posts (grid), Videos (the player feed),
+  // Reposts and Tagged. Kept in the URL so a refresh, a shared link or the
+  // browser Back button land back on the same tab, exactly as ?theme= behaves.
+  const [contentTab, setContentTab] = useState(() => readVibesContentTab(window.location.search));
   const [theme, setTheme] = useState(() => { const p = new URLSearchParams(window.location.search); const t = p.get("theme"); return ["all", "lifestyle", "business", "beauty"].includes(t) ? t : "all"; });
   const [creating, setCreating] = useState(false);
   // Which composer mode an entry point asked for (null = plain composer).
@@ -74,6 +80,16 @@ export default function BaddieVibes() {
   // email links straight to one thread with ?messages=1&thread=<id>.
   const location = useLocation();
   const navigate = useNavigate();
+  // The tab the address bar selects, so Back/Forward and a refresh agree with
+  // what is on screen.
+  useEffect(() => {
+    const fromUrl = readVibesContentTab(location.search);
+    setContentTab((current) => (current === fromUrl ? current : fromUrl));
+  }, [location.search]);
+  const changeContentTab = (key) => {
+    setContentTab(key);
+    navigate({ pathname: location.pathname, search: contentTabSearch(location.search, key) });
+  };
   const messageEntryHandled = useRef(false);
   useEffect(() => {
     if (messageEntryHandled.current) return;
@@ -110,7 +126,7 @@ export default function BaddieVibes() {
   };
   return <main className="vp-page" data-baddievibes-feed>
     <VibesMasthead user={user} onCreate={openComposer} />
-    <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} theme={theme} onTheme={setTheme} search={search} onSearch={setSearch} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={openComposer} onAction={(type, vibe) => setAction({ type, vibe })} onNotifications={() => setNotificationsOpen(true)} unreadCount={unreadActivity} activityOpen={notificationsOpen} unreadMessages={unreadMessages} onSearchTag={onSearchTag} hasMore={feed.hasNextPage} loadingMore={feed.isFetchingNextPage} onLoadMore={feed.fetchNextPage} />
+    <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} contentTab={contentTab} onContentTab={changeContentTab} theme={theme} onTheme={setTheme} search={search} onSearch={setSearch} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={openComposer} onAction={(type, vibe) => setAction({ type, vibe })} onNotifications={() => setNotificationsOpen(true)} unreadCount={unreadActivity} activityOpen={notificationsOpen} unreadMessages={unreadMessages} onSearchTag={onSearchTag} hasMore={feed.hasNextPage} loadingMore={feed.isFetchingNextPage} onLoadMore={feed.fetchNextPage} />
     <VibesFooterLine />
     <VibesCreateSheet open={creating} user={user} initialAction={createAction} onClose={() => { setCreating(false); setCreateAction(null); }} />
     <VibesActionSheet action={action} user={user} onClose={() => setAction(null)} />

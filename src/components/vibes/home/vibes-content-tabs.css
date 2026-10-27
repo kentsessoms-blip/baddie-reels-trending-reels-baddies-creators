@@ -1,0 +1,164 @@
+/* ===== BaddieVibes content tabs — Posts · Videos · Reposts · Tagged =====
+   The reference bar: a dark near-black strip of four evenly spaced outline
+   icons. The selected one is bright white with a white underline directly under
+   it; the rest are muted. BaddieLink's hot pink is the hover and focus accent,
+   so the bar reads as this brand rather than another app's chrome. */
+
+.vp-content-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  flex: none;
+  padding: 8px 8px 0;
+  background: rgba(9, 7, 13, .6);
+  border-bottom: 1px solid rgba(255, 58, 163, .15);
+}
+
+.vp-content-tab {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px 10px;
+  border: 0;
+  background: none;
+  color: rgba(247, 215, 235, .45);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color .2s;
+}
+
+.vp-content-tab-icon { width: 22px; height: 22px; stroke-width: 1.8; }
+/* The visible label is the tab's accessible name as well as its text: keep it on
+   one line and never let it be clipped into an unreadable fragment. */
+.vp-content-tab-label { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.vp-content-tab:hover { color: #F7D7EB; }
+.vp-content-tab:focus-visible { outline: 2px solid #F7D7EB; outline-offset: -3px; border-radius: 10px; }
+.vp-content-tab-on { color: #fff; }
+
+/* The selected tab's underline sits directly beneath its own icon. */
+.vp-content-tab-on::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 0;
+  height: 3px;
+  background: #fff;
+}
+
+/* Desktop instance, inside the sidebar (the mobile bar is hidden there). */
+.vp-content-tabs-sidebar {
+  margin: 0 0 18px;
+  padding: 0 0 4px;
+  background: none;
+  border-bottom: 1px solid rgba(255, 45, 120, .12);
+}
+.vp-content-tabs-sidebar .vp-content-tab { min-height: 50px; font-size: 9px; letter-spacing: .5px; }
+.vp-content-tabs-sidebar .vp-content-tab:hover { color: #ff2d78; }
+.vp-content-tabs-sidebar .vp-content-tab:focus-visible { outline-color: #ff2d78; }
+.vp-content-tabs-sidebar .vp-content-tab-on::after { background: #fff; }
+
+/* ===== Posts grid ===== */
+.vp-posts-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: #09070D;
+}
+
+.vp-posts-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+
+.vp-post-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: #170b1b;
+  color: #F7D7EB;
+  cursor: pointer;
+  text-decoration: none;
+}
+.vp-post-tile:focus-visible { outline: 2px solid #F7D7EB; outline-offset: -3px; z-index: 2; }
+.vp-post-fallback { display: grid; place-items: center; width: 100%; height: 100%; font-family: Georgia, "Times New Roman", serif; font-size: 22px; color: rgba(247, 215, 235, .7); }
+
+.vp-post-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: rgba(9, 7, 13, .55);
+  color: #fff;
+}
+.vp-post-badge svg { width: 14px; height: 14px; }
+.vp-post-views {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(9, 7, 13, .65);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+}
+/* A gated tile states its real gate; it is never a play button. */
+.vp-post-tile-gated { border: 1px solid rgba(255, 58, 163, .35); }
+.vp-post-gate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16px 6px 6px;
+  background: linear-gradient(0deg, rgba(9, 7, 13, .92), transparent);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-align: center;
+  text-transform: uppercase;
+}
+.vp-posts-more { display: flex; align-items: center; justify-content: center; min-height: 44px; color: rgba(247, 215, 235, .6); }
+
+/* ===== Honest empty states for tabs with no collected relation ===== */
+.vp-tab-empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px 28px;
+  text-align: center;
+}
+.vp-tab-empty-icon { width: 30px; height: 30px; color: #FF3AA3; }
+.vp-tab-empty-title { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 24px; font-weight: 700; color: #fff; }
+.vp-tab-empty-body { margin: 0; max-width: 300px; font-size: 13px; line-height: 1.6; color: rgba(247, 215, 235, .68); }
+
+@media (max-width: 420px) {
+  .vp-content-tab { min-height: 50px; font-size: 9px; letter-spacing: .5px; }
+  .vp-tab-empty { padding: 32px 20px; }
+  .vp-tab-empty-title { font-size: 21px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vp-content-tab { transition: none; }
+}
