@@ -32,7 +32,7 @@ export default function VibesCreateSheet({ open, onClose, user, initialAction = 
           : access.isError || profile.isError ? <p role="alert" className="py-8 text-sm">Couldn't load your account. <button type="button" className="underline" onClick={() => { access.refetch(); if (access.data?.profile_id) profile.refetch(); }}>Try again</button></p>
           : !premium ? <VibesPremiumCard user={user} />
           : !profile.data ? <Link to={`/onboarding?returnTo=${encodeURIComponent(vibesCreatePath(initialAction))}`} className="vf-primary">Set up your creator profile</Link>
-          : <MyReelsManager profile={profile.data} entitlement={access.data} initialAction={initialAction} />}
+          : <MyReelsManager profile={profile.data} entitlement={access.data} initialAction={initialAction} submitUploadsToFeed />}
       </div>
     </SheetContent>
   </Sheet>;

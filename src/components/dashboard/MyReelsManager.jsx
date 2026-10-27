@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -47,7 +48,9 @@ const RUN_REFUSAL_COPY = {
   profile_age_restricted: "18+ and adults-only pages are not listed in the BaddieVibes feed. Your vibe stays on your profile either way.",
 };
 
-export default function MyReelsManager({ profile, entitlement, initialAction = null }) {
+export default function MyReelsManager({ profile, entitlement, initialAction = null, submitUploadsToFeed = false }) {
+  const queryClient = useQueryClient();
+  const refreshFeed = () => queryClient.invalidateQueries({ queryKey: ["public-vibes-feed"] });
   const [reels, setReels] = useState([]);
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
@@ -129,6 +132,7 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
     try {
       const res = await reelCall("manageReels", payload);
       if (res?.error) throw new Error(res.error);
+      refreshFeed();
       if (options.message) toast({ title: options.message });
       return res;
     } catch (e) {
@@ -178,7 +182,19 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
           if (updated?.reel) setReels((items) => items.map((item) => item.id === updated.reel.id ? updated.reel : item));
         } catch {}
       }
-      toast({ title: "Posted to My Vibes", description: "Your video is ready on your profile. Submit it to the public feed for review." });
+      if (submitUploadsToFeed) {
+        try {
+          const submitted = await run({ action: "submit", reel_id: reel.id });
+          if (submitted?.reel) setReels((items) => items.map((item) => item.id === submitted.reel.id ? submitted.reel : item));
+          toast(submitted?.reel?.reel_status === "published"
+            ? { title: "Live in BaddieVibes", description: "Your video now appears in Posts and Videos." }
+            : { title: "Sent for review", description: "Your video will appear in Posts and Videos once approved." });
+        } catch {
+          toast({ title: "Video saved to My Vibes", description: "It isn't in the public grid yet. Use Send to BaddieVibes feed to try again." });
+        }
+      } else {
+        toast({ title: "Posted to My Vibes", description: "Your video is ready on your profile. Submit it to the public feed for review." });
+      }
       return true;
     } catch (error) {
       if (error.message === "upload_cancelled" && reel) {
@@ -231,6 +247,7 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
         if (res?.error) throw new Error(res.error);
         toast({ title: "Vibe removed" });
         setReels((items) => items.filter((item) => item.id !== reel.id));
+        refreshFeed();
       } catch {
         toast({ title: "Couldn't remove that vibe", variant: "destructive" });
       } finally {
@@ -326,7 +343,7 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
         <div className="rounded-2xl border border-bl-pink/40 bg-bl-panel p-4 text-bl-ivory">
           <p className="text-sm font-bold">Upload a video</p>
           <p className="mt-1 text-[11px] leading-relaxed text-bl-ivory/75">
-            MP4, MOV or WebM · up to 200MB. Nothing uploads until you choose a file, and nothing posts until you review and submit it.
+            MP4, MOV or WebM · up to 200MB. Nothing uploads until you choose a file. {submitUploadsToFeed ? "Once ready, your video is sent for review and appears in Posts and Videos after approval." : "Send your video to the public feed after uploading to submit it for review."}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button onClick={() => fileInputRef.current?.click()} disabled={uploading} className="min-h-11 rounded-full bg-bl-pink px-5 text-bl-ink">

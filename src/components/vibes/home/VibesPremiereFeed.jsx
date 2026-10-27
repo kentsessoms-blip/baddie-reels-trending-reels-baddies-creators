@@ -27,7 +27,7 @@ export default function VibesPremiereFeed({ feed, failed, tab, onTab, contentTab
   else if (hasItems) panel = contentTab === "videos"
     ? <VibesSnapFeed key={`${contentTab}-${tab}`} items={feed.items} tab={tab} user={user} blocked={creating || !!action} focusedVibeId={focusedVibeId} onAction={onAction} onSearchTag={onSearchTag} onActiveChange={setActiveVibe} />
     : <VibesPostsGrid items={feed.items} user={user} onWatch={(vibe) => onAction("watch", vibe)} hasMore={hasMore} loadingMore={loadingMore} onLoadMore={onLoadMore} />;
-  else if (feed.isPending || failed || feed.data?.restricted || search) panel = <VibesFeedState loading={feed.isPending} error={failed} restricted={feed.data?.restricted} trending={tab === "trending"} search={search} onRetry={feed.refetch} onCreate={onCreate} />;
+  else if (contentTab === "posts" || feed.isPending || failed || feed.data?.restricted || search) panel = <VibesFeedState loading={feed.isPending} error={failed} restricted={feed.data?.restricted} trending={tab === "trending"} search={search} onRetry={feed.refetch} onCreate={onCreate} />;
   else panel = <VibesFeedPreview theme={theme} onCreate={onCreate} />;
   return <section id="live-vibes" className="vp-live">
     <VibesDesktopSidebar tab={tab} onTab={onTab} contentTab={contentTab} onContentTab={onContentTab} theme={theme} onTheme={onTheme} search={search} onSearch={onSearch} user={user} onCreate={onCreate} onNotifications={onNotifications} unreadCount={unreadCount} activityOpen={activityOpen} unreadMessages={unreadMessages} />
