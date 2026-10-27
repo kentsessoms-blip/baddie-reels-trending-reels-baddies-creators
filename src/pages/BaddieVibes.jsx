@@ -100,7 +100,7 @@ export default function BaddieVibes() {
     messageEntryHandled.current = true;
     openMessages({ target: incoming, conversationId: linked ? (params.get("thread") || "") : "" });
   }, [location.state]);
-  const feed = useVibesFeed(tab, theme, debouncedSearch);
+  const feed = useVibesFeed(tab, theme, debouncedSearch, contentTab);
   const failed = feed.isError || !!feed.data?.error;
   useSeoMeta(VIBES_PAGE_META["/vibes"]);
   // Canonical creation intent (?create=1[&intent=upload|record|link]) —
@@ -129,7 +129,7 @@ export default function BaddieVibes() {
     <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} contentTab={contentTab} onContentTab={changeContentTab} theme={theme} onTheme={setTheme} search={search} onSearch={setSearch} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={openComposer} onAction={(type, vibe) => setAction({ type, vibe })} onNotifications={() => setNotificationsOpen(true)} unreadCount={unreadActivity} activityOpen={notificationsOpen} unreadMessages={unreadMessages} onSearchTag={onSearchTag} hasMore={feed.hasNextPage} loadingMore={feed.isFetchingNextPage} onLoadMore={feed.fetchNextPage} />
     <VibesFooterLine />
     <VibesCreateSheet open={creating} user={user} initialAction={createAction} onClose={() => { setCreating(false); setCreateAction(null); }} />
-    <VibesActionSheet action={action} user={user} onClose={() => setAction(null)} />
+    <VibesActionSheet action={action} user={user} onClose={() => setAction(null)} onAction={(type, vibe) => setAction({ type, vibe })} />
     <VibesNotificationsSheet open={notificationsOpen} user={user} onClose={() => { setNotificationsOpen(false); loadUnreadActivity(); }} onOpenConversation={(conversationId) => { setNotificationsOpen(false); loadUnreadActivity(); openMessages({ conversationId }); }} onOpenProfile={(username) => { setNotificationsOpen(false); loadUnreadActivity(); navigate(`/${encodeURIComponent(username)}`); }} />
     <VibesMessagesSheet open={messagesOpen} user={user} initialConversationId={messageConversationId} target={messageTarget} onClose={closeMessages} />
   </main>;

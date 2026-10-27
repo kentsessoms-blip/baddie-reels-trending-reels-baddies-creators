@@ -1,0 +1,67 @@
+{
+  "name": "VibeRelation",
+  "type": "object",
+  "properties": {
+    "vibe_id": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "repost",
+        "tag"
+      ]
+    },
+    "actor_user_id": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "target_user_id": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "target_username": {
+      "type": "string",
+      "maxLength": 80
+    }
+  },
+  "required": [
+    "vibe_id",
+    "type",
+    "actor_user_id",
+    "target_user_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.actor_user_id": "{{user.id}}"
+        },
+        {
+          "data.target_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

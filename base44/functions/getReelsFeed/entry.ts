@@ -54,7 +54,17 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ restricted: true, reason: gates.reason, config: configView });
     }
 
+    const collection = ['reposts', 'tagged'].includes(body?.collection) ? body.collection : null;
+    let relationPage = null;
+    if (collection) {
+      if (!user?.id) return Response.json({ items: [], for_you: [], trending: [], sign_in_required: true });
+      relationPage = await base44.asServiceRole.entities.VibeRelation.filter(
+        collection === 'reposts' ? { type: 'repost', actor_user_id: user.id } : { type: 'tag', target_user_id: user.id },
+        { sort: '-created_date', limit: REEL_FEED_LIMIT, cursor }
+      );
+    }
     const reelQuery: any = publicReelFilter(theme);
+    if (relationPage) reelQuery.id = { $in: relationPage.items.map((row) => row.vibe_id) };
     if (search) {
       const pattern = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const creatorIds = [];
@@ -76,7 +86,7 @@ export default async function (req: Request): Promise<Response> {
     }
     const publishedPage = await base44.asServiceRole.entities.BaddieLink.filter(
       reelQuery,
-      { sort: '-created_date', limit: REEL_FEED_LIMIT, cursor }
+      { sort: '-created_date', limit: REEL_FEED_LIMIT, cursor: relationPage ? undefined : cursor }
     );
     const published = (publishedPage.items || []).filter(
       (link: any) =>
@@ -193,7 +203,7 @@ export default async function (req: Request): Promise<Response> {
       trending,
       theme,
       search: rawSearch,
-      next_cursor: publishedPage.has_more ? publishedPage.next_cursor : null,
+      next_cursor: relationPage ? (relationPage.has_more ? relationPage.next_cursor : null) : (publishedPage.has_more ? publishedPage.next_cursor : null),
       // Admins get a count of stored entries that have no playable media, so the
       // records can be diagnosed without exposing them to viewers.
       ...(user?.role === 'admin' ? { diagnostics: { hidden_unplayable: hiddenUnplayable } } : {}),

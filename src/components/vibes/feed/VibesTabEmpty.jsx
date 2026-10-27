@@ -1,5 +1,6 @@
 import React from "react";
 import { Repeat2, SquareUser } from "lucide-react";
+import { Link } from "react-router-dom";
 
 // An honest empty state for a content tab this app does not collect yet.
 //
@@ -9,23 +10,24 @@ import { Repeat2, SquareUser } from "lucide-react";
 const COPY = {
   reposts: {
     Icon: Repeat2,
-    title: "Reposts aren't collected yet",
-    body: "BaddieVibes doesn't gather reposts from other apps, so there's nothing to show on this tab yet.",
+    title: "No reposts yet",
+    body: "Open a vibe and tap Repost to add it to your collection.",
   },
   tagged: {
     Icon: SquareUser,
-    title: "Tagged vibes aren't collected yet",
-    body: "Vibes you're tagged in don't appear on BaddieVibes yet, so there's nothing to show on this tab yet.",
+    title: "No tagged vibes yet",
+    body: "When a creator tags your handle in a published vibe, it appears here.",
   },
 };
 
-export default function VibesTabEmpty({ tab }) {
+export default function VibesTabEmpty({ tab, user }) {
   const copy = COPY[tab];
   if (!copy) return null;
   const { Icon, title, body } = copy;
   return <div className="vp-tab-empty" role="tabpanel" aria-label={title}>
     <Icon className="vp-tab-empty-icon" aria-hidden="true" />
-    <p className="vp-tab-empty-title">{title}</p>
-    <p className="vp-tab-empty-body">{body}</p>
+    <p className="vp-tab-empty-title">{user ? title : "Sign in to see your collection"}</p>
+    <p className="vp-tab-empty-body">{user ? body : "Reposts and tagged vibes are linked to your account."}</p>
+    {!user && <Link className="vf-pill" to={`/login?returnTo=${encodeURIComponent(`/vibes?tab=${tab}`)}`}>Sign in</Link>}
   </div>;
 }
