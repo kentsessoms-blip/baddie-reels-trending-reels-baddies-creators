@@ -78,6 +78,7 @@ import BaddieVibesLanding from './pages/BaddieVibesLanding';
 import BillingThankYou from './pages/BillingThankYou';
 import DownloadApp from './pages/DownloadApp';
 import VibesInbox from './pages/VibesInbox';
+import useSystemTheme from '@/hooks/useSystemTheme';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -173,6 +174,7 @@ const AuthenticatedApp = () => {
 
 
 function App() {
+  useSystemTheme();
 
   return (
     <AuthProvider>

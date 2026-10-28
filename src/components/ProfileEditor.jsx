@@ -22,6 +22,7 @@ import ProfileAddLinkForm from '@/components/ProfileAddLinkForm';
 import CreatorConversionSetup from '@/components/CreatorConversionSetup';
 import VibesAnalyticsSummary from '@/components/analytics/VibesAnalyticsSummary';
 import { IMAGE_ACCEPT, ImageUploadError, prepareImageForUpload } from '@/lib/imageUpload';
+import DeleteAccountSection from '@/components/profile/DeleteAccountSection';
 
 // Hard technical limit for the free-tier bio. Applies to all members equally —
 // no paid-tier gating, no edit-count restriction, no shorter free-tier limit.
@@ -242,6 +243,6 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save Changes"}
       </Button>
       <div className="flex flex-wrap justify-center gap-3 text-sm"><a href={`/${profile.username}`} target="_blank" rel="noopener noreferrer" className="text-rose-300 underline">Preview My Page</a><button type="button" className="text-rose-300 underline" onClick={async () => { const url = profileUrl(profile.username); if (navigator.share) await navigator.share({ url, title: form.display_name }); else { await navigator.clipboard.writeText(url); toast({ title: 'Page link copied' }); } }}>Share My Page</button></div>
-    </form><div className="min-w-0 self-stretch"><aside className="lg:sticky lg:top-24"><p className="mb-3 text-center text-xs font-semibold uppercase tracking-widest text-white/50">Live Baddie Profile preview</p><ProfilePreview profile={form} links={links} /><p className="mt-3 text-center text-xs text-white/40">Edits appear here before you save.</p></aside></div><div id="profile-link-actions" className="min-w-0 w-full lg:col-span-2 scroll-mt-24"><ProfileAddLinkForm profileId={profile.id} /></div></div>
+    </form><div className="min-w-0 self-stretch"><aside className="lg:sticky lg:top-24"><p className="mb-3 text-center text-xs font-semibold uppercase tracking-widest text-white/50">Live Baddie Profile preview</p><ProfilePreview profile={form} links={links} /><p className="mt-3 text-center text-xs text-white/40">Edits appear here before you save.</p></aside></div><div id="profile-link-actions" className="min-w-0 w-full lg:col-span-2 scroll-mt-24"><ProfileAddLinkForm profileId={profile.id} /></div><div className="min-w-0 lg:col-span-2"><DeleteAccountSection onDeleted={() => onDirtyChange?.(false)} /></div></div>
   );
 }

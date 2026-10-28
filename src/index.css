@@ -161,8 +161,23 @@
     @apply border-border outline-ring/50;
   }
 
+  html, body {
+    overscroll-behavior: none;
+  }
+
   body {
     @apply bg-background text-foreground font-body;
+  }
+
+  button, .button, .btn, .vf-nav-item, .bl-cta,
+  [role="button"], [role="tablist"], [role="tab"] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  input, textarea, [contenteditable="true"] {
+    user-select: text;
+    -webkit-user-select: text;
   }
 }
 
