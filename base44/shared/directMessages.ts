@@ -98,6 +98,17 @@ export function otherParticipant(conversation: any, userId: string) {
  */
 export async function canMessage(base44: any, a: string, b: string): Promise<boolean> {
   if (!a || !b || a === b) return false;
+  const accounts = await Promise.all([a, b].map((id) => base44.asServiceRole.entities.User.get(id)
+    .catch((e: any) => e.status === 404 ? null : Promise.reject(e))));
+  if (!accounts[0] || !accounts[1]) return false;
+  // Only a server-verified admin can initiate a member conversation without a follow.
+  if (accounts[0].role === 'admin') return true;
+  // A member can reply after this admin has actually contacted them, not simply
+  // by supplying an admin's ID or by creating an empty conversation.
+  if (accounts[1].role === 'admin') {
+    const thread = await findConversationForPair(base44, pairKeyFor(a, b));
+    if (thread && await base44.asServiceRole.entities.DirectMessage.count({ conversation_id: thread.id, sender_user_id: b })) return true;
+  }
   const [outgoing, incoming] = await Promise.all([
     base44.asServiceRole.entities.Follow.filter({ follower_user_id: a, target_user_id: b }, '-created_date', 1).then(rows),
     base44.asServiceRole.entities.Follow.filter({ follower_user_id: b, target_user_id: a }, '-created_date', 1).then(rows),

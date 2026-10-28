@@ -7,6 +7,9 @@ import {
   otherParticipant,
   otherParticipantId,
   participantIdsOf,
+  memberSnapshot,
+  findConversationForPair,
+  pairKeyFor,
 } from '../../shared/directMessages.ts';
 
 // Reads the caller's own inbox and threads, and marks what they have opened as
@@ -23,6 +26,18 @@ export default async function (req: Request): Promise<Response> {
     const action = String(body?.action || 'inbox');
     // Which page of history: absent means the newest one.
     const cursor = typeof body?.cursor === 'string' && body.cursor ? body.cursor : undefined;
+
+    if (action === 'admin_target') {
+      if (user.role !== 'admin') return Response.json({ error: 'admin_required' }, { status: 403 });
+      const targetId = typeof body?.target_user_id === 'string' ? body.target_user_id : '';
+      if (!/^[a-zA-Z0-9_-]{12,64}$/.test(targetId)) return Response.json({ error: 'missing_target' }, { status: 400 });
+      if (targetId === user.id) return Response.json({ error: 'cannot_message_self' }, { status: 400 });
+      const target = await base44.asServiceRole.entities.User.get(targetId)
+        .catch((e: any) => e.status === 404 ? null : Promise.reject(e));
+      if (!target) return Response.json({ error: 'member_not_found' }, { status: 404 });
+      const conversation = await findConversationForPair(base44, pairKeyFor(user.id, targetId));
+      return Response.json({ conversation_id: conversation?.id || null, other: await memberSnapshot(base44, targetId) });
+    }
 
     if (action === 'unread') {
       const unread = await base44.asServiceRole.entities.Conversation.count({

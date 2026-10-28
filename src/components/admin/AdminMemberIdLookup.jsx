@@ -14,7 +14,7 @@ function tierColor(tier) {
     : "border-white/10 bg-white/5 text-white/50";
 }
 
-export default function AdminMemberIdLookup() {
+export default function AdminMemberIdLookup({ onMessage }) {
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
@@ -76,7 +76,7 @@ export default function AdminMemberIdLookup() {
         <div className="rounded-xl border border-white/10 bg-white/5 p-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="font-medium">{result.name || "—"}</p>
+              <button type="button" onClick={() => onMessage?.(result)} className="text-left font-medium hover:underline">{result.name || result.username || result.email}</button>
               <p className="text-xs text-white/40">{result.email}</p>
               {result.username && <p className="text-xs text-fuchsia-400">@{result.username}</p>}
             </div>
@@ -103,6 +103,7 @@ export default function AdminMemberIdLookup() {
               </div>
             )}
           </dl>
+          {onMessage && <button type="button" onClick={() => onMessage(result)} className="mt-3 mr-4 text-sm text-vibes-pink underline">Message member</button>}
           {result.username && (
             <Link to={`/${result.username}`} target="_blank" className="mt-3 inline-flex items-center gap-1 text-xs text-white/60 hover:text-fuchsia-400">
               <ExternalLink className="h-3 w-3" /> View profile

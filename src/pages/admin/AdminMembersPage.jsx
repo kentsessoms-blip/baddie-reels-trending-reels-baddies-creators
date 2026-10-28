@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { Loader2, Search, ExternalLink } from "lucide-react";
+import { Loader2, Search, ExternalLink, MessageCircle } from "lucide-react";
+import AdminMemberMessageDialog from "@/components/admin/AdminMemberMessageDialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/use-toast";
 import AdminMemberIdLookup from "@/components/admin/AdminMemberIdLookup";
@@ -24,6 +25,7 @@ function statusOf(profile) {
 
 export default function AdminMembersPage() {
   const [q, setQ] = useState("");
+  const [messageMember, setMessageMember] = useState(null);
   const [users, setUsers] = useState(null);
   const [profiles, setProfiles] = useState([]);
   const [vibeCounts, setVibeCounts] = useState({});
@@ -129,7 +131,8 @@ export default function AdminMembersPage() {
         <h1 className="text-2xl font-bold">Members</h1>
         <p className="text-sm text-white/50 mt-1">{filtered.length} of {users?.length || 0} members</p>
       </div>
-      <AdminMemberIdLookup />
+      <AdminMemberIdLookup onMessage={setMessageMember} />
+      {messageMember && <AdminMemberMessageDialog key={messageMember.id} member={messageMember} onClose={() => setMessageMember(null)} />}
       <div className="flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
@@ -172,9 +175,11 @@ export default function AdminMembersPage() {
               {filtered.map(u => (
                 <tr key={u.id} className="hover:bg-white/[0.02]">
                   <td className="px-4 py-3">
-                    <p className="font-medium">{u.name || "—"}</p>
+                    <button type="button" onClick={() => setMessageMember(u)} className="text-left hover:underline focus-visible:underline" aria-label={`Message ${u.name || u.username || u.email}`}>
+                      <span className="block font-medium">{u.name || u.username || u.email}</span>
+                      {u.username && <span className="block text-xs text-vibes-pink">@{u.username}</span>}
+                    </button>
                     <p className="text-xs text-white/40">{u.email}</p>
-                    {u.username && <p className="text-xs text-fuchsia-400">@{u.username}</p>}
                   </td>
                   <td className="px-4 py-3 font-mono text-xs tracking-wider text-fuchsia-300">{u.member_number || "—"}</td>
                   <td className="px-4 py-3">
@@ -192,6 +197,7 @@ export default function AdminMembersPage() {
                   <td className="px-4 py-3 text-right">{u.vibeCount}</td>
                   <td className="px-4 py-3 text-right">{u.aiCount}</td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
+                    <button type="button" onClick={() => setMessageMember(u)} className="mr-3 inline-flex items-center gap-1 text-xs text-vibes-pink"><MessageCircle className="h-3 w-3" />Message</button>
                     {u.username && <Link to={`/${u.username}`} target="_blank" className="text-xs text-white/60 hover:text-fuchsia-400 mr-3 inline-flex items-center gap-1"><ExternalLink className="h-3 w-3" />View</Link>}
                     <button onClick={() => toggleSuspend(u)} disabled={busy === u.id + "suspend"} className="text-xs text-red-400 hover:text-red-300 disabled:opacity-50">{u.status === "suspended" ? "Restore" : "Suspend"}</button>
                   </td>
@@ -205,7 +211,7 @@ export default function AdminMembersPage() {
           {filtered.map(u => (
             <div key={u.id} className="p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <div><p className="font-medium">{u.name || "—"}</p><p className="text-xs text-fuchsia-400">@{u.username || "—"}</p></div>
+                <button type="button" onClick={() => setMessageMember(u)} className="text-left hover:underline" aria-label={`Message ${u.name || u.username || u.email}`}><span className="block font-medium">{u.name || u.username || u.email}</span><span className="block text-xs text-vibes-pink">{u.username ? `@${u.username}` : u.email}</span></button>
                 <span className={`px-2 py-1 rounded text-[11px] ${tierColor(u.tier)}`}>{u.tier}</span>
               </div>
               <p className="text-xs text-white/40">ID <span className="font-mono tracking-wider text-fuchsia-300">{u.member_number || "—"}</span></p>
@@ -215,6 +221,7 @@ export default function AdminMembersPage() {
                 <div>AI: <span className="text-white/80">{u.aiCount}</span></div>
               </div>
               <div className="flex gap-2">
+                <button type="button" onClick={() => setMessageMember(u)} className="inline-flex items-center gap-1 text-xs text-vibes-pink"><MessageCircle className="h-3 w-3" />Message</button>
                 {u.username && <Link to={`/${u.username}`} target="_blank" className="text-xs text-fuchsia-400 flex items-center gap-1"><ExternalLink className="h-3 w-3" />View profile</Link>}
                 <button onClick={() => toggleSuspend(u)} className="text-xs text-red-400 ml-auto">{u.status === "suspended" ? "Restore" : "Suspend"}</button>
               </div>

@@ -14,6 +14,8 @@ const ERROR_COPY = {
   profile_not_found: "That profile is no longer available.",
   empty_message: "Write something first.",
   not_signed_in: "Sign in to send messages.",
+  admin_required: "Only admins can start member messages here.",
+  member_not_found: "This member is no longer available.",
 };
 
 export const messageErrorCopy = (code) => ERROR_COPY[code] || "That didn't send. Please try again.";
@@ -86,7 +88,7 @@ export default function useVibesMessages(user, open) {
       if (data?.error) throw new Error(data.error);
       setState({ conversation: data.conversation, other: data.other, messages: data.messages || [], canReply: !!data.can_reply, target: null, earlier_cursor: data?.next_cursor || "" });
     } catch (e) {
-      setError(messageErrorCopy(e?.message));
+      setError(messageErrorCopy(e?.response?.data?.error || e?.message));
       setState(null);
     } finally {
       setLoading(false);
@@ -145,6 +147,22 @@ export default function useVibesMessages(user, open) {
     }
   }, []);
 
+  const openAdminTarget = useCallback(async (targetUserId) => {
+    setError("");
+    setLoading(true);
+    setState(null);
+    try {
+      const { data } = await base44.functions.invoke("manageMessages", { action: "admin_target", target_user_id: targetUserId });
+      if (data?.error) throw new Error(data.error);
+      if (data.conversation_id) await openThread(data.conversation_id);
+      else setState({ conversation: null, other: data.other, messages: [], canReply: true, target: { target_user_id: targetUserId }, earlier_cursor: "" });
+    } catch (e) {
+      setError(messageErrorCopy(e?.response?.data?.error || e?.message));
+    } finally {
+      setLoading(false);
+    }
+  }, [openThread]);
+
   const followTarget = useCallback(async () => {
     const profileId = state?.target?.profile_id;
     if (!profileId) return;
@@ -175,7 +193,7 @@ export default function useVibesMessages(user, open) {
       loadInbox();
       return true;
     } catch (e) {
-      setError(messageErrorCopy(e?.message));
+      setError(messageErrorCopy(e?.response?.data?.error || e?.message));
       return false;
     } finally {
       setSending(false);
@@ -183,7 +201,7 @@ export default function useVibesMessages(user, open) {
   }, [state?.conversation?.id, state?.target?.profile_id, state?.target?.target_user_id, sending, loadInbox]);
 
   return {
-    inbox, state, loading, sending, error, loadInbox, openThread, openTarget, followTarget, send, closeThread,
+    inbox, state, loading, sending, error, loadInbox, openThread, openTarget, openAdminTarget, followTarget, send, closeThread,
     // History on demand: what is still unloaded, and how to ask for it.
     hasMoreInbox: !!inbox?.cursor, loadingMore, loadMoreInbox,
     hasEarlier: !!state?.earlier_cursor, loadingEarlier, loadEarlier,
