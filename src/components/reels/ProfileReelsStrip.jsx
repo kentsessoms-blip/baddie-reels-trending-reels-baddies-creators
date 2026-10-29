@@ -72,8 +72,10 @@ export default function ProfileReelsStrip({ profile, links, dark = true, isOwner
     }).catch(() => {});
   };
 
+  // hp-media-grid turns this into the approved two-column media grid on phones
+  // (see hyperpop-profile.css); desktop keeps the horizontal strip below as is.
   return (
-    <section className="mt-8" aria-label="BaddieVibes">
+    <section className="hp-media-grid mt-8" aria-label="BaddieVibes">
       <p className={label}>BaddieVibes</p>
       <div className="flex gap-2.5 overflow-x-auto pb-1" style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
         {reels.map((reel) => (

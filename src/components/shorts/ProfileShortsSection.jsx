@@ -58,7 +58,7 @@ export default function ProfileShortsSection({ profile, dark = true, theme }) {
       )}
 
       {state === "items" && (
-        <ul className="grid grid-cols-3 gap-2">
+        <ul className="grid grid-cols-3 gap-2 max-[1023px]:grid-cols-2">
           {items.map((short) => (
             <li key={short.id}>
               <Link
