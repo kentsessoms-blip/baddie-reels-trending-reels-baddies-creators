@@ -4,6 +4,7 @@ import { useSeoMeta } from "@/hooks/useSeoMeta";
 import VibesWelcomeHero from "@/components/vibes/welcome/VibesWelcomeHero";
 import VibesWelcomePreviewStrip from "@/components/vibes/welcome/VibesWelcomePreviewStrip";
 import VibesTrendingToday from "@/components/vibes/welcome/VibesTrendingToday";
+import VibesSuggestedPeople from "@/components/vibes/welcome/VibesSuggestedPeople";
 import VibesWelcomeSteps from "@/components/vibes/welcome/VibesWelcomeSteps";
 import VibesWelcomeFinalCta from "@/components/vibes/welcome/VibesWelcomeFinalCta";
 import VibesBrandVideo from "@/components/vibes/welcome/VibesBrandVideo";
@@ -40,6 +41,7 @@ export default function VibesWelcome() {
         </div>
       </section>
       <VibesTrendingToday />
+      <VibesSuggestedPeople />
       <VibesWelcomePreviewStrip />
       <div className="vw-brand-video-secondary">
         <span className="vw-brand-video-label">Brand intro</span>

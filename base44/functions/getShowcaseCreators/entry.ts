@@ -157,6 +157,22 @@ export default async function (req: Request): Promise<Response> {
     const profileById: Record<string, any> = {};
     for (const p of profiles) profileById[p.id] = p;
 
+    // A signed-in viewer is never shown back to herself, and nobody in a block
+    // relationship with her is listed in either direction. Evaluated here rather
+    // than in the browser so those rows never leave the server at all.
+    const excludedUserIds = new Set<string>();
+    if (viewer?.id) {
+      excludedUserIds.add(String(viewer.id));
+      const [blockedByViewer, blockingViewer] = await Promise.all([
+        asArray(await base44.asServiceRole.entities.UserBlock.filter({ blocker_user_id: viewer.id }, '-created_date', 200).catch(() => [])),
+        asArray(await base44.asServiceRole.entities.UserBlock.filter({ blocked_user_id: viewer.id }, '-created_date', 200).catch(() => [])),
+      ]);
+      for (const block of [...blockedByViewer, ...blockingViewer]) {
+        if (block?.blocker_user_id) excludedUserIds.add(String(block.blocker_user_id));
+        if (block?.blocked_user_id) excludedUserIds.add(String(block.blocked_user_id));
+      }
+    }
+
     // Geographic placement is a second, separate check: a member is only listed
     // at the precision she authorised, so a private location never appears in a
     // country, region, state or city scope, and a country-only member is never
@@ -167,7 +183,9 @@ export default async function (req: Request): Promise<Response> {
     // location: the response must never let a caller infer that a hidden member
     // exists in that place.
     const eligible = ordered.filter((row: any) =>
-      isShowcaseEligible(row, profileById[row.profile_id]).eligible && isGeographicallyEligible(row, scope)
+      isShowcaseEligible(row, profileById[row.profile_id]).eligible &&
+      isGeographicallyEligible(row, scope) &&
+      !excludedUserIds.has(String(profileById[row.profile_id]?.created_by_id || ''))
     );
     if (!eligible.length) {
       return Response.json({
@@ -264,15 +282,25 @@ export default async function (req: Request): Promise<Response> {
       };
     };
 
-    const items = page.map((row: any) =>
-      buildPublicCard({
+    // The viewer's own follow state for this page — read through her user-scoped
+    // client, so RLS can only ever return her own follow records. It is the one
+    // relationship fact a suggestion card is allowed to show; nothing inferred.
+    const viewerFollows = new Set<string>();
+    if (viewer?.id && pageProfileIds.length) {
+      const ownFollows = asArray(await base44.entities.Follow.filter({ follower_user_id: viewer.id }, '-created_date', 200).catch(() => []));
+      for (const record of ownFollows) if (record?.profile_id) viewerFollows.add(String(record.profile_id));
+    }
+
+    const items = page.map((row: any) => ({
+      ...buildPublicCard({
         showcase: row,
         profile: profileById[row.profile_id],
         audience: audienceFor(row),
         votes: votesFor(row),
         baddielink_followers: followsByProfile[row.profile_id] || 0,
-      })
-    );
+      }),
+      viewer_following: !!viewer?.id && viewerFollows.has(String(row.profile_id)),
+    }));
 
     return Response.json({
       state: 'ok',
