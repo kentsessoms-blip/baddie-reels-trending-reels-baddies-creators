@@ -2,11 +2,19 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import VibesFeedCard from "@/components/vibes/feed/VibesFeedCard";
 
-export default function VibesSnapFeed({ items, tab, user, blocked, focusedVibeId, onAction, onSearchTag, onActiveChange }) {
+// The vertical video feed: one card per screen, only the card on screen plays,
+// and the next page is requested as the last card comes into view — never a
+// download of the whole feed at once.
+export default function VibesSnapFeed({ items, tab, user, blocked, focusedVibeId, onAction, onSearchTag, onActiveChange, hasMore = false, loadingMore = false, onLoadMore }) {
   const scroll = useRef(null);
+  const more = useRef(null);
   const [active, setActive] = useState(-1);
   const onActiveChangeRef = useRef(onActiveChange);
+  const loadMoreRef = useRef(onLoadMore);
+  const busy = useRef(false);
   useEffect(() => { onActiveChangeRef.current = onActiveChange; });
+  useEffect(() => { loadMoreRef.current = onLoadMore; });
+  useEffect(() => { if (!loadingMore) busy.current = false; }, [loadingMore]);
   useEffect(() => {
     const root = scroll.current;
     if (!root) return;
@@ -21,6 +29,18 @@ export default function VibesSnapFeed({ items, tab, user, blocked, focusedVibeId
     if (index >= 0) root.scrollTo({ top: index * root.clientHeight, behavior: "instant" });
     return () => observer.disconnect();
   }, [items, focusedVibeId]);
+  useEffect(() => {
+    const root = scroll.current;
+    const node = more.current;
+    if (!root || !node || !hasMore) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (busy.current || !entries.some((entry) => entry.isIntersecting)) return;
+      busy.current = true;
+      loadMoreRef.current?.();
+    }, { root, rootMargin: "320px" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMore, items.length]);
   const keyboard = (event) => {
     if (event.target !== event.currentTarget) return;
     if (!["ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(event.key)) return;
@@ -37,5 +57,7 @@ export default function VibesSnapFeed({ items, tab, user, blocked, focusedVibeId
       }
       return [card];
     })}
+    {hasMore && <div ref={more} className="vf-more" aria-hidden="true" />}
+    {loadingMore && <p className="sr-only" role="status">Loading more vibes</p>}
   </div>;
 }

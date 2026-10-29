@@ -22,11 +22,16 @@ export function isVibesContentTab(value) {
   return VIBES_CONTENT_TAB_KEYS.includes(String(value || ""));
 }
 
-/** The tab a URL search string selects. Anything unknown falls back to Posts. */
-export function readVibesContentTab(search) {
+/**
+ * The tab a URL search string selects. Anything unknown falls back to `fallback`
+ * (Posts by default), so the mobile watch layout can open on Videos without
+ * changing the desktop default.
+ */
+export function readVibesContentTab(search, fallback = VIBES_CONTENT_TAB_DEFAULT) {
   const query = search ?? (typeof window === "undefined" ? "" : window.location.search);
   const value = new URLSearchParams(query).get("tab");
-  return isVibesContentTab(value) ? value : VIBES_CONTENT_TAB_DEFAULT;
+  if (isVibesContentTab(value)) return value;
+  return isVibesContentTab(fallback) ? fallback : VIBES_CONTENT_TAB_DEFAULT;
 }
 
 /**

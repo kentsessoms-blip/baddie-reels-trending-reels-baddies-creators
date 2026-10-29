@@ -10,10 +10,17 @@ import VibesPromoToast from "@/components/vibes/home/VibesPromoToast";
 import VibesContentTabs from "@/components/vibes/feed/VibesContentTabs";
 import VibesPostsGrid from "@/components/vibes/feed/VibesPostsGrid";
 import VibesTabEmpty from "@/components/vibes/feed/VibesTabEmpty";
+import VibesMobileFeed from "@/components/vibes/mobile/VibesMobileFeed";
+import useMobileLayout from "@/hooks/useMobileLayout";
 import { base44 } from "@/api/base44Client";
 
-export default function VibesPremiereFeed({ feed, failed, tab, onTab, contentTab, onContentTab, theme, onTheme, search, onSearch, user, creating, action, focusedVibeId, onCreate, onAction, onNotifications, unreadCount = 0, activityOpen = false, unreadMessages = 0, onSearchTag, hasMore, loadingMore, onLoadMore }) {
+export default function VibesPremiereFeed(props) {
+  // Under the desktop breakpoint the page renders the mobile watch shell; at
+  // desktop widths everything below stays exactly as it was.
+  const mobile = useMobileLayout();
+  if (mobile) return <VibesMobileFeed {...props} />;
 
+  const { feed, failed, tab, onTab, contentTab, onContentTab, theme, onTheme, search, onSearch, user, creating, action, focusedVibeId, onCreate, onAction, onNotifications, unreadCount = 0, activityOpen = false, unreadMessages = 0, onSearchTag, hasMore, loadingMore, onLoadMore } = props;
   const account = (path) => user ? path : `/login?returnTo=${encodeURIComponent(path)}`;
   const hasItems = !feed.isPending && !failed && feed.items.length > 0;
   const tabs = [["for_you", "For You"], ["newest", "Newest"], ["trending", "Trending"]];

@@ -4,7 +4,8 @@ import { useAuth } from "@/lib/AuthContext";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import { VIBES_PAGE_META } from "@/lib/vibesRoutes";
 import { hasVibesCreateIntent, clearVibesCreateIntent, readVibesCreateAction, vibesCreateHrefFor, resolveVibesCreateIntent } from "@/lib/vibesCreateIntent";
-import { readVibesContentTab, contentTabSearch } from "@/lib/vibesContentTabs";
+import { readVibesContentTab, contentTabSearch, VIBES_CONTENT_TAB_DEFAULT } from "@/lib/vibesContentTabs";
+import useMobileLayout from "@/hooks/useMobileLayout";
 import useVibesFeed from "@/components/vibes/feed/useVibesFeed";
 import VibesCreateSheet from "@/components/vibes/feed/VibesCreateSheet";
 import VibesActionSheet from "@/components/vibes/feed/VibesActionSheet";
@@ -24,10 +25,13 @@ import "@/components/vibes/home/vibes-content-tabs.css";
 export default function BaddieVibes() {
   const { user, isLoadingAuth } = useAuth();
   const [tab, setTab] = useState("for_you");
+  // Mobile opens on the watch feed — one video at a time; desktop keeps Posts.
+  const mobile = useMobileLayout();
+  const defaultContentTab = mobile ? "videos" : VIBES_CONTENT_TAB_DEFAULT;
   // Which content the page shows: Posts (grid), Videos (the player feed),
   // Reposts and Tagged. Kept in the URL so a refresh, a shared link or the
   // browser Back button land back on the same tab, exactly as ?theme= behaves.
-  const [contentTab, setContentTab] = useState(() => readVibesContentTab(window.location.search));
+  const [contentTab, setContentTab] = useState(() => readVibesContentTab(window.location.search, defaultContentTab));
   const [theme, setTheme] = useState(() => { const p = new URLSearchParams(window.location.search); const t = p.get("theme"); return ["all", "lifestyle", "business", "beauty"].includes(t) ? t : "all"; });
   const [creating, setCreating] = useState(false);
   // Which composer mode an entry point asked for (null = plain composer).
@@ -83,9 +87,9 @@ export default function BaddieVibes() {
   // The tab the address bar selects, so Back/Forward and a refresh agree with
   // what is on screen.
   useEffect(() => {
-    const fromUrl = readVibesContentTab(location.search);
+    const fromUrl = readVibesContentTab(location.search, defaultContentTab);
     setContentTab((current) => (current === fromUrl ? current : fromUrl));
-  }, [location.search]);
+  }, [location.search, defaultContentTab]);
   const changeContentTab = (key) => {
     setContentTab(key);
     navigate({ pathname: location.pathname, search: contentTabSearch(location.search, key) });
