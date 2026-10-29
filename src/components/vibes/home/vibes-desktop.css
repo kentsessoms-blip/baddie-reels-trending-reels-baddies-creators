@@ -1,7 +1,7 @@
 /* ===== BaddieVibes Desktop Layout — TikTok-style three-zone ===== */
 
 /* Desktop only (min-width: 1024px) */
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .vp-page { height: 100vh; overflow: hidden; background: #0b0b0f; }
 
   /* Hide mobile masthead, footer — sidebar replaces masthead */
@@ -268,7 +268,7 @@
 }
 
 /* Mobile: hide desktop-only elements */
-@media (max-width: 1023px) {
+@media (max-width: 767px) {
   .vp-sidebar { display: none; }
   .vp-desktop-rail { display: none; }
   .vp-promo-toast { display: none; }

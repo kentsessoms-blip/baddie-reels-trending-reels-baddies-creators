@@ -5,9 +5,8 @@ import { useEffect, useState } from "react";
 // synchronously so the first paint already renders the right shell instead of
 // flashing the other one, and the listener keeps it correct on rotation or a
 // window resize.
-const QUERY = "(max-width: 1023px)";
-
-export default function useMobileLayout() {
+export default function useMobileLayout(maxWidth = 1023) {
+  const QUERY = `(max-width: ${maxWidth}px)`;
   const [mobile, setMobile] = useState(() =>
     typeof window === "undefined" ? false : window.matchMedia(QUERY).matches
   );
@@ -18,7 +17,7 @@ export default function useMobileLayout() {
     setMobile(query.matches);
     query.addEventListener("change", onChange);
     return () => query.removeEventListener("change", onChange);
-  }, []);
+  }, [QUERY]);
 
   return mobile;
 }

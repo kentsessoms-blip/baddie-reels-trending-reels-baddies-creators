@@ -26,7 +26,7 @@ export default function BaddieVibes() {
   const { user, isLoadingAuth } = useAuth();
   const [tab, setTab] = useState("for_you");
   // Mobile opens on the watch feed — one video at a time; desktop keeps Posts.
-  const mobile = useMobileLayout();
+  const mobile = useMobileLayout(767);
   const defaultContentTab = mobile ? "videos" : VIBES_CONTENT_TAB_DEFAULT;
   // Which content the page shows: Posts (grid), Videos (the player feed),
   // Reposts and Tagged. Kept in the URL so a refresh, a shared link or the
@@ -128,7 +128,7 @@ export default function BaddieVibes() {
     setSearch(tag ? `#${tag}` : "");
     document.getElementById("live-vibes")?.scrollIntoView({ behavior: "smooth" });
   };
-  return <main className="vp-page" data-baddievibes-feed>
+  return <main className="vp-page" data-layout={mobile ? "watch" : "discovery"} data-baddievibes-feed>
     <VibesMasthead user={user} onCreate={openComposer} />
     <VibesPremiereFeed feed={feed} failed={failed} tab={tab} onTab={setTab} contentTab={contentTab} onContentTab={changeContentTab} theme={theme} onTheme={setTheme} search={search} onSearch={setSearch} user={user} creating={creating} action={action} focusedVibeId={focusedVibeId} onCreate={openComposer} onAction={(type, vibe) => setAction({ type, vibe })} onNotifications={() => setNotificationsOpen(true)} unreadCount={unreadActivity} activityOpen={notificationsOpen} unreadMessages={unreadMessages} onSearchTag={onSearchTag} hasMore={feed.hasNextPage} loadingMore={feed.isFetchingNextPage} onLoadMore={feed.fetchNextPage} />
     <VibesFooterLine />
