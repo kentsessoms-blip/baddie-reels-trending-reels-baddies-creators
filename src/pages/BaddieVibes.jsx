@@ -21,7 +21,7 @@ import "@/components/vibes/home/vibes-premiere.css";
 import "@/components/vibes/home/vibes-mobile.css";
 import "@/components/vibes/home/vibes-desktop.css";
 import "@/components/vibes/home/vibes-content-tabs.css";
-import "@/components/vibes/home/vibes-editorial.css";
+
 
 export default function BaddieVibes() {
   const { user, isLoadingAuth } = useAuth();
