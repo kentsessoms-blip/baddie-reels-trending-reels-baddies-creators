@@ -6,6 +6,7 @@ import VibesPostsGrid from "@/components/vibes/feed/VibesPostsGrid";
 import VibesFeedState from "@/components/vibes/feed/VibesFeedState";
 import VibesTabEmpty from "@/components/vibes/feed/VibesTabEmpty";
 import VibesPromoToast from "@/components/vibes/home/VibesPromoToast";
+import VibesEditorialHeading from "@/components/vibes/home/VibesEditorialHeading";
 
 export default function VibesDiscoveryFeed(props) {
   const { feed, failed, tab, onTab, contentTab, onContentTab, theme, onTheme, search, user, onCreate, onAction, hasMore, loadingMore, onLoadMore } = props;
@@ -18,10 +19,7 @@ export default function VibesDiscoveryFeed(props) {
   return <section id="live-vibes" className="vp-live vp-discovery">
     <VibesDesktopSidebar {...props} />
     <div className="vd-main">
-      <header className="vd-heading">
-        <div><p>BADDIEVIBES</p><h1>Discover your next vibe.</h1><span>Real creators. Fresh perspectives. Your world.</span></div>
-        <button type="button" className="vp-create-btn" onClick={onCreate}>Create a vibe</button>
-      </header>
+      <VibesEditorialHeading onCreate={onCreate} />
       <div className="vd-toolbar">
         <VibesContentTabs value={contentTab} onChange={onContentTab} />
         {sortable && <div className="vd-sort" role="tablist" aria-label="BaddieVibes feeds">
