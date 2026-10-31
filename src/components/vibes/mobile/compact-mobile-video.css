@@ -1,0 +1,30 @@
+/* Phone-only compact cards; tablet and desktop retain their existing geometry. */
+@media (max-width:767px) {
+  .vp-page .vm-shell[data-view="watch"] .vf-scroll { scroll-snap-type:none; padding:10px 12px; }
+  .vp-page .vm-shell[data-view="watch"] .vf-card { display:flex; flex-direction:column; height:auto; margin-bottom:12px; overflow:hidden; border:1px solid hsl(var(--vibes-paper) / .12); border-radius:16px; scroll-snap-align:none; scroll-snap-stop:normal; }
+  .vp-page .vm-shell[data-view="watch"] .vf-card-media { position:relative; order:1; flex:none; width:100%; height:auto; aspect-ratio:16/9; overflow:hidden; background:hsl(var(--vibes-black)); }
+  .vp-page .vm-shell[data-view="watch"] .vf-html-video,
+  .vp-page .vm-shell[data-view="watch"] .vf-mux-video { object-fit:contain; }
+  .vp-page .vm-shell[data-view="watch"] .vf-scrim { display:none; }
+  .vp-page .vm-shell[data-view="watch"] .vf-caption { position:static; order:0; padding:12px 62px 10px 12px; text-shadow:none; }
+  .vp-page .vm-shell[data-view="watch"] .vf-caption p { text-shadow:none; }
+  .vp-page .vm-shell[data-view="watch"] .vf-caption > a { font-size:13px; }
+  .vp-page .vm-shell[data-view="watch"] .vf-actions { position:static; order:2; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:2px; width:100%; padding:6px; }
+  .vp-page .vm-shell[data-view="watch"] .vf-actions > div:first-child { position:absolute; top:10px; right:10px; margin:0; }
+  .vp-page .vm-shell[data-view="watch"] .vf-avatar { display:none; }
+  .vp-page .vm-shell[data-view="watch"] .vf-follow-badge { position:static; transform:none; width:44px; height:44px; border:1px solid hsl(var(--vibes-paper) / .2); }
+  .vp-page .vm-shell[data-view="watch"] .vf-action { min-width:0; min-height:44px; gap:2px; filter:none; }
+  .vp-page .vm-shell[data-view="watch"] .vf-action svg { width:20px; height:20px; }
+  .vp-page .vm-shell[data-view="watch"] .vf-action span { font-size:9px; }
+  .vp-page .vm-shell[data-view="watch"] .vf-report-action { min-width:0; min-height:44px; border-radius:10px; box-shadow:none; }
+  .vp-page .vm-shell[data-view="watch"] .vf-share-strip { position:static; order:3; margin:0; padding:0 10px 10px; gap:4px; }
+  .vp-page .vm-shell[data-view="watch"] .vf-share-btn { min-height:44px; padding:0 9px; }
+  .vp-page .vm-shell[data-view="watch"] .vf-share-btn span { display:inline; }
+  .vp-page .vm-shell[data-view="watch"] .vf-share-btn svg { width:14px; height:14px; }
+  .vp-page .vm-shell[data-view="watch"] .vf-sound { top:8px; left:8px; }
+  .vp-page .vm-shell[data-view="watch"] .vf-upsell { height:auto; min-height:0; border-radius:16px; margin-bottom:12px; scroll-snap-align:none; }
+  .vp-page .vm-shell[data-view="watch"] .vf-upsell-inner { padding:24px 16px; }
+  body .vf-watch-frame.vf-compact-mobile-frame { width:100%; min-width:0; max-width:none; height:auto; aspect-ratio:16/9; }
+  body .vf-watch-dialog.vf-tiktok-dialog { width:calc(100vw - 24px); max-width:420px; max-height:94dvh; overflow-y:auto; }
+  .vf-compact-provider-post { position:absolute; top:50%; left:50%; transform-origin:center; }
+}

@@ -25,10 +25,10 @@ export default function HomeVibesCarousel() {
       <div className="mx-auto max-w-[1280px]">
         <div className="flex items-end justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[.24em] text-vibes-pink">Latest approved</p><h2 id="home-vibes-title" className="mt-2 font-vibes-display text-4xl font-bold sm:text-5xl">BaddieVibes</h2></div><Link to="/vibes" className="text-sm font-bold text-vibes-paper/70 hover:text-vibes-paper">Explore</Link></div>
         <div className="mt-8 flex snap-x gap-4 overflow-x-auto pb-4" aria-live="polite">
-          {loading && [0, 1, 2].map((item) => <div key={item} className="aspect-[9/16] w-56 shrink-0 animate-pulse rounded-3xl bg-vibes-panel" />)}
-          {!loading && items.map((vibe) => <PublicVibeCard key={vibe.id} vibe={vibe} onOpen={open} className="w-56 shrink-0 snap-start sm:w-64" />)}
+          {loading && [0, 1, 2].map((item) => <div key={item} className="aspect-video w-full shrink-0 animate-pulse rounded-3xl bg-vibes-panel md:aspect-[9/16] md:w-56" />)}
+          {!loading && items.map((vibe) => <PublicVibeCard key={vibe.id} vibe={vibe} onOpen={open} className="w-full shrink-0 snap-start md:w-64" />)}
           {!loading && feedError && <div role="status" className="rounded-3xl border border-vibes-paper/15 bg-vibes-panel p-8 text-sm text-vibes-muted">Vibes could not be loaded. <button type="button" onClick={() => refreshFeed()} className="ml-2 font-bold text-vibes-paper underline">Try again</button></div>}
-          {!loading && !feedError && items.length === 0 && <Link to="/vibes-trial" className="grid aspect-[9/16] w-56 shrink-0 snap-start place-items-center rounded-3xl border border-vibes-pink/40 bg-vibes-panel p-6 text-center"><span><strong className="block font-vibes-display text-2xl">Be the first vibe</strong><span className="mt-3 block text-sm text-vibes-muted">Claim your free month and post from your phone.</span></span></Link>}
+          {!loading && !feedError && items.length === 0 && <Link to="/vibes-trial" className="grid aspect-video w-full shrink-0 snap-start place-items-center md:aspect-[9/16] md:w-56 rounded-3xl border border-vibes-pink/40 bg-vibes-panel p-6 text-center"><span><strong className="block font-vibes-display text-2xl">Be the first vibe</strong><span className="mt-3 block text-sm text-vibes-muted">Claim your free month and post from your phone.</span></span></Link>}
         </div>
         <HomeVibesCta signedIn={isAuthenticated} spotsLeft={spotsLeft} counterError={counterError} />
       </div>

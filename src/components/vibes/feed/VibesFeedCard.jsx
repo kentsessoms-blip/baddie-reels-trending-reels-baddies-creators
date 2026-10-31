@@ -35,6 +35,7 @@ export default function VibesFeedCard({ vibe, index, active, playing, user, onAc
   };
   const openWatch = () => { recordTap(); onAction?.("watch", vibe); };
   return <article className="vf-card" data-vibe-item data-index={index} id={`vibe-${vibe.id}`} aria-label={`BaddieVibe by ${creator.username || "creator"}`}>
+    <div className="vf-card-media">
     {thumbnail && <Image src={thumbnail} alt="" className="absolute inset-0 h-full w-full object-cover" fittingType="fill" />}
     {!vibe.access && (playback.kind === "mux" && active ? <MuxFeedVideo playbackId={playback.playback_id} playing={playing} onInteract={recordTap} />
       : playback.kind === "file" && active ? <Html5VibeVideo src={playback.file_url} playing={playing} onInteract={recordTap} />
@@ -42,6 +43,7 @@ export default function VibesFeedCard({ vibe, index, active, playing, user, onAc
       : <button type="button" className="vf-play-surface" onClick={openWatch} aria-label="Watch this vibe"><span className="vf-play-icon"><Play className="ml-1 h-8 w-8 fill-current" /></span></button>)}
     {vibe.access && <div className="absolute inset-0 z-[3] flex items-center justify-center bg-black/65 p-8 text-center"><div><p className="text-lg font-bold">{vibe.access === "vip" ? "VIP vibe" : "Followers-only vibe"}</p><p className="mt-2 text-sm text-white/70">{vibe.access === "vip" ? "Upgrade to watch this exclusive video." : "Follow this creator and sign in to watch."}</p><Link to={vibe.access === "vip" ? "/pricing" : "/login?returnTo=%2Fvibes"} className="vf-primary mt-5">{vibe.access === "vip" ? "See VIP plans" : "Sign in to follow"}</Link></div></div>}
     <div className="vf-scrim" />
+    </div>
     <div className="vf-caption">
       {creator.location && <p className="mb-1 text-xs text-vibes-paper/80">{creator.location}</p>}
       {creator.username && <Link to={`/${encodeURIComponent(creator.username)}`} className="text-base font-extrabold tracking-tight">@{creator.username}</Link>}

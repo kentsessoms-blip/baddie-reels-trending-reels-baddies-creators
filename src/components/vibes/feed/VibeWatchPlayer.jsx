@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ExternalLink, Loader2, RefreshCw, VideoOff } from "lucide-react";
 import MuxFeedVideo from "@/components/vibes/feed/MuxFeedVideo";
+import VibeEmbedFrame from "@/components/vibes/feed/VibeEmbedFrame";
 import { reelMediaState, reelPlatformLabel, reelPlayback, reelThumbnailUrl } from "@/lib/reels";
 
 // The Watch viewer.
@@ -34,7 +35,7 @@ export default function VibeWatchPlayer({ vibe, onInteract }) {
   const frameClass = (cardFrame
     ? `vf-watch-frame vf-watch-frame-card vf-watch-frame-${cardFrame}`
     : `vf-watch-frame vf-watch-frame-${playback.orientation === "landscape" ? "landscape" : "portrait"}`)
-    + (playback.platform === "tiktok" ? " vf-watch-frame-tiktok" : "");
+    + (playback.platform === "tiktok" ? " vf-watch-frame-tiktok" : "") + " vf-compact-mobile-frame";
 
   // Browser playback: start muted (autoplay rules) and never treat a refused
   // play() as an error. The cleanup pauses the element, so closing the sheet
@@ -105,7 +106,7 @@ export default function VibeWatchPlayer({ vibe, onInteract }) {
     const label = reelPlatformLabel(playback.platform);
     return (
       <>
-        <div className={frameClass}>
+        <VibeEmbedFrame className={frameClass} cardFrame={cardFrame}>
           <iframe
             key={`embed-${playback.embed_url}-${attempt}`}
             src={playback.embed_url}
@@ -116,7 +117,7 @@ export default function VibeWatchPlayer({ vibe, onInteract }) {
             allowFullScreen
             referrerPolicy="strict-origin-when-cross-origin"
           />
-        </div>
+        </VibeEmbedFrame>
         <p className="vf-watch-note">
           Playing from {label}. If the player doesn't load here, open it on {label}.
         </p>
