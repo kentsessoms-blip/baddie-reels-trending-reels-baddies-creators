@@ -19,11 +19,11 @@ export default function MyTap() {
 
   const { dataUrl: qrImg } = useQrDataUrl(data?.qr_url || '', { margin: 2, width: 900 });
 
-  if (loading) return <div className="min-h-screen grid place-items-center bg-[#0b0b12]"><Loader2 className="w-8 h-8 animate-spin text-fuchsia-400" /></div>;
+  if (loading) return <div className="mobile-fullscreen-page mobile-tap-page min-h-screen grid place-items-center bg-[#0b0b12]"><Loader2 className="w-8 h-8 animate-spin text-fuchsia-400" /></div>;
 
   if (!data) {
     return (
-      <div className="min-h-screen grid place-items-center bg-[#0b0b12] text-white px-6 text-center">
+      <div className="mobile-fullscreen-page mobile-tap-page min-h-screen grid place-items-center bg-[#0b0b12] text-white px-6 text-center">
         <div className="space-y-4">
           <p className="text-white/70">We couldn't load your tap just now.</p>
           <Link to="/dashboard?tab=mytap" className="text-fuchsia-400 underline">Back to My Tap</Link>
@@ -33,7 +33,7 @@ export default function MyTap() {
   }
 
   return (
-    <main className="min-h-screen bg-[#0b0b12] text-white flex flex-col items-center justify-between px-5 py-6">
+    <main className="mobile-fullscreen-page mobile-tap-page min-h-screen bg-[#0b0b12] text-white flex flex-col items-center justify-between px-5 py-6">
       <header className="w-full max-w-md flex items-center justify-between">
         <Link to="/dashboard?tab=mytap" className="inline-flex items-center gap-1.5 text-sm text-white/60 hover:text-white min-h-[44px]">
           <ArrowLeft className="w-4 h-4" /> Back

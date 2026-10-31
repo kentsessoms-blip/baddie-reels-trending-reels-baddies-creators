@@ -1,10 +1,11 @@
 import React, { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import useMobileLayout from "@/hooks/useMobileLayout";
-import MobileAppTabs from "@/components/mobile/MobileAppTabs";
+import MobileBottomTabs from "@/components/mobile/MobileBottomTabs";
 import MobileSelectDrawer from "@/components/mobile/MobileSelectDrawer";
 import MobilePullRefresh from "@/components/mobile/MobilePullRefresh";
 import "@/components/mobile/mobile-app.css";
+import "@/components/mobile/mobile-phone.css";
 
 export default function MobileAppEnhancements() {
   const mobile = useMobileLayout();
@@ -16,8 +17,8 @@ export default function MobileAppEnhancements() {
   }, [mobile]);
   if (!mobile) return null;
   return <>
-    {!(phone && pathname === "/vibes") && <MobileAppTabs />}
-    <MobileSelectDrawer key={pathname} />
+    <MobileBottomTabs />
+    {phone && <MobileSelectDrawer key={pathname} />}
     <MobilePullRefresh key={pathname} />
   </>;
 }

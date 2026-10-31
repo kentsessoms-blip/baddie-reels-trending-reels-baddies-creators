@@ -15,7 +15,7 @@ export default function MobileSelectOptions({ select, onDone }) {
   return <div className="mobile-select-options" role="group" aria-label="Options">
     {Array.from(select.options).map((option, index) => {
       const group = option.parentElement?.tagName === "OPTGROUP" ? option.parentElement : null;
-      return <button key={index} type="button" disabled={option.disabled || group?.disabled} aria-pressed={option.selected} className="mobile-select-option" onClick={() => choose(option)}>
+      return <button key={index} type="button" hidden={option.hidden || group?.hidden} disabled={option.disabled || group?.disabled} aria-pressed={option.selected} className="mobile-select-option" onClick={() => choose(option)}>
         <span>{group && <small className="block text-muted-foreground">{group.label}</small>}{option.label}</span>
         {option.selected && <Check size={20} aria-hidden="true" />}
       </button>;

@@ -107,10 +107,10 @@ export default function Dashboard() {
   };
 
   if (loading) {
-    return <div className="min-h-screen grid place-items-center bg-[#0b0b12] text-white"><Loader2 className="w-8 h-8 animate-spin text-fuchsia-400" /></div>;
+    return <div className="mobile-fullscreen-page min-h-screen grid place-items-center bg-[#0b0b12] text-white"><Loader2 className="w-8 h-8 animate-spin text-fuchsia-400" /></div>;
   }
 
-  if (loadError) return <div role="alert" className="min-h-screen grid place-items-center px-6 text-center">{loadError}</div>;
+  if (loadError) return <div role="alert" className="mobile-fullscreen-page min-h-screen grid place-items-center px-6 text-center">{loadError}</div>;
   if (!profile) return <Navigate to="/onboarding" replace />;
 
   // Display-only premium overlay for premium surfaces (Theme Studio + Pro link
@@ -119,7 +119,7 @@ export default function Dashboard() {
   const editorProfile = entitlement?.premium && entitlement.source === "trial" ? { ...profile, is_pro: true } : profile;
 
   return (
-    <div className="min-h-screen bg-[#0b0b12] text-white">
+    <div className="mobile-fullscreen-page min-h-screen bg-[#0b0b12] text-white">
       {/* Top bar */}
       <header className="border-b border-white/5 sticky top-0 z-20 bg-[#0b0b12]/80 backdrop-blur">
         <div className="max-w-5xl mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-2">

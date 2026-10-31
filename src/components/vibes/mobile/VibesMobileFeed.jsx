@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import VibesContentTabs from "@/components/vibes/feed/VibesContentTabs";
-import VibesMobileBottomBar from "@/components/vibes/mobile/VibesMobileBottomBar";
 import VibesMobileFiltersSheet from "@/components/vibes/mobile/VibesMobileFiltersSheet";
 import VibesMobilePanel from "@/components/vibes/mobile/VibesMobilePanel";
 import VibesMobileTopBar from "@/components/vibes/mobile/VibesMobileTopBar";
@@ -58,13 +57,7 @@ export default function VibesMobileFeed({ feed, failed, tab, onTab, contentTab, 
         />
       </div>
     </div>
-    <VibesMobileBottomBar
-      user={user}
-      onCreate={onCreate}
-      onNotifications={onNotifications}
-      unreadActivity={unreadCount}
-      unreadMessages={unreadMessages}
-    />
+
     <VibesMobileFiltersSheet
       open={filtersOpen}
       onOpenChange={setFiltersOpen}

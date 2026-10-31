@@ -1,0 +1,7 @@
+@media (max-width:767px) {
+  body.mobile-app-shell { --mobile-tab-height:calc(60px + env(safe-area-inset-bottom,0px)); overflow-x:clip; }
+  .mobile-app-tabs { display:grid; }
+  body.mobile-app-shell .mobile-fullscreen-page { min-height:calc(100dvh - var(--mobile-tab-height,0px)); padding-bottom:max(24px,env(safe-area-inset-bottom,0px)); }
+  body.mobile-app-shell .mobile-tap-page { padding-top:max(24px,env(safe-area-inset-top,0px)); padding-left:max(20px,env(safe-area-inset-left,0px)); padding-right:max(20px,env(safe-area-inset-right,0px)); }
+  .mobile-select-options { min-height:0; -webkit-overflow-scrolling:touch; }
+}

@@ -1,102 +1,101 @@
+import React from 'react';
+import Loader from '@/components/Loader';
+import MobileRouteTransition from '@/components/mobile/MobileRouteTransition';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import PageNotFound from './lib/PageNotFound';
+import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
+const PageNotFound = React.lazy(() => import('@/lib/PageNotFound'));
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import ScrollToTop from './components/ScrollToTop';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { Navigate } from 'react-router-dom';
-import Home from './pages/Home';
-import Pricing from './pages/Pricing';
-import BaddieProfile from './pages/BaddieProfile';
-import BaddieVibes from './pages/BaddieVibes';
-import VibesWelcome from './pages/VibesWelcome';
-import VibeShare from './pages/VibeShare';
-import VibesTrial from './pages/VibesTrial';
-import Dashboard from './pages/Dashboard';
-import CardStudio from './pages/CardStudio';
-import OrderSuccess from './pages/OrderSuccess';
 import AdminLayout from '@/components/admin/AdminLayout';
-import AdminDashboardPage from './pages/admin/AdminDashboardPage';
-import AdminMembersPage from './pages/admin/AdminMembersPage';
-import AdminModerationPage from './pages/admin/AdminModerationPage';
-import AdminTrialsPage from './pages/admin/AdminTrialsPage';
-import AdminOrdersPage from './pages/admin/AdminOrdersPage';
-import AdminSegmentsPage from './pages/admin/AdminSegmentsPage';
-import AdminToolsPage from './pages/admin/AdminToolsPage';
-import CardRedirect from './pages/CardRedirect';
-import MemberRedirect from './pages/MemberRedirect';
-import Login from '@/pages/Login';
-import Register from '@/pages/Register';
-import ForgotPassword from '@/pages/ForgotPassword';
-import ResetPassword from '@/pages/ResetPassword';
-import Onboarding from './pages/Onboarding';
-import MyTap from './pages/MyTap';
-import PrivacyPolicy from './pages/PrivacyPolicy';
-import TermsOfUse from './pages/TermsOfUse';
-
-import BaddieTap from './pages/BaddieTap';
-import BaddiesFlorida from './pages/BaddiesFlorida';
-import BaddiesVegas from './pages/BaddiesVegas';
-import BaddiesNewYork from './pages/BaddiesNewYork';
-import BaddiesCalifornia from './pages/BaddiesCalifornia';
-import BaddiesTexas from './pages/BaddiesTexas';
-import BaddiesDPW from './pages/BaddiesDPW';
-import FloridaCity from './pages/FloridaCity';
 import { floridaCities } from '@/components/florida/floridaCities';
-import AfricaCountry from './pages/AfricaCountry';
 import { launchCountries } from '@/components/africa/countryData';
-
-import CreateShort from './pages/CreateShort';
-import ShortDetail from './pages/ShortDetail';
 import JosylnLauncher from '@/components/josyln/JosylnLauncher';
-import Help from '@/pages/Help';
-import RegisterCard from './pages/RegisterCard';
-import JasmineAssistant from './pages/JasmineAssistant';
-import JasmineConcierge from './pages/JasmineConcierge';
-import HBCUBaddies from '@/pages/HBCUBaddies';
-import BaddestBaddie from '@/pages/baddestbaddie/BaddestBaddie';
-import BBEnter from '@/pages/baddestbaddie/BBEnter';
-import BBVote from '@/pages/baddestbaddie/BBVote';
-import BBLeaderboard from '@/pages/baddestbaddie/BBLeaderboard';
-import BBEntry from '@/pages/baddestbaddie/BBEntry';
-import BBAdmin from '@/pages/baddestbaddie/BBAdmin';
-import LinkInBio from '@/pages/LinkInBio';
-import InstagramLinkInBio from '@/pages/InstagramLinkInBio';
-import TikTokLinkInBio from '@/pages/TikTokLinkInBio';
-import DigitalProfile from '@/pages/DigitalProfile';
-import CreatorLinkInBio from '@/pages/CreatorLinkInBio';
-import LinktreeAlternative from '@/pages/LinktreeAlternative';
-import BeaconsAlternative from '@/pages/BeaconsAlternative';
-import Features from '@/pages/Features';
-import HowItWorks from '@/pages/HowItWorks';
 import FeedPageChrome from '@/components/vibes/feed/FeedPageChrome';
-import PageDesigner from './pages/PageDesigner';
-import NfcPairingAssistant from './pages/NfcPairingAssistant';
-import BaddieVibesLanding from './pages/BaddieVibesLanding';
-import BillingThankYou from './pages/BillingThankYou';
-import DownloadApp from './pages/DownloadApp';
-import VibesInbox from './pages/VibesInbox';
+
+const Home = React.lazy(() => import('@/pages/Home'));
+const Pricing = React.lazy(() => import('@/pages/Pricing'));
+const BaddieProfile = React.lazy(() => import('@/pages/BaddieProfile'));
+const BaddieVibes = React.lazy(() => import('@/pages/BaddieVibes'));
+const VibesWelcome = React.lazy(() => import('@/pages/VibesWelcome'));
+const VibeShare = React.lazy(() => import('@/pages/VibeShare'));
+const VibesTrial = React.lazy(() => import('@/pages/VibesTrial'));
+const Dashboard = React.lazy(() => import('@/pages/Dashboard'));
+const CardStudio = React.lazy(() => import('@/pages/CardStudio'));
+const OrderSuccess = React.lazy(() => import('@/pages/OrderSuccess'));
+const AdminDashboardPage = React.lazy(() => import('@/pages/admin/AdminDashboardPage'));
+const AdminMembersPage = React.lazy(() => import('@/pages/admin/AdminMembersPage'));
+const AdminModerationPage = React.lazy(() => import('@/pages/admin/AdminModerationPage'));
+const AdminTrialsPage = React.lazy(() => import('@/pages/admin/AdminTrialsPage'));
+const AdminOrdersPage = React.lazy(() => import('@/pages/admin/AdminOrdersPage'));
+const AdminSegmentsPage = React.lazy(() => import('@/pages/admin/AdminSegmentsPage'));
+const AdminToolsPage = React.lazy(() => import('@/pages/admin/AdminToolsPage'));
+const CardRedirect = React.lazy(() => import('@/pages/CardRedirect'));
+const MemberRedirect = React.lazy(() => import('@/pages/MemberRedirect'));
+const Login = React.lazy(() => import('@/pages/Login'));
+const Register = React.lazy(() => import('@/pages/Register'));
+const ForgotPassword = React.lazy(() => import('@/pages/ForgotPassword'));
+const ResetPassword = React.lazy(() => import('@/pages/ResetPassword'));
+const Onboarding = React.lazy(() => import('@/pages/Onboarding'));
+const MyTap = React.lazy(() => import('@/pages/MyTap'));
+const PrivacyPolicy = React.lazy(() => import('@/pages/PrivacyPolicy'));
+const TermsOfUse = React.lazy(() => import('@/pages/TermsOfUse'));
+const BaddieTap = React.lazy(() => import('@/pages/BaddieTap'));
+const BaddiesFlorida = React.lazy(() => import('@/pages/BaddiesFlorida'));
+const BaddiesVegas = React.lazy(() => import('@/pages/BaddiesVegas'));
+const BaddiesNewYork = React.lazy(() => import('@/pages/BaddiesNewYork'));
+const BaddiesCalifornia = React.lazy(() => import('@/pages/BaddiesCalifornia'));
+const BaddiesTexas = React.lazy(() => import('@/pages/BaddiesTexas'));
+const BaddiesDPW = React.lazy(() => import('@/pages/BaddiesDPW'));
+const FloridaCity = React.lazy(() => import('@/pages/FloridaCity'));
+const AfricaCountry = React.lazy(() => import('@/pages/AfricaCountry'));
+const CreateShort = React.lazy(() => import('@/pages/CreateShort'));
+const ShortDetail = React.lazy(() => import('@/pages/ShortDetail'));
+const Help = React.lazy(() => import('@/pages/Help'));
+const RegisterCard = React.lazy(() => import('@/pages/RegisterCard'));
+const JasmineConcierge = React.lazy(() => import('@/pages/JasmineConcierge'));
+const HBCUBaddies = React.lazy(() => import('@/pages/HBCUBaddies'));
+const BaddestBaddie = React.lazy(() => import('@/pages/baddestbaddie/BaddestBaddie'));
+const BBEnter = React.lazy(() => import('@/pages/baddestbaddie/BBEnter'));
+const BBVote = React.lazy(() => import('@/pages/baddestbaddie/BBVote'));
+const BBLeaderboard = React.lazy(() => import('@/pages/baddestbaddie/BBLeaderboard'));
+const BBEntry = React.lazy(() => import('@/pages/baddestbaddie/BBEntry'));
+const BBAdmin = React.lazy(() => import('@/pages/baddestbaddie/BBAdmin'));
+const LinkInBio = React.lazy(() => import('@/pages/LinkInBio'));
+const InstagramLinkInBio = React.lazy(() => import('@/pages/InstagramLinkInBio'));
+const TikTokLinkInBio = React.lazy(() => import('@/pages/TikTokLinkInBio'));
+const DigitalProfile = React.lazy(() => import('@/pages/DigitalProfile'));
+const CreatorLinkInBio = React.lazy(() => import('@/pages/CreatorLinkInBio'));
+const LinktreeAlternative = React.lazy(() => import('@/pages/LinktreeAlternative'));
+const BeaconsAlternative = React.lazy(() => import('@/pages/BeaconsAlternative'));
+const Features = React.lazy(() => import('@/pages/Features'));
+const HowItWorks = React.lazy(() => import('@/pages/HowItWorks'));
+const PageDesigner = React.lazy(() => import('@/pages/PageDesigner'));
+const NfcPairingAssistant = React.lazy(() => import('@/pages/NfcPairingAssistant'));
+const BillingThankYou = React.lazy(() => import('@/pages/BillingThankYou'));
+const DownloadApp = React.lazy(() => import('@/pages/DownloadApp'));
+const VibesInbox = React.lazy(() => import('@/pages/VibesInbox'));
 import useSystemTheme from '@/hooks/useSystemTheme';
 import MobileAppEnhancements from '@/components/mobile/MobileAppEnhancements';
 // Add page imports here
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings } = useAuth();
+  const location = useLocation();
 
   // Show loading spinner while checking app public settings or auth
   if (isLoadingPublicSettings || isLoadingAuth) {
-    return (
-      <div className="fixed inset-0 flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
-      </div>
-    );
+    return <Loader />;
   }
 
   // Render the main app
   return (
-    <Routes>
+    <React.Suspense fallback={<Loader />}>
+      <MobileRouteTransition>
+    <Routes location={location}>
       {/* Canonical feed and legacy aliases must precede the username fallback. */}
       <Route path="/vibes" element={<BaddieVibes />} />
       <Route path="/baddievibes" element={<Navigate to="/vibes/welcome" replace />} />
@@ -170,6 +169,8 @@ const AuthenticatedApp = () => {
       <Route path="/:username" element={<BaddieProfile />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
+      </MobileRouteTransition>
+    </React.Suspense>
   );
 };
 
