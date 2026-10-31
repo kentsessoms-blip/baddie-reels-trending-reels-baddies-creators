@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap');
+@import url('./components/vibes/vibes-typography.css');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -58,7 +59,7 @@
     --bl-pink-deep: 330 85% 42%;
     --bl-ivory: 35 40% 94%;
     --bl-violet: 262 83% 58%;
-    --font-vibes-display: Georgia, "Times New Roman", serif;
+    --font-vibes-display: "Playfair Display", Georgia, "Times New Roman", serif;
     --vibes-editorial-paper: 36 33% 95%;
     --vibes-editorial-ink: 25 12% 12%;
     --vibes-editorial-muted: 25 8% 40%;
@@ -111,7 +112,7 @@
     --bl-pink-deep: 330 85% 42%;
     --bl-ivory: 35 40% 94%;
     --bl-violet: 262 83% 58%;
-    --font-vibes-display: Georgia, "Times New Roman", serif;
+    --font-vibes-display: "Playfair Display", Georgia, "Times New Roman", serif;
     --vibes-editorial-paper: 36 33% 95%;
     --vibes-editorial-ink: 25 12% 12%;
     --vibes-editorial-muted: 25 8% 40%;

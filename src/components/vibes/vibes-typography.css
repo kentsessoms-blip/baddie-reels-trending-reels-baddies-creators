@@ -1,0 +1,13 @@
+/* Heading-only editorial treatment. Body copy, controls and layout stay unchanged. */
+:is(.vp-page, .vw-page, .vi-page, .bv-landing):is(.vp-page, .vw-page, .vi-page, .bv-landing) :is(h1, h2, h3),
+.vm-sheet-title {
+  font-family: var(--font-vibes-display);
+  font-synthesis: none;
+}
+:is(.vp-page, .vw-page, .vi-page, .bv-landing):is(.vp-page, .vw-page, .vi-page, .bv-landing) :is(h1, h2) {
+  font-weight: 500;
+  letter-spacing: -.025em;
+}
+:is(.vp-page, .vw-page, .vi-page, .bv-landing):is(.vp-page, .vw-page, .vi-page, .bv-landing) h3 {
+  font-weight: 600;
+}
