@@ -27,13 +27,16 @@ export default function FollowButton({ profile, viewer, variant }) {
       base44.auth.redirectToLogin(window.location.href);
       return;
     }
-    if (isSelf) return;
+    if (isSelf || busy || !state.loaded) return;
+    const previous = state;
+    setState({ ...state, following: !state.following, follower_count: Math.max(0, state.follower_count + (state.following ? -1 : 1)) });
     setBusy(true);
     try {
       const res = await base44.functions.invoke("toggleFollow", { profile_id: profile.id });
+      if (res.data?.error) throw new Error(res.data.error);
       setState((s) => ({ ...s, following: !!res.data?.following, follower_count: res.data?.follower_count ?? s.follower_count }));
     } catch {
-      // ignore — button stays in its last known state
+      setState(previous);
     } finally {
       setBusy(false);
     }

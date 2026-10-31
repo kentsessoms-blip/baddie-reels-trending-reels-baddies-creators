@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
+import useMobileRefresh from "@/hooks/useMobileRefresh";
 import { Loader2, Heart } from "lucide-react";
 
 // Dashboard panel: shows the profile owner's total follower count and a list of
@@ -8,6 +9,10 @@ import { Loader2, Heart } from "lucide-react";
 export default function FollowersPanel({ profile }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  useMobileRefresh(async () => {
+    const res = await base44.functions.invoke("listFollowers", { profile_id: profile.id });
+    setData(res.data);
+  }, !!profile?.id);
 
   useEffect(() => {
     let cancelled = false;

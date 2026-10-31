@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
+import useMobileRefresh from "@/hooks/useMobileRefresh";
 import { Download, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -8,6 +9,10 @@ const csvValue = (value) => `"${String(value || "").replaceAll('"', '""')}"`;
 export default function ContactLeadsPanel({ profile }) {
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(true);
+  useMobileRefresh(async () => {
+    const rows = await base44.entities.ContactLead.filter({ profile_id: profile.id }, "-created_date", 500);
+    setLeads(rows);
+  }, !!profile?.id);
 
   useEffect(() => {
     base44.entities.ContactLead.filter({ profile_id: profile.id }, "-created_date", 500)

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
+import useMobileRefresh from "@/hooks/useMobileRefresh";
 import { Button } from "@/components/ui/button";
 import { getTier } from "@/lib/cardCatalog";
 import { Loader2, Package, Truck, CheckCircle2, Clock, ExternalLink, Nfc, QrCode } from "lucide-react";
@@ -34,6 +35,7 @@ export default function OrderTracker({ user }) {
     }
   };
 
+  useMobileRefresh(load, !!user?.id);
   useEffect(() => { if (user?.id) load(); }, [user?.id]);
 
   if (loading) {

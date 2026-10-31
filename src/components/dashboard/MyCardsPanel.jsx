@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import useMobileRefresh from '@/hooks/useMobileRefresh';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
 import { cardTapUrl } from '@/lib/profileUrl';
@@ -27,6 +28,7 @@ export default function MyCardsPanel({ user }) {
       setCards(list);
     } catch { setCards([]); }
   };
+  useMobileRefresh(load, !!user?.id);
   useEffect(() => {
     if (!user?.id) return;
     load();

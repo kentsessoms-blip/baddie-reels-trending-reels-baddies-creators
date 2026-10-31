@@ -79,6 +79,7 @@ import BillingThankYou from './pages/BillingThankYou';
 import DownloadApp from './pages/DownloadApp';
 import VibesInbox from './pages/VibesInbox';
 import useSystemTheme from '@/hooks/useSystemTheme';
+import MobileAppEnhancements from '@/components/mobile/MobileAppEnhancements';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -182,6 +183,7 @@ function App() {
         <Router>
           <ScrollToTop />
           <AuthenticatedApp />
+          <MobileAppEnhancements />
           <FeedPageChrome><JosylnLauncher /></FeedPageChrome>
         </Router>
         <Toaster />

@@ -25,7 +25,7 @@ export default function VibesMobileFeed({ feed, failed, tab, onTab, contentTab, 
   const watch = contentTab === "videos";
   const filterCount = (theme !== "all" ? 1 : 0) + (search ? 1 : 0) + (contentTab !== "videos" ? 1 : 0);
   return <section id="live-vibes" className="vp-live vm-shell" data-view={watch ? "watch" : "grid"}>
-    <VibesMobileTopBar filtersOpen={filtersOpen} filterCount={filterCount} onOpenFilters={() => setFiltersOpen(true)} />
+    <VibesMobileTopBar filtersOpen={filtersOpen} filterCount={filterCount} onOpenFilters={() => setFiltersOpen(true)} onCreate={onCreate} onNotifications={onNotifications} unreadActivity={unreadCount} user={user} />
     {sortable && <div className="vm-sortbar" role="tablist" aria-label="BaddieVibes feeds">
       {FEEDS.map(([key, label]) => <button
         key={key}

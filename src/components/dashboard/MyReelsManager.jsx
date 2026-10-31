@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
+import useMobileRefresh from "@/hooks/useMobileRefresh";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -72,11 +73,13 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
   const load = async () => {
     if (!profile?.id) return;
     setLoading(true);
-    const rows = await base44.entities.BaddieLink.filter({ profile_id: profile.id, category: "reel" }, "order", 50);
-    setReels(rows || []);
-    setLoading(false);
+    try {
+      const rows = await base44.entities.BaddieLink.filter({ profile_id: profile.id, category: "reel" }, "order", 50);
+      setReels(rows || []);
+    } finally { setLoading(false); }
   };
 
+  useMobileRefresh(load, isPremium && !!profile?.id && !uploading && !recordingOpen && !saving);
   useEffect(() => {
     if (isPremium) load();
     else setLoading(false);

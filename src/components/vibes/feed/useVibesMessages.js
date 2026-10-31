@@ -73,6 +73,13 @@ export default function useVibesMessages(user, open) {
     if (open) loadInbox();
   }, [open, loadInbox]);
 
+  useEffect(() => {
+    if (!open) return;
+    const refresh = (event) => event.detail.waitUntil(loadInbox());
+    window.addEventListener("mobile-pull-refresh", refresh);
+    return () => window.removeEventListener("mobile-pull-refresh", refresh);
+  }, [open, loadInbox]);
+
   const closeThread = useCallback(() => {
     setState(null);
     setError("");
@@ -94,6 +101,14 @@ export default function useVibesMessages(user, open) {
       setLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    const conversationId = state?.conversation?.id;
+    if (!open || !conversationId) return;
+    const refresh = (event) => event.detail.waitUntil(openThread(conversationId));
+    window.addEventListener("mobile-pull-refresh", refresh);
+    return () => window.removeEventListener("mobile-pull-refresh", refresh);
+  }, [open, state?.conversation?.id, openThread]);
 
   // The page of history before the one on screen, prepended so a conversation
   // reads continuously from its first message to its last.

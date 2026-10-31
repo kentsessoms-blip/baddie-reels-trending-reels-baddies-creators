@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { base44 } from "@/api/base44Client";
+import useMobileRefresh from "@/hooks/useMobileRefresh";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/use-toast";
@@ -52,7 +53,8 @@ export default function LinkManager({ profileId, profile, entitlement }) {
     sorted.slice(FREE_SOCIAL_CAP).forEach((l) => hiddenSocialIds.add(l.id));
   }
   // Vibes are managed in the My BaddieVibes panel, never as ordinary link rows here.
-  const load = async () => { setLoading(true); const records = await base44.entities.BaddieLink.filter({ profile_id: profileId }, "order", 200); setLinks((records || []).filter((link) => link.category !== "reel")); setLoading(false); };
+  const load = async () => { setLoading(true); try { const records = await base44.entities.BaddieLink.filter({ profile_id: profileId }, "order", 200); setLinks((records || []).filter((link) => link.category !== "reel")); } finally { setLoading(false); } };
+  useMobileRefresh(load, !!profileId && !adding && !editingId && !promoOpen);
   useEffect(() => { load(); }, [profileId]);
   const save = async (link, changes) => { const updated = await base44.entities.BaddieLink.update(link.id, changes); setLinks((items) => items.map((item) => item.id === link.id ? updated : item)); };
   const toggleLive = async (link) => {

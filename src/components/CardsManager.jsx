@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
+import useMobileRefresh from "@/hooks/useMobileRefresh";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/use-toast";
@@ -32,6 +33,7 @@ export default function CardsManager({ profile, user }) {
   const [nick, setNick] = useState("");
   const [profiles, setProfiles] = useState([]);
   const isAdmin = user?.role === "admin";
+  useMobileRefresh(() => load(), !!user?.id);
 
   const load = async () => {
     try {
