@@ -10,6 +10,7 @@ import useVibesFeed from "@/components/vibes/feed/useVibesFeed";
 import VibesCreateSheet from "@/components/vibes/feed/VibesCreateSheet";
 import VibesActionSheet from "@/components/vibes/feed/VibesActionSheet";
 import VibesNotificationsSheet from "@/components/vibes/feed/VibesNotificationsSheet";
+import useVibeNotifications from "@/components/notifications/useVibeNotifications";
 import VibesMessagesSheet from "@/components/vibes/feed/VibesMessagesSheet";
 import VibesPremiereFeed from "@/components/vibes/home/VibesPremiereFeed";
 import VibesMasthead from "@/components/vibes/home/VibesMasthead";
@@ -48,26 +49,19 @@ export default function BaddieVibes() {
   const [messageTarget, setMessageTarget] = useState(null);
   const [messageConversationId, setMessageConversationId] = useState("");
   const [unreadMessages, setUnreadMessages] = useState(0);
-  // Unread activity (new follows, likes, comments) so the Activity entry point
-  // itself says something is waiting. Refreshed when the sheet closes and on a
-  // slow interval, so a new follower shows up without reloading the page.
-  const [unreadActivity, setUnreadActivity] = useState(0);
-  const loadUnreadActivity = () => {
-    if (!user) { setUnreadActivity(0); return; }
-    base44.functions.invoke("manageVibeNotifications", { action: "list" })
-      .then((res) => setUnreadActivity(Number(res.data?.unread || 0)))
-      .catch(() => {});
-  };
+  const notices = useVibeNotifications(user);
+  const unreadActivity = notices.unread;
+  const loadUnreadActivity = () => { if (user) notices.refetch(); };
   const loadUnreadMessages = () => {
     if (!user) { setUnreadMessages(0); return; }
     base44.functions.invoke("manageMessages", { action: "unread" })
       .then((res) => setUnreadMessages(Number(res.data?.unread || 0)))
       .catch(() => {});
   };
-  useEffect(() => { loadUnreadActivity(); loadUnreadMessages(); }, [user?.id]);
+  useEffect(() => { loadUnreadMessages(); }, [user?.id]);
   useEffect(() => {
     if (!user) return;
-    const timer = setInterval(() => { loadUnreadActivity(); loadUnreadMessages(); }, 60000);
+    const timer = setInterval(() => { loadUnreadMessages(); }, 60000);
     return () => clearInterval(timer);
   }, [user?.id]);
   const openMessages = (options = {}) => {

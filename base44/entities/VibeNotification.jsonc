@@ -17,7 +17,9 @@
         "follow",
         "like",
         "comment",
-        "message"
+        "message",
+        "review_approved",
+        "review_rejected"
       ]
     },
     "vibe_id": {
@@ -54,6 +56,26 @@
       "title": "Comment Preview",
       "maxLength": 160
     },
+    "vibe_title": {
+      "type": "string",
+      "title": "Reviewed Vibe Title",
+      "maxLength": 160
+    },
+    "review_note": {
+      "type": "string",
+      "title": "Review Feedback",
+      "maxLength": 300
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Decision Time"
+    },
+    "event_key": {
+      "type": "string",
+      "title": "Review Event Deduplication Key",
+      "maxLength": 240
+    },
     "read_at": {
       "type": "string",
       "format": "date-time",
@@ -84,16 +106,9 @@
       }
     },
     "update": {
-      "$or": [
-        {
-          "data.recipient_user_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "delete": {
       "user_condition": {

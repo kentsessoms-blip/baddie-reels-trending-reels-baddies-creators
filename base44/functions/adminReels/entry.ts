@@ -153,17 +153,13 @@ export default async function (req: Request): Promise<Response> {
         return Response.json({ error: 'unsupported_reel_link' }, { status: 400 });
       }
 
-      const updated = await base44.asServiceRole.entities.BaddieLink.updateMany(
-        { id: reelId },
-        {
-          $set: {
-            reel_status: nextState,
-            reel_reviewed_by: user.id,
-            reel_reviewed_at: new Date().toISOString(),
-            reel_review_note: reason,
-          },
-        }
-      );
+      // Single-record updates emit the review event consumed by creator alerts.
+      const updated = await base44.asServiceRole.entities.BaddieLink.update(reelId, {
+        reel_status: nextState,
+        reel_reviewed_by: user.id,
+        reel_reviewed_at: new Date().toISOString(),
+        reel_review_note: reason,
+      });
 
       await base44.asServiceRole.entities.ShortModerationLog.create({
         organization_id: SHORTS_ORG_ID,

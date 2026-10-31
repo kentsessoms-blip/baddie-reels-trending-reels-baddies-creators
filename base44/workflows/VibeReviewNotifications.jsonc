@@ -1,0 +1,42 @@
+{
+  "name": "Vibe Review Notifications",
+  "description": "Saves a private creator alert when a vibe is approved or rejected, including automated approvals.",
+  "trigger": {
+    "config": {
+      "trigger_type": "entity",
+      "entity_name": "BaddieLink",
+      "events": [
+        "update"
+      ]
+    },
+    "condition": "${ .trigger.data.category == \"reel\" and (.trigger.data.reel_status == \"published\" or .trigger.data.reel_status == \"rejected\") and .trigger.data.reel_status != .trigger.old_data.reel_status }"
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "vibe_review_notifications",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "notify_creator": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "notifyVibeReview",
+            "args": {
+              "vibe_id": "${ .trigger.entity_id }",
+              "status": "${ .trigger.data.reel_status }",
+              "decision_at": "${ .trigger.data.updated_date }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Alert the creator",
+            "description": "Private approval or rejection notice"
+          }
+        }
+      }
+    ]
+  }
+}
