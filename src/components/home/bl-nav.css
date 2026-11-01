@@ -30,5 +30,10 @@ body.bl-nav-menu-open .josyln-launcher-btn { display:none; }
   .bl-nav { height:64px; }
   .bl-wordmark { font-size:18px; }
   .bl-nav .bl-cta { min-height:40px; padding:0 16px; font-size:13px; }
+  .bl-home .bl-nav-inner { min-width:0; padding-inline:16px; gap:12px; }
+  body.mobile-app-shell .bl-home .bl-nav-inner { padding-inline:0; }
+  .bl-home .bl-nav-login { display:none; }
+  .bl-home .bl-nav-actions { flex-shrink:0; gap:8px; }
+  .bl-home .bl-nav-menu-btn { flex-shrink:0; }
 }
 @media (prefers-reduced-motion:reduce) { .bl-cta, .bl-nav-links a { transition:none; } .bl-cta:hover { transform:none; } }
