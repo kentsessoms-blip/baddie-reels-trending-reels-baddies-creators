@@ -1,8 +1,10 @@
 /* Phone-only compact cards; tablet and desktop retain their existing geometry. */
 @media (max-width:767px) {
-  .vp-page .vm-shell[data-view="watch"] .vf-scroll { scroll-snap-type:none; padding:10px 12px; }
-  .vp-page .vm-shell[data-view="watch"] .vf-card { display:flex; flex-direction:column; height:auto; margin-bottom:12px; overflow:hidden; border:1px solid hsl(var(--vibes-paper) / .12); border-radius:16px; scroll-snap-align:none; scroll-snap-stop:normal; }
-  .vp-page .vm-shell[data-view="watch"] .vf-card-media { position:relative; order:1; flex:none; width:100%; height:auto; aspect-ratio:16/9; overflow:hidden; background:hsl(var(--vibes-black)); }
+  /* Cards stay a vertical, swipeable video feed: each swipe advances to the next
+     video, so the approved one-at-a-time browsing gesture is unchanged. */
+  .vp-page .vm-shell[data-view="watch"] .vf-scroll { scroll-snap-type:y proximity; padding:10px 12px; }
+  .vp-page .vm-shell[data-view="watch"] .vf-card { display:flex; flex-direction:column; height:auto; margin-bottom:12px; overflow:hidden; border:1px solid hsl(var(--vibes-paper) / .12); border-radius:16px; scroll-snap-align:start; scroll-snap-stop:normal; }
+  .vp-page .vm-shell[data-view="watch"] .vf-card-media { position:relative; order:1; flex:none; width:100%; height:auto; aspect-ratio:16/9; max-height:34svh; overflow:hidden; background:hsl(var(--vibes-black)); }
   .vp-page .vm-shell[data-view="watch"] .vf-html-video,
   .vp-page .vm-shell[data-view="watch"] .vf-mux-video { object-fit:contain; }
   .vp-page .vm-shell[data-view="watch"] .vf-scrim { display:none; }
