@@ -22,6 +22,7 @@ import "@/components/vibes/home/vibes-premiere.css";
 import "@/components/vibes/home/vibes-mobile.css";
 import "@/components/vibes/home/vibes-desktop.css";
 import "@/components/vibes/home/vibes-content-tabs.css";
+import "@/components/vibes/mobile/vibes-viewport.css";
 
 
 export default function BaddieVibes() {

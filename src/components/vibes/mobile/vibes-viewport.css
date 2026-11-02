@@ -1,0 +1,36 @@
+/* Phone feed only: use the browser's visible height, not a full-screen minimum. */
+@media (max-width: 767px) {
+  .vp-page[data-baddievibes-feed] {
+    height: 100dvh;
+    min-height: 0;
+    padding-block: 0;
+    overflow: hidden;
+  }
+
+  /* 52px touch targets + 8px vertical padding + 1px border, plus safe area.
+     The older 100svh minimum otherwise defeats the reserved tab-bar space. */
+  body.mobile-app-shell .vp-page[data-baddievibes-feed] {
+    height: calc(100dvh - 61px - env(safe-area-inset-bottom, 0px));
+    min-height: 0;
+    max-height: calc(100dvh - 61px - env(safe-area-inset-bottom, 0px));
+  }
+
+  .vp-page[data-baddievibes-feed] .vm-topbar {
+    padding-top: max(8px, env(safe-area-inset-top, 0px));
+    padding-bottom: 8px;
+  }
+
+  .vp-page[data-baddievibes-feed] .vm-shell {
+    overflow: hidden;
+  }
+
+  .vp-page[data-baddievibes-feed] .vp-feed-wrap {
+    overflow: hidden;
+  }
+
+  .vp-page[data-baddievibes-feed] .vf-scroll,
+  .vp-page[data-baddievibes-feed] .vp-posts-scroll {
+    scroll-padding-block: 12px;
+    padding-bottom: 12px;
+  }
+}
