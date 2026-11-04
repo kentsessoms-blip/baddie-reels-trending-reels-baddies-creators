@@ -9,7 +9,7 @@ export default function TapInHero({ destination, signedIn }) {
       <p className="ti-kicker"><span /> REAL PEOPLE. REAL CONNECTIONS.</p>
       <h1>Don’t just<br />show up.<br /><em>Tap in.</em></h1>
       <p className="ti-lead">The introduction is just the beginning. Put your links, your business, and your world in their hands with one profile.</p>
-      <div className="ti-actions"><Link className="ti-button" to={destination}>{signedIn ? "Open my dashboard" : "Create my free profile"}<ArrowUpRight size={19} /></Link><Link className="ti-text-link" to="/tap">Discover BaddieTap <ArrowUpRight size={16} /></Link><Link className="ti-text-link" to="/vibes?tab=videos">Watch BaddieVibes <ArrowUpRight size={16} /></Link></div>
+      <div className="ti-actions"><Link className="ti-button" to={destination}>{signedIn ? "Open my dashboard" : "Create my free profile"}<ArrowUpRight size={19} /></Link><Link className="ti-text-link" to="/tap">Discover BaddieTap <ArrowUpRight size={16} /></Link><a className="ti-text-link" href="https://baddievibes.tv/vibes">Watch BaddieVibes <ArrowUpRight size={16} /></a></div>
       <p className="ti-fine">Free to start. Share by link or QR. NFC products are optional.</p>
     </div>
     <div className="ti-visual">
