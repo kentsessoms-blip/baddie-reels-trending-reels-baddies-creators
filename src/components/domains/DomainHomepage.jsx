@@ -14,7 +14,7 @@ export default function DomainHomepage() {
   switch (hostname) {
     case "baddievibes.tv": return redirect("/vibes");
     case "baddietap.com": return <BaddieTap />;
-    case "baddietapin.com": return <BaddieTapIn />;
+    case "baddiestapin.com": return <BaddieTapIn />;
     case "baddietag.com": return redirect("/tap");
     case "baddielink.me": return <Home />;
     case "baddie.id": return <BaddieId />;
