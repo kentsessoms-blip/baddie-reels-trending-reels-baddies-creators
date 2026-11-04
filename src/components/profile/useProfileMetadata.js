@@ -67,8 +67,9 @@ export function buildProfileMeta(profile) {
   return { title, description, image, url, robots: PROFILE_ROBOTS };
 }
 
-function applyProfile(profile) {
-  const { title, description, image, url } = buildProfileMeta(profile);
+function applyProfile(profile, expanded = false) {
+  const meta = buildProfileMeta(profile);
+  const { title, description, image, url } = expanded ? { ...meta, title: meta.title.replace(/BaddieLink$/, "BaddiePage"), description: meta.description.replace("BaddieLink", "BaddiePage"), url: `${window.location.origin}${window.location.pathname}` } : meta;
   document.title = title;
   upsertMeta('meta[property="og:title"]', "property", "og:title", title);
   upsertMeta('meta[name="twitter:title"]', "name", "twitter:title", title);
@@ -97,7 +98,7 @@ function isProfileIndexable(profile) {
 }
 
 // status: "loading" | "notfound" | "restricted" | "ready"
-export function useProfileMetadata({ profile, status, routeUsername }) {
+export function useProfileMetadata({ profile, status, routeUsername, expanded = false }) {
   useEffect(() => {
     // Only apply member metadata when share-visible AND the loaded profile
     // matches the current route — a late fetch from a previous username can
@@ -106,7 +107,7 @@ export function useProfileMetadata({ profile, status, routeUsername }) {
       status === "ready" && profile && profile.username === routeUsername;
 
     if (shareVisible) {
-      applyProfile(profile);
+      applyProfile(profile, expanded);
       // Honor the member's opt-in: indexable profiles get index,follow;
       // everything else (default, private, paused, age-restricted) stays noindex.
       const robots = isProfileIndexable(profile) ? PROFILE_INDEXABLE_ROBOTS : PROFILE_ROBOTS;
@@ -122,5 +123,5 @@ export function useProfileMetadata({ profile, status, routeUsername }) {
       applyGeneric();
       upsertMeta('meta[name="robots"]', "name", "robots", BASE_ROBOTS);
     };
-  }, [profile, status, routeUsername]);
+  }, [profile, status, routeUsername, expanded]);
 }

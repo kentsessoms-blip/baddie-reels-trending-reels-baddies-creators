@@ -173,7 +173,9 @@ const AuthenticatedApp = () => {
         <Route path="/admin/baddest-baddie" element={<BBAdmin />} />
         <Route path="/shorts/create" element={<CreateShort />} />
       </Route>
-      <Route path="/:username" element={<BaddieProfile />} />
+      <Route path="/page/:username" element={<BaddieProfile expanded />} />
+      <Route path="/link/:username" element={<BaddieProfile />} />
+      <Route path="/:username" element={<BaddieProfile expanded={["baddiepage.com", "baddiepage.base44.app"].includes(window.location.hostname.toLowerCase().replace(/^www\./, ""))} />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
       </MobileRouteTransition>

@@ -40,6 +40,7 @@ import "@/components/profile/hyperpop-profile.css";
 import ProfileFooter from "@/components/profile/ProfileFooter";
 import ProfileSocialShareBar from "@/components/profile/ProfileSocialShareBar";
 import PublicProfileIdentity from "@/components/profile/PublicProfileIdentity";
+import PersonalBaddiePage from "@/components/baddiepage/PersonalBaddiePage";
 
 const isValidPublicUrl = (u) => {
   if (!u) return false;
@@ -47,7 +48,7 @@ const isValidPublicUrl = (u) => {
   catch { return false; }
 };
 
-export default function BaddieProfile() {
+export default function BaddieProfile({ expanded = false }) {
   const { username: rawUsername } = useParams();
   // Supports both /@username (canonical) and legacy /username links.
   const username = (rawUsername || "").replace(/^@/, "");
@@ -127,7 +128,16 @@ export default function BaddieProfile() {
       : ageGate?.restricted
         ? "restricted"
         : "ready";
-  useProfileMetadata({ profile, status: metaStatus, routeUsername: username });
+  useProfileMetadata({ profile, status: metaStatus, routeUsername: username, expanded });
+
+  useEffect(() => {
+    if (!expanded || loading || profile !== false) return;
+    const tag = document.createElement("meta");
+    tag.name = "prerender-status-code";
+    tag.content = "404";
+    document.head.appendChild(tag);
+    return () => tag.remove();
+  }, [expanded, loading, profile]);
 
   useEffect(() => {
     if (profile && profile !== false && profile.adults_only) {
@@ -215,7 +225,7 @@ export default function BaddieProfile() {
     return <AdultsOnlyOverlay profile={profile} onEnter={() => { sessionStorage.setItem(`baddie_adults_ok_${profile.id}`, "1"); setAdultsUnlocked(true); }} onLeave={() => { window.location.href = "/"; }} />;
   }
 
-  const profileUrl = buildProfileUrl(profile.username);
+  const profileUrl = expanded ? `${window.location.origin}${window.location.pathname}` : buildProfileUrl(profile.username);
 
   const copyProfileUrl = async () => {
     await navigator.clipboard.writeText(profileUrl);
@@ -317,6 +327,8 @@ export default function BaddieProfile() {
     ? "bg-white/[0.055] border-white/10 hover:bg-white/[0.09] hover:border-white/20"
     : "bg-white border-black/[0.07] hover:border-black/15 shadow-sm hover:shadow-md";
 
+
+  if (expanded) return <PersonalBaddiePage profile={profile} viewer={viewer} links={links} enabled={enabled} testimonials={testimonials} assistant={assistant} isOwner={isOwner} url={profileUrl} onOpen={openProtectedLink} onTrack={trackLinkClick} />;
 
   return (
     <div className={`hyperpop-profile min-h-screen relative ${verifiedTheme ? "vb-page" : dark ? "text-white" : "text-neutral-900"}`} style={{ fontFamily: font, ...pageStyle, ...(verifiedTheme ? { background: "#000" } : {}) }}>

@@ -117,6 +117,7 @@ export default function MemberActions({ profile, user, entitlement }) {
       <div className="p-5 rounded-2xl bg-gradient-to-br from-fuchsia-600/15 to-pink-500/10 border border-fuchsia-500/25">
         <h2 className="text-lg font-bold">Share my profile</h2>
         <p className="text-xs text-white/50 mt-0.5 break-all">{canonicalUrl}</p>
+        <Link to={`/page/${encodeURIComponent(username)}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-fuchsia-400 underline">Open my BaddiePage ↗</Link>
         <div className="grid grid-cols-2 gap-3 mt-4">
           <Button onClick={sharePage} className="h-12 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500">
             <Share2 className="w-4 h-4 mr-2" /> Share
