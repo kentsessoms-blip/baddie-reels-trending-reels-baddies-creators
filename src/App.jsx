@@ -82,6 +82,7 @@ import useSystemTheme from '@/hooks/useSystemTheme';
 import MobileAppEnhancements from '@/components/mobile/MobileAppEnhancements';
 import DomainHomepage from '@/components/domains/DomainHomepage';
 const BaddieId = React.lazy(() => import('@/pages/BaddieId'));
+const BaddieTapIn = React.lazy(() => import('@/pages/BaddieTapIn'));
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -107,6 +108,7 @@ const AuthenticatedApp = () => {
       <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
       <Route path="/" element={<DomainHomepage />} />
       <Route path="/baddie-id" element={<BaddieId />} />
+      <Route path="/tap-in" element={<BaddieTapIn />} />
       <Route path="/hbcu-baddies" element={<HBCUBaddies />} />
       <Route path="/tap" element={<BaddieTap />} />
       <Route path="/florida" element={<BaddiesFlorida />} />

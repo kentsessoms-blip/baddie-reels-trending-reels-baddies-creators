@@ -44,9 +44,9 @@ function applyBase() {
 // useSeoMeta — sets document title, meta description, canonical URL, OG and
 // Twitter cards for a page. Resets to homepage defaults on unmount so the
 // next route never inherits the previous page's metadata.
-export function useSeoMeta({ title, description, path, image, robots, type = "website" }) {
+export function useSeoMeta({ title, description, path, image, robots, type = "website", canonicalUrl, imageAlt = "BaddieVibes short video community" }) {
   useEffect(() => {
-    const url = `${BASE_URL}${path || "/"}`;
+    const url = canonicalUrl || `${BASE_URL}${path || "/"}`;
     const img = image || BASE_IMAGE;
     const robotsContent = robots || "index, follow, max-image-preview:large";
 
@@ -59,7 +59,7 @@ export function useSeoMeta({ title, description, path, image, robots, type = "we
     upsertMeta('meta[property="og:image"]', "property", "og:image", img);
     upsertMeta('meta[property="og:image:width"]', "property", "og:image:width", "1200");
     upsertMeta('meta[property="og:image:height"]', "property", "og:image:height", "630");
-    upsertMeta('meta[property="og:image:alt"]', "property", "og:image:alt", "BaddieVibes short video community");
+    upsertMeta('meta[property="og:image:alt"]', "property", "og:image:alt", imageAlt);
     upsertMeta('meta[property="og:url"]', "property", "og:url", url);
     upsertMeta('meta[name="twitter:card"]', "name", "twitter:card", "summary_large_image");
     upsertMeta('meta[name="twitter:title"]', "name", "twitter:title", title);
@@ -70,7 +70,7 @@ export function useSeoMeta({ title, description, path, image, robots, type = "we
     return () => {
       applyBase();
     };
-  }, [title, description, path, image, robots]);
+  }, [title, description, path, image, robots, type, canonicalUrl, imageAlt]);
 }
 
 export { BASE_URL, BASE_TITLE, BASE_DESCRIPTION, BASE_IMAGE };

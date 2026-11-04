@@ -4,6 +4,7 @@ import { Navigate, useLocation } from "react-router-dom";
 const Home = React.lazy(() => import("@/pages/Home"));
 const BaddieTap = React.lazy(() => import("@/pages/BaddieTap"));
 const BaddieId = React.lazy(() => import("@/pages/BaddieId"));
+const BaddieTapIn = React.lazy(() => import("@/pages/BaddieTapIn"));
 
 export default function DomainHomepage() {
   const location = useLocation();
@@ -13,6 +14,7 @@ export default function DomainHomepage() {
   switch (hostname) {
     case "baddievibes.tv": return redirect("/vibes");
     case "baddietap.com": return <BaddieTap />;
+    case "baddietapin.com": return <BaddieTapIn />;
     case "baddietag.com": return redirect("/tap");
     case "baddielink.me": return <Home />;
     case "baddie.id": return <BaddieId />;
