@@ -83,6 +83,7 @@ import MobileAppEnhancements from '@/components/mobile/MobileAppEnhancements';
 import DomainHomepage from '@/components/domains/DomainHomepage';
 const BaddieId = React.lazy(() => import('@/pages/BaddieId'));
 const BaddieTapIn = React.lazy(() => import('@/pages/BaddieTapIn'));
+const BaddiePage = React.lazy(() => import('@/pages/BaddiePage'));
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -109,6 +110,7 @@ const AuthenticatedApp = () => {
       <Route path="/" element={<DomainHomepage />} />
       <Route path="/baddie-id" element={<BaddieId />} />
       <Route path="/tap-in" element={<BaddieTapIn />} />
+      <Route path="/baddiepage" element={<BaddiePage />} />
       <Route path="/hbcu-baddies" element={<HBCUBaddies />} />
       <Route path="/tap" element={<BaddieTap />} />
       <Route path="/florida" element={<BaddiesFlorida />} />

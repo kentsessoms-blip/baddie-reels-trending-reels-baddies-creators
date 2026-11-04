@@ -5,6 +5,7 @@ const Home = React.lazy(() => import("@/pages/Home"));
 const BaddieTap = React.lazy(() => import("@/pages/BaddieTap"));
 const BaddieId = React.lazy(() => import("@/pages/BaddieId"));
 const BaddieTapIn = React.lazy(() => import("@/pages/BaddieTapIn"));
+const BaddiePage = React.lazy(() => import("@/pages/BaddiePage"));
 
 export default function DomainHomepage() {
   const location = useLocation();
@@ -13,6 +14,8 @@ export default function DomainHomepage() {
   const redirect = (pathname) => <Navigate to={{ pathname, search: location.search, hash: location.hash }} replace />;
   switch (hostname) {
     case "baddievibes.tv": return redirect("/vibes");
+    case "baddiepage.com":
+    case "baddiepage.base44.app": return <BaddiePage />;
     case "baddietap.com": return <BaddieTap />;
     case "baddiestapin.com": return <BaddieTapIn />;
     case "baddietag.com": return redirect("/tap");
