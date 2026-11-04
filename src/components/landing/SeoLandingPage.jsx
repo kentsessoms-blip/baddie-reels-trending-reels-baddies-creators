@@ -20,7 +20,7 @@ export default function SeoLandingPage({ pageKey }) {
   const [openFaq, setOpenFaq] = useState(null);
 
   return (
-    <div className="bl-home">
+    <div className="bl-home min-h-screen bg-bl-ink text-bl-ivory">
       <HomeNav />
       <main>
         {/* Hero */}
