@@ -80,6 +80,8 @@ const DownloadApp = React.lazy(() => import('@/pages/DownloadApp'));
 const VibesInbox = React.lazy(() => import('@/pages/VibesInbox'));
 import useSystemTheme from '@/hooks/useSystemTheme';
 import MobileAppEnhancements from '@/components/mobile/MobileAppEnhancements';
+import DomainHomepage from '@/components/domains/DomainHomepage';
+const BaddieId = React.lazy(() => import('@/pages/BaddieId'));
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -103,7 +105,8 @@ const AuthenticatedApp = () => {
       <Route path="/vibe/:id" element={<VibeShare />} />
       <Route path="/reels" element={<Navigate to="/vibes" replace />} />
       <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
-      <Route path="/" element={window.location.hostname === 'baddievibes.tv' ? <Navigate to="/vibes" replace /> : ['baddie.miami', 'www.baddie.miami'].includes(window.location.hostname) ? <Navigate to="/florida/miami" replace /> : <Home />} />
+      <Route path="/" element={<DomainHomepage />} />
+      <Route path="/baddie-id" element={<BaddieId />} />
       <Route path="/hbcu-baddies" element={<HBCUBaddies />} />
       <Route path="/tap" element={<BaddieTap />} />
       <Route path="/florida" element={<BaddiesFlorida />} />
