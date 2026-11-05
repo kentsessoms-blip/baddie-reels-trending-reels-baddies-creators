@@ -83,7 +83,7 @@ import MobileAppEnhancements from '@/components/mobile/MobileAppEnhancements';
 import DomainHomepage from '@/components/domains/DomainHomepage';
 const BaddieId = React.lazy(() => import('@/pages/BaddieId'));
 const BaddieTapIn = React.lazy(() => import('@/pages/BaddieTapIn'));
-const BaddiePage = React.lazy(() => import('@/pages/BaddiePage'));
+const BaddiePages = React.lazy(() => import('@/pages/BaddiePages'));
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -110,7 +110,9 @@ const AuthenticatedApp = () => {
       <Route path="/" element={<DomainHomepage />} />
       <Route path="/baddie-id" element={<BaddieId />} />
       <Route path="/tap-in" element={<BaddieTapIn />} />
-      <Route path="/baddiepage" element={<BaddiePage />} />
+      {/* BaddiePages hub. /baddiepage stays a working alias of the same hub. */}
+      <Route path="/baddiepages" element={<BaddiePages />} />
+      <Route path="/baddiepage" element={<BaddiePages />} />
       <Route path="/hbcu-baddies" element={<HBCUBaddies />} />
       <Route path="/tap" element={<BaddieTap />} />
       <Route path="/florida" element={<BaddiesFlorida />} />
@@ -173,6 +175,7 @@ const AuthenticatedApp = () => {
         <Route path="/admin/baddest-baddie" element={<BBAdmin />} />
         <Route path="/shorts/create" element={<CreateShort />} />
       </Route>
+      <Route path="/baddiepages/:username" element={<BaddieProfile expanded />} />
       <Route path="/page/:username" element={<BaddieProfile expanded />} />
       <Route path="/link/:username" element={<BaddieProfile />} />
       <Route path="/:username" element={<BaddieProfile expanded={["baddiepage.com", "baddiepage.base44.app"].includes(window.location.hostname.toLowerCase().replace(/^www\./, ""))} />} />

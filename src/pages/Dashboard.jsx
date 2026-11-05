@@ -15,6 +15,7 @@ import ConnectBaddieLink from '@/components/ConnectBaddieLink';
 import OrderTracker from "@/components/OrderTracker";
 import BillingPanel from "@/components/BillingPanel";
 import MemberActions from "@/components/MemberActions";
+import MemberDestinations from "@/components/baddiepage/MemberDestinations";
 import CardBenefitPanel from "@/components/CardBenefitPanel";
 import NfcToolsHub from "@/components/NfcToolsHub";
 import AnalyticsDashboard from "@/components/analytics/AnalyticsDashboard";
@@ -189,6 +190,7 @@ export default function Dashboard() {
 
         {/* Content */}
         <div className="min-w-0 space-y-6">
+          <MemberDestinations profile={profile} onOpenTab={setTab} />
           <MemberActions profile={profile} user={user} entitlement={entitlement} />
           {tab === "summary" && <VibeCreateActions authenticated={!!user} />}
           {tab === "summary" && <CreatorSummaryDashboard user={user} profile={profile} />}

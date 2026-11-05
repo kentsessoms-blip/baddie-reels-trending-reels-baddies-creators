@@ -34,7 +34,7 @@ import VerifiedBaddieIdentity from '@/components/VerifiedBaddieIdentity';
 import LinkBackgroundPhoto from '@/components/LinkBackgroundPhoto';
 import ProfileCoverBanner from '@/components/ProfileCoverBanner';
 import '@/components/verifiedBaddie.css';
-import { profileUrl as buildProfileUrl } from "@/lib/profileUrl";
+import { profileUrl as buildProfileUrl, baddiePageUrl } from "@/lib/profileUrl";
 import { useProfileMetadata } from "@/components/profile/useProfileMetadata";
 import "@/components/profile/hyperpop-profile.css";
 import ProfileFooter from "@/components/profile/ProfileFooter";
@@ -225,7 +225,9 @@ export default function BaddieProfile({ expanded = false }) {
     return <AdultsOnlyOverlay profile={profile} onEnter={() => { sessionStorage.setItem(`baddie_adults_ok_${profile.id}`, "1"); setAdultsUnlocked(true); }} onLeave={() => { window.location.href = "/"; }} />;
   }
 
-  const profileUrl = expanded ? `${window.location.origin}${window.location.pathname}` : buildProfileUrl(profile.username);
+  // Share/QR always point at the member-specific BaddiePage, never at a preview
+  // origin or a generic demo.
+  const profileUrl = expanded ? baddiePageUrl(profile.username) : buildProfileUrl(profile.username);
 
   const copyProfileUrl = async () => {
     await navigator.clipboard.writeText(profileUrl);
