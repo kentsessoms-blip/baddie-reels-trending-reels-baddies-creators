@@ -1,0 +1,4 @@
+import React from 'react';
+export default function ShowcaseAbout() {
+  return <aside><section id="about-showcase" className="bps-panel bps-about"><h2>✨ About Me</h2><p>Just a baddie making moves ✨<br />I love fashion, travel, fitness, good food and meeting new people. Tap in and join my journey. Exclusive content, behind the scenes, and more.</p><p>Stay real, stay solid, stay Baddie 💕</p><div className="bps-tags">{['Travel','Fitness','Fashion','Lifestyle','Model','Good Vibes'].map(tag => <span key={tag}>{tag}</span>)}</div></section><section className="bps-panel bps-featured"><h2>Featured Links</h2><a href="#fan-access"><strong>Join the fan club</strong><span>Exclusive moments and member perks</span></a><a href="#shop"><strong>Shop the collection</strong><span>Shades, hoodies and more</span></a><a href="#events"><strong>Meet me at an event</strong><span>See what’s coming up</span></a></section></aside>;
+}

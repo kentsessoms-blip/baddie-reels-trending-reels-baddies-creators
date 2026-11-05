@@ -1,0 +1,10 @@
+import React, { useState } from 'react';
+import { Crown, Heart, Gem } from 'lucide-react';
+import { Image } from '@/components/ui/image';
+import { products, tiers, events } from '@/components/baddiepage/showcase/showcaseData';
+export default function ShowcaseCommerce({ onAdd, onBag, onTier, onEvent }) {
+  const [selected, setSelected] = useState(1);
+  return <aside className="bps-commerce"><section id="fan-access" className="bps-panel"><h2>👑 Fan Access</h2><div className="bps-tiers">{tiers.map((t,i) => { const Icon = [Crown,Heart,Gem][i]; return <button key={t.name} aria-pressed={selected === i} className={selected === i ? 'selected' : ''} onClick={() => setSelected(i)}><Icon size={18} /><span><strong>{t.name}<b>{t.price}</b></strong><small>{t.text}</small></span></button>; })}</div><button className="bps-button bps-primary bps-wide" onClick={() => onTier(tiers[selected])}>Join Now</button><p className="bps-demo-note">Example fan tiers · no charges</p></section>
+  <section id="shop" className="bps-panel"><div className="bps-section-heading"><h2>My Shop</h2><button onClick={onBag}>View Bag</button></div><div className="bps-products">{products.map(p => <article key={p.id}><Image src={p.image} alt={p.name} className="w-full aspect-square" /><h3>{p.name}</h3><p>${p.price.toFixed(2)}</p><button className="bps-button" onClick={() => onAdd(p)}>Add to Cart</button></article>)}</div><p className="bps-demo-note">Demo products · checkout unavailable</p></section>
+  <section id="events" className="bps-panel"><h2>Upcoming Events</h2>{events.map(e => <article className="bps-event" key={e.name}><Image src={e.image} alt="Event preview" className="w-12 h-14 rounded-md" /><div><h3>{e.name}</h3><p>{e.date}<br />{e.place}</p></div><button onClick={() => onEvent(e)}>Event Details</button></article>)}<p className="bps-demo-note">Illustrative events · no ticket sales</p></section></aside>;
+}

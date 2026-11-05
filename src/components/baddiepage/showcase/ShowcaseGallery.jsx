@@ -1,0 +1,8 @@
+import React, { useState } from 'react';
+import { Image } from '@/components/ui/image';
+import { photos } from '@/components/baddiepage/showcase/showcaseData';
+export default function ShowcaseGallery({ onPhoto, onExclusive }) {
+  const [tab, setTab] = useState('Photos');
+  return <section className="bps-panel bps-gallery"><div className="bps-tabs" role="tablist" aria-label="Creator content">{['Posts','Photos','Exclusive'].map(t => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{t === 'Exclusive' ? '♙ ' : ''}{t}</button>)}</div>
+  <div role="tabpanel">{tab === 'Photos' ? <><div className="bps-photo-grid">{photos.map((src,i) => <button key={i} onClick={() => onPhoto(i)} aria-label={`Open showcase photo ${i+1}`}><Image src={src} alt={`Showcase photo ${i+1}`} className="h-full w-full" /></button>)}</div><button className="bps-gallery-more" onClick={() => onPhoto(0)}>View All Photos</button></> : tab === 'Posts' ? <div className="bps-post"><h3>Good vibes, great company 💕</h3><p>A little fashion, a little travel, and a lot of memories. Welcome to my world.</p><button onClick={() => onPhoto(2)}><Image src={photos[2]} alt="Creators linking up" className="w-full aspect-video" /></button><p className="bps-muted">Showcase post</p></div> : <div className="bps-exclusive"><h3>Exclusive moments</h3><p>Preview how a creator’s members-only content can look.</p><button className="bps-button bps-primary" onClick={onExclusive}>Explore Fan Access</button><p className="bps-muted">Demo only. No paid content is unlocked here.</p></div>}</div></section>;
+}
