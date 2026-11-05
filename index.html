@@ -49,6 +49,20 @@
     </script>
     <link rel="manifest" href="/manifest.json" />
     <title>BaddieLink | Free Link in Bio & Digital Profile for Creators</title>
+    <script>
+      // Set the trucker homepage title before the app's authentication and lazy loading.
+      (function () {
+        var host = window.location.hostname.toLowerCase().replace(/^www\./, '');
+        if (!['baddietrucker.com', 'baddietruckers.com'].includes(host) || window.location.pathname !== '/') return;
+        var title = 'BaddieTrucker | Women in Trucking & Female Truck Drivers';
+        document.title = title;
+        ['meta[property="og:title"]', 'meta[name="twitter:title"]'].forEach(function (selector) {
+          document.querySelector(selector).setAttribute('content', title);
+        });
+        document.querySelector('meta[property="og:site_name"]').setAttribute('content', 'BaddieTrucker');
+        document.querySelector('meta[name="application-name"]').setAttribute('content', 'BaddieTrucker');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
