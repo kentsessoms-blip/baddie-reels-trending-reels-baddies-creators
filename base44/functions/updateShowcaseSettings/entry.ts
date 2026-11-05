@@ -67,6 +67,7 @@ export default async function (req: Request): Promise<Response> {
           ? {
               id: settings.id,
               discovery_opt_in: settings.discovery_opt_in === true,
+              trucker_opt_in: settings.trucker_opt_in === true,
               showcase_status: settings.showcase_status || SHOWCASE_STATUS.DRAFT,
               categories: settings.categories || [],
               country_code: settings.country_code || '',
@@ -193,6 +194,7 @@ export default async function (req: Request): Promise<Response> {
       admin_region_key: adminRegionKey,
       audience_mode: audienceMode,
       discovery_opt_in: wantsOptIn,
+      trucker_opt_in: !savingLocationOnly && typeof raw.trucker_opt_in === 'boolean' ? raw.trucker_opt_in : existing?.trucker_opt_in === true,
       showcase_status: status,
       competition_consent: savingLocationOnly ? existing?.competition_consent === true : raw.competition_consent === true,
       publicity_consent: savingLocationOnly ? existing?.publicity_consent === true : raw.publicity_consent === true,

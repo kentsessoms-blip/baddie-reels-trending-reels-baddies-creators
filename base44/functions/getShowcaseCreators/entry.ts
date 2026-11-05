@@ -70,6 +70,9 @@ export default async function (req: Request): Promise<Response> {
       showcase_status: SHOWCASE_STATUS.APPROVED,
     };
 
+    // Explicit, member-controlled community membership; never inferred from bio or location.
+    if (body?.collection === 'trucker') query.trucker_opt_in = true;
+
     let note = '';
     let label = '';
     let personalizationUnavailable = false;

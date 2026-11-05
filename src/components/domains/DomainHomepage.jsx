@@ -6,6 +6,7 @@ const BaddieTap = React.lazy(() => import("@/pages/BaddieTap"));
 const BaddieId = React.lazy(() => import("@/pages/BaddieId"));
 const BaddieTapIn = React.lazy(() => import("@/pages/BaddieTapIn"));
 const BaddiePages = React.lazy(() => import("@/pages/BaddiePages"));
+const BaddieTrucker = React.lazy(() => import("@/pages/BaddieTrucker"));
 
 export default function DomainHomepage() {
   const location = useLocation();
@@ -13,6 +14,8 @@ export default function DomainHomepage() {
   // This component is mounted only at /; deep links are never rewritten.
   const redirect = (pathname) => <Navigate to={{ pathname, search: location.search, hash: location.hash }} replace />;
   switch (hostname) {
+    case "baddietrucker.com":
+    case "baddietruckers.com": return <BaddieTrucker />;
     case "baddievibes.tv": return redirect("/vibes");
     case "baddiepage.com":
     case "baddiepage.base44.app": return <BaddiePages />;

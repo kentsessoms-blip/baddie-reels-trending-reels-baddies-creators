@@ -33,6 +33,12 @@
       "description": "Unchecked by default for every existing and new account. Opt-in only authorizes the sanctioned promotional fields below. Completing a location never opts a member in.",
       "default": false
     },
+    "trucker_opt_in": {
+      "type": "boolean",
+      "title": "BaddieTrucker community opt-in",
+      "description": "Member explicitly identifies with the trucking community and consents to listing in BaddieTrucker discovery. Not a verified profession or credential. Requires general discovery opt-in, approved showcase status and an eligible public profile to appear.",
+      "default": false
+    },
     "showcase_status": {
       "type": "string",
       "title": "Showcase review status (admin-controlled)",

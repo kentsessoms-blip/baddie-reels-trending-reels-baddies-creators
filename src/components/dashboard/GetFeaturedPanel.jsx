@@ -11,6 +11,7 @@ import LocationControls from '@/components/profile/LocationControls';
 // Showcase consent, competition entry and publicity are three separate choices.
 const EMPTY = {
   discovery_opt_in: false,
+  trucker_opt_in: false,
   categories: [],
   country_code: '',
   city: '',
@@ -232,6 +233,13 @@ export default function GetFeaturedPanel() {
               Off by default. Only your photo, name, handle, approved city/country, categories and authorized audience
               metric are shown. Withdrawing removes your card from the showcases.
             </span>
+          </span>
+        </label>
+
+        <label className="mt-4 flex min-h-[44px] items-start gap-3 text-sm text-white/80">
+          <input type="checkbox" checked={draft.trucker_opt_in === true} onChange={(event) => setDraft({ ...draft, trucker_opt_in: event.target.checked })} className="mt-0.5 h-4 w-4 accent-fuchsia-500" />
+          <span>I’m part of the trucking community. Include me in BaddieTrucker discovery.
+            <span className="mt-1 block text-xs text-white/70">Optional and off by default. Your public card appears only when general discovery is enabled, your showcase is approved and your profile is public. This is self-identification, not a verified trucking credential. Uncheck and save to leave this community.</span>
           </span>
         </label>
 

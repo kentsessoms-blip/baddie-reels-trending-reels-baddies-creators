@@ -84,6 +84,7 @@ import DomainHomepage from '@/components/domains/DomainHomepage';
 const BaddieId = React.lazy(() => import('@/pages/BaddieId'));
 const BaddieTapIn = React.lazy(() => import('@/pages/BaddieTapIn'));
 const BaddiePages = React.lazy(() => import('@/pages/BaddiePages'));
+const BaddieTrucker = React.lazy(() => import('@/pages/BaddieTrucker'));
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -110,6 +111,7 @@ const AuthenticatedApp = () => {
       <Route path="/" element={<DomainHomepage />} />
       <Route path="/baddie-id" element={<BaddieId />} />
       <Route path="/tap-in" element={<BaddieTapIn />} />
+      <Route path="/baddietrucker" element={<BaddieTrucker />} />
       {/* BaddiePages hub. /baddiepage stays a working alias of the same hub. */}
       <Route path="/baddiepages" element={<BaddiePages />} />
       <Route path="/baddiepage" element={<BaddiePages />} />
