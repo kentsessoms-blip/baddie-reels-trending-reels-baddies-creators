@@ -40,6 +40,7 @@ import "@/components/profile/hyperpop-profile.css";
 import ProfileFooter from "@/components/profile/ProfileFooter";
 import ProfileSocialShareBar from "@/components/profile/ProfileSocialShareBar";
 import PublicProfileIdentity from "@/components/profile/PublicProfileIdentity";
+import BaddiePageLinkCard from "@/components/profile/BaddiePageLinkCard";
 import PersonalBaddiePage from "@/components/baddiepage/PersonalBaddiePage";
 import ProfileOwnerTabs from "@/components/vibes/saved/ProfileOwnerTabs";
 import ProfileSavedTab from "@/components/vibes/saved/ProfileSavedTab";
@@ -387,6 +388,12 @@ export default function BaddieProfile({ expanded = false }) {
 
           {/* Primary actions */}
           <div className={`hp-actions mt-5 w-full space-y-2.5 ${verifiedTheme ? "vb-actions" : ""}`}>
+            <BaddiePageLinkCard
+              username={profile.username}
+              displayName={profile.display_name}
+              theme={theme}
+              dark={dark}
+            />
             <button
               onClick={() => downloadVCard(profile, enabled)}
               className="hp-save group flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-base font-bold text-white shadow-lg transition hover:brightness-110 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
