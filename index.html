@@ -50,17 +50,42 @@
     <link rel="manifest" href="/manifest.json" />
     <title>BaddieLink | Free Link in Bio & Digital Profile for Creators</title>
     <script>
-      // Set the trucker homepage title before the app's authentication and lazy loading.
+      // Set domain-specific titles and social metadata before the app's
+      // authentication and lazy loading, so the vibes domain never ships the
+      // BaddieLink defaults it inherited from this document.
       (function () {
         var host = window.location.hostname.toLowerCase().replace(/^www\./, '');
+        var setContent = function (selector, value) {
+          var node = document.querySelector(selector);
+          if (node) node.setAttribute('content', value);
+        };
+        if (host === 'baddievibes.tv') {
+          var vibesTitle = 'BaddieVibes | Short Videos, Reels & Baddie Creators';
+          var vibesDescription = 'Watch, create and share short videos on BaddieVibes: reels and vibes from Baddie creators, trending creators and categories to explore.';
+          var vibesImage = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/6af519080_generated_image.png';
+          document.title = vibesTitle;
+          setContent('meta[name="description"]', vibesDescription);
+          setContent('meta[property="og:title"]', vibesTitle);
+          setContent('meta[property="og:description"]', vibesDescription);
+          setContent('meta[property="og:url"]', 'https://baddievibes.tv');
+          setContent('meta[property="og:site_name"]', 'BaddieVibes');
+          setContent('meta[property="og:image"]', vibesImage);
+          setContent('meta[name="application-name"]', 'BaddieVibes');
+          setContent('meta[name="twitter:card"]', 'summary_large_image');
+          setContent('meta[name="twitter:title"]', vibesTitle);
+          setContent('meta[name="twitter:description"]', vibesDescription);
+          setContent('meta[name="twitter:image"]', vibesImage);
+          var canonical = document.querySelector('link[rel="canonical"]');
+          if (canonical) canonical.setAttribute('href', 'https://baddievibes.tv/');
+          return;
+        }
         if (!['baddietrucker.com', 'baddietruckers.com'].includes(host) || window.location.pathname !== '/') return;
         var title = 'BaddieTrucker | Women in Trucking & Female Truck Drivers';
         document.title = title;
-        ['meta[property="og:title"]', 'meta[name="twitter:title"]'].forEach(function (selector) {
-          document.querySelector(selector).setAttribute('content', title);
-        });
-        document.querySelector('meta[property="og:site_name"]').setAttribute('content', 'BaddieTrucker');
-        document.querySelector('meta[name="application-name"]').setAttribute('content', 'BaddieTrucker');
+        setContent('meta[property="og:title"]', title);
+        setContent('meta[name="twitter:title"]', title);
+        setContent('meta[property="og:site_name"]', 'BaddieTrucker');
+        setContent('meta[name="application-name"]', 'BaddieTrucker');
       })();
     </script>
   </head>

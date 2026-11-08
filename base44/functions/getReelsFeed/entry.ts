@@ -1,7 +1,8 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { loadShortsConfig } from '../../shared/shortsConfig.ts';
 import { entitlementFor } from '../../shared/premiumTrial.ts';
-import { normalizePreferences, reelMatchesPreferences } from '../../shared/feedPreferences.ts';
+import { mutedTagHits, normalizePreferences, reelMatchesPreferences } from '../../shared/feedPreferences.ts';
+import { cleanInterests, interestMatchCount } from '../../shared/vibeInterests.ts';
 import {
   publicReelFilter,
   reelGates,
@@ -122,8 +123,10 @@ export default async function (req: Request): Promise<Response> {
     // from the request — so the feed applies exactly what the member chose.
     let preferences: any = null;
     let preferencesSaved = false;
+    // The viewer's own profile, for the cold-start interests stored on it.
+    let ownProfile: any = null;
     if (user?.id) {
-      const ownProfile = (profiles || []).find((profile: any) => profile.created_by_id === user.id) || (await base44.entities.BaddieProfile.filter({ created_by_id: user.id }, '-created_date', 1))[0] || null;
+      ownProfile = (profiles || []).find((profile: any) => profile.created_by_id === user.id) || (await base44.entities.BaddieProfile.filter({ created_by_id: user.id }, '-created_date', 1))[0] || null;
       const entitlement = await entitlementFor(base44, { userId: user.id, profile: ownProfile });
       viewerPremium = !!entitlement?.premium;
       const follows = await base44.asServiceRole.entities.Follow.filter({ follower_user_id: user.id }, '-created_date', 1000);
@@ -140,6 +143,7 @@ export default async function (req: Request): Promise<Response> {
     // gating then happens per viewer inside toViewerReel.
     const matching = eligible.filter((link: any) => reelMatchesPreferences(link, preferences));
     const wantedTopics: string[] = preferences?.topics || [];
+    const interests: string[] = cleanInterests(ownProfile?.vibe_interests);
     // Real view counts for the page being served, so a creator sees how many
     // people watched their vibe.
     const viewCounts = await reelViewCounts(base44, matching.map((link: any) => link.id));
@@ -201,12 +205,31 @@ export default async function (req: Request): Promise<Response> {
         // still ranking below the creators this viewer already follows.
         const topicBoostA = wantedTopics.includes(String(a.subtitle || '')) ? 100000 : 0;
         const topicBoostB = wantedTopics.includes(String(b.subtitle || '')) ? 100000 : 0;
-        const scoreA = followBoostA + topicBoostA + (weightById.get(a.id) || Number(a.reel_tap_count || 0));
-        const scoreB = followBoostB + topicBoostB + (weightById.get(b.id) || Number(b.reel_tap_count || 0));
+        // Cold-start interests: a vibe matching more of the member's chosen
+        // categories ranks higher, below the creators they already follow.
+        const interestBoostA = interestMatchCount(a, interests) * 50000;
+        const interestBoostB = interestMatchCount(b, interests) * 50000;
+        // Vibes carrying tags from ones they marked not interested sink, without
+        // being hidden.
+        const mutedPenaltyA = mutedTagHits(a, preferences) * 250000;
+        const mutedPenaltyB = mutedTagHits(b, preferences) * 250000;
+        const scoreA = followBoostA + topicBoostA + interestBoostA - mutedPenaltyA + (weightById.get(a.id) || Number(a.reel_tap_count || 0));
+        const scoreB = followBoostB + topicBoostB + interestBoostB - mutedPenaltyB + (weightById.get(b.id) || Number(b.reel_tap_count || 0));
         return scoreB - scoreA || new Date(b.created_date).getTime() - new Date(a.created_date).getTime();
       })
       .slice(0, REEL_FEED_LIMIT)
       .map(toViewerReel);
+
+    // Only the creators this member actually follows. Empty for a guest or a
+    // member who follows nobody, so the tab can say so honestly.
+    const following = user?.id
+      ? matching
+          .filter((link: any) => followedProfiles.has(String(link.profile_id)))
+          .slice()
+          .sort((a: any, b: any) => new Date(b.created_date).getTime() - new Date(a.created_date).getTime())
+          .slice(0, REEL_FEED_LIMIT)
+          .map(toViewerReel)
+      : [];
 
     return Response.json({
       restricted: false,
@@ -214,6 +237,7 @@ export default async function (req: Request): Promise<Response> {
       items,
       for_you: forYou,
       trending,
+      following,
       theme,
       search: rawSearch,
       next_cursor: relationPage ? (relationPage.has_more ? relationPage.next_cursor : null) : (publishedPage.has_more ? publishedPage.next_cursor : null),
@@ -224,6 +248,7 @@ export default async function (req: Request): Promise<Response> {
         signed_in: !!user?.id,
         premium: viewerPremium,
         preferences: preferencesSaved ? preferences : null,
+        interests,
       },
     });
   } catch (error: any) {

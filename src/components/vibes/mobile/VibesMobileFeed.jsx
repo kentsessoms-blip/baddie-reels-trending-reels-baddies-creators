@@ -9,7 +9,7 @@ import "@/components/vibes/mobile/vibes-mobile-watch.css";
 // one dominant video, slim bottom bar. Secondary browsing modes, categories and
 // search live in the sheet. Used only under 1024px — the desktop three-zone
 // layout keeps its own markup and styles.
-const FEEDS = [["for_you", "For You"], ["newest", "Newest"], ["trending", "Trending"]];
+const FEEDS = [["for_you", "For You"], ["following", "Following"], ["newest", "Newest"], ["trending", "Trending"]];
 
 export default function VibesMobileFeed({ feed, failed, tab, onTab, contentTab, onContentTab, theme, onTheme, search, onSearch, user, creating, action, focusedVibeId, onCreate, onAction, onNotifications, unreadCount = 0, unreadMessages = 0, onSearchTag, hasMore, loadingMore, onLoadMore }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -42,6 +42,7 @@ export default function VibesMobileFeed({ feed, failed, tab, onTab, contentTab, 
           feed={feed}
           failed={failed}
           tab={tab}
+          onTab={onTab}
           contentTab={contentTab}
           theme={theme}
           search={search}

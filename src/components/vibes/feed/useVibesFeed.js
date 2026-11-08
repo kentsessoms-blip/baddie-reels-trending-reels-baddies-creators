@@ -24,7 +24,11 @@ export default function useVibesFeed(tab, theme, search = "", contentTab = "post
     retry: false,
   });
   const pages = feed.data?.pages || [];
-  const key = collection ? "items" : tab === "trending" ? "trending" : tab === "for_you" ? "for_you" : "items";
+  const key = collection ? "items"
+    : tab === "trending" ? "trending"
+      : tab === "for_you" ? "for_you"
+        : tab === "following" ? "following"
+          : "items";
   return {
     ...feed,
     data: pages[0],

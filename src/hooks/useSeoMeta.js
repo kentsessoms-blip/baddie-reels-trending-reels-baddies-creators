@@ -7,6 +7,23 @@ const BASE_DESCRIPTION =
 const BASE_IMAGE =
   "https://media.base44.com/images/public/6ab041b4a106539f0880807e/5310c8b46_generated_image.png";
 
+// The vibes domain carries its own identity and is never indexed: every page on
+// it is a feed or a video page.
+const VIBES_HOST = "baddievibes.tv";
+const VIBES_URL = `https://${VIBES_HOST}`;
+const VIBES_TITLE = "BaddieVibes | Short Videos, Reels & Baddie Creators";
+const VIBES_DESCRIPTION =
+  "Watch, create and share short videos on BaddieVibes: reels and vibes from Baddie creators, trending creators and categories to explore.";
+
+function onVibesHost() {
+  if (typeof window === "undefined") return false;
+  return window.location.hostname.toLowerCase().replace(/^www\./, "") === VIBES_HOST;
+}
+
+function siteBase() {
+  return onVibesHost() ? VIBES_URL : BASE_URL;
+}
+
 function upsertMeta(selector, key, value, content) {
   let tag = document.querySelector(selector);
   if (!tag) {
@@ -28,17 +45,20 @@ function upsertLink(selector, rel, href) {
 }
 
 function applyBase() {
-  document.title = BASE_TITLE;
-  upsertMeta('meta[name="description"]', "name", "description", BASE_DESCRIPTION);
-  upsertMeta('meta[name="robots"]', "name", "robots", "index, follow, max-image-preview:large");
-  upsertMeta('meta[property="og:title"]', "property", "og:title", BASE_TITLE);
-  upsertMeta('meta[property="og:description"]', "property", "og:description", BASE_DESCRIPTION);
+  const vibes = onVibesHost();
+  const title = vibes ? VIBES_TITLE : BASE_TITLE;
+  const description = vibes ? VIBES_DESCRIPTION : BASE_DESCRIPTION;
+  document.title = title;
+  upsertMeta('meta[name="description"]', "name", "description", description);
+  upsertMeta('meta[name="robots"]', "name", "robots", vibes ? "noindex, nofollow" : "index, follow, max-image-preview:large");
+  upsertMeta('meta[property="og:title"]', "property", "og:title", title);
+  upsertMeta('meta[property="og:description"]', "property", "og:description", description);
   upsertMeta('meta[property="og:image"]', "property", "og:image", BASE_IMAGE);
-  upsertMeta('meta[property="og:url"]', "property", "og:url", `${BASE_URL}/`);
-  upsertMeta('meta[name="twitter:title"]', "name", "twitter:title", BASE_TITLE);
-  upsertMeta('meta[name="twitter:description"]', "name", "twitter:description", BASE_DESCRIPTION);
+  upsertMeta('meta[property="og:url"]', "property", "og:url", `${siteBase()}/`);
+  upsertMeta('meta[name="twitter:title"]', "name", "twitter:title", title);
+  upsertMeta('meta[name="twitter:description"]', "name", "twitter:description", description);
   upsertMeta('meta[name="twitter:image"]', "name", "twitter:image", BASE_IMAGE);
-  upsertLink('link[rel="canonical"]', "canonical", `${BASE_URL}/`);
+  upsertLink('link[rel="canonical"]', "canonical", `${siteBase()}/`);
 }
 
 // useSeoMeta — sets document title, meta description, canonical URL, OG and
@@ -46,7 +66,7 @@ function applyBase() {
 // next route never inherits the previous page's metadata.
 export function useSeoMeta({ title, description, path, image, robots, type = "website", canonicalUrl, imageAlt = "BaddieVibes short video community" }) {
   useEffect(() => {
-    const url = canonicalUrl || `${BASE_URL}${path || "/"}`;
+    const url = canonicalUrl || `${siteBase()}${path || "/"}`;
     const img = image || BASE_IMAGE;
     const robotsContent = robots || "index, follow, max-image-preview:large";
 

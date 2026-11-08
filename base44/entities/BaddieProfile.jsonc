@@ -447,6 +447,28 @@
       "description": "Client-side age attestation, separate from is_age_restricted.",
       "default": false
     },
+    "vibe_interests": {
+      "type": "array",
+      "title": "BaddieVibes interests",
+      "description": "Categories the member chose at the BaddieVibes intro step, used to rank For You for them and editable at any time. Empty means no interest preference.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "music",
+          "dance",
+          "comedy",
+          "fashion",
+          "beauty",
+          "fitness",
+          "food",
+          "nightlife",
+          "hbcu",
+          "trucks",
+          "travel"
+        ]
+      },
+      "default": []
+    },
     "allow_search_indexing": {
       "type": "boolean",
       "title": "Allow Search Engine Indexing",

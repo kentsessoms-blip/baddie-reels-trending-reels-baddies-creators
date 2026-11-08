@@ -2,13 +2,18 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import {
   cleanCreatorIds,
   cleanList,
+  cleanTags,
+  cleanVibeIds,
   FEED_CONTENT_TYPES,
   FEED_TOPICS,
   normalizePreferences,
+  reelTags,
 } from '../../shared/feedPreferences.ts';
+import { cleanInterests } from '../../shared/vibeInterests.ts';
 
 // One member's BaddieVibes feed preferences: the topics they want more of, the
-// formats they want to see, and the creators they want less of.
+// formats they want to see, the creators they want less of, and the vibes they
+// marked not interested.
 //
 // Stored per member and read back by the feed itself, so a preference always
 // comes from the signed-in viewer's own record rather than from the request.
@@ -43,6 +48,11 @@ export default async function (req: Request): Promise<Response> {
             50
           )) || []
         : [];
+      const ownProfile = (await base44.asServiceRole.entities.BaddieProfile.filter(
+        { created_by_id: user.id },
+        '-created_date',
+        1
+      ))?.[0] || null;
       return {
         preferences,
         hidden_creator_profiles: profiles.map((profile: any) => ({
@@ -50,6 +60,9 @@ export default async function (req: Request): Promise<Response> {
           username: profile.username || '',
           display_name: profile.display_name || '',
         })),
+        // The member's cold-start interests live on their profile, and are shown
+        // beside the other feed controls so they stay editable.
+        interests: cleanInterests(ownProfile?.vibe_interests),
         has_saved: !!record,
       };
     };
@@ -60,13 +73,17 @@ export default async function (req: Request): Promise<Response> {
 
     if (action === 'save' || action === 'reset') {
       const record = await loadRecord();
+      // Saving the visible controls keeps everything else the member chose —
+      // marked-not-interested vibes and muted tags survive a topic change.
       const next =
         action === 'reset'
-          ? { topics: [], content_types: [], hidden_creators: [] }
+          ? { topics: [], content_types: [], hidden_creators: [], hidden_vibes: [], muted_tags: [] }
           : {
               topics: cleanList(body?.topics, FEED_TOPICS, 3),
               content_types: cleanList(body?.content_types, FEED_CONTENT_TYPES, 2),
               hidden_creators: cleanCreatorIds(body?.hidden_creators),
+              hidden_vibes: cleanVibeIds(record?.hidden_vibes),
+              muted_tags: cleanTags(record?.muted_tags),
             };
       const saved = record
         ? await base44.asServiceRole.entities.VibeFeedPreference.update(record.id, next)
@@ -92,6 +109,55 @@ export default async function (req: Request): Promise<Response> {
             topics: [],
             content_types: [],
             hidden_creators: hidden,
+            hidden_vibes: [],
+            muted_tags: [],
+          });
+      return Response.json(await withProfiles(saved));
+    }
+
+    if (action === 'not_interested' || action === 'unhide_vibe') {
+      const vibeId = String(body?.vibe_id || '');
+      if (!/^[0-9a-f]{24}$/i.test(vibeId)) return Response.json({ error: 'invalid_request' }, { status: 400 });
+
+      const record = await loadRecord();
+      const hiddenNow = cleanVibeIds(record?.hidden_vibes);
+      const mutedNow = cleanTags(record?.muted_tags);
+
+      if (action === 'unhide_vibe') {
+        const saved = record
+          ? await base44.asServiceRole.entities.VibeFeedPreference.update(record.id, {
+              hidden_vibes: hiddenNow.filter((id) => id !== vibeId),
+            })
+          : await base44.asServiceRole.entities.VibeFeedPreference.create({
+              user_id: user.id,
+              topics: [],
+              content_types: [],
+              hidden_creators: [],
+              hidden_vibes: [],
+              muted_tags: [],
+            });
+        return Response.json(await withProfiles(saved));
+      }
+
+      // The vibe itself is only read, never changed: its tags are learned from
+      // its own record so similar vibes rank lower for this member alone.
+      const vibe = await base44.asServiceRole.entities.BaddieLink.get(vibeId).catch(() => null);
+      if (!vibe) return Response.json({ error: 'not_found' }, { status: 404 });
+
+      const hidden = cleanVibeIds([...hiddenNow, vibeId]);
+      const muted = cleanTags([...mutedNow, ...reelTags(vibe)]);
+      const saved = record
+        ? await base44.asServiceRole.entities.VibeFeedPreference.update(record.id, {
+            hidden_vibes: hidden,
+            muted_tags: muted,
+          })
+        : await base44.asServiceRole.entities.VibeFeedPreference.create({
+            user_id: user.id,
+            topics: [],
+            content_types: [],
+            hidden_creators: [],
+            hidden_vibes: hidden,
+            muted_tags: muted,
           });
       return Response.json(await withProfiles(saved));
     }

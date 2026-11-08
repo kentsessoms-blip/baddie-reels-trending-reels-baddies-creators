@@ -41,6 +41,24 @@
       },
       "default": []
     },
+    "hidden_vibes": {
+      "type": "array",
+      "title": "Vibes marked not interested (vibe IDs)",
+      "description": "Hidden from this member's feed only. The creator's Vibe is never deleted or altered.",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "muted_tags": {
+      "type": "array",
+      "title": "Tags down-ranked for this member",
+      "description": "Taken from the vibes they marked not interested, so similar vibes rank lower without being hidden.",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
     "description": {
       "type": "string",
       "title": "Description",

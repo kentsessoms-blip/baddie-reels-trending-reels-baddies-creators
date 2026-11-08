@@ -7,7 +7,7 @@ import { VIBES_CONTENT_TAB_KEYS, VIBES_CONTENT_TAB_LABELS } from "@/lib/vibesCon
 // existing queries and permissions), the feed order, the category filter and
 // search. Radix handles focus trapping and Escape.
 const MODE_ICONS = { posts: Grid3x3, videos: SquarePlay, reposts: Repeat2, tagged: SquareUser };
-const FEEDS = [["for_you", "For You"], ["newest", "Newest"], ["trending", "Trending"]];
+const FEEDS = [["for_you", "For You"], ["following", "Following"], ["newest", "Newest"], ["trending", "Trending"]];
 const CATEGORIES = [["all", "All"], ["lifestyle", "Lifestyle"], ["business", "Business"], ["beauty", "Beauty"]];
 
 export default function VibesMobileFiltersSheet({ open, onOpenChange, contentTab, onContentTab, tab, onTab, theme, onTheme, search, onSearch, sortable }) {

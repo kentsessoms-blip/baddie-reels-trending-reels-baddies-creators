@@ -6,6 +6,7 @@ import VibesWelcomePreviewStrip from "@/components/vibes/welcome/VibesWelcomePre
 import VibesTrendingToday from "@/components/vibes/welcome/VibesTrendingToday";
 import VibesSuggestedPeople from "@/components/vibes/welcome/VibesSuggestedPeople";
 import VibesWelcomeSteps from "@/components/vibes/welcome/VibesWelcomeSteps";
+import VibesInterestPicker from "@/components/vibes/welcome/VibesInterestPicker";
 import VibesWelcomeFinalCta from "@/components/vibes/welcome/VibesWelcomeFinalCta";
 import VibesBrandVideo from "@/components/vibes/welcome/VibesBrandVideo";
 import MobileNav from "@/components/nav/MobileNav";
@@ -42,6 +43,7 @@ export default function VibesWelcome() {
       </section>
       <VibesTrendingToday />
       <VibesSuggestedPeople />
+      <VibesInterestPicker />
       <VibesWelcomePreviewStrip />
       <div className="vw-brand-video-secondary">
         <span className="vw-brand-video-label">Brand intro</span>

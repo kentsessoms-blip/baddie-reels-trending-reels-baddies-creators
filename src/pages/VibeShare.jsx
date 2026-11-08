@@ -39,7 +39,8 @@ export default function VibeShare() {
     path: `/vibe/${String(id || "")}`,
     image: vibe ? (reelThumbnailUrl(vibe) || creator.photo_url) : undefined,
     type: "video.other",
-    robots: state === "playable" ? "index, follow, max-image-preview:large" : "noindex, nofollow",
+    // Every BaddieVibes video page stays out of search results entirely.
+    robots: "noindex, nofollow",
   });
 
   useEffect(() => {

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Loader2, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { VIBE_INTERESTS } from "@/lib/vibeInterests";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/use-toast";
 
@@ -29,6 +30,9 @@ async function prefsCall(payload) {
 export default function FeedPreferencesButton({ user }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(EMPTY);
+  // Interests are stored on the member's profile, so they are edited here beside
+  // the rest of the controls and saved with them.
+  const [interests, setInterests] = useState([]);
   const [saving, setSaving] = useState(false);
   const queryClient = useQueryClient();
 
@@ -42,6 +46,7 @@ export default function FeedPreferencesButton({ user }) {
 
   useEffect(() => {
     if (prefs.data?.preferences) setDraft(prefs.data.preferences);
+    if (Array.isArray(prefs.data?.interests)) setInterests(prefs.data.interests);
   }, [prefs.data]);
 
   if (!user) return null;
@@ -51,11 +56,17 @@ export default function FeedPreferencesButton({ user }) {
     return { ...current, [key]: list.includes(value) ? list.filter((entry) => entry !== value) : [...list, value] };
   });
 
+  const toggleInterest = (key) => setInterests((current) =>
+    current.includes(key) ? current.filter((entry) => entry !== key) : [...current, key]);
+
   const hiddenProfiles = prefs.data?.hidden_creator_profiles || [];
 
   const persist = async (next) => {
     setSaving(true);
     try {
+      const interestRes = await base44.functions.invoke("saveVibeInterests", { action: "save", interests });
+      const interestData = interestRes?.data ?? interestRes;
+      if (interestData?.error) throw new Error(interestData.error);
       const result = await prefsCall({ action: "save", ...next });
       if (result?.error) throw new Error(result.error);
       setDraft(result.preferences || EMPTY);
@@ -180,6 +191,27 @@ export default function FeedPreferencesButton({ user }) {
                     </button>
                   </li>)}
                 </ul>}
+          </section>
+
+          <section>
+            <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-vibes-paper/50">Your interests</h3>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {VIBE_INTERESTS.map(({ key, label }) => {
+                const active = interests.includes(key);
+                return <button
+                  key={key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggleInterest(key)}
+                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold transition ${active ? "border-vibes-pink bg-vibes-pink/15 text-vibes-paper" : "border-vibes-paper/20 text-vibes-paper/70"}`}
+                >
+                  {active && <Check className="h-3 w-3" aria-hidden="true" />} {label}
+                </button>;
+              })}
+            </div>
+            <p className="mt-2 text-[11px] leading-relaxed text-vibes-paper/45">
+              These are the interests you picked when you joined. Change them any time.
+            </p>
           </section>
 
           <div className="flex gap-2">

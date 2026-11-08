@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Bookmark, Check, Flag, Heart, Loader2, MessageCircle, Play, Plus, Share2, UserRound } from "lucide-react";
+import { Bookmark, Check, Flag, Heart, Loader2, MessageCircle, MoreHorizontal, Play, Plus, Share2, UserRound } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import useVibeFollow from "@/components/vibes/feed/useVibeFollow";
 import useVibeSave from "@/components/vibes/feed/useVibeSave";
@@ -28,5 +28,6 @@ export default function VibesActionRail({ vibe, user, active, onAction }) {
     <button type="button" onClick={save.toggle} disabled={save.busy} className="vf-action" aria-label={save.saved ? "Unsave vibe" : "Save vibe"} aria-pressed={save.saved}><Bookmark className={save.saved ? "h-8 w-8 fill-current" : "h-8 w-8"} />{save.count > 0 && <span>{count(save.count)}</span>}</button>
     <button type="button" onClick={() => onAction("share", vibe)} className="vf-action" aria-label="Share vibe"><Share2 className="h-7 w-7" /><span>Share</span></button>
     <button type="button" onClick={() => onAction("report", vibe)} className="vf-action vf-report-action" aria-label="Report vibe"><Flag className="h-6 w-6" /><span>Report</span></button>
+    <button type="button" onClick={() => onAction("menu", vibe)} className="vf-action" aria-label="More actions for this vibe" aria-haspopup="dialog"><MoreHorizontal className="h-6 w-6" /><span>More</span></button>
   </aside>;
 }
