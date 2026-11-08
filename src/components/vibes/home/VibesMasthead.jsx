@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
 import MobileNav from "@/components/nav/MobileNav";
+import FeedPreferencesButton from "@/components/vibes/feed/FeedPreferencesButton";
 
 export default function VibesMasthead({ user, onCreate }) {
   const account = (path) => user ? path : `/login?returnTo=${encodeURIComponent(path)}`;
@@ -14,6 +15,7 @@ export default function VibesMasthead({ user, onCreate }) {
       <a href="https://baddieclubs.com" className="vp-masthead-link" target="_blank" rel="noreferrer">BaddieClubs</a>
     </nav>
     <div className="vp-masthead-actions">
+      <FeedPreferencesButton user={user} />
       {user ? <button type="button" className="vp-cta vp-masthead-cta" onClick={onCreate}><Plus />Create a vibe</button> : <Link to={account("/dashboard")} className="vp-cta vp-masthead-cta">Sign in</Link>}
     </div>
     <MobileNav triggerClassName="vp-masthead-toggle" />

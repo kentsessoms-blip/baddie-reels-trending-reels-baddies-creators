@@ -21,6 +21,7 @@ import {
   VIBE_AI_VERDICT_SAFE,
 } from '../../shared/vibeModeration.ts';
 import { notifyAdminsOfPendingVibe } from '../../shared/vibeReviewNotify.ts';
+import { publishReelToFeed } from '../../shared/reelPublish.ts';
 
 // A member's own Reels: create, edit, reorder, remove, submit to the public
 // feed, and pin (Premium).
@@ -73,7 +74,7 @@ export default async function (req: Request): Promise<Response> {
     // never in the UI, so a member who downgrades or whose trial expires loses
     // the ability immediately while the vibes stay stored for when they upgrade.
     // Admins keep access so review-queue and support work stays possible.
-    const MUTATING_ACTIONS = ['create', 'update', 'remove', 'reorder', 'submit', 'unsubmit', 'pin', 'unpin'];
+    const MUTATING_ACTIONS = ['create', 'update', 'remove', 'reorder', 'submit', 'unsubmit', 'pin', 'unpin', 'schedule', 'unschedule'];
     if (MUTATING_ACTIONS.includes(action) && user.role !== 'admin') {
       const ownProfileRows = await base44.entities.BaddieProfile.filter({ created_by_id: user.id }, '-created_date', 1);
       const ownProfile = ownProfileRows[0] || null;
@@ -194,61 +195,77 @@ export default async function (req: Request): Promise<Response> {
         return Response.json({ reel: updated, needs_review: false });
       }
 
-      if (!config.shorts_enabled) return Response.json({ error: 'reels_disabled' }, { status: 403 });
-      const nativeUpload = reel.reel_source === 'upload';
-      if (nativeUpload) {
-        if (reel.mux_asset_state !== 'ready' || !reel.mux_playback_id) return Response.json({ error: 'video_not_ready' }, { status: 400 });
-      } else if (!detectReel(reel.url)) return Response.json({ error: 'unsupported_reel_link' }, { status: 400 });
+      // Eligibility, the automated first pass and the review queue all live in
+      // one shared rule, so a scheduled publish and this manual one cannot differ.
+      const outcome = await publishReelToFeed(base44, reel, config);
+      if (outcome.error) {
+        const status = outcome.error === 'profile_not_found' ? 404 : 403;
+        return Response.json({ error: outcome.error }, { status });
+      }
+      // Publishing now supersedes any pending schedule for this vibe.
+      await base44.entities.VibeSchedule.updateMany(
+        { vibe_id: reel.id, status: 'scheduled' },
+        { $set: { status: 'canceled' } }
+      ).catch(() => {});
+      return Response.json({ reel: outcome.reel, needs_review: outcome.needs_review, ai_review: outcome.ai_review });
+    }
 
+    if (action === 'schedule' || action === 'unschedule') {
+      const reel = await loadOwnReel(String(body?.reel_id || ''));
+      if (!reel) return Response.json({ error: 'not_found' }, { status: 404 });
+
+      if (action === 'unschedule') {
+        // Withdrawing a schedule only cancels it: the vibe itself stays untouched.
+        await base44.entities.VibeSchedule.updateMany(
+          { vibe_id: reel.id, status: 'scheduled' },
+          { $set: { status: 'canceled' } }
+        );
+        return Response.json({ schedule: null });
+      }
+
+      if (reel.reel_status === REEL_STATUS_PUBLISHED) {
+        return Response.json({ error: 'already_published' }, { status: 400 });
+      }
+
+      const when = new Date(String(body?.publish_at || ''));
+      if (!Number.isFinite(when.getTime())) return Response.json({ error: 'invalid_schedule' }, { status: 400 });
+      // Always in the future, and never further out than a year.
+      if (when.getTime() < Date.now() + 60 * 1000) return Response.json({ error: 'schedule_too_soon' }, { status: 400 });
+      if (when.getTime() > Date.now() + 365 * 24 * 3600 * 1000) return Response.json({ error: 'schedule_too_far' }, { status: 400 });
+
+      // The same eligibility gate a manual submission passes, checked now so
+      // nobody queues a publish that could never happen.
       const profile = await loadOwnProfile(reel.profile_id);
       if (!profile) return Response.json({ error: 'profile_not_found' }, { status: 404 });
-      // Feed eligibility only: the page has to be genuinely public and not 18+.
-      // Consenting to search-engine indexing is a separate permission, so a
-      // member who keeps their page out of search engines can still submit a
-      // public vibe to the in-app BaddieVibes feed. The exact blocking gate is
-      // reported so the member sees the real reason, never an SEO setting.
       const feedGate = feedEligibility(profile);
       if (!feedGate.eligible) return Response.json({ error: feedGate.reason }, { status: 403 });
 
-      // The automated first pass decides the routine cases, and it can only
-      // approve: a clearly safe submission publishes, and anything flagged,
-      // uncertain or unscreenable stays out of the feed for a human to decide.
-      // With it switched off, submissions fall back to the plain manual gate.
-      const aiEnabled = config.ai_review_enabled !== false;
-      let screening: any = null;
-      if (aiEnabled) {
-        // A submission already screened for this exact submission is not screened
-        // again: a repeated click can never produce a second, different decision.
-        screening = alreadyScreened(reel)
-          ? {
-              verdict: reel.reel_ai_verdict || VIBE_AI_VERDICT_REVIEW,
-              reason: reel.reel_ai_reason || '',
-              categories: Array.isArray(reel.reel_ai_categories) ? reel.reel_ai_categories : [],
-              confidence: Number(reel.reel_ai_confidence || 0),
-            }
-          : await screenVibeForFeed(base44, reel);
-      }
-      const autoPublish = aiEnabled
-        ? screening.verdict === VIBE_AI_VERDICT_SAFE
-        : !nativeUpload && config.manual_review_required === false;
+      const existing = await base44.entities.VibeSchedule.filter(
+        { vibe_id: reel.id, status: 'scheduled' },
+        '-created_date',
+        10
+      );
+      const schedule = existing[0]
+        ? await base44.entities.VibeSchedule.update(existing[0].id, { publish_at: when.toISOString() })
+        : await base44.entities.VibeSchedule.create({
+            vibe_id: reel.id,
+            owner_id: user.id,
+            profile_id: reel.profile_id,
+            publish_at: when.toISOString(),
+            status: 'scheduled',
+            result: '',
+          });
 
-      const patch: any = {
-        reel_status: autoPublish ? REEL_STATUS_PUBLISHED : REEL_STATUS_PENDING,
-        reel_submitted_at: new Date().toISOString(),
-        reel_review_note: '',
-        ...(aiEnabled ? moderationFields(screening as any) : clearModerationFields()),
-      };
-      const updated = await base44.entities.BaddieLink.update(reel.id, patch);
-      // A held submission is announced to the review team; a published one needs
-      // no alert. The alert never changes what the member gets back.
-      if (!autoPublish) await notifyAdminsOfPendingVibe(base44, updated, patch.reel_ai_reason || '');
-      return Response.json({
-        reel: updated,
-        needs_review: !autoPublish,
-        ai_review: aiEnabled
-          ? { verdict: patch.reel_ai_verdict, reason: patch.reel_ai_reason, categories: patch.reel_ai_categories }
-          : null,
-      });
+      // One schedule per vibe: any older pending rows are withdrawn.
+      const stale = existing.slice(1).map((row: any) => row.id);
+      if (stale.length) {
+        await base44.entities.VibeSchedule.updateMany(
+          { id: { $in: stale } },
+          { $set: { status: 'canceled' } }
+        );
+      }
+
+      return Response.json({ schedule });
     }
 
     if (action === 'pin' || action === 'unpin') {

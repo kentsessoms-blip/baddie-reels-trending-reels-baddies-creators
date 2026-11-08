@@ -1,0 +1,94 @@
+{
+  "name": "VibeFeedPreference",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "title": "Owner user ID"
+    },
+    "topics": {
+      "type": "array",
+      "title": "Topics the viewer wants more of",
+      "description": "Empty means no topic preference: the feed is not re-ordered.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "lifestyle",
+          "business",
+          "beauty"
+        ]
+      },
+      "default": []
+    },
+    "content_types": {
+      "type": "array",
+      "title": "Formats the viewer wants to see",
+      "description": "Empty means every format. link = TikTok, Instagram, YouTube, Facebook or X video links; upload = videos uploaded to BaddieVibes.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "link",
+          "upload"
+        ]
+      },
+      "default": []
+    },
+    "hidden_creators": {
+      "type": "array",
+      "title": "Creators the viewer sees less of (profile IDs)",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "user_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

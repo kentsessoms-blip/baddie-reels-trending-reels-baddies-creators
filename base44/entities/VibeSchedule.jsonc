@@ -1,0 +1,97 @@
+{
+  "name": "VibeSchedule",
+  "type": "object",
+  "properties": {
+    "vibe_id": {
+      "type": "string",
+      "title": "BaddieVibes reel ID"
+    },
+    "owner_id": {
+      "type": "string",
+      "title": "Creator user ID"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "Creator profile ID"
+    },
+    "publish_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Publish at (UTC)"
+    },
+    "status": {
+      "type": "string",
+      "title": "Schedule status",
+      "description": "scheduled = waiting for its time; done = the publisher ran; canceled = withdrawn by the creator.",
+      "enum": [
+        "scheduled",
+        "done",
+        "canceled"
+      ],
+      "default": "scheduled"
+    },
+    "result": {
+      "type": "string",
+      "title": "Outcome of the run",
+      "description": "Server-written: published, pending_review, or the reason the publish could not happen.",
+      "maxLength": 120
+    },
+    "processed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Processed at"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "vibe_id",
+    "owner_id",
+    "publish_at",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

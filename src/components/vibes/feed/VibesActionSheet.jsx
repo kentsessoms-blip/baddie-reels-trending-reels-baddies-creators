@@ -5,6 +5,7 @@ import VibesReportForm from "@/components/vibes/feed/VibesReportForm";
 import VibesShareControls from "@/components/vibes/feed/VibesShareControls";
 import VibeWatchPlayer from "@/components/vibes/feed/VibeWatchPlayer";
 import VibeMemberActions from "@/components/vibes/feed/VibeMemberActions";
+import VibeCreatorHideButton from "@/components/vibes/feed/VibeCreatorHideButton";
 
 export default function VibesActionSheet({ action, user, onClose, onAction }) {
   const vibe = action?.vibe;
@@ -14,7 +15,7 @@ export default function VibesActionSheet({ action, user, onClose, onAction }) {
     <SheetContent side="bottom" className={kind === "watch" ? "vf-sheet vf-watch-sheet" : "vf-sheet"}>
       <SheetTitle className="text-vibes-paper">{title}</SheetTitle>
       <SheetDescription className="mt-2 text-vibes-paper/60">{vibe?.creator?.username ? `@${vibe.creator.username} · BaddieVibes` : "BaddieVibes"}</SheetDescription>
-      {vibe && (kind === "share" ? <VibesShareControls key={vibe.id} vibe={vibe} /> : kind === "report" ? <VibesReportForm key={vibe.id} vibe={vibe} onClose={onClose} /> : kind === "likes" || kind === "comments" ? <VibesEngagementPanel kind={kind} vibe={vibe} user={user} /> : <><VibeWatchPlayer vibe={vibe} /><VibeMemberActions key={vibe.id} vibe={vibe} user={user} onAction={onAction} /></>)}
+      {vibe && (kind === "share" ? <VibesShareControls key={vibe.id} vibe={vibe} /> : kind === "report" ? <VibesReportForm key={vibe.id} vibe={vibe} onClose={onClose} /> : kind === "likes" || kind === "comments" ? <VibesEngagementPanel kind={kind} vibe={vibe} user={user} /> : <><VibeWatchPlayer vibe={vibe} /><VibeMemberActions key={vibe.id} vibe={vibe} user={user} onAction={onAction} /><VibeCreatorHideButton key={`hide-${vibe.id}`} vibe={vibe} user={user} onDone={onClose} /></>)}
     </SheetContent>
   </Sheet>;
 }

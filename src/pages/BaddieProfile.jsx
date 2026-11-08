@@ -41,6 +41,8 @@ import ProfileFooter from "@/components/profile/ProfileFooter";
 import ProfileSocialShareBar from "@/components/profile/ProfileSocialShareBar";
 import PublicProfileIdentity from "@/components/profile/PublicProfileIdentity";
 import PersonalBaddiePage from "@/components/baddiepage/PersonalBaddiePage";
+import ProfileOwnerTabs from "@/components/vibes/saved/ProfileOwnerTabs";
+import ProfileSavedTab from "@/components/vibes/saved/ProfileSavedTab";
 
 const isValidPublicUrl = (u) => {
   if (!u) return false;
@@ -65,6 +67,9 @@ export default function BaddieProfile({ expanded = false }) {
   const [ageGate, setAgeGate] = useState(null);
   const [hide18Plus, setHide18Plus] = useState(false);
   const [adultsUnlocked, setAdultsUnlocked] = useState(false);
+  // The owner can switch their own page between the public profile and the
+  // vibes they saved. Visitors never see this control.
+  const [ownerView, setOwnerView] = useState("profile");
 
   useEffect(() => {
     let cancelled = false;
@@ -414,6 +419,9 @@ export default function BaddieProfile({ expanded = false }) {
           </div>
         </div>
 
+        {isOwner && <ProfileOwnerTabs value={ownerView} onChange={setOwnerView} dark={dark} />}
+
+        {isOwner && ownerView === "saved" ? <div className="mt-6"><ProfileSavedTab theme={theme} dark={dark} /></div> : <>
         {orderedLive.length > 0 && <section aria-label="Live now" className={`hp-live-section mt-7 space-y-2.5 ${verifiedTheme ? "vb-live-section" : ""}`}><p className="hp-section-label">Live now</p>
           {orderedLive.map((link) => <LiveLinkCard key={link.id} link={link} dark={dark} theme={theme} onOpen={openProtectedLink} verifiedTheme={verifiedTheme} />)}
         </section>}
@@ -544,6 +552,7 @@ export default function BaddieProfile({ expanded = false }) {
 
         {/* Own-brand footer (CTA + Report / Privacy / Terms / Explore / About / More) */}
         <ProfileFooter profile={profile} theme={theme} />
+        </>}
       </div>
 
       <PublicProfileQr open={qrOpen} onClose={() => setQrOpen(false)} url={profileUrl} displayName={profile.display_name} />

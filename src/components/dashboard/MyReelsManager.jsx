@@ -6,9 +6,10 @@ import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
-import { Camera, Clock, Crown, GripVertical, Loader2, Lock, PenLine, Pin, PinOff, Send, Trash2, Undo2, Upload, VideoOff } from "lucide-react";
+import { CalendarClock, Camera, Clock, Crown, GripVertical, Loader2, Lock, PenLine, Pin, PinOff, Send, Trash2, Undo2, Upload, VideoOff } from "lucide-react";
 import VibeRecorder from "@/components/vibes/VibeRecorder";
 import VibeAudienceControl from "@/components/vibes/feed/VibeAudienceControl";
+import VibeSchedulePanel, { formatSchedule } from "@/components/reels/VibeSchedulePanel";
 import validateVibeVideo from "@/lib/validateVibeVideo";
 import ReelEditorForm from "@/components/reels/ReelEditorForm";
 import VibeFeedStatusBadge from "@/components/reels/VibeFeedStatusBadge";
@@ -57,6 +58,10 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [busyId, setBusyId] = useState(null);
+  // Planned publishes, keyed by vibe: a scheduled vibe is still an ordinary
+  // draft until its own time arrives.
+  const [schedules, setSchedules] = useState({});
+  const [schedulingId, setSchedulingId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [recordingOpen, setRecordingOpen] = useState(false);
@@ -76,6 +81,12 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
     try {
       const rows = await base44.entities.BaddieLink.filter({ profile_id: profile.id, category: "reel" }, "order", 50);
       setReels(rows || []);
+      const planned = await base44.entities.VibeSchedule
+        .filter({ owner_id: profile.created_by_id, status: "scheduled" }, "publish_at", 100)
+        .catch(() => []);
+      const next = {};
+      (planned || []).forEach((row) => { next[row.vibe_id] = row; });
+      setSchedules(next);
     } finally { setLoading(false); }
   };
 
@@ -283,6 +294,26 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
     if (res?.reel) setReels((items) => items.map((item) => (item.id === res.reel.id ? res.reel : item)));
   };
 
+  const saveSchedule = async (reel, publishAt) => {
+    try {
+      const res = await run({ action: "schedule", reel_id: reel.id, publish_at: publishAt }, { message: "Vibe scheduled" });
+      if (res?.schedule) setSchedules((current) => ({ ...current, [reel.id]: res.schedule }));
+      setSchedulingId(null);
+    } catch {}
+  };
+
+  const cancelSchedule = async (reel) => {
+    try {
+      await run({ action: "unschedule", reel_id: reel.id }, { message: "Schedule cancelled" });
+      setSchedules((current) => {
+        const next = { ...current };
+        delete next[reel.id];
+        return next;
+      });
+      setSchedulingId(null);
+    } catch {}
+  };
+
   const onDragEnd = async ({ source, destination }) => {
     if (!destination || source.index === destination.index) return;
     const next = [...reels];
@@ -435,6 +466,11 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
                               </div>
 
                               <VibeAudienceControl vibe={reel} />
+                              {schedules[reel.id] && (
+                                <p className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-sky-200">
+                                  <CalendarClock className="h-3.5 w-3.5" /> Publishes {formatSchedule(schedules[reel.id].publish_at)}
+                                </p>
+                              )}
                               <div className="mt-2 flex flex-wrap gap-1.5">
                                 {/* Kept aligned with the server's own submit rule (Mux readiness for uploads) so the button never appears active for a submission the server would refuse. */}
                                 <button type="button" disabled={busyId === reel.id || (reelIsNative(reel) && reel.mux_asset_state !== "ready")} onClick={() => toggleFeed(reel)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/20 px-3 text-[11px] font-bold text-white/90 transition hover:bg-white/15 disabled:opacity-60">
@@ -451,6 +487,11 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
                                   </Link>
                                 )}
 
+                                {(reel.reel_status === "draft" || reel.reel_status === "rejected") && (
+                                  <button type="button" disabled={busyId === reel.id} onClick={() => setSchedulingId(schedulingId === reel.id ? null : reel.id)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-sky-400/40 px-3 text-[11px] font-bold text-sky-100 transition hover:bg-sky-500/15 disabled:opacity-60">
+                                    <CalendarClock className="h-3.5 w-3.5" /> {schedules[reel.id] ? "Change schedule" : "Schedule"}
+                                  </button>
+                                )}
                                 <button type="button" onClick={() => { setEditingId(reel.id); setAdding(false); }} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/20 px-3 text-[11px] font-bold text-white/90 transition hover:bg-white/15">
                                   <PenLine className="h-3.5 w-3.5" /> Edit
                                 </button>
@@ -458,6 +499,15 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
                                   <Trash2 className="h-3.5 w-3.5" /> Remove
                                 </button>
                               </div>
+                              {schedulingId === reel.id && (
+                                <VibeSchedulePanel
+                                  initialValue={schedules[reel.id]?.publish_at || ""}
+                                  saving={saving}
+                                  onSave={(publishAt) => saveSchedule(reel, publishAt)}
+                                  onCancelSchedule={schedules[reel.id] ? () => cancelSchedule(reel) : null}
+                                  onClose={() => setSchedulingId(null)}
+                                />
+                              )}
                             </div>
                           </div>
                         )}

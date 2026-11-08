@@ -1,0 +1,45 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "America/Denver",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "publish_scheduled_vibes",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "publish_due_vibes": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "publishScheduledVibes",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Publish due vibes",
+            "description": "Sends scheduled vibes to the feed"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Publish Scheduled Vibes",
+  "description": "Every five minutes, publishes the BaddieVibes whose scheduled time has arrived, through the same review gate as a manual submission."
+}
