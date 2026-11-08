@@ -41,6 +41,8 @@ import ProfileFooter from "@/components/profile/ProfileFooter";
 import ProfileSocialShareBar from "@/components/profile/ProfileSocialShareBar";
 import PublicProfileIdentity from "@/components/profile/PublicProfileIdentity";
 import BaddiePageLinkCard from "@/components/profile/BaddiePageLinkCard";
+import BookNowButton from "@/components/profile/BookNowButton";
+import { findBookingLink } from "@/lib/bookingLink";
 import PersonalBaddiePage from "@/components/baddiepage/PersonalBaddiePage";
 import ProfileOwnerTabs from "@/components/vibes/saved/ProfileOwnerTabs";
 import ProfileSavedTab from "@/components/vibes/saved/ProfileSavedTab";
@@ -299,6 +301,9 @@ export default function BaddieProfile({ expanded = false }) {
   const restAll = profile.smart_links ? smartOrderLinks(manualRest, linkCounts) : manualRest;
   const rest = restAll.filter((link) => !link.is_18_plus);
   const rest18Plus = restAll.filter((link) => link.is_18_plus);
+  // A creator's own appointment service (Calendly, Booksy, …) becomes the
+  // primary Book Now action above everything else.
+  const bookingLink = findBookingLink(enabled);
   const categoryLabel = (link, index) => {
     if (profile.smart_links || link.category === "promo" || link.category === "profile") return null;
     const previous = rest[index - 1];
@@ -388,6 +393,14 @@ export default function BaddieProfile({ expanded = false }) {
 
           {/* Primary actions */}
           <div className={`hp-actions mt-5 w-full space-y-2.5 ${verifiedTheme ? "vb-actions" : ""}`}>
+            {bookingLink && (
+              <BookNowButton
+                link={bookingLink}
+                displayName={profile.display_name}
+                theme={theme}
+                onTrack={trackLinkClick}
+              />
+            )}
             <BaddiePageLinkCard
               username={profile.username}
               displayName={profile.display_name}
