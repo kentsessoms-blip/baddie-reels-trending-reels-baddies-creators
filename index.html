@@ -94,13 +94,40 @@
           }, 500);
           return;
         }
-        if (!['baddietrucker.com', 'baddietruckers.com'].includes(host) || window.location.pathname !== '/') return;
-        var title = 'BaddieTrucker | Women in Trucking & Female Truck Drivers';
-        document.title = title;
-        setContent('meta[property="og:title"]', title);
-        setContent('meta[name="twitter:title"]', title);
-        setContent('meta[property="og:site_name"]', 'BaddieTrucker');
-        setContent('meta[name="application-name"]', 'BaddieTrucker');
+        if (!['baddietrucker.com', 'baddietruckers.com'].includes(host)) return;
+        var truckerBrand = host === 'baddietruckers.com' ? 'BaddieTruckers' : 'BaddieTrucker';
+        var truckerRoot = truckerBrand + ' | Women in Trucking & Female Truck Drivers';
+        var truckerDescription = 'Join ' + truckerBrand + ', a community for women in trucking. Connect with female truck drivers and owner operators, share trucking resources, and build your digital business card.';
+        var truckerPages = {
+          '/register': 'Register', '/login': 'Log In', '/tap': 'Digital Cards',
+          '/register-card': 'Register a Card', '/help': 'Help',
+          '/privacy-policy': 'Privacy Policy', '/terms-of-use': 'Terms of Use',
+          '/dashboard': 'Dashboard'
+        };
+        var truckerPath = window.location.pathname.replace(/\/+$/, '') || '/';
+        var truckerTitle = truckerPages[truckerPath] ? truckerPages[truckerPath] + ' | ' + truckerBrand : truckerRoot;
+        document.title = truckerTitle;
+        setContent('meta[name="description"]', truckerDescription);
+        setContent('meta[property="og:title"]', truckerTitle);
+        setContent('meta[property="og:description"]', truckerDescription);
+        setContent('meta[property="og:site_name"]', truckerBrand);
+        setContent('meta[name="application-name"]', truckerBrand);
+        setContent('meta[name="twitter:title"]', truckerTitle);
+        setContent('meta[name="twitter:description"]', truckerDescription);
+        // The platform's SEO pass can replace these again before the app mounts.
+        var holdsBaddieLinkTrucker = function () { return /baddie\s*link/i.test(document.title); };
+        var assertTrucker = function () {
+          if (!document.title || holdsBaddieLinkTrucker()) document.title = truckerTitle;
+          var ogTrucker = document.querySelector('meta[property="og:title"]');
+          if (ogTrucker && holdsBaddieLinkTrucker()) ogTrucker.setAttribute('content', document.title);
+          setContent('meta[property="og:site_name"]', truckerBrand);
+          setContent('meta[name="application-name"]', truckerBrand);
+        };
+        var truckerTicks = 0;
+        var truckerTimer = setInterval(function () {
+          assertTrucker();
+          if (++truckerTicks > 20) clearInterval(truckerTimer);
+        }, 500);
       })();
     </script>
   </head>

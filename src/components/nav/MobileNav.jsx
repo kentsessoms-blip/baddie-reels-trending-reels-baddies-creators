@@ -11,7 +11,15 @@ import "@/components/nav/mobile-nav.css";
 // an auth-aware account link. Drop into any existing header's action area.
 // `triggerClassName` lets a page reuse its own styled trigger button class
 // (with its own mobile breakpoint); omit it for the default mn-trigger style.
-export default function MobileNav({ tone = "dark", triggerClassName = "" }) {
+// `links`, `brand` and `showAccount` let a sub-brand show its own destinations
+// and wordmark in place of the BaddieLink defaults.
+export default function MobileNav({
+  tone = "dark",
+  triggerClassName = "",
+  links = NAV_LINKS,
+  brand = null,
+  showAccount = true,
+}) {
   const { isAuthenticated, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [accountLabel, accountTo] = getAccountLink(isAuthenticated);
@@ -39,14 +47,16 @@ export default function MobileNav({ tone = "dark", triggerClassName = "" }) {
       {open && createPortal(
         <div className="mn-sheet" id="mn-sheet" role="dialog" aria-modal="true" aria-label="Navigation menu">
           <div className="mn-topbar">
-            <Link to="/" onClick={close} className="mn-brand">Baddie<em>Link</em></Link>
+            <Link to="/" onClick={close} className="mn-brand">{brand || <>Baddie<em>Link</em></>}</Link>
             <button type="button" className="mn-close" aria-label="Close menu" onClick={close}><X size={20} /></button>
           </div>
           <nav className="mn-list" aria-label="Mobile navigation">
-            {NAV_LINKS.map(([label, to]) => <Link key={label} to={to} onClick={close} className="mn-link">{label}</Link>)}
-            <span className="mn-divider" />
-            <Link to={accountTo} onClick={close} className="mn-link mn-account">{accountLabel}</Link>
-            {isAuthenticated && <button type="button" onClick={logout} className="mn-link mn-logout">Log out</button>}
+            {links.map(([label, to]) => <Link key={label} to={to} onClick={close} className="mn-link">{label}</Link>)}
+            {showAccount && <>
+              <span className="mn-divider" />
+              <Link to={accountTo} onClick={close} className="mn-link mn-account">{accountLabel}</Link>
+              {isAuthenticated && <button type="button" onClick={logout} className="mn-link mn-logout">Log out</button>}
+            </>}
           </nav>
         </div>,
         document.body

@@ -5,7 +5,18 @@ import { useAuth } from '@/lib/AuthContext';
 import { useSeoMeta } from '@/hooks/useSeoMeta';
 import TruckerHero, { truckerArtwork } from '@/components/trucker/TruckerHero';
 import TruckerCommunity from '@/components/trucker/TruckerCommunity';
+import MobileNav from '@/components/nav/MobileNav';
 import '@/components/trucker/trucker.css';
+
+// Same destinations as the desktop header, Home first. Privacy and Terms stay
+// in the footer.
+const TRUCKER_MENU = [
+  ['Home', '/'],
+  ['Digital cards', '/#cards'],
+  ['Community', '/#community'],
+  ['Register', '/register'],
+  ['Log in', '/login'],
+];
 
 export default function BaddieTrucker() {
   const { user } = useAuth();
@@ -15,7 +26,7 @@ export default function BaddieTrucker() {
   const brandName = isPlural ? 'BaddieTruckers' : 'BaddieTrucker';
   const homePath = ['baddietrucker.com', 'baddietruckers.com'].includes(hostname) ? '/' : '/baddietrucker';
   useSeoMeta({ title: `${brandName} | Women in Trucking & Female Truck Drivers`, description: `Join ${brandName}, a community for women in trucking. Connect with female truck drivers and owner operators, share trucking resources, and build your digital business card.`, canonicalUrl: isPlural ? 'https://baddietruckers.com/' : 'https://baddietrucker.com/', image: 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/30df9ce74_generated_image.png', imageAlt: 'Baddie Truck' });
-  return <div className="btr-page"><header className="btr-nav"><div className="btr-container btr-nav-inner"><Link to={homePath} className="btr-brand"><Crown size={23} /><span>Baddie<span>{isPlural ? 'Truckers' : 'Trucker'}</span><sup>™</sup></span></Link><nav aria-label="BaddieTrucker navigation"><a href="#cards">Digital cards</a><a href="#community">Community</a><Link className="btr-nav-account" to={user ? '/dashboard' : '/login'}>{user ? 'My account' : 'Log in'}<ArrowUpRight size={16} /></Link></nav></div></header>
+  return <div className="btr-page"><header className="btr-nav"><div className="btr-container btr-nav-inner"><Link to={homePath} className="btr-brand"><Crown size={23} /><span>Baddie<span>{isPlural ? 'Truckers' : 'Trucker'}</span><sup>™</sup></span></Link><nav aria-label="BaddieTrucker navigation"><a href="#cards">Digital cards</a><a href="#community">Community</a><Link className="btr-nav-account" to={user ? '/dashboard' : '/login'}>{user ? 'My account' : 'Log in'}<ArrowUpRight size={16} /></Link><MobileNav triggerClassName="btr-menu" links={TRUCKER_MENU} showAccount={false} brand={<span>Baddie<em>{isPlural ? 'Truckers' : 'Trucker'}</em><sup>™</sup></span>} /></nav></div></header>
     <main><TruckerHero accountPath={accountPath} /><div className="btr-road-strip"><div className="btr-container"><Truck size={24} /><span>DRIVE</span><i /> <span>CONNECT</span><i /><span>LEARN</span><i /><span>GROW</span></div></div>
     <section id="cards" className="btr-section"><div className="btr-container"><div className="btr-section-heading"><p className="btr-kicker">YOUR BUSINESS. ALWAYS RIDING WITH YOU.</p><h2>Make every stop<br />a <em>connection.</em></h2><p>From female owner operators and company drivers to women-owned trucking companies, every business has a story. Share yours without losing touch when the road takes you somewhere new.</p></div><div className="btr-card-grid">{[
       { Icon: Smartphone, number: '01', title: 'Your digital business card', text: 'Your name, business links and contact options in one profile you can update as your journey grows.', path: accountPath, cta: user ? 'Manage my profile' : 'Create my profile' },

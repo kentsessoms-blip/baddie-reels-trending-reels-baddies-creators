@@ -79,7 +79,7 @@ const BillingThankYou = React.lazy(() => import('@/pages/BillingThankYou'));
 const DownloadApp = React.lazy(() => import('@/pages/DownloadApp'));
 const VibesInbox = React.lazy(() => import('@/pages/VibesInbox'));
 import useSystemTheme from '@/hooks/useSystemTheme';
-import useVibesDomainBranding from '@/hooks/useVibesDomainBranding';
+import useDomainBranding from '@/hooks/useDomainBranding';
 import MobileAppEnhancements from '@/components/mobile/MobileAppEnhancements';
 import DomainHomepage from '@/components/domains/DomainHomepage';
 const BaddieId = React.lazy(() => import('@/pages/BaddieId'));
@@ -91,7 +91,7 @@ const BaddieTrucker = React.lazy(() => import('@/pages/BaddieTrucker'));
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings } = useAuth();
   const location = useLocation();
-  useVibesDomainBranding();
+  useDomainBranding();
 
   // Show loading spinner while checking app public settings or auth
   if (isLoadingPublicSettings || isLoadingAuth) {

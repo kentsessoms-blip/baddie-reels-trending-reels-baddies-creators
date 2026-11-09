@@ -1,0 +1,98 @@
+// Domain-aware branding.
+//
+// A host with its own identity (BaddieVibes, BaddieTrucker) gets its own titles
+// and social metadata, computed from the route. Every other host — baddielink.me
+// included — is untouched: brandingForHost returns null and nothing is changed.
+
+// A title or description carrying the other brand is the thing that must never
+// survive on a branded host.
+const OTHER_BRAND = /baddie\s*link/i;
+
+const VIBES_BRANDING = {
+  siteName: "BaddieVibes",
+  rootTitle: "BaddieVibes | Short Videos, Reels & Baddie Creators",
+  description:
+    "Watch, create and share short videos on BaddieVibes: reels and vibes from Baddie creators, trending creators and categories to explore.",
+  robots: "noindex, nofollow",
+  routeNames: {},
+};
+
+function truckerBranding(siteName) {
+  return {
+    siteName,
+    rootTitle: `${siteName} | Women in Trucking & Female Truck Drivers`,
+    description: `Join ${siteName}, a community for women in trucking. Connect with female truck drivers and owner operators, share trucking resources, and build your digital business card.`,
+    robots: null,
+    // Page name first, so /register reads "Register | BaddieTrucker".
+    routeNames: {
+      "/register": "Register",
+      "/login": "Log In",
+      "/tap": "Digital Cards",
+      "/register-card": "Register a Card",
+      "/help": "Help",
+      "/privacy-policy": "Privacy Policy",
+      "/terms-of-use": "Terms of Use",
+      "/dashboard": "Dashboard",
+    },
+  };
+}
+
+export function brandingForHost(hostname) {
+  const host = String(hostname || "").toLowerCase().replace(/^www\./, "");
+  if (host === "baddievibes.tv") return VIBES_BRANDING;
+  if (host === "baddietrucker.com") return truckerBranding("BaddieTrucker");
+  if (host === "baddietruckers.com") return truckerBranding("BaddieTruckers");
+  return null;
+}
+
+export function preferredTitle(branding, pathname) {
+  const path = String(pathname || "/").replace(/\/+$/, "") || "/";
+  const pageName = branding.routeNames?.[path];
+  return pageName ? `${pageName} | ${branding.siteName}` : branding.rootTitle;
+}
+
+function setMeta(selector, attrName, key, content, { alwaysForce = false } = {}) {
+  let node = document.querySelector(selector);
+  if (!node) {
+    node = document.createElement("meta");
+    node.setAttribute(attrName, key);
+    node.setAttribute("content", content);
+    document.head.appendChild(node);
+    return;
+  }
+  const current = node.getAttribute("content") || "";
+  const stale = !current.trim() || OTHER_BRAND.test(current);
+  if (alwaysForce || stale) {
+    if (current !== content) node.setAttribute("content", content);
+  }
+}
+
+/** Re-asserts a host's branding for the given route. */
+export function applyDomainBranding(branding, pathname) {
+  if (!branding || typeof document === "undefined") return;
+
+  const wanted = preferredTitle(branding, pathname);
+  const token = branding.siteName.replace(/[^a-z]/gi, "").toLowerCase();
+  const carriesBrand = (value) =>
+    String(value || "").replace(/[^a-z]/gi, "").toLowerCase().includes(token);
+
+  // Keep an honest page-level title that already belongs to this site; replace
+  // anything empty or carrying the other brand.
+  if (!document.title.trim() || !carriesBrand(document.title) || OTHER_BRAND.test(document.title)) {
+    if (document.title !== wanted) document.title = wanted;
+  }
+  const siteTitle = document.title;
+
+  setMeta('meta[property="og:title"]', "property", "og:title", siteTitle);
+  setMeta('meta[name="twitter:title"]', "name", "twitter:title", siteTitle);
+  setMeta('meta[name="description"]', "name", "description", branding.description);
+  setMeta('meta[property="og:description"]', "property", "og:description", branding.description);
+  setMeta('meta[name="twitter:description"]', "name", "twitter:description", branding.description);
+
+  // The site name belongs to the domain, not to a page.
+  setMeta('meta[property="og:site_name"]', "property", "og:site_name", branding.siteName, { alwaysForce: true });
+  setMeta('meta[name="application-name"]', "name", "application-name", branding.siteName, { alwaysForce: true });
+  if (branding.robots) {
+    setMeta('meta[name="robots"]', "name", "robots", branding.robots, { alwaysForce: true });
+  }
+}
