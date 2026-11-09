@@ -77,6 +77,21 @@
           setContent('meta[name="twitter:image"]', vibesImage);
           var canonical = document.querySelector('link[rel="canonical"]');
           if (canonical) canonical.setAttribute('href', 'https://baddievibes.tv/');
+          // A late SEO pass can replace the title again before the app mounts;
+          // keep the vibes identity until the app's own hook takes over.
+          var holdsBaddieLink = function () { return /baddie\s*link/i.test(document.title); };
+          var assertVibes = function () {
+            if (!document.title || holdsBaddieLink()) document.title = vibesTitle;
+            var ogTitle = document.querySelector('meta[property="og:title"]');
+            if (ogTitle && holdsBaddieLink()) ogTitle.setAttribute('content', document.title);
+            setContent('meta[property="og:site_name"]', 'BaddieVibes');
+            setContent('meta[name="application-name"]', 'BaddieVibes');
+          };
+          var vibesTicks = 0;
+          var vibesTimer = setInterval(function () {
+            assertVibes();
+            if (++vibesTicks > 20) clearInterval(vibesTimer);
+          }, 500);
           return;
         }
         if (!['baddietrucker.com', 'baddietruckers.com'].includes(host) || window.location.pathname !== '/') return;
