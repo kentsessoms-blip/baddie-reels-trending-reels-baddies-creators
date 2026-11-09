@@ -366,6 +366,36 @@ export function reelIsPlayable(link: any): boolean {
   return stage === "" || stage === REEL_MEDIA_READY;
 }
 
+/**
+ * The public feed's stricter rule: a card is only served when the stored record
+ * carries a real playable source — a Mux playback id (asset ready or unstated)
+ * or a platform embed URL. A bare direct-file URL, an image-only row or a
+ * half-finished upload has neither, so no card is ever built for it.
+ */
+export function reelHasRenderableMedia(link: any): boolean {
+  if (!link) return false;
+  const playbackId =
+    String(link.mux_playback_id || '').trim() || playbackIdFromPlayerUrl(link.url) || '';
+  if (playbackId) {
+    const stage = String(link.mux_asset_state || '');
+    if (stage === '' || stage === REEL_MEDIA_READY) return true;
+  }
+  return !!(String(link.reel_embed_url || '').trim() || detectReel(link.url)?.embed_url);
+}
+
+/** The poster a card can show: the stored one first, then the provider's own still. */
+export function reelPosterUrl(link: any): string | null {
+  if (!link) return null;
+  if (link.reel_thumbnail) return String(link.reel_thumbnail);
+  const playbackId =
+    String(link.mux_playback_id || '').trim() || playbackIdFromPlayerUrl(link.url) || '';
+  if (playbackId) return `https://image.mux.com/${playbackId}/thumbnail.jpg`;
+  if (String(link.reel_platform || '') === 'youtube' && link.reel_video_id) {
+    return `https://i.ytimg.com/vi/${link.reel_video_id}/hqdefault.jpg`;
+  }
+  return null;
+}
+
 /** ready | processing | failed | unplayable — derived from stored state only. */
 export function reelMediaState(link: any): string {
   const stage = String(link?.mux_asset_state || "");
@@ -401,7 +431,7 @@ export function toFeedReel(link: any, profile: any, viewCount = 0) {
     url: link.url,
     platform: link.reel_platform || null,
     embed_url: link.reel_embed_url || null,
-    thumbnail: link.reel_thumbnail || null,
+    thumbnail: reelPosterUrl(link),
     source: link.reel_source || REEL_SOURCE_EMBED,
     mux_playback_id: link.mux_playback_id || null,
     // The viewer plays from this normalized source, so no surface has to

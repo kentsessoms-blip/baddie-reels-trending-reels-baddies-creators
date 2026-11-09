@@ -100,6 +100,7 @@
 }
 .vp-post-tile:focus-visible { outline: 2px solid #F7D7EB; outline-offset: -3px; z-index: 2; }
 .vp-post-fallback { display: flex; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; color: rgba(247, 215, 235, .7); font-family: Georgia, "Times New Roman", serif; font-size: 22px; text-align: center; }
+.vp-post-platform { color: #f7d7eb; font-family: "Poppins", Arial, sans-serif; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 1px 8px rgba(0, 0, 0, .55); }
 .vp-post-initial { line-height: 1; }
 .vp-post-state { color: rgba(247, 215, 235, .55); font-family: "Helvetica Neue", Arial, sans-serif; font-size: 9px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
 

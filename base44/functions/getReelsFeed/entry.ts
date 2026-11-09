@@ -9,7 +9,7 @@ import {
   toFeedReel,
   reelViewCounts,
   profileIsFeedEligible,
-  reelIsPlayable,
+  reelHasRenderableMedia,
   emptyReelPlayback,
   REEL_CATEGORY,
   REEL_CANDIDATE_LIMIT,
@@ -18,6 +18,7 @@ import {
   REEL_TRENDING_WINDOW_HOURS,
   REEL_STATUS_PUBLISHED,
 } from '../../shared/reels.ts';
+import { ensureReelThumbnails } from '../../shared/reelThumbnail.ts';
 
 // Public Baddie Reels feed (Phase 1 — embed-first).
 //
@@ -101,8 +102,8 @@ export default async function (req: Request): Promise<Response> {
     // a real playable source. An image-only or unfinished entry is never shown as
     // a working reel, and it is never deleted or rewritten either — the count is
     // reported to admins so those stored rows can still be diagnosed and fixed.
-    const hiddenUnplayable = published.filter((link: any) => !reelIsPlayable(link)).length;
-    const candidates = published.filter((link: any) => reelIsPlayable(link));
+    const hiddenUnplayable = published.filter((link: any) => !reelHasRenderableMedia(link)).length;
+    const candidates = published.filter((link: any) => reelHasRenderableMedia(link));
 
     const profileIds = Array.from(new Set(candidates.map((l: any) => l.profile_id).filter(Boolean)));
     const profiles = profileIds.length
@@ -142,6 +143,9 @@ export default async function (req: Request): Promise<Response> {
     // Playability was already applied to reach `eligible`; audience and premium
     // gating then happens per viewer inside toViewerReel.
     const matching = eligible.filter((link: any) => reelMatchesPreferences(link, preferences));
+    // A missing poster is filled from the provider (and cached on the record) so
+    // no card renders as a blank frame. Failures fall back to a branded tile.
+    await ensureReelThumbnails(base44, matching);
     const wantedTopics: string[] = preferences?.topics || [];
     const interests: string[] = cleanInterests(ownProfile?.vibe_interests);
     // Real view counts for the page being served, so a creator sees how many

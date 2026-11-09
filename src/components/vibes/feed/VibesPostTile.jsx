@@ -2,7 +2,7 @@ import React, { useRef } from "react";
 import { Link } from "react-router-dom";
 import { Lock, Play, Sparkles } from "lucide-react";
 import { Image } from "@/components/ui/image";
-import { muxThumbnailUrl, reelCall, reelDeviceType, reelMediaState, reelThumbnailUrl, reelViewLabel, reelViewerSession } from "@/lib/reels";
+import { muxThumbnailUrl, reelCall, reelDeviceType, reelPlaceholderStyle, reelPlatformLabel, reelThumbnailUrl, reelViewLabel, reelViewerSession } from "@/lib/reels";
 
 // One square tile of the Posts grid. A tile is either a real play — the same tap
 // the Videos feed records — or, when the server marked this vibe as gated for
@@ -45,10 +45,12 @@ export default function VibesPostTile({ vibe, user, onWatch }) {
   >
     {thumbnail
       ? <Image src={thumbnail} alt="" className="h-full w-full object-cover" fittingType="fill" />
-      /* No poster yet: say why instead of showing a bare initial that reads as artwork. */
-      : <span className="vp-post-fallback">
-        <span className="vp-post-initial" aria-hidden="true">{(creator.username || title).charAt(0).toUpperCase()}</span>
-        <span className="vp-post-state">{reelMediaState(vibe) === "processing" ? "Processing" : "Preview unavailable"}</span>
+      /* No poster: a branded platform tile, never a blank frame or a fake still. */
+      : <span
+        className="vp-post-fallback"
+        style={reelPlaceholderStyle(creator.theme_color, vibe.platform || vibe.reel_platform)}
+      >
+        <span className="vp-post-platform">{reelPlatformLabel(vibe.platform || vibe.reel_platform)}</span>
       </span>}
     <span className="vp-post-badge" aria-hidden="true"><Play className="h-3.5 w-3.5 fill-current" /></span>
     {views && <span className="vp-post-views">{views}</span>}
