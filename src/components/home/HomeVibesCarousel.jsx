@@ -9,7 +9,7 @@ import { reelCall, reelDeviceType, reelIsPlayable, reelViewerSession } from "@/l
 
 export default function HomeVibesCarousel() {
   const { isAuthenticated } = useAuth();
-  const { items, spotsLeft, loading, counterError, feedError, refreshFeed } = usePublicVibes(12);
+  const { items, loading, feedError, refreshFeed } = usePublicVibes(12);
   const [active, setActive] = useState(null);
   const open = (vibe) => {
     reelCall("recordReelTap", { reel_id: vibe.id, surface: "reels_feed", viewer_session: reelViewerSession(), device_type: reelDeviceType() }).catch(() => {});
@@ -30,7 +30,7 @@ export default function HomeVibesCarousel() {
           {!loading && feedError && <div role="status" className="rounded-3xl border border-vibes-paper/15 bg-vibes-panel p-8 text-sm text-vibes-muted">Vibes could not be loaded. <button type="button" onClick={() => refreshFeed()} className="ml-2 font-bold text-vibes-paper underline">Try again</button></div>}
           {!loading && !feedError && items.length === 0 && <div role="status" className="grid aspect-video w-full shrink-0 snap-start place-items-center md:aspect-[9/16] md:w-56 rounded-3xl border border-vibes-paper/15 bg-vibes-panel p-6 text-center"><span><strong className="block font-vibes-display text-2xl text-vibes-paper">No approved creator posts yet</strong><span className="mt-3 block text-sm text-vibes-muted">A vibe appears here only after a creator posts it and review approves it. <Link to="/vibes-trial" className="mt-3 block font-bold text-vibes-pink underline">See the launch trial</Link></span></span></div>}
         </div>
-        <HomeVibesCta signedIn={isAuthenticated} spotsLeft={spotsLeft} counterError={counterError} />
+        <HomeVibesCta signedIn={isAuthenticated} />
       </div>
       <ReelEmbedModal reel={active} open={!!active} onClose={() => setActive(null)} />
     </section>
