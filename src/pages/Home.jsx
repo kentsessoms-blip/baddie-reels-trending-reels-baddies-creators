@@ -5,6 +5,7 @@ import HomeHero from "@/components/home/HomeHero";
 import HomeVibesCarousel from "@/components/home/HomeVibesCarousel";
 import HomeCollageCarousel from "@/components/home/HomeCollageCarousel";
 import HomeDemoProfiles from "@/components/home/HomeDemoProfiles";
+import HomeCommunitySection from "@/components/home/HomeCommunitySection";
 import ProfileShowcase from "@/components/home/ProfileShowcase";
 import HomeShareWays from "@/components/home/HomeShareWays";
 import HomeAiShorts from "@/components/home/HomeAiShorts";
@@ -24,6 +25,7 @@ export default function Home() {
         <HomeVibesCarousel />
         <HomeCollageCarousel />
         <HomeDemoProfiles />
+        <HomeCommunitySection />
         <ProfileShowcase />
         <HomeShareWays />
         <HomeAiShorts />

@@ -62,7 +62,7 @@ export default function BaddieVibesLanding() {
             <Link to="/register" className="bv-btn-primary">JOIN BADDIEVIBE</Link>
             <Link to="/vibes" className="bv-btn-ghost">EXPLORE VIBES</Link>
           </div>
-          <p className="bv-hero-note">✦ First 1,000 members get a 30-day Premium free trial.</p>
+          <p className="bv-hero-note">✦ 30-day BaddieVibes Premium trial, while launch spots last.</p>
         </div>
         <div className="bv-hero-phone" aria-label="BaddieVibes feed preview">
           <div className="bv-phone-stack">
@@ -157,7 +157,7 @@ export default function BaddieVibesLanding() {
     {/* PROMO BLOCK */}
     <section className="bv-promo">
       <p className="bv-kicker">OCTOBER SPECIAL</p>
-      <h2 className="bv-promo-h2">FIRST 1,000 BADDIES — <span className="bv-gold-text">30 DAYS PREMIUM FREE</span></h2>
+      <h2 className="bv-promo-h2">LAUNCH TRIAL — <span className="bv-gold-text">30 DAYS PREMIUM FREE</span></h2>
       <p className="bv-promo-sub">Post your videos. Build your following. Show the world your vibe.</p>
       <Link to="/register" className="bv-btn-primary bv-btn-large">CLAIM YOUR SPOT</Link>
       <p className="bv-promo-fine">Limited launch promotion · 30-day Premium free trial for new eligible members · Cancel anytime</p>

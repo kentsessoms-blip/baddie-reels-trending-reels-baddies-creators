@@ -10,8 +10,8 @@ export const VIBES_PAGE_META = {
   },
   "/vibes-trial": {
     path: "/vibes-trial",
-    title: "1 Month of BaddieVibes Free | First 1,000 Baddies",
-    description: "The first 1,000 baddies can claim 30 days of BaddieVibes free. Check the available spots and claim your free month.",
+    title: "1 Month of BaddieVibes Free | Launch Trial",
+    description: "Claim 30 days of BaddieVibes free while launch spots last. The trial page shows the real number of spots remaining.",
   },
 };
 export const VIBES_REDIRECTS = { "/reels": "/vibes", "/shorts": "/vibes" };

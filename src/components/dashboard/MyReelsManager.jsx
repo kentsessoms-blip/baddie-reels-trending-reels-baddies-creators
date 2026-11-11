@@ -133,7 +133,7 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
             Claim 1 month free
           </Link>
           <p className="mt-2 text-[11px] leading-relaxed text-white/70">
-            First 1000 baddies get a month free. Prefer to go all-in? <Link to="/pricing" className="underline text-fuchsia-300">Go Premium ($10/mo)</Link>.
+            A 30-day BaddieVibes Premium trial is open while launch spots last. Prefer to go all-in? <Link to="/pricing" className="underline text-fuchsia-300">Go Premium ($10/mo)</Link>.
           </p>
         </div>
       </div>

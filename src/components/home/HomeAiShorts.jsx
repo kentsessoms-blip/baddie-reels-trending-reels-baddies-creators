@@ -39,7 +39,7 @@ export default function HomeAiShorts() {
               <Play className="h-8 w-8 text-bl-ivory/60" />
             </div>
             <h3 className="mt-8 text-2xl font-bold tracking-tight">BaddieVibes.</h3>
-            <p className="mt-2 flex-1 leading-relaxed text-bl-ivory/72">Live now: approved short-video links from creators, opening on TikTok, Instagram or YouTube only when you tap. Adding your own vibes is a Premium feature.</p>
+            <p className="mt-2 flex-1 leading-relaxed text-bl-ivory/72">Approved creator links only, opening on TikTok, Instagram or YouTube when you tap. No demo content and no invented view or follower counts — when no creator has posted yet, the feed says so. Adding your own vibes is a Premium feature.</p>
             <Link to="/vibes" className={`mt-6 self-start ${linkCls}`}>See BaddieVibes <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
           </article>
         </div>

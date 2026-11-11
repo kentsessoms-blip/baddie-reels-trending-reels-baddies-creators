@@ -13,7 +13,7 @@ export default function VibesPremiumCard({ user }) {
       <li>Pin your best vibe to the top of your profile</li>
     </ul>
     <Link to="/vibes-trial" className="vf-primary mt-7">Claim 1 month free</Link>
-    <p className="mt-4 text-xs leading-relaxed text-vibes-paper/75">First 1000 baddies get a month free. Prefer to go all-in? <Link to="/pricing" className="font-bold text-vibes-pink underline">Go Premium ($10/mo)</Link>.</p>
+    <p className="mt-4 text-xs leading-relaxed text-vibes-paper/75">A 30-day BaddieVibes Premium trial is open while launch spots last, with the real count shown on the trial page. Prefer to go all-in? <Link to="/pricing" className="font-bold text-vibes-pink underline">Go Premium ($10/mo)</Link>.</p>
     {!user && <Link to="/login?returnTo=%2Fvibes" className="vf-pill mt-5">Already a member? Sign in</Link>}
   </div>;
 }

@@ -82,10 +82,10 @@ export default function VibesTrial() {
       <main className="max-w-2xl mx-auto px-5 py-12">
         <div className="text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-fuchsia-400/30 bg-fuchsia-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-fuchsia-200">
-            <Sparkles className="h-3.5 w-3.5" /> First 1000 baddies only
+            <Sparkles className="h-3.5 w-3.5" /> While launch spots last
           </span>
           <h1 className="mt-5 font-heading text-4xl sm:text-5xl font-black leading-tight">
-            1 Month of <span className="text-fuchsia-400">BaddieVibes</span> — Free. First 1000 baddies only.
+            1 Month of <span className="text-fuchsia-400">BaddieVibes</span> — Free. While launch spots last.
           </h1>
           <p className="mt-3 text-white/60 text-base leading-relaxed">
             Add TikTok, Instagram and YouTube videos to your profile, upload native videos, and pin your

@@ -23,9 +23,9 @@ const PREMIUM_ITEMS = [
   "Premium themes (Neon + Luxury presets)",
   "Post your own BaddieVibes (up to 30 posts/month)",
   "Advanced analytics (profile, QR and tap insights)",
-  "Personal AI assistant on your profile (Jasmine)",
+  ["Personal AI assistant on your profile (Jasmine)", true],
   ["Voice features", true],
-  "One free standard NFC card or tap sticker with your membership",
+  ["Free standard NFC card or tap sticker (optional, when ordering opens)", true],
   "Priority support",
 ];
 
@@ -48,9 +48,9 @@ const ROWS = [
   { label: "Jasmine AI help chat on site", free: true, premium: true, vip: true },
   { label: "Browse BaddieVibes feed", free: true, premium: true, vip: true },
   { label: "Post your own BaddieVibes", free: false, premium: "30 / month", vip: "Unlimited" },
-  { label: "Personal AI assistant on profile", free: false, premium: true, vip: true },
+  { label: "Personal AI assistant on profile", free: false, premium: "soon", vip: "soon" },
   { label: "Voice features", free: false, premium: "soon", vip: "soon" },
-  { label: "Free NFC card or tap sticker", free: false, premium: "1 standard", vip: "1 standard" },
+  { label: "Free NFC card or tap sticker (ordering not open)", free: false, premium: "soon", vip: "soon" },
   { label: "Report & safety tools", free: true, premium: true, vip: true },
   { label: "Support tier", free: "Community", premium: "Priority", vip: "Highest" },
   { label: "VIP profile badge", free: false, premium: false, vip: true },

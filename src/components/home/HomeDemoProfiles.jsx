@@ -96,12 +96,12 @@ export default function HomeDemoProfiles() {
       <div className="bl-demo-header">
         <p className="bl-demo-kicker">Illustrative examples</p>
         <h2 className="bl-demo-title">See what your page could look like.</h2>
-        <p className="bl-demo-sub">Three demo profiles with real links and video. Yours can look like this in minutes.</p>
+        <p className="bl-demo-sub">Three example profiles showing the layout. Yours can look like this in minutes.</p>
       </div>
       <div className="bl-demo-grid">
         {PROFILES.map((p, i) => <DemoCard key={p.handle} p={p} index={i} />)}
       </div>
-      <p className="bl-demo-note">Illustrative demo profiles — not real members.</p>
+      <p className="bl-demo-note">Illustrative examples — not real members. They never appear in discovery, feeds, counts or search.</p>
     </section>
   );
 }
