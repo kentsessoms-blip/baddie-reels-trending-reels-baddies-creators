@@ -138,6 +138,32 @@ export function safeLinksProjection(links: any[] | null): any[] {
   return (links || []).map(safeLinkProjection).filter(Boolean);
 }
 
+// Creator portfolio projects shown on a profile. Only visible projects that
+// carry a real image are projected, so a card never renders an empty frame.
+// The owner id and the profile id stay server-side.
+const VISITOR_PORTFOLIO_FIELDS = [
+  "id",
+  "title",
+  "category",
+  "description",
+  "image_url",
+  "link_url",
+  "project_date",
+  "created_date",
+];
+
+export function safePortfolioProjection(items: any[] | null): any[] {
+  return (items || [])
+    .filter((item) => item && item.visible !== false && item.image_url)
+    .map((item) => {
+      const out: Record<string, any> = {};
+      for (const key of VISITOR_PORTFOLIO_FIELDS) {
+        if (key in item) out[key] = item[key];
+      }
+      return out;
+    });
+}
+
 // Minimal identity for gated (private/paused/age-restricted) responses.
 // Never includes bio, photo, links, password, or contact data.
 export function minimalProfileProjection(profile: any): any {

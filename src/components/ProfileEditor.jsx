@@ -20,6 +20,7 @@ import ProfileLocationPanel from '@/components/profile/ProfileLocationPanel';
 import ProfileAiHelper from '@/components/profile/ProfileAiHelper';
 import ProfileAddLinkForm from '@/components/ProfileAddLinkForm';
 import CreatorConversionSetup from '@/components/CreatorConversionSetup';
+import PortfolioManager from '@/components/portfolio/PortfolioManager';
 import VibesAnalyticsSummary from '@/components/analytics/VibesAnalyticsSummary';
 import { IMAGE_ACCEPT, ImageUploadError, prepareImageForUpload } from '@/lib/imageUpload';
 import DeleteAccountSection from '@/components/profile/DeleteAccountSection';
@@ -145,6 +146,8 @@ export default function ProfileEditor({ profile, onSaved, onDirtyChange }) {
       <VibesAnalyticsSummary />
       <ProfileAiHelper profile={form} onApply={(changes) => setForm((current) => ({ ...current, ...changes }))} />
       <CreatorConversionSetup form={form} set={set} />
+
+      <PortfolioManager profileId={profile.id} />
 
       <div>
         <Label>Cover Banner</Label>

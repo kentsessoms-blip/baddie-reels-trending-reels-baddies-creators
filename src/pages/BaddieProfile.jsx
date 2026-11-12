@@ -27,6 +27,7 @@ import { detectPlatform, detectDevice } from "@/lib/platforms";
 import { smartOrderLinks } from "@/lib/smartOrder";
 import LiveLinkCard from "@/components/LiveLinkCard";
 import BaddiePageMedia from '@/components/BaddiePageMedia';
+import CreatorPortfolio from '@/components/portfolio/CreatorPortfolio';
 import ProfileShortsSection from "@/components/shorts/ProfileShortsSection";
 import ProfileReelsStrip from "@/components/reels/ProfileReelsStrip";
 import { Image } from '@/components/ui/image';
@@ -61,6 +62,7 @@ export default function BaddieProfile({ expanded = false }) {
   const [profile, setProfile] = useState(null);
   const [links, setLinks] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
+  const [portfolio, setPortfolio] = useState([]);
   const [assistant, setAssistant] = useState(null);
   const [loading, setLoading] = useState(true);
   const [unlocked, setUnlocked] = useState(false);
@@ -100,6 +102,7 @@ export default function BaddieProfile({ expanded = false }) {
           setProfile(data.profile);
           setLinks([]);
           setTestimonials([]);
+          setPortfolio([]);
           setUnlocked(false);
           return;
         }
@@ -107,6 +110,7 @@ export default function BaddieProfile({ expanded = false }) {
         setProfile(data.profile);
         setLinks(data.links || []);
         setTestimonials(data.testimonials || []);
+        setPortfolio(data.portfolio || []);
         setAssistant(data.assistant || null);
         setUnlocked(true);
         const currentViewer = await base44.auth.me().catch(() => null);
@@ -341,7 +345,7 @@ export default function BaddieProfile({ expanded = false }) {
     : "bg-white border-black/[0.07] hover:border-black/15 shadow-sm hover:shadow-md";
 
 
-  if (expanded) return <PersonalBaddiePage profile={profile} viewer={viewer} links={links} enabled={enabled} testimonials={testimonials} assistant={assistant} isOwner={isOwner} url={profileUrl} onOpen={openProtectedLink} onTrack={trackLinkClick} />;
+  if (expanded) return <PersonalBaddiePage profile={profile} viewer={viewer} links={links} enabled={enabled} testimonials={testimonials} portfolio={portfolio} assistant={assistant} isOwner={isOwner} url={profileUrl} onOpen={openProtectedLink} onTrack={trackLinkClick} />;
 
   return (
     <div className={`hyperpop-profile min-h-screen relative ${verifiedTheme ? "vb-page" : dark ? "text-white" : "text-neutral-900"}`} style={{ fontFamily: font, ...pageStyle, ...(verifiedTheme ? { background: "#000" } : {}) }}>
@@ -532,6 +536,8 @@ export default function BaddieProfile({ expanded = false }) {
             )}
           </div>
         )}
+
+        <CreatorPortfolio items={portfolio} theme={theme} dark={dark} isOwner={isOwner} />
 
         <BaddiePageMedia profile={profile} theme={theme} dark={dark} />
         {/* Testimonials */}

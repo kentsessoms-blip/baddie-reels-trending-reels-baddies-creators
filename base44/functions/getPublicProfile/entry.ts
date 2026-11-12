@@ -3,7 +3,7 @@ import { waitUntil } from 'base44:runtime';
 import { verifyAgeToken } from '../../shared/ageGate.ts';
 import { entitlementFor, applyEntitlement } from '../../shared/premiumTrial.ts';
 import { restrictLinksForPublicOutput } from '../../shared/linkPolicy.ts';
-import { safeProfileProjection, safeLinksProjection, minimalProfileProjection } from '../../shared/publicProjections.ts';
+import { safeProfileProjection, safeLinksProjection, safePortfolioProjection, minimalProfileProjection } from '../../shared/publicProjections.ts';
 import { decideAccess } from '../../shared/profileAccess.ts';
 import { verifyGrant } from '../../shared/accessGrant.ts';
 import { getGrantSecret } from '../../shared/accessKey.ts';
@@ -44,9 +44,10 @@ export default async function(req: Request): Promise<Response> {
 
     // Owner and admin see their own full record (never the stored password hash).
     if (access === 'owner' || access === 'admin') {
-      const [links, testimonials] = await Promise.all([
+      const [links, testimonials, portfolio] = await Promise.all([
         base44.asServiceRole.entities.BaddieLink.filter({ profile_id: profile.id }, 'order', 200),
         base44.asServiceRole.entities.Testimonial.filter({ profile_id: profile.id, pinned: true }, 'order', 50),
+        base44.asServiceRole.entities.PortfolioItem.filter({ profile_id: profile.id, owner_id: profile.created_by_id }, '-created_date', 50),
       ]);
       const { profile_password: _omit, ...ownerProfile } = entitledProfile;
       return Response.json({
@@ -55,6 +56,7 @@ export default async function(req: Request): Promise<Response> {
         profile: ownerProfile,
         links: access === 'admin' ? links : restrictLinksForPublicOutput(links, entitlement),
         testimonials: testimonials.filter((t: any) => t.status !== 'draft'),
+        portfolio: safePortfolioProjection(portfolio),
       });
     }
 
@@ -72,9 +74,10 @@ export default async function(req: Request): Promise<Response> {
       }
     }
 
-    const [rawLinks, rawTestimonials] = await Promise.all([
+    const [rawLinks, rawTestimonials, rawPortfolio] = await Promise.all([
       base44.asServiceRole.entities.BaddieLink.filter({ profile_id: profile.id }, 'order', 200),
       base44.asServiceRole.entities.Testimonial.filter({ profile_id: profile.id, pinned: true }, 'order', 50),
+      base44.asServiceRole.entities.PortfolioItem.filter({ profile_id: profile.id, owner_id: profile.created_by_id }, '-created_date', 50),
     ]);
     const links = await keepProfileAuthored(base44, profile, rawLinks);
     const testimonials = (rawTestimonials || []).filter((t: any) => t.owner_id === profile.created_by_id);
@@ -94,6 +97,7 @@ export default async function(req: Request): Promise<Response> {
       profile: safeProfileProjection(entitledProfile, entitlement),
       links: safeLinksProjection(restrictLinksForPublicOutput(links, entitlement)),
       testimonials: testimonials.filter((t: any) => t.status !== 'draft'),
+      portfolio: safePortfolioProjection(rawPortfolio),
       assistant: assistantConfig
         ? {
           available: true,

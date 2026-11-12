@@ -1,0 +1,96 @@
+{
+  "name": "PortfolioItem",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "title": "BaddieProfile ID"
+    },
+    "owner_id": {
+      "type": "string",
+      "title": "Creator user ID"
+    },
+    "title": {
+      "type": "string",
+      "title": "Project title",
+      "maxLength": 80
+    },
+    "category": {
+      "type": "string",
+      "title": "Discipline / category",
+      "description": "Short label shown above the title, e.g. Photography, Branding, Film.",
+      "maxLength": 40
+    },
+    "description": {
+      "type": "string",
+      "title": "Short description",
+      "maxLength": 240
+    },
+    "image_url": {
+      "type": "string",
+      "title": "Project image",
+      "format": "uri"
+    },
+    "link_url": {
+      "type": "string",
+      "title": "Project link",
+      "format": "uri"
+    },
+    "project_date": {
+      "type": "string",
+      "title": "Project date",
+      "format": "date"
+    },
+    "visible": {
+      "type": "boolean",
+      "title": "Shown on the portfolio",
+      "default": true
+    }
+  },
+  "required": [
+    "profile_id",
+    "owner_id",
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
