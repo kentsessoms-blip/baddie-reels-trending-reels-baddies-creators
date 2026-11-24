@@ -64,7 +64,7 @@ function applyBase() {
 // useSeoMeta — sets document title, meta description, canonical URL, OG and
 // Twitter cards for a page. Resets to homepage defaults on unmount so the
 // next route never inherits the previous page's metadata.
-export function useSeoMeta({ title, description, path, image, robots, type = "website", canonicalUrl, imageAlt = "Baddie Reels short video community" }) {
+export function useSeoMeta({ title, description, path, image, robots, type = "website", canonicalUrl, imageAlt = "Baddie Reels short video community", siteName }) {
   useEffect(() => {
     const url = canonicalUrl || `${siteBase()}${path || "/"}`;
     const img = image || BASE_IMAGE;
@@ -86,11 +86,21 @@ export function useSeoMeta({ title, description, path, image, robots, type = "we
     upsertMeta('meta[name="twitter:description"]', "name", "twitter:description", description);
     upsertMeta('meta[name="twitter:image"]', "name", "twitter:image", img);
     upsertLink('link[rel="canonical"]', "canonical", url);
+    // A page that belongs to its own brand names it in the preview; every other
+    // page keeps the document's BaddieLink site name.
+    if (siteName) {
+      upsertMeta('meta[property="og:site_name"]', "property", "og:site_name", siteName);
+      upsertMeta('meta[name="application-name"]', "name", "application-name", siteName);
+    }
 
     return () => {
       applyBase();
+      if (siteName) {
+        upsertMeta('meta[property="og:site_name"]', "property", "og:site_name", "BaddieLink");
+        upsertMeta('meta[name="application-name"]', "name", "application-name", "BaddieLink");
+      }
     };
-  }, [title, description, path, image, robots, type, canonicalUrl, imageAlt]);
+  }, [title, description, path, image, robots, type, canonicalUrl, imageAlt, siteName]);
 }
 
 export { BASE_URL, BASE_TITLE, BASE_DESCRIPTION, BASE_IMAGE };

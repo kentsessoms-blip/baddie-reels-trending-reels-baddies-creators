@@ -94,26 +94,41 @@
           }, 500);
           return;
         }
-        if (!['baddietrucker.com', 'baddietruckers.com'].includes(host)) return;
-        var truckerBrand = host === 'baddietruckers.com' ? 'BaddieTruckers' : 'BaddieTrucker';
-        var truckerRoot = truckerBrand + ' | Women in Trucking & Female Truck Drivers';
-        var truckerDescription = 'Join ' + truckerBrand + ', a community for women in trucking. Connect with female truck drivers and owner operators, share trucking resources, and build your digital business card.';
+        var TRUCKER_TITLE = 'BaddieTruckers | Women in Trucking & Female Truck Drivers';
+        var TRUCKER_DESCRIPTION = 'BaddieTruckers connects women truck drivers and trucking professionals through digital profiles, community discovery, job and resource links, and creator AI profiles.';
+        var TRUCKER_IMAGE = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/30df9ce74_generated_image.png';
+        var truckerHost = ['baddietrucker.com', 'baddietruckers.com'].includes(host);
+        var truckerPath = window.location.pathname.replace(/\/+$/, '') || '/';
+        // /baddietrucker is a real page on every host, not only on the trucker
+        // domains. This document is what a crawler or a social scraper reads
+        // before any app code runs, so it must not carry the BaddieLink
+        // homepage's title and preview for that route.
+        var onTruckerRoute = truckerPath === '/baddietrucker';
+        if (!truckerHost && !onTruckerRoute) return;
+        var truckerBrand = 'BaddieTruckers';
         var truckerPages = {
           '/register': 'Register', '/login': 'Log In', '/tap': 'Digital Cards',
           '/register-card': 'Register a Card', '/help': 'Help',
           '/privacy-policy': 'Privacy Policy', '/terms-of-use': 'Terms of Use',
           '/dashboard': 'Dashboard'
         };
-        var truckerPath = window.location.pathname.replace(/\/+$/, '') || '/';
-        var truckerTitle = truckerPages[truckerPath] ? truckerPages[truckerPath] + ' | ' + truckerBrand : truckerRoot;
+        var truckerTitle = truckerPages[truckerPath] ? truckerPages[truckerPath] + ' | ' + truckerBrand : TRUCKER_TITLE;
+        // The page's own address is the canonical one, on every host.
+        var truckerCanonical = window.location.origin + (onTruckerRoute || truckerPath === '/' ? '/baddietrucker' : truckerPath);
         document.title = truckerTitle;
-        setContent('meta[name="description"]', truckerDescription);
+        setContent('meta[name="description"]', TRUCKER_DESCRIPTION);
         setContent('meta[property="og:title"]', truckerTitle);
-        setContent('meta[property="og:description"]', truckerDescription);
+        setContent('meta[property="og:description"]', TRUCKER_DESCRIPTION);
         setContent('meta[property="og:site_name"]', truckerBrand);
+        setContent('meta[property="og:image"]', TRUCKER_IMAGE);
+        setContent('meta[property="og:image:alt"]', 'BaddieTruckers: women in trucking');
+        setContent('meta[property="og:url"]', truckerCanonical);
         setContent('meta[name="application-name"]', truckerBrand);
         setContent('meta[name="twitter:title"]', truckerTitle);
-        setContent('meta[name="twitter:description"]', truckerDescription);
+        setContent('meta[name="twitter:description"]', TRUCKER_DESCRIPTION);
+        setContent('meta[name="twitter:image"]', TRUCKER_IMAGE);
+        var truckerCanonicalTag = document.querySelector('link[rel="canonical"]');
+        if (truckerCanonicalTag) truckerCanonicalTag.setAttribute('href', truckerCanonical);
         // The platform's SEO pass can replace these again before the app mounts.
         var holdsBaddieLinkTrucker = function () { return /baddie\s*link/i.test(document.title); };
         var assertTrucker = function () {

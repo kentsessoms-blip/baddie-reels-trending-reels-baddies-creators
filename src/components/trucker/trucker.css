@@ -3,4 +3,14 @@
 @media(max-width:879px){.btr-hero-stage{grid-template-columns:1fr;padding-block:48px}.btr-hero h1{font-size:clamp(54px,10vw,82px)}.btr-hero-copy{gap:36px}.btr-hero-media{max-width:560px;justify-self:center}.btr-card-grid{grid-template-columns:1fr}.btr-card-grid h3{margin-top:25px}.btr-section{padding-block:58px}.btr-nav nav>a:not(.btr-nav-account){display:none}.btr-nav-inner{min-height:74px}.btr-card-grid article{padding:26px}}
 @media(max-width:420px){.btr-brand{font-size:21px;gap:6px}.btr-nav nav{font-size:12px;gap:8px}.btr-hero-lower>p{font-size:16px}.btr-hero-media{border-radius:12px}.btr-road-strip svg{display:none}.btr-road-strip>div{gap:8px;letter-spacing:.02em}.btr-road-strip i{width:4px;height:4px}.btr-button{padding-inline:19px;font-size:11px;max-width:100%}.btr-section h2{font-size:38px}.btr-footer{justify-content:center;text-align:center}}
 .btr-menu{display:none}
+.btr-hero h1.btr-hero-h1{font-size:clamp(32px,4.4vw,68px);line-height:1.04;letter-spacing:-.045em}
+.btr-hero-tagline{margin:16px 0 0;font-size:clamp(19px,2.2vw,28px);font-weight:600;letter-spacing:-.03em;line-height:1.2}
+.btr-connect-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:40px}
+.btr-connect-grid article{padding:28px;border:1px solid hsl(var(--bl-ivory)/.18);border-radius:18px;background:hsl(var(--bl-panel));min-width:0}
+.btr-connect-grid svg{color:hsl(var(--bl-pink))}
+.btr-connect-grid h3{margin:18px 0 10px;font-size:21px;letter-spacing:-.02em;line-height:1.25}
+.btr-connect-grid p{margin:0;font-size:15px;line-height:1.7;color:hsl(var(--bl-ivory)/.75)}
+.btr-connect-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+@media(max-width:879px){.btr-connect-grid{grid-template-columns:1fr}.btr-connect-grid article{padding:24px}}
+@media(max-width:420px){.btr-connect-ctas .btr-button{width:100%}}
 @media(max-width:879px){.btr-menu{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border:1px solid hsl(var(--bl-ivory)/.25);border-radius:12px;background:transparent;color:hsl(var(--bl-ivory));cursor:pointer}.btr-menu:hover{border-color:hsl(var(--bl-pink));color:hsl(var(--bl-pink))}}
