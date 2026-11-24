@@ -13,7 +13,13 @@ export default async function (req: Request): Promise<Response> {
 
     const body = await req.json().catch(() => ({}));
     const action = String(body?.action || '');
-    const targetId = String(body?.user_id || '');
+    let targetId = String(body?.user_id || '');
+    // A viewer never sees another member's user id in the feed, so a surface can
+    // name the creator by their public profile id and the owner is resolved here.
+    if (!targetId && /^[a-f0-9]{24}$/i.test(String(body?.profile_id || ''))) {
+      const owner = (await base44.asServiceRole.entities.BaddieProfile.filter({ id: String(body.profile_id) }, '-created_date', 1))[0];
+      targetId = String(owner?.created_by_id || '');
+    }
     if (!targetId) return Response.json({ error: 'missing_user_id' }, { status: 400 });
     if (targetId === user.id) return Response.json({ error: 'cannot_block_self' }, { status: 400 });
 

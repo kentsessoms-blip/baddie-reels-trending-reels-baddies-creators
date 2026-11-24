@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { reelCall } from "@/lib/reels";
 import { toast } from "@/components/ui/use-toast";
 
-export default function useVibeFollow(profileId, user, active) {
+export default function useVibeFollow(profileId, user, active, returnTo = "/vibes") {
   const navigate = useNavigate();
   const cache = useQueryClient();
   const key = ["vibe-follow", profileId, user?.id];
@@ -17,5 +17,5 @@ export default function useVibeFollow(profileId, user, active) {
     onSuccess: (data) => cache.setQueryData(key, (old) => ({ ...old, ...data })),
     onError: () => toast({ title: "Couldn't update your follow", description: "Please try again.", variant: "destructive" }),
   });
-  return { following: !!state.data?.following, busy: mutation.isPending, follow: () => user ? mutation.mutate() : navigate("/login?returnTo=%2Fvibes") };
+  return { following: !!state.data?.following, busy: mutation.isPending, follow: () => user ? mutation.mutate() : navigate(`/login?returnTo=${encodeURIComponent(returnTo)}`) };
 }
