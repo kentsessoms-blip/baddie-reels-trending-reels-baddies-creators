@@ -2,12 +2,13 @@
 // page's hamburger menu. Privacy Policy and Terms of Use stay in footers only.
 export const NAV_LINKS = [
   ["Home", "/"],
+  ["Profile", "/dashboard"],
+  ["Reels", "/vibes/welcome"],
+  ["BaddiePage", "/baddiepages"],
   ["Features", "/features"],
   ["Pricing", "/pricing"],
   ["How it works", "/how-it-works"],
   ["Shop", "/tap"],
-  ["Baddie Reels", "/vibes/welcome"],
-  ["BaddiePages", "/baddiepages"],
   ["Jasmine AI", "/jasmine"],
   ["Activate My Card", "/register-card"],
   ["Help Center", "/help"],
