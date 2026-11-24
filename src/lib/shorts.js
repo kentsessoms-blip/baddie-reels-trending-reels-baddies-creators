@@ -1,11 +1,11 @@
 import { base44 } from "@/api/base44Client";
 
-// Client helpers for BaddieVibes. Every value that matters (access, limits,
+// Client helpers for Baddie Reels. Every value that matters (access, limits,
 // eligibility) comes from the backend — nothing here decides permissions.
 
-// Reserved for a future native app shell: the BaddieVibes tab belongs in the bottom
+// Reserved for a future native app shell: the Baddie Reels tab belongs in the bottom
 // navigation. No native app is built here — this is a placement reservation only.
-export const RESERVED_NATIVE_TAB = { id: "shorts", label: "BaddieVibes", placement: "bottom-nav", status: "reserved" };
+export const RESERVED_NATIVE_TAB = { id: "shorts", label: "Baddie Reels", placement: "bottom-nav", status: "reserved" };
 
 export const REPORT_REASONS = [
   { value: "sexual_content", label: "Sexual content" },
@@ -21,33 +21,33 @@ export const REPORT_REASONS = [
 
 export const GATE_COPY = {
   not_signed_in: {
-    title: "Sign in to watch BaddieVibes",
-    body: "BaddieVibes is part of your BaddieLink account.",
+    title: "Sign in to watch Baddie Reels",
+    body: "Baddie Reels is part of your BaddieLink account.",
   },
   shorts_disabled: {
-    title: "BaddieVibes video uploads aren't live yet",
+    title: "Baddie Reels video uploads aren't live yet",
     body: "Uploads are switched off while the safety and moderation setup is completed.",
   },
   age_assurance_required: {
     title: "Adult eligibility is required",
-    body: "BaddieVibes uploads need an approved adult eligibility check. Self-attesting \u201cI am 18\u201d isn't enough, so access stays closed until that check is in place.",
+    body: "Baddie Reels uploads need an approved adult eligibility check. Self-attesting \u201cI am 18\u201d isn't enough, so access stays closed until that check is in place.",
   },
   limited_testing: {
     title: "Limited testing only",
-    body: "BaddieVibes uploads are restricted to authorized test accounts until the public launch gates are cleared.",
+    body: "Baddie Reels uploads are restricted to authorized test accounts until the public launch gates are cleared.",
   },
   teen_environment_blocked: {
     title: "Not available on this account",
     body: "This experience isn't available on teen-flagged accounts.",
   },
-  account_banned: { title: "This account can't use BaddieVibes", body: "Access was removed after a moderation decision." },
-  account_suspended: { title: "BaddieVibes access is suspended", body: "Access returns automatically when the suspension ends." },
+  account_banned: { title: "This account can't use Baddie Reels", body: "Access was removed after a moderation decision." },
+  account_suspended: { title: "Baddie Reels access is suspended", body: "Access returns automatically when the suspension ends." },
 };
 
 export function gateCopy(reason) {
   return GATE_COPY[reason] || {
-    title: "BaddieVibes isn't available right now",
-    body: "Your account can't view BaddieVibes at the moment.",
+    title: "Baddie Reels isn't available right now",
+    body: "Your account can't view Baddie Reels at the moment.",
   };
 }
 
@@ -57,7 +57,7 @@ export function shortShareUrl(code) {
 }
 
 export function shortCaptionText(short) {
-  return short?.caption ? `${short.caption} · BaddieVibes` : "Watch this on BaddieVibes";
+  return short?.caption ? `${short.caption} · Baddie Reels` : "Watch this on Baddie Reels";
 }
 
 export function formatCount(value) {

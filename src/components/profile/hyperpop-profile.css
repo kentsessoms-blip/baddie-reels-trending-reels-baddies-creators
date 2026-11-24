@@ -2,7 +2,7 @@
 /* Desktop keeps the same name/handle hierarchy, one step larger. */
 @media (min-width:641px){.hyperpop-profile .hp-name{font-size:clamp(40px,3vw,48px)!important}}
 /* Approved profile media layout on phones: the featured media (a creator's
-   BaddieVibes/reels) is a TWO-COLUMN grid, not a cramped four-across strip.
+   Baddie Reels/reels) is a TWO-COLUMN grid, not a cramped four-across strip.
    Scoped below 1024px only — desktop keeps the existing horizontal strip, and
    the tiles keep their real 9:16 posters (no cropping, no invented media). */
 @media (max-width:1023px){

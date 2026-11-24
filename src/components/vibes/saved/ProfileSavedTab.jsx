@@ -81,7 +81,7 @@ export default function ProfileSavedTab({ theme = "#ec4899", dark = true }) {
     if (removed) setCollectionId("");
   };
 
-  return <section aria-label="Saved BaddieVibes">
+  return <section aria-label="Saved Baddie Reels">
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
         <h2 className={`flex items-center gap-2 text-lg font-bold ${dark ? "text-white" : "text-neutral-900"}`}>
@@ -161,11 +161,11 @@ export default function ProfileSavedTab({ theme = "#ec4899", dark = true }) {
       </p>
       <p className={`mt-1 text-xs leading-relaxed ${muted}`}>
         {collectionId
-          ? "Open a saved vibe and move it here, or save something new from BaddieVibes."
-          : "Tap the bookmark on any vibe in BaddieVibes to keep it here."}
+          ? "Open a saved vibe and move it here, or save something new from Baddie Reels."
+          : "Tap the bookmark on any vibe in Baddie Reels to keep it here."}
       </p>
       <Link to="/vibes" className="mt-4 inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-white" style={{ background: theme }}>
-        Browse BaddieVibes
+        Browse Baddie Reels
       </Link>
     </div>
     : <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -179,7 +179,7 @@ export default function ProfileSavedTab({ theme = "#ec4899", dark = true }) {
         <div className="p-2.5">
           <p className={`truncate text-xs font-semibold ${dark ? "text-white" : "text-neutral-900"}`}>{item.title || "Saved vibe"}</p>
           <p className={`mt-0.5 truncate text-[11px] ${muted}`}>
-            {item.creator_username ? `@${item.creator_username}` : "BaddieVibes"}{item.saved_at ? ` · ${when(item.saved_at)}` : ""}
+            {item.creator_username ? `@${item.creator_username}` : "Baddie Reels"}{item.saved_at ? ` · ${when(item.saved_at)}` : ""}
           </p>
           <div className="mt-2 flex items-center gap-1.5">
             {item.available && <Link to={`/vibe/${item.vibe_id}`} className={`inline-flex min-h-9 flex-1 items-center justify-center rounded-full border text-[11px] font-bold ${dark ? "border-white/20 text-white/85" : "border-black/10 text-neutral-700"}`}>

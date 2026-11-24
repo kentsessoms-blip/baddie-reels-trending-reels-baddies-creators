@@ -78,7 +78,7 @@ export default function CommentsSheet({ short, open, onClose, onCountChange }) {
           {loading && !items.length ? (
             <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-white/40" /></div>
           ) : !enabled ? (
-            <p className="py-8 text-center text-sm text-white/50">Comments are turned off for this BaddieVibe.</p>
+            <p className="py-8 text-center text-sm text-white/50">Comments are turned off for this Baddie Reel.</p>
           ) : items.length ? (
             <ul className="space-y-3">
               {items.map((c) => (

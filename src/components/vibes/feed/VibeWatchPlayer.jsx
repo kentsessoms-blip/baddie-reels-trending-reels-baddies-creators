@@ -70,7 +70,7 @@ export default function VibeWatchPlayer({ vibe, onInteract }) {
             onInteract={onInteract || (() => {})}
           />
         </div>
-        <p className="vf-watch-note">BaddieVibes upload · tap the speaker to hear it</p>
+        <p className="vf-watch-note">Baddie Reels upload · tap the speaker to hear it</p>
         {reloadButton}
       </>
     );

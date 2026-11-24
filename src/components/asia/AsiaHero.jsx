@@ -143,7 +143,7 @@ export default function AsiaHero() {
                   <Play className="w-6 h-6 fill-white ml-0.5" />
                 </div>
                 <span className="text-xs font-bold text-white tracking-widest uppercase">
-                  Asia Edition BaddieVibes
+                  Asia Edition Baddie Reels
                 </span>
               </div>
             </div>

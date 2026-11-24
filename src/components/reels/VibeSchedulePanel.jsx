@@ -74,7 +74,7 @@ export default function VibeSchedulePanel({ initialValue = "", saving = false, o
       <CalendarClock className="h-4 w-4" aria-hidden="true" /> Schedule this vibe
     </p>
     <p className="mt-1 text-[11px] leading-relaxed text-white/60">
-      It goes to the BaddieVibes feed at the time you pick{timezone ? ` (${timezone})` : ""}, through the same review as any submission.
+      It goes to the Baddie Reels feed at the time you pick{timezone ? ` (${timezone})` : ""}, through the same review as any submission.
     </p>
 
     <div className="mt-2 flex flex-wrap gap-1.5">

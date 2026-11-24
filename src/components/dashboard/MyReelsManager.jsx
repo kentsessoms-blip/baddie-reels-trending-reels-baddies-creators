@@ -17,7 +17,7 @@ import { Image } from "@/components/ui/image";
 import { reelCall, REEL_PLATFORM_META, reelThumbnailUrl, reelPlaceholderStyle, reelIsNative, reelMediaState } from "@/lib/reels";
 import { VIBE_ACCEPT, createVibeUpload, putFileToMux, pollVibeUntilReady, deleteVibeAsset } from "@/lib/vibeUpload";
 
-// My BaddieVibes — the member's own manager.
+// My Baddie Reels — the member's own manager.
 //
 // Phase 1 is link-only: a vibe is a TikTok, Instagram Reels or YouTube Shorts
 // link, and there is deliberately no upload here. Vibes appear on the member's
@@ -40,14 +40,14 @@ function mediaSubtitle(reel) {
 }
 
 // What to tell a member when the server refuses a submission. Appearing in the
-// in-app BaddieVibes feed and being indexed by search engines are separate
+// in-app Baddie Reels feed and being indexed by search engines are separate
 // permissions, so a refusal is always about the page's own privacy state (or the
 // video) — never about a search-engine setting, and nothing here turns one on.
 const RUN_REFUSAL_COPY = {
   premium_required: "Upgrade to Premium to pin a vibe to the top and take the Featured spot in the feed.",
   unsupported_reel_link: "Use a TikTok, Instagram or YouTube video link.",
-  profile_not_public: "Your page has to be public (not paused or private) to be listed in the BaddieVibes feed. Your vibe stays on your profile either way.",
-  profile_age_restricted: "18+ and adults-only pages are not listed in the BaddieVibes feed. Your vibe stays on your profile either way.",
+  profile_not_public: "Your page has to be public (not paused or private) to be listed in the Baddie Reels feed. Your vibe stays on your profile either way.",
+  profile_age_restricted: "18+ and adults-only pages are not listed in the Baddie Reels feed. Your vibe stays on your profile either way.",
 };
 
 export default function MyReelsManager({ profile, entitlement, initialAction = null, submitUploadsToFeed = false }) {
@@ -114,16 +114,16 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
     return (
       <div className="space-y-4">
         <div>
-          <h2 className="font-heading text-xl font-bold text-white">My BaddieVibes</h2>
-          <p className="text-xs leading-relaxed text-white/70">BaddieVibes is a Premium feature.</p>
+          <h2 className="font-heading text-xl font-bold text-white">My Baddie Reels</h2>
+          <p className="text-xs leading-relaxed text-white/70">Baddie Reels is a Premium feature.</p>
         </div>
         <div className="rounded-2xl border border-fuchsia-400/25 bg-fuchsia-500/10 p-4">
           <p className="flex items-center gap-1.5 text-sm font-bold text-white">
-            <Lock className="h-4 w-4 text-fuchsia-300" /> BaddieVibes is a Premium feature
+            <Lock className="h-4 w-4 text-fuchsia-300" /> Baddie Reels is a Premium feature
           </p>
           <ul className="mt-2 space-y-1 text-[11px] leading-relaxed text-white/75">
-            <li>• A BaddieVibes strip on your profile, above your links</li>
-            <li>• A Featured spot in the public BaddieVibes feed</li>
+            <li>• A Baddie Reels strip on your profile, above your links</li>
+            <li>• A Featured spot in the public Baddie Reels feed</li>
             <li>• Pin your best vibe to the top of your profile</li>
           </ul>
           <Link
@@ -133,7 +133,7 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
             Claim 1 month free
           </Link>
           <p className="mt-2 text-[11px] leading-relaxed text-white/70">
-            A 30-day BaddieVibes Premium trial is open while launch spots last. Prefer to go all-in? <Link to="/pricing" className="underline text-fuchsia-300">Go Premium ($10/mo)</Link>.
+            A 30-day Baddie Reels Premium trial is open while launch spots last. Prefer to go all-in? <Link to="/pricing" className="underline text-fuchsia-300">Go Premium ($10/mo)</Link>.
           </p>
         </div>
       </div>
@@ -201,10 +201,10 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
           const submitted = await run({ action: "submit", reel_id: reel.id });
           if (submitted?.reel) setReels((items) => items.map((item) => item.id === submitted.reel.id ? submitted.reel : item));
           toast(submitted?.reel?.reel_status === "published"
-            ? { title: "Live in BaddieVibes", description: "Your video now appears in Posts and Videos." }
+            ? { title: "Live in Baddie Reels", description: "Your video now appears in Posts and Videos." }
             : { title: "Sent for review", description: "Your video will appear in Posts and Videos once approved." });
         } catch {
-          toast({ title: "Video saved to My Vibes", description: "It isn't in the public grid yet. Use Send to BaddieVibes feed to try again." });
+          toast({ title: "Video saved to My Vibes", description: "It isn't in the public grid yet. Use Send to Baddie Reels feed to try again." });
         }
       } else {
         toast({ title: "Posted to My Vibes", description: "Your video is ready on your profile. Submit it to the public feed for review." });
@@ -248,7 +248,7 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
     });
     if (res?.reel) setReels((items) => items.map((item) => (item.id === res.reel.id ? res.reel : item)));
     if (res?.requeued) {
-      toast({ title: "Back in review", description: "The new video needs a fresh review before it returns to the BaddieVibes feed." });
+      toast({ title: "Back in review", description: "The new video needs a fresh review before it returns to the Baddie Reels feed." });
     }
     setEditingId(null);
   };
@@ -277,14 +277,14 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
     const withdrawing = reel.reel_status === "pending_review" || reel.reel_status === "published";
     const res = await run(
       { action: withdrawing ? "unsubmit" : "submit", reel_id: reel.id },
-      withdrawing ? { message: "Removed from the BaddieVibes feed" } : {}
+      withdrawing ? { message: "Removed from the Baddie Reels feed" } : {}
     );
     if (res?.reel) setReels((items) => items.map((item) => (item.id === res.reel.id ? res.reel : item)));
     if (!withdrawing) {
       toast(
         res?.ai_review?.verdict === "safe"
-          ? { title: "Live in the BaddieVibes feed", description: "Automatic review found nothing to flag." }
-          : { title: "Sent to the BaddieVibes feed for review", description: "Anything flagged or unclear is checked by an admin." }
+          ? { title: "Live in the Baddie Reels feed", description: "Automatic review found nothing to flag." }
+          : { title: "Sent to the Baddie Reels feed for review", description: "Anything flagged or unclear is checked by an admin." }
       );
     }
   };
@@ -337,10 +337,10 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="font-heading text-xl font-bold text-white">My BaddieVibes</h2>
+          <h2 className="font-heading text-xl font-bold text-white">My Baddie Reels</h2>
           <p className="text-xs leading-relaxed text-white/70">
-            Add a TikTok, Instagram or YouTube video link. BaddieVibes show on your profile right away — send one to
-            the public BaddieVibes feed and it waits for review first.
+            Add a TikTok, Instagram or YouTube video link. Baddie Reels show on your profile right away — send one to
+            the public Baddie Reels feed and it waits for review first.
           </p>
         </div>
         <div className="flex w-full flex-wrap gap-2 sm:w-auto">
@@ -474,7 +474,7 @@ export default function MyReelsManager({ profile, entitlement, initialAction = n
                               <div className="mt-2 flex flex-wrap gap-1.5">
                                 {/* Kept aligned with the server's own submit rule (Mux readiness for uploads) so the button never appears active for a submission the server would refuse. */}
                                 <button type="button" disabled={busyId === reel.id || (reelIsNative(reel) && reel.mux_asset_state !== "ready")} onClick={() => toggleFeed(reel)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/20 px-3 text-[11px] font-bold text-white/90 transition hover:bg-white/15 disabled:opacity-60">
-                                  {reel.reel_status === "published" || reel.reel_status === "pending_review" ? <><Undo2 className="h-3.5 w-3.5" /> Remove from feed</> : <><Send className="h-3.5 w-3.5" /> Send to BaddieVibes feed</>}
+                                  {reel.reel_status === "published" || reel.reel_status === "pending_review" ? <><Undo2 className="h-3.5 w-3.5" /> Remove from feed</> : <><Send className="h-3.5 w-3.5" /> Send to Baddie Reels feed</>}
                                 </button>
 
                                 {isPremium ? (

@@ -9,7 +9,7 @@ const SOCIAL_TARGETS = [
   { key: "instagram", label: "Instagram", Icon: Instagram, hint: "Copies your vibe link, then opens Instagram", app_url: "https://www.instagram.com/" },
   { key: "tiktok", label: "TikTok", Icon: Music2, hint: "Copies your vibe link, then opens TikTok", app_url: "https://www.tiktok.com/upload" },
   { key: "facebook", label: "Facebook", Icon: Facebook, hint: "Share on Facebook", href: (url) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}` },
-  { key: "x", label: "X", Icon: Send, hint: "Share on X", href: (url, title) => `https://twitter.com/intent/tweet?text=${encodeURIComponent(title || "Watch this vibe on BaddieVibes")}&url=${encodeURIComponent(url)}` },
+  { key: "x", label: "X", Icon: Send, hint: "Share on X", href: (url, title) => `https://twitter.com/intent/tweet?text=${encodeURIComponent(title || "Watch this vibe on Baddie Reels")}&url=${encodeURIComponent(url)}` },
 ];
 
 /**
@@ -45,7 +45,7 @@ export default function VibesShareStrip({ vibe, className = "", compact = false,
   const copyCaption = async () => { if (await copy(`${title}\n\n${url}`)) { flash("caption"); tally(); } };
   const nativeShare = async () => {
     if (!canNativeShare) return copyLink();
-    try { await navigator.share({ title: "BaddieVibes", text: title || "Watch this vibe", url }); setError(""); tally(); }
+    try { await navigator.share({ title: "Baddie Reels", text: title || "Watch this vibe", url }); setError(""); tally(); }
     catch (e) { if (e.name !== "AbortError") setError("Sharing isn't available. Copy the link instead."); }
   };
   const copyThenOpen = async (target) => {

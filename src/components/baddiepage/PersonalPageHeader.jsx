@@ -7,7 +7,7 @@ import VibesMessageButton from "@/components/vibes/feed/VibesMessageButton";
 
 // Public BaddiePage chrome. Every destination keeps the current creator in
 // context: the compact link-in-bio and the page itself are the same member
-// record, and BaddieVibes is the global feed the member's videos appear in.
+// record, and Baddie Reels is the global feed the member's videos appear in.
 export default function PersonalPageHeader({ profile, viewer, isOwner }) {
   const bioPath = `/${encodeURIComponent(profile.username)}`;
   return <>
@@ -16,7 +16,7 @@ export default function PersonalPageHeader({ profile, viewer, isOwner }) {
       <nav aria-label="BaddiePage navigation">
         <Link to="/tap" aria-label="Shop BaddieTap" className="personal-page-shop"><ShoppingBag size={22} /></Link>
         <Link to={viewer ? "/dashboard" : "/register"} className="personal-page-join-button">{viewer ? "My Account" : <>Join<br />Free</>}</Link>
-        <details className="personal-page-menu"><summary aria-label="Open navigation"><Menu size={23} /></summary><div><Link to={bioPath}>Link in Bio</Link><Link to="/vibes">BaddieVibes</Link><Link to="/baddiepages">All pages</Link><Link to={viewer ? "/dashboard" : "/login"}>{viewer ? "My account" : "Log in"}</Link></div></details>
+        <details className="personal-page-menu"><summary aria-label="Open navigation"><Menu size={23} /></summary><div><Link to={bioPath}>Link in Bio</Link><Link to="/vibes">Baddie Reels</Link><Link to="/baddiepages">All pages</Link><Link to={viewer ? "/dashboard" : "/login"}>{viewer ? "My account" : "Log in"}</Link></div></details>
       </nav>
     </header>
     <div className="personal-page-cover">{profile.cover_url && <Image src={profile.cover_url} alt={`${profile.display_name} cover`} className="h-full w-full" />}<div /></div>

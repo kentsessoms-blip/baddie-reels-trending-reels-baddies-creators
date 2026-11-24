@@ -60,17 +60,17 @@
           if (node) node.setAttribute('content', value);
         };
         if (host === 'baddievibes.tv') {
-          var vibesTitle = 'BaddieVibes | Short Videos, Reels & Baddie Creators';
-          var vibesDescription = 'Watch, create and share short videos on BaddieVibes: reels and vibes from Baddie creators, trending creators and categories to explore.';
+          var vibesTitle = 'Baddie Reels | Short Videos, Reels & Baddie Creators';
+          var vibesDescription = 'Watch, create and share short videos on Baddie Reels: reels and vibes from Baddie creators, trending creators and categories to explore.';
           var vibesImage = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/6af519080_generated_image.png';
           document.title = vibesTitle;
           setContent('meta[name="description"]', vibesDescription);
           setContent('meta[property="og:title"]', vibesTitle);
           setContent('meta[property="og:description"]', vibesDescription);
           setContent('meta[property="og:url"]', 'https://baddievibes.tv');
-          setContent('meta[property="og:site_name"]', 'BaddieVibes');
+          setContent('meta[property="og:site_name"]', 'Baddie Reels');
           setContent('meta[property="og:image"]', vibesImage);
-          setContent('meta[name="application-name"]', 'BaddieVibes');
+          setContent('meta[name="application-name"]', 'Baddie Reels');
           setContent('meta[name="twitter:card"]', 'summary_large_image');
           setContent('meta[name="twitter:title"]', vibesTitle);
           setContent('meta[name="twitter:description"]', vibesDescription);
@@ -84,8 +84,8 @@
             if (!document.title || holdsBaddieLink()) document.title = vibesTitle;
             var ogTitle = document.querySelector('meta[property="og:title"]');
             if (ogTitle && holdsBaddieLink()) ogTitle.setAttribute('content', document.title);
-            setContent('meta[property="og:site_name"]', 'BaddieVibes');
-            setContent('meta[name="application-name"]', 'BaddieVibes');
+            setContent('meta[property="og:site_name"]', 'Baddie Reels');
+            setContent('meta[name="application-name"]', 'Baddie Reels');
           };
           var vibesTicks = 0;
           var vibesTimer = setInterval(function () {

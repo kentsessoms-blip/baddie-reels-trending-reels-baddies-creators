@@ -35,7 +35,7 @@ export default function VibesBrandVideo({ src, poster }) {
 
   return (
     <div className="vw-video-frame">
-      <video ref={ref} src={src} poster={poster} muted playsInline loop preload="metadata" aria-label="BaddieVibes brand intro" className="vw-video-el" />
+      <video ref={ref} src={src} poster={poster} muted playsInline loop preload="metadata" aria-label="Baddie Reels brand intro" className="vw-video-el" />
       <button type="button" onClick={toggle} className="vw-video-toggle" aria-label={playing ? "Pause brand video" : "Play brand video"}>
         {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
       </button>

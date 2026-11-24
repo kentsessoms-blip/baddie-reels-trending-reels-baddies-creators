@@ -8,7 +8,7 @@ export default function VibesPremierePhone({ items, onAction }) {
   const example = (items || []).find((v) => v.source === "upload" && v.url);
   return <section className="vp-section vp-stage">
     <div className="vp-phone"><div className="vp-screen">
-      {example ? <video src={example.url} className="vp-screen-video" muted loop autoPlay playsInline preload="metadata" /> : <Image src={screenArt} alt="BaddieVibes mobile video feed" fittingType="fill" />}
+      {example ? <video src={example.url} className="vp-screen-video" muted loop autoPlay playsInline preload="metadata" /> : <Image src={screenArt} alt="Baddie Reels mobile video feed" fittingType="fill" />}
       <div className="vp-screen-shade" />
       {example && <button type="button" onClick={() => onAction('report', example)} className="absolute right-3 top-16 z-10 inline-flex min-h-11 items-center gap-2 rounded-full bg-vibes-black/80 px-3 text-xs text-vibes-paper"><Flag className="h-4 w-4" />Report</button>}
       <div className="vp-screen-head"><div><span>Newest</span> | Trending</div></div>

@@ -14,7 +14,7 @@ export default function VibesMobileFiltersSheet({ open, onOpenChange, contentTab
   return <Sheet open={open} onOpenChange={onOpenChange}>
     <SheetContent side="bottom" className="vm-sheet">
       <SheetHeader className="vm-sheet-head">
-        <SheetTitle className="vm-sheet-title">Browse BaddieVibes</SheetTitle>
+        <SheetTitle className="vm-sheet-title">Browse Baddie Reels</SheetTitle>
         <SheetDescription className="vm-sheet-desc">Switch what you browse, change the feed, or filter by category.</SheetDescription>
       </SheetHeader>
       <div className="vm-sheet-body">
@@ -50,7 +50,7 @@ export default function VibesMobileFiltersSheet({ open, onOpenChange, contentTab
         </section>
         <section className="vm-group">
           <label className="vm-sheet-search">
-            <span className="sr-only">Search BaddieVibes</span>
+            <span className="sr-only">Search Baddie Reels</span>
             <Search className="vm-search-icon" aria-hidden="true" />
             <input
               type="search"

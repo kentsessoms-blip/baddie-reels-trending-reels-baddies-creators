@@ -7,8 +7,8 @@ import FeedPreferencesButton from "@/components/vibes/feed/FeedPreferencesButton
 export default function VibesMasthead({ user, onCreate }) {
   const account = (path) => user ? path : `/login?returnTo=${encodeURIComponent(path)}`;
   return <header className="vp-masthead">
-    <Link to="/vibes" className="vp-masthead-logo" aria-label="BaddieVibes home">Baddie<span className="vp-masthead-accent">Vibes</span><span className="vp-masthead-tv">.tv</span></Link>
-    <nav className="vp-masthead-nav" aria-label="BaddieVibes navigation">
+    <Link to="/vibes" className="vp-masthead-logo" aria-label="Baddie Reels home">Baddie<span className="vp-masthead-accent">Vibes</span><span className="vp-masthead-tv">.tv</span></Link>
+    <nav className="vp-masthead-nav" aria-label="Baddie Reels navigation">
       <Link to="/vibes" className="vp-masthead-link vp-masthead-active">Vibes</Link>
       <Link to="/vibes/welcome" className="vp-masthead-link">Welcome</Link>
       <Link to="/" className="vp-masthead-link">BaddieLink</Link>

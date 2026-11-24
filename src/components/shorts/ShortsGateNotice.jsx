@@ -4,7 +4,7 @@ import { Clapperboard, ShieldAlert, Lock } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { gateCopy } from "@/lib/shorts";
 
-// Honest access state for BaddieVibes.
+// Honest access state for Baddie Reels.
 //
 // When the feature isn't released, viewers get a clear "coming soon / private
 // testing" panel — never a simulated feed, sample videos or invented counts.
@@ -36,17 +36,17 @@ export default function ShortsGateNotice({ access, loading, reasonOverride }) {
       </div>
 
       <h1 className="font-heading text-2xl font-bold tracking-tight">
-        {comingSoon ? "BaddieVibes is coming soon" : copy.title}
+        {comingSoon ? "Baddie Reels is coming soon" : copy.title}
       </h1>
       <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-white/70">
         {comingSoon
-          ? "BaddieVibes, built into the same BaddieLink account and the same creator profile. It's in private testing, so nothing is published here yet."
+          ? "Baddie Reels, built into the same BaddieLink account and the same creator profile. It's in private testing, so nothing is published here yet."
           : copy.body}
       </p>
 
       {comingSoon && (
         <p className="mx-auto mt-3 max-w-md text-xs text-white/50">
-          When it launches, BaddieVibes you aren't authorized to see simply won't appear — profile privacy and private contact
+          When it launches, Baddie Reels you aren't authorized to see simply won't appear — profile privacy and private contact
           details stay exactly as they are today.
         </p>
       )}
@@ -85,7 +85,7 @@ export default function ShortsGateNotice({ access, loading, reasonOverride }) {
             to="/admin?tab=shorts"
             className="inline-flex min-h-[44px] items-center rounded-full bg-white/10 px-5 text-sm font-bold text-white hover:bg-white/15"
           >
-            BaddieVibes moderation
+            Baddie Reels moderation
           </Link>
         )}
       </div>

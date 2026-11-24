@@ -76,7 +76,7 @@ export default function ShortCard({
       data-short-item
       data-index={index}
       className="shorts-item"
-      aria-label={short.caption || "BaddieVibe"}
+      aria-label={short.caption || "Baddie Reel"}
     >
       <ShortVideoPlayer
         short={short}

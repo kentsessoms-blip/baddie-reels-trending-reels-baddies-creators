@@ -7,7 +7,7 @@ import "@/components/domains/baddie-id.css";
 const destinations = [
   { name: "BaddieLink", label: "YOUR LINKS", text: "Your profile, your style. Bring your social links, content and business together in one place.", to: "/link-in-bio", action: "Explore BaddieLink", icon: Link2 },
   { name: "BaddieTap", label: "YOUR CONNECTIONS", text: "Take your profile into the real world with tap products and QR sharing.", to: "/tap", action: "Discover BaddieTap", icon: Nfc },
-  { name: "BaddieVibes", label: "YOUR CONTENT", text: "Watch videos, discover creators and find your next inspiration.", to: "/vibes", action: "Watch BaddieVibes", icon: Play },
+  { name: "Baddie Reels", label: "YOUR CONTENT", text: "Watch videos, discover creators and find your next inspiration.", to: "/vibes", action: "Watch Baddie Reels", icon: Play },
 ];
 
 export default function BaddieId() {
@@ -21,7 +21,7 @@ export default function BaddieId() {
       <section className="bid-hero" aria-labelledby="bid-title">
         <p className="bid-eyebrow">THE BADDIELINK WORLD</p>
         <h1 id="bid-title">Your identity.<br /><em>Your whole world.</em></h1>
-        <p className="bid-intro">One place to start. Build your presence with BaddieLink, connect with BaddieTap and discover BaddieVibes.</p>
+        <p className="bid-intro">One place to start. Build your presence with BaddieLink, connect with BaddieTap and discover Baddie Reels.</p>
         <Link className="bid-cta" to={isAuthenticated ? "/dashboard" : "/register"}>{isAuthenticated ? "Open my account" : "Create my free profile"}<ArrowRight size={18} /></Link>
       </section>
       <section className="bid-destinations" aria-label="Explore the BaddieLink ecosystem">

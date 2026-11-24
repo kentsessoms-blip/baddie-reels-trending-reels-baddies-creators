@@ -10,13 +10,13 @@ export default function VibesPremiereGallery({ tab, onTab, items, onWatch, onAct
       <p>Featured Baddies</p>
       <h2>Videos to watch now</h2>
     </div>
-    <div className="vp-tabs" role="tablist" aria-label="Featured BaddieVibes feeds">
+    <div className="vp-tabs" role="tablist" aria-label="Featured Baddie Reels feeds">
       <button type="button" className={tab === "newest" ? "vp-tab vp-tab-on" : "vp-tab"} onClick={() => onTab("newest")}>Newest</button>
       <span>|</span>
       <button type="button" className={tab === "trending" ? "vp-tab vp-tab-on" : "vp-tab"} onClick={() => onTab("trending")}>Trending</button>
     </div>
     <div className="vp-gallery-grid">{tiles.map((vibe, index) => <article className="vp-gallery-card" key={vibe.id}>
-      {vibe.source === "upload" && vibe.url ? <video src={vibe.url} className="vp-gallery-video" muted loop autoPlay playsInline preload="metadata" /> : <Image src={vibe.thumbnail || vibe.reel_thumbnail || vibe.creator?.photo_url || ""} alt={vibe.title || "BaddieVibes creator preview"} fittingType="fill" />}
+      {vibe.source === "upload" && vibe.url ? <video src={vibe.url} className="vp-gallery-video" muted loop autoPlay playsInline preload="metadata" /> : <Image src={vibe.thumbnail || vibe.reel_thumbnail || vibe.creator?.photo_url || ""} alt={vibe.title || "Baddie Reels creator preview"} fittingType="fill" />}
       <button type="button" onClick={() => onAction('report', vibe)} aria-label={`Report ${vibe.title || 'video'}`} className="absolute right-2 top-2 z-10 inline-flex min-h-11 items-center gap-1 rounded-full border border-vibes-paper/40 bg-vibes-black/80 px-3 text-xs font-semibold text-vibes-paper"><Flag className="h-4 w-4" />Report</button>
       {vibe.creator?.location && <p className="absolute left-2 top-2 max-w-[55%] rounded-lg bg-vibes-black/80 px-2 py-1 text-[10px] text-vibes-paper">{vibe.creator.location}</p>}
       <div className="vp-gallery-actions" aria-label="Vibe actions">

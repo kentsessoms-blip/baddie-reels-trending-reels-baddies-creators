@@ -52,7 +52,7 @@ const TAB_LABELS = {
   "tap-orders": "Tap Orders", orders: "All Card Orders", fulfillment: "Fulfillment", "digital-tap": "Digital Tap",
   memberships: "Memberships", profiles: "Profiles", baddielinks: "BaddieLinks", "wallet-test": "Wallet Test",
   "google-wallet": "Google Wallet", analytics: "Analytics", audit: "Audit Log", "baddie-ai": "Baddie AI",
-  shorts: "BaddieVibes", "vibes-trial": "Vibes Trial",
+  shorts: "Baddie Reels", "vibes-trial": "Vibes Trial",
 };
 
 export default function AdminToolsPage() {

@@ -7,13 +7,13 @@ import AdminShortsLog from "@/components/admin/AdminShortsLog";
 import AdminReelsQueue from "@/components/admin/AdminReelsQueue";
 import { shortsCall } from "@/lib/shorts";
 
-// BaddieVibes moderation console. Nothing is automated: a human approves or
+// Baddie Reels moderation console. Nothing is automated: a human approves or
 // removes every video, and every action is written to the append-only log.
 const TABS = [
   { id: "pending", label: "Pending Review" },
   { id: "reported", label: "Reported" },
   { id: "removed", label: "Removed" },
-  { id: "reels", label: "BaddieVibes feed" },
+  { id: "reels", label: "Baddie Reels feed" },
   { id: "users", label: "Users & Testers" },
   { id: "config", label: "Release Gates" },
   { id: "log", label: "Action Log" },
@@ -33,7 +33,7 @@ export default function AdminShorts() {
     try {
       setQueue(await shortsCall("getShortsAdminQueue", {}));
     } catch {
-      setError("The BaddieVibes queue couldn't load.");
+      setError("The Baddie Reels queue couldn't load.");
     }
     setLoading(false);
   }, []);
@@ -106,7 +106,7 @@ export default function AdminShorts() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl font-bold">BaddieVibes</h2>
+          <h2 className="font-heading text-xl font-bold">Baddie Reels</h2>
           <p className="text-xs text-white/50">
             {queue?.provider?.configured ? "Video provider configured" : `Provider not configured — missing ${queue?.provider?.missing_secrets?.join(", ")}`}
           </p>

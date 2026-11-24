@@ -11,7 +11,7 @@ import { muxThumbnailUrl, reelCall, reelDeviceType, reelPlaceholderStyle, reelPl
 export default function VibesPostTile({ vibe, user, onWatch }) {
   const recorded = useRef(false);
   const creator = vibe.creator || {};
-  const title = vibe.title || "BaddieVibe";
+  const title = vibe.title || "Baddie Reel";
   const thumbnail = reelThumbnailUrl(vibe)
     || (vibe.playback?.kind === "mux" ? muxThumbnailUrl(vibe.playback.playback_id) : null)
     || creator.photo_url;

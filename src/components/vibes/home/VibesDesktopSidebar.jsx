@@ -18,7 +18,7 @@ export default function VibesDesktopSidebar({ tab, onTab, contentTab, onContentT
       <input type="search" value={search} onChange={(e) => onSearch(e.target.value)} maxLength={60} placeholder="Search creators, captions or #hashtags" aria-label="Search creators, captions or #hashtags" />
       {search && <button type="button" onClick={() => onSearch("")} aria-label="Clear search" className="vp-sidebar-search-clear"><X className="h-4 w-4" /></button>}
     </label>
-    <nav className="vp-sidebar-menu" aria-label="BaddieVibes navigation">
+    <nav className="vp-sidebar-menu" aria-label="Baddie Reels navigation">
       <Link to="/" className="vp-sidebar-item"><Home /><span>Home</span></Link>
       <button type="button" className={tab === "for_you" ? "vp-sidebar-item vp-sidebar-item-active" : "vp-sidebar-item"} onClick={() => onTab("for_you")}><Sparkles /><span>For You</span></button>
       <Link to="/vibes/welcome" className="vp-sidebar-item"><Compass /><span>Explore</span></Link>

@@ -149,7 +149,7 @@ export default function EuropeHero() {
                   <Play className="w-6 h-6 fill-white ml-0.5" />
                 </div>
                 <span className="text-xs font-bold text-white tracking-widest uppercase">
-                  Europe Edition BaddieVibes
+                  Europe Edition Baddie Reels
                 </span>
               </div>
             </div>

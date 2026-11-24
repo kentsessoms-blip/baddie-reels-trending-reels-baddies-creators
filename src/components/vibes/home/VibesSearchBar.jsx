@@ -2,8 +2,8 @@ import React from "react";
 import { Search, X } from "lucide-react";
 
 export default function VibesSearchBar({ search, onSearch, id = 'vibes-search' }) {
-  return <section id={id} className="vp-section px-4 py-4 text-vibes-paper" aria-label="Search BaddieVibes">
-    <h2 className="mx-auto mb-2 w-full max-w-md text-sm font-semibold">Search BaddieVibes</h2>
+  return <section id={id} className="vp-section px-4 py-4 text-vibes-paper" aria-label="Search Baddie Reels">
+    <h2 className="mx-auto mb-2 w-full max-w-md text-sm font-semibold">Search Baddie Reels</h2>
     <label className="relative mx-auto block w-full max-w-md">
       <span className="sr-only">Search creators, captions or hashtags</span>
       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-vibes-paper/60" />

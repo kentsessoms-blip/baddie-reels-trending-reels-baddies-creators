@@ -161,7 +161,7 @@ export default function Dashboard() {
             { id: "featured", label: "Get Featured", icon: Sparkles },
             { id: "links", label: "Links", icon: Link2 },
             { id: "import", label: "Import Links", icon: ImportIcon },
-            { id: "reels", label: "My BaddieVibes", icon: Film },
+            { id: "reels", label: "My Baddie Reels", icon: Film },
             { id: "analytics", label: "Analytics", icon: BarChart3 },
             { id: "growth", label: "Video Growth", icon: TrendingUp },
             { id: "contacts", label: "Contacts", icon: Contact },

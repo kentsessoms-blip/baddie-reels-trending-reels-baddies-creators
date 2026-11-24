@@ -31,7 +31,7 @@ export default function AdminVibesTrial() {
     <div className="space-y-6">
       <div>
         <h2 className="text-lg font-bold">First-1000 Vibes Trial</h2>
-        <p className="text-xs text-white/50">1 month of BaddieVibes free per member. Vibes-only — AI and Store stay paid.</p>
+        <p className="text-xs text-white/50">1 month of Baddie Reels free per member. Vibes-only — AI and Store stay paid.</p>
       </div>
 
       <div className="grid grid-cols-3 gap-3">

@@ -8,7 +8,7 @@ export default function VibesPhoneMock({ image, label = "Interface preview" }) {
       <span className="vw-phone-label">{label}</span>
       <div className="vw-phone">
         <div className="vw-phone-screen">
-          <Image src={image} alt="BaddieVibes interface preview" fittingType="fill" className="vw-phone-art" />
+          <Image src={image} alt="Baddie Reels interface preview" fittingType="fill" className="vw-phone-art" />
           <div className="vw-phone-shade" />
           <div className="vw-phone-head"><b>Baddie<span>Vibes</span></b></div>
           <div className="vw-phone-nav" aria-hidden="true">

@@ -14,7 +14,7 @@ const TOPIC_OPTIONS = [
 
 const FORMAT_OPTIONS = [
   { key: "link", label: "Video links", hint: "TikTok, Instagram, YouTube, Facebook, X" },
-  { key: "upload", label: "Uploaded videos", hint: "Videos uploaded to BaddieVibes" },
+  { key: "upload", label: "Uploaded videos", hint: "Videos uploaded to Baddie Reels" },
 ];
 
 const EMPTY = { topics: [], content_types: [], hidden_creators: [] };
@@ -74,7 +74,7 @@ export default function FeedPreferencesButton({ user }) {
       // The feed itself reads the stored preferences, so it is refetched.
       await queryClient.invalidateQueries({ queryKey: ["public-vibes-feed"] });
       setOpen(false);
-      toast({ title: "Feed preferences saved", description: "Your BaddieVibes feed now follows them." });
+      toast({ title: "Feed preferences saved", description: "Your Baddie Reels feed now follows them." });
     } catch {
       toast({ title: "Preferences weren't saved", description: "Please try again.", variant: "destructive" });
     } finally {
@@ -110,7 +110,7 @@ export default function FeedPreferencesButton({ user }) {
     <Sheet open={open} onOpenChange={setOpen}>
       {/* `dark` travels with the portal so the panel keeps its dark tokens. */}
       <SheetContent side="bottom" className="vf-sheet dark max-h-[90svh] overflow-y-auto">
-        <SheetTitle className="text-vibes-paper">Tune your BaddieVibes feed</SheetTitle>
+        <SheetTitle className="text-vibes-paper">Tune your Baddie Reels feed</SheetTitle>
         <SheetDescription className="mt-2 text-vibes-paper/60">
           Choose what you want to see more of, the formats you like, and the creators you want less of.
         </SheetDescription>

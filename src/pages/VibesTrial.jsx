@@ -9,7 +9,7 @@ import { VIBES_PAGE_META } from "@/lib/vibesRoutes";
 import useVibesCounter from "@/hooks/useVibesCounter";
 import MobileNav from "@/components/nav/MobileNav";
 
-// BaddieVibes launch-trial landing page. Public. No availability count is shown
+// Baddie Reels launch-trial landing page. Public. No availability count is shown
 // anywhere: there is no real member count to draw one from, so the offer states
 // the length of the trial only. The campaign cap still comes from
 // getCountersVibesTrial, used solely to tell a visitor that claiming has closed.
@@ -48,7 +48,7 @@ export default function VibesTrial() {
       } else if (data.reason === "campaign_full") {
         toast({ title: "The launch trial has closed", variant: "destructive" });
       } else if (data.claimed) {
-        toast({ title: "You're in!", description: "1 month of BaddieVibes is yours." });
+        toast({ title: "You're in!", description: "1 month of Baddie Reels is yours." });
       }
       const [ent] = await Promise.all([
         base44.functions.invoke("getPremiumEntitlement", {}).then((r) => r.data).catch(() => null),
@@ -88,7 +88,7 @@ export default function VibesTrial() {
             <Sparkles className="h-3.5 w-3.5" /> Limited launch offer
           </span>
           <h1 className="mt-5 font-heading text-4xl sm:text-5xl font-black leading-tight">
-            30 Days of <span className="text-fuchsia-400">BaddieVibes Premium</span> — Free
+            30 Days of <span className="text-fuchsia-400">Baddie Reels Premium</span> — Free
           </h1>
           <p className="mt-3 text-white/60 text-base leading-relaxed">
             Add TikTok, Instagram and YouTube videos to your profile, upload native videos, and pin your
@@ -104,9 +104,9 @@ export default function VibesTrial() {
             <div className="text-center">
               <CheckCircle2 className="h-8 w-8 text-fuchsia-400 mx-auto" />
               <p className="mt-2 font-bold">You're already Premium</p>
-              <p className="mt-1 text-sm text-white/60">BaddieVibes is included in your plan.</p>
+              <p className="mt-1 text-sm text-white/60">Baddie Reels is included in your plan.</p>
               <Link to="/dashboard?tab=reels" className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-full bg-fuchsia-500 px-6 text-sm font-bold text-white">
-                Go to My BaddieVibes
+                Go to My Baddie Reels
               </Link>
             </div>
           ) : alreadyClaimed && trialActive ? (
@@ -117,7 +117,7 @@ export default function VibesTrial() {
                 Your free Vibes end in <strong className="text-white">{vibesTrial.days_left} day{vibesTrial.days_left === 1 ? "" : "s"}</strong>.
               </p>
               <Link to="/dashboard?tab=reels" className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-full bg-fuchsia-500 px-6 text-sm font-bold text-white">
-                Go to My BaddieVibes
+                Go to My Baddie Reels
               </Link>
             </div>
           ) : alreadyClaimed && trialExpired ? (
@@ -169,7 +169,7 @@ export default function VibesTrial() {
         {/* What's included */}
         <div className="mt-8 grid gap-3">
           {[
-            { icon: Film, title: "Video links", desc: "TikTok, Instagram and YouTube videos on your BaddieVibes strip." },
+            { icon: Film, title: "Video links", desc: "TikTok, Instagram and YouTube videos on your Baddie Reels strip." },
             { icon: Sparkles, title: "Native video upload", desc: "Upload your own MP4/MOV — up to 3 minutes, hosted and played on tap." },
             { icon: CheckCircle2, title: "Pin to top", desc: "Pin your best vibe to the top of your profile." },
           ].map((f) => (
@@ -184,7 +184,7 @@ export default function VibesTrial() {
         </div>
 
         <p className="mt-6 text-center text-[11px] leading-relaxed text-white/40">
-          The free trial unlocks BaddieVibes only. Baddie AI and the member Store stay Premium-only —
+          The free trial unlocks Baddie Reels only. Baddie AI and the member Store stay Premium-only —
           upgrade any time in <Link to="/pricing" className="underline text-fuchsia-300">Billing</Link>.
         </p>
       </main>

@@ -23,7 +23,7 @@ const VIDEO_SRC = "https://base44.app/api/apps/6a55b9e7ca2863b45c4f7bdf/files/mp
 const POSTER_SRC = "https://base44.app/api/apps/6a55b9e7ca2863b45c4f7bdf/files/mp/public/6a55b9e7ca2863b45c4f7bdf/b06a93b3c_baddievibes-brand-intro-poster.jpg";
 
 export default function VibesWelcome() {
-  useSeoMeta({ title: "BaddieVibes — Your Vibe. Your Videos. Your World.", description: "Watch short videos. Share your moments. Find your vibe on BaddieVibes." });
+  useSeoMeta({ title: "Baddie Reels — Your Vibe. Your Videos. Your World.", description: "Watch short videos. Share your moments. Find your vibe on Baddie Reels." });
   return (
     <main className="vw-page">
       <nav className="vw-nav">
@@ -58,7 +58,7 @@ export default function VibesWelcome() {
           <Link to="/privacy-policy">Privacy Policy</Link>
           <Link to="/help">Help</Link>
         </div>
-        <p>© {new Date().getFullYear()} BaddieVibes</p>
+        <p>© {new Date().getFullYear()} Baddie Reels</p>
       </footer>
     </main>
   );

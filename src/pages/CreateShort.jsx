@@ -61,7 +61,7 @@ export default function CreateShort() {
       <div className="mx-auto max-w-xl">
         <div className="mb-5 flex items-center justify-between">
           <Link to="/vibes" className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/70 hover:text-white">
-            <ArrowLeft className="h-4 w-4" /> BaddieVibes
+            <ArrowLeft className="h-4 w-4" /> Baddie Reels
           </Link>
           {quota && (
             <span className="rounded-full border border-white/12 bg-white/5 px-3 py-1 text-[11px] font-semibold text-white/60">
@@ -70,7 +70,7 @@ export default function CreateShort() {
           )}
         </div>
 
-        <h1 className="font-heading text-2xl font-bold tracking-tight">Create a BaddieVibe</h1>
+        <h1 className="font-heading text-2xl font-bold tracking-tight">Create a Baddie Reel</h1>
         <p className="mt-1 text-xs text-white/55">
           {access?.config?.min_duration_seconds}–{access?.config?.max_duration_seconds} seconds ·{" "}
           {Math.round(Number(access?.config?.max_file_bytes || 0) / (1024 * 1024))} MB max
@@ -137,7 +137,7 @@ export default function CreateShort() {
         )}
 
         <div className="mt-8">
-          <h2 className="text-sm font-bold text-white/80">Your BaddieVibes</h2>
+          <h2 className="text-sm font-bold text-white/80">Your Baddie Reels</h2>
           {shortId && (
             <p className="mt-2 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 px-3 py-2 text-[11px] text-emerald-100">
               Uploaded. Refresh to follow it through processing and review.

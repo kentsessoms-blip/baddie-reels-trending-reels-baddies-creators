@@ -135,7 +135,7 @@ export default function AdminShortsUsers({ queue, onAct }) {
       <section className="rounded-2xl border border-white/10 bg-white/5 p-4">
         <h3 className="text-sm font-bold text-white/85">Authorized test accounts</h3>
         <p className="mt-1 text-[11px] text-white/50">
-          Test accounts unlock BaddieVibes uploads before public launch. Add accounts verified as eligible adults first.
+          Test accounts unlock Baddie Reels uploads before public launch. Add accounts verified as eligible adults first.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button

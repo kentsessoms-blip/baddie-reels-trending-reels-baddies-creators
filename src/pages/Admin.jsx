@@ -195,7 +195,7 @@ export default function Admin() {
           <button onClick={() => setView("analytics")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "analytics" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Analytics</button>
           <button onClick={() => setView("audit")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "audit" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Audit Log</button>
           <button onClick={() => setView("baddie-ai")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "baddie-ai" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Baddie AI</button>
-          <button onClick={() => setView("shorts")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "shorts" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>BaddieVibes</button>
+          <button onClick={() => setView("shorts")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "shorts" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Baddie Reels</button>
           <button onClick={() => setView("vibes-trial")} className={`px-4 py-2 rounded-xl text-sm font-medium transition ${view === "vibes-trial" ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30" : "text-white/50 hover:text-white"}`}>Vibes Trial</button>
         </div>
         {view === 'wallet-test' && <AdminWalletTest />}

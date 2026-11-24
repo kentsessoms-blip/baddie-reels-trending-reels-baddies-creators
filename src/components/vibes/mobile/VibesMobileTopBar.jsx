@@ -4,14 +4,14 @@ import { Bell, Plus, SlidersHorizontal } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import MobileNav from "@/components/nav/MobileNav";
 
-// The compact mobile header: the shared hamburger menu (its BaddieVibes entry
+// The compact mobile header: the shared hamburger menu (its Baddie Reels entry
 // stays /vibes/welcome), a small wordmark, and one button that opens the
 // browsing/filter sheet. Nothing here is a stacked navigation row.
 export default function VibesMobileTopBar({ onOpenFilters, filterCount = 0, filtersOpen = false, onCreate, onNotifications, unreadActivity = 0, user }) {
   return <header className="vm-topbar">
     <MobileNav triggerClassName="mn-trigger vm-menu" />
-    <Link to="/vibes" className="vm-brand" aria-label="BaddieVibes feed">Baddie<span>Vibes</span></Link>
-    <button type="button" className="vm-filters" onClick={() => onCreate?.()} aria-label="Create a BaddieVibe"><Plus aria-hidden="true" /></button>
+    <Link to="/vibes" className="vm-brand" aria-label="Baddie Reels feed">Baddie<span>Vibes</span></Link>
+    <button type="button" className="vm-filters" onClick={() => onCreate?.()} aria-label="Create a Baddie Reel"><Plus aria-hidden="true" /></button>
     <button type="button" className="vm-filters relative" onClick={() => user ? onNotifications?.() : base44.auth.redirectToLogin(window.location.href)} aria-label={unreadActivity ? `Activity, ${unreadActivity} new` : "Activity"}><Bell aria-hidden="true" />{unreadActivity > 0 && <span className="vm-filters-dot" aria-hidden="true" />}</button>
     <button
       type="button"

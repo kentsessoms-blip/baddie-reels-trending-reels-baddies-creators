@@ -5,7 +5,7 @@ import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, T
 
 const fmt = (n) => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n || 0);
 
-// Daily performance: link clicks and BaddieVibe views side by side.
+// Daily performance: link clicks and Baddie Reel views side by side.
 //
 // Clicks are the LinkClick rows already counted for the selected range; daily
 // video views come from the same server aggregate the Video Growth tab uses, so
@@ -33,17 +33,17 @@ export default function DailyPerformancePanel({ series, days }) {
   if (!days) {
     return <section className="rounded-2xl border border-white/10 bg-white/5 p-6">
       <h3 className="text-lg font-bold">Daily performance</h3>
-      <p className="mt-1 text-sm text-white/50">Link clicks and BaddieVibe views, day by day.</p>
+      <p className="mt-1 text-sm text-white/50">Link clicks and Baddie Reel views, day by day.</p>
       <p className="mt-5 text-3xl font-bold">{fmt(totals.clicks)}</p>
       <p className="mt-1 text-xs text-white/50">Link clicks, lifetime</p>
-      <p className="mt-4 text-sm text-white/50">Choose 7, 30 or 90 days above for the day-by-day breakdown. Lifetime video views are in the BaddieVibes panel above.</p>
+      <p className="mt-4 text-sm text-white/50">Choose 7, 30 or 90 days above for the day-by-day breakdown. Lifetime video views are in the Baddie Reels panel above.</p>
     </section>;
   }
 
   if (!vibe) {
     return <section className="rounded-2xl border border-white/10 bg-white/5 p-6">
       <h3 className="text-lg font-bold">Daily performance</h3>
-      <p className="mt-1 text-sm text-white/50">Link clicks and BaddieVibe views for the last {days} days.</p>
+      <p className="mt-1 text-sm text-white/50">Link clicks and Baddie Reel views for the last {days} days.</p>
       <div className="grid h-40 place-items-center"><Loader2 className="h-6 w-6 animate-spin text-fuchsia-400" /></div>
     </section>;
   }
@@ -57,7 +57,7 @@ export default function DailyPerformancePanel({ series, days }) {
 
   return <section className="rounded-2xl border border-white/10 bg-white/5 p-6">
     <h3 className="text-lg font-bold">Daily performance</h3>
-    <p className="mt-1 text-sm text-white/50">Link clicks and BaddieVibe views for the last {days} days.</p>
+    <p className="mt-1 text-sm text-white/50">Link clicks and Baddie Reel views for the last {days} days.</p>
     <div className="mt-5 grid gap-3 sm:grid-cols-2">
       {tiles.map(({ label, value, hint, icon: Icon }) => <div key={label} className="rounded-xl border border-white/10 bg-black/20 p-4">
         <div className="flex items-center gap-2 text-white/50"><Icon className="h-4 w-4" /><span className="text-xs font-semibold uppercase tracking-wider">{label}</span></div>

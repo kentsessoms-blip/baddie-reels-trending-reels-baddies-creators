@@ -10,7 +10,7 @@ export default function VibesWelcomeHero() {
   return (
     <section className="vw-hero">
       <div className="vw-hero-copy">
-        <p className="vw-kicker">BaddieVibes</p>
+        <p className="vw-kicker">Baddie Reels</p>
         <h1>Your Vibe. Your Videos. <span>Your World.</span></h1>
         <p className="vw-hero-sub">Watch short videos. Share your moments. Find your vibe.</p>
         <div className="vw-hero-actions">

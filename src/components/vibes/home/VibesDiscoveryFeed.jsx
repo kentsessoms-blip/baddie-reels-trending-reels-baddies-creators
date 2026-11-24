@@ -25,7 +25,7 @@ export default function VibesDiscoveryFeed(props) {
       </header>
       <div className="vd-toolbar">
         <VibesContentTabs value={contentTab} onChange={onContentTab} />
-        {sortable && <div className="vd-sort" role="tablist" aria-label="BaddieVibes feeds">
+        {sortable && <div className="vd-sort" role="tablist" aria-label="Baddie Reels feeds">
           {[["for_you", "For You"], ["newest", "Newest"], ["trending", "Trending"]].map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => onTab(key)} className={tab === key ? "vd-sort-on" : ""}>{label}</button>)}
         </div>}
       </div>

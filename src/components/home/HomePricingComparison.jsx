@@ -13,7 +13,7 @@ const FREE_ITEMS = [
   "Personal QR code",
   "Basic analytics (profile views, link taps)",
   "Jasmine AI help chat on the site",
-  "Browse the BaddieVibes feed and discover creators",
+  "Browse the Baddie Reels feed and discover creators",
   "Report and safety tools",
 ];
 
@@ -21,7 +21,7 @@ const PREMIUM_ITEMS = [
   "Everything in Free",
   "Unlimited active links",
   "Premium themes (Neon + Luxury presets)",
-  "Post your own BaddieVibes (up to 30 posts/month)",
+  "Post your own Baddie Reels (up to 30 posts/month)",
   "Advanced analytics (profile, QR and tap insights)",
   ["Personal AI assistant on your profile (Jasmine)", true],
   ["Voice features", true],
@@ -31,7 +31,7 @@ const PREMIUM_ITEMS = [
 
 const VIP_ITEMS = [
   "Everything in Premium",
-  "Unlimited BaddieVibes posts (no monthly cap)",
+  "Unlimited Baddie Reels posts (no monthly cap)",
   "VIP profile badge",
   "Early access to new features",
   "Highest-level support",
@@ -46,8 +46,8 @@ const ROWS = [
   { label: "Personal QR code", free: true, premium: true, vip: true },
   { label: "Analytics", free: "Basic (views, taps)", premium: "Advanced (profile, QR, tap)", vip: "Advanced (profile, QR, tap)" },
   { label: "Jasmine AI help chat on site", free: true, premium: true, vip: true },
-  { label: "Browse BaddieVibes feed", free: true, premium: true, vip: true },
-  { label: "Post your own BaddieVibes", free: false, premium: "30 / month", vip: "Unlimited" },
+  { label: "Browse Baddie Reels feed", free: true, premium: true, vip: true },
+  { label: "Post your own Baddie Reels", free: false, premium: "30 / month", vip: "Unlimited" },
   { label: "Personal AI assistant on profile", free: false, premium: "soon", vip: "soon" },
   { label: "Voice features", free: false, premium: "soon", vip: "soon" },
   { label: "Free NFC card or tap sticker (ordering not open)", free: false, premium: "soon", vip: "soon" },

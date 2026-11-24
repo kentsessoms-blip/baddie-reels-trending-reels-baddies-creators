@@ -4,7 +4,7 @@ import { ArrowUpRight, Film, Link2, LayoutPanelTop } from "lucide-react";
 import { profileUrl, baddiePageUrl } from "@/lib/profileUrl";
 
 // One account, three doors: the compact link-in-bio, the expanded BaddiePage and
-// BaddieVibes. Every destination is the current creator's own record — nothing
+// Baddie Reels. Every destination is the current creator's own record — nothing
 // here creates a second identity or moves data.
 export default function MemberDestinations({ profile, onOpenTab }) {
   if (!profile?.username) return null;
@@ -31,7 +31,7 @@ export default function MemberDestinations({ profile, onOpenTab }) {
     },
     {
       icon: Film,
-      title: "BaddieVibes",
+      title: "Baddie Reels",
       text: "Your approved videos, and the global feed.",
       onClick: () => onOpenTab?.("reels"),
       action: "Manage",

@@ -6,7 +6,7 @@ import PublicProfileQr from "@/components/PublicProfileQr";
 import { profileUrl, baddiePageUrl } from "@/lib/profileUrl";
 
 // The signed-in member's own BaddiePage entry point. One identity: this renders
-// the same BaddieProfile record as the member's link-in-bio and BaddieVibes, so
+// the same BaddieProfile record as the member's link-in-bio and Baddie Reels, so
 // nothing here creates or copies a second profile.
 export default function MyBaddiePageCard({ profile }) {
   const [qr, setQr] = useState(false);
@@ -17,7 +17,7 @@ export default function MyBaddiePageCard({ profile }) {
       <section className="rounded-3xl border border-bl-ivory/12 bg-bl-panel p-6">
         <h2 className="text-xl font-bold text-bl-ivory">Your BaddiePage is next</h2>
         <p className="mt-2 text-sm leading-relaxed text-bl-ivory/65">
-          Finish your profile setup and your BaddiePage is ready. Your link-in-bio, your page and BaddieVibes all live on one account.
+          Finish your profile setup and your BaddiePage is ready. Your link-in-bio, your page and Baddie Reels all live on one account.
         </p>
         <Link to="/onboarding" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-bl-pink px-5 text-sm font-bold text-bl-ink">
           Finish setup <ArrowUpRight className="h-4 w-4" />

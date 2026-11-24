@@ -1,6 +1,6 @@
 // Domain-aware branding.
 //
-// A host with its own identity (BaddieVibes, BaddieTrucker) gets its own titles
+// A host with its own identity (Baddie Reels, BaddieTrucker) gets its own titles
 // and social metadata, computed from the route. Every other host — baddielink.me
 // included — is untouched: brandingForHost returns null and nothing is changed.
 
@@ -9,10 +9,10 @@
 const OTHER_BRAND = /baddie\s*link/i;
 
 const VIBES_BRANDING = {
-  siteName: "BaddieVibes",
-  rootTitle: "BaddieVibes | Short Videos, Reels & Baddie Creators",
+  siteName: "Baddie Reels",
+  rootTitle: "Baddie Reels | Short Videos, Reels & Baddie Creators",
   description:
-    "Watch, create and share short videos on BaddieVibes: reels and vibes from Baddie creators, trending creators and categories to explore.",
+    "Watch, create and share short videos on Baddie Reels: reels and vibes from Baddie creators, trending creators and categories to explore.",
   robots: "noindex, nofollow",
   routeNames: {},
 };

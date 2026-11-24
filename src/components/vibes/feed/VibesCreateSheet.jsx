@@ -24,7 +24,7 @@ export default function VibesCreateSheet({ open, onClose, user, initialAction = 
         titles) resolves the light :root palette on a dark surface. */}
     <SheetContent side="bottom" className="vf-sheet vf-create-sheet dark">
       <div className="vf-create-head">
-        <SheetTitle className="text-vibes-paper">{premium ? "Create a BaddieVibe" : "Post your BaddieVibes"}</SheetTitle>
+        <SheetTitle className="text-vibes-paper">{premium ? "Create a Baddie Reel" : "Post your Baddie Reels"}</SheetTitle>
         <SheetDescription className="mt-2 text-vibes-paper/70">Your BaddieLink account. Your creator profile.</SheetDescription>
       </div>
       <div className="vf-create-body">

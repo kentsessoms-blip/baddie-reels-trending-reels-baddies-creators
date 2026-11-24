@@ -30,7 +30,7 @@ export default function VibeShare() {
   const creator = vibe?.creator || {};
   const state = data?.state;
   const caption = vibe?.caption || vibe?.title || "";
-  const seoTitle = caption ? `${caption.slice(0, 60)} | BaddieVibes` : createFallbackTitle(creator);
+  const seoTitle = caption ? `${caption.slice(0, 60)} | Baddie Reels` : createFallbackTitle(creator);
   const seoDescription = caption || "Watch a vibe from the BaddieLink creator network.";
 
   useSeoMeta({
@@ -39,7 +39,7 @@ export default function VibeShare() {
     path: `/vibe/${String(id || "")}`,
     image: vibe ? (reelThumbnailUrl(vibe) || creator.photo_url) : undefined,
     type: "video.other",
-    // Every BaddieVibes video page stays out of search results entirely.
+    // Every Baddie Reels video page stays out of search results entirely.
     robots: "noindex, nofollow",
   });
 
@@ -61,7 +61,7 @@ export default function VibeShare() {
   const backBar = (
     <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-between px-3 py-2">
       <Link to="/vibes" className="vf-watch-btn min-h-[36px] px-3 text-[12px]">
-        <ArrowLeft className="h-4 w-4" /> BaddieVibes
+        <ArrowLeft className="h-4 w-4" /> Baddie Reels
       </Link>
     </div>
   );
@@ -87,7 +87,7 @@ export default function VibeShare() {
       </p>}
       <VibeShareIdentity vibe={vibe} />
       {state === "playable" && <VibesShareStrip vibe={vibe} className="vf-share-strip-static mt-5" surface="share_page" />}
-      <Link to="/vibes" className="vf-primary mt-5 w-full">Watch more BaddieVibes</Link>
+      <Link to="/vibes" className="vf-primary mt-5 w-full">Watch more Baddie Reels</Link>
     </>);
   }
 
@@ -106,7 +106,7 @@ export default function VibeShare() {
   }
 
   if (state === "restricted") {
-    return page(<VibeShareNotice title="BaddieVibes isn't open to the public yet." body="This link will work once public videos are switched on." ctaLabel="Explore BaddieLink" ctaTo="/" />);
+    return page(<VibeShareNotice title="Baddie Reels isn't open to the public yet." body="This link will work once public videos are switched on." ctaLabel="Explore BaddieLink" ctaTo="/" />);
   }
 
   if (state === "processing" || state === "processing_owner") {
@@ -132,11 +132,11 @@ export default function VibeShare() {
   return page(<VibeShareNotice
     title={state === "not_found" ? "We couldn't find that vibe." : "This vibe isn't available."}
     body="It may have been removed, or it was never shared publicly."
-    ctaLabel="Browse BaddieVibes"
+    ctaLabel="Browse Baddie Reels"
     ctaTo="/vibes"
   />);
 }
 
 function createFallbackTitle(creator) {
-  return creator?.username ? `@${creator.username} on BaddieVibes | BaddieLink` : "BaddieVibes Video | BaddieLink";
+  return creator?.username ? `@${creator.username} on Baddie Reels | BaddieLink` : "Baddie Reels Video | BaddieLink";
 }

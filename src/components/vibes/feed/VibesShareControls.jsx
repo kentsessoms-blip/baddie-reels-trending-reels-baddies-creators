@@ -16,7 +16,7 @@ export default function VibesShareControls({ vibe }) {
   };
   const share = async () => {
     if (!navigator.share) return copy();
-    try { await navigator.share({ title: "BaddieVibes", text: vibe.title || "Watch this vibe", url }); tally(); }
+    try { await navigator.share({ title: "Baddie Reels", text: vibe.title || "Watch this vibe", url }); tally(); }
     catch (e) { if (e.name !== "AbortError") setError("Sharing isn't available. Copy the link instead."); }
   };
   return <div className="mt-6 space-y-3">

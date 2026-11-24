@@ -33,7 +33,7 @@ export default function VibesReportForm({ vibe, onClose }) {
   };
   if (done) return <div className="py-8 text-center"><Flag className="mx-auto h-8 w-8 text-vibes-pink" /><p className="mt-3 text-sm text-vibes-paper/80">Thank you. Our team will review this vibe.</p></div>;
   return <form onSubmit={submit} className="space-y-4 py-4">
-    <p className="text-sm text-vibes-paper/70">Help us keep BaddieVibes safe. Reports are reviewed by our moderation team and are never shown publicly.</p>
+    <p className="text-sm text-vibes-paper/70">Help us keep Baddie Reels safe. Reports are reviewed by our moderation team and are never shown publicly.</p>
     <fieldset className="space-y-2">
       {REASONS.map((r) => <label key={r.value} className="flex items-center gap-3 rounded-xl border border-vibes-paper/15 bg-vibes-black/40 px-4 py-3 cursor-pointer">
         <input type="radio" name="reason" value={r.value} checked={reason === r.value} onChange={() => setReason(r.value)} className="h-4 w-4 accent-fuchsia-500" />

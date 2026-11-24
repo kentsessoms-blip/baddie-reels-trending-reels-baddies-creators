@@ -3,7 +3,7 @@ import { Loader2 } from "lucide-react";
 import VibesPostTile from "@/components/vibes/feed/VibesPostTile";
 import VibesDiscoveryCard from "@/components/vibes/feed/VibesDiscoveryCard";
 
-// The Posts tab of BaddieVibes: the same public, approved and playable vibes the
+// The Posts tab of Baddie Reels: the same public, approved and playable vibes the
 // Videos feed serves, laid out as the compact square grid the reference uses.
 // Pagination is the feed's own next page, requested when this grid's own scroll
 // nears the end — the desktop layout hides the shared Load-more button, so the
@@ -28,7 +28,7 @@ export default function VibesPostsGrid({ items, user, onWatch, hasMore, loadingM
     return () => observer.disconnect();
   }, [hasMore, items.length, discovery]);
 
-  return <div ref={scroller} className={`vp-posts-scroll vp-grid-${category}`} role="tabpanel" aria-label={`BaddieVibes ${category}`}>
+  return <div ref={scroller} className={`vp-posts-scroll vp-grid-${category}`} role="tabpanel" aria-label={`Baddie Reels ${category}`}>
     <div className="vp-posts-grid">
       {items.map((vibe) => discovery
         ? <VibesDiscoveryCard key={vibe.id} vibe={vibe} user={user} onWatch={onWatch} />

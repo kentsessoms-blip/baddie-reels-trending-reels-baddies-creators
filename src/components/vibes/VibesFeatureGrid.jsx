@@ -2,7 +2,7 @@ import React from "react";
 import { Camera, Star, UserRound } from "lucide-react";
 
 const FEATURES = [
-  { icon: Camera, number: "01", title: "Record & Post straight from your phone", text: "Open your camera, review your video and post it to My BaddieVibes in one mobile-first flow." },
+  { icon: Camera, number: "01", title: "Record & Post straight from your phone", text: "Open your camera, review your video and post it to My Baddie Reels in one mobile-first flow." },
   { icon: UserRound, number: "02", title: "Your videos live on YOUR profile, not TikTok's", text: "Every vibe strengthens your BaddieLink identity and sits alongside your links, work and audience." },
   { icon: Star, number: "03", title: "Best vibes get the Featured feed spot", text: "Submit your strongest work for review. Approved standouts can earn premium placement in the public feed." },
 ];

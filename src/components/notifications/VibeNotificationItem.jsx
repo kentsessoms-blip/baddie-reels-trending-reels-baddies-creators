@@ -17,7 +17,7 @@ export default function VibeNotificationItem({ item, onClose, onOpenConversation
       {review && <span className="mt-1 block">{item.vibe_title || "Your vibe"}</span>}
       {review && item.review_note && <span className="mt-1 block text-vibes-paper/70">Review feedback: {item.review_note}</span>}
       {!review && item.comment_preview && <span className="mt-1 block text-vibes-paper/70">“{item.comment_preview}”</span>}
-      {review && <span className="mt-2 block text-xs text-vibes-pink">{approved ? "View vibe" : "Open My BaddieVibes to review and edit"}</span>}
+      {review && <span className="mt-2 block text-xs text-vibes-pink">{approved ? "View vibe" : "Open My Baddie Reels to review and edit"}</span>}
       {!Number.isNaN(date.getTime()) && <time dateTime={date.toISOString()} className="mt-1 block text-xs text-vibes-paper/60">{date.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</time>}
     </span>
     {!item.read_at && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-vibes-pink"><span className="sr-only">Unread</span></span>}

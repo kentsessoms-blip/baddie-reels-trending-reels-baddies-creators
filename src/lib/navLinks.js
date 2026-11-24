@@ -6,7 +6,7 @@ export const NAV_LINKS = [
   ["Pricing", "/pricing"],
   ["How it works", "/how-it-works"],
   ["Shop", "/tap"],
-  ["BaddieVibes", "/vibes/welcome"],
+  ["Baddie Reels", "/vibes/welcome"],
   ["BaddiePages", "/baddiepages"],
   ["Jasmine AI", "/jasmine"],
   ["Activate My Card", "/register-card"],

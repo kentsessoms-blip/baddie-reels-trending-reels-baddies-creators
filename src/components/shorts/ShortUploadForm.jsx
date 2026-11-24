@@ -37,6 +37,7 @@ export default function ShortUploadForm({ access, file, source = "upload", onUpl
   const [duration, setDuration] = useState(0);
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState(null);
+  const [progress, setProgress] = useState(0);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -82,12 +83,20 @@ export default function ShortUploadForm({ access, file, source = "upload", onUpl
       if (!created?.upload?.url) throw new Error("no_upload_url");
 
       setStage("uploading");
-      const res = await fetch(created.upload.url, {
-        method: "PUT",
-        body: file,
-        headers: { "Content-Type": file.type || "video/webm" },
+      setProgress(0);
+      // XHR (not fetch) so the creator sees real upload progress on a large file.
+      await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT", created.upload.url);
+        xhr.setRequestHeader("Content-Type", file.type || "video/webm");
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable) setProgress(Math.round((e.loaded / e.total) * 100));
+        };
+        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`upload_failed_${xhr.status}`)));
+        xhr.onerror = () => reject(new Error("upload_failed"));
+        xhr.send(file);
       });
-      if (!res.ok) throw new Error(`upload_failed_${res.status}`);
+      setProgress(100);
 
       setStage("done");
       onUploaded?.(created);
@@ -99,7 +108,7 @@ export default function ShortUploadForm({ access, file, source = "upload", onUpl
           : code === "daily_upload_limit_reached"
             ? "You've reached today's upload limit."
             : code === "account_storage_limit_reached"
-              ? "Your account storage limit is reached. Delete a BaddieVibe first."
+              ? "Your account storage limit is reached. Delete a Baddie Reel first."
               : code === "provider_budget_review_required"
                 ? "Uploads are paused while provider cost is reviewed."
                 : code === "concurrent_upload_limit_reached"
@@ -107,6 +116,7 @@ export default function ShortUploadForm({ access, file, source = "upload", onUpl
                   : "That upload didn't complete. Please try again."
       );
       setStage(null);
+      setProgress(0);
     } finally {
       setBusy(false);
     }
@@ -149,7 +159,7 @@ export default function ShortUploadForm({ access, file, source = "upload", onUpl
           id="short-caption"
           value={caption}
           onChange={(e) => setCaption(e.target.value.slice(0, Number(config.max_caption_length || 2200)))}
-          placeholder="Say something about this BaddieVibe"
+          placeholder="Say something about this Baddie Reel"
           className="mt-1.5 min-h-[84px] w-full rounded-2xl border border-white/12 bg-white/5 p-3 text-sm text-white placeholder:text-white/40 focus:border-fuchsia-400/60 focus:outline-none"
         />
       </div>
@@ -215,7 +225,7 @@ export default function ShortUploadForm({ access, file, source = "upload", onUpl
         className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-fuchsia-500 text-sm font-bold text-white hover:bg-fuchsia-400 disabled:opacity-40"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />}
-        {stage === "uploading" ? "Uploading…" : stage === "preparing" ? "Preparing…" : "Upload vibe"}
+        {stage === "uploading" ? `Uploading… ${progress}%` : stage === "preparing" ? "Preparing…" : "Upload reel"}
       </button>
       <p className="text-center text-[11px] text-white/45">
         Uploads go to review first. Nothing becomes public automatically.

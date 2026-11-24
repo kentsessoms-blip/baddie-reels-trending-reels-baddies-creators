@@ -4,7 +4,7 @@ import { VIBES_CONTENT_TAB_KEYS, VIBES_CONTENT_TAB_LABELS } from "@/lib/vibesCon
 
 const TAB_ICONS = { posts: Grid3x3, videos: SquarePlay, reposts: Repeat2, tagged: SquareUser };
 
-// The content bar of the BaddieVibes page: four evenly spaced outline icons over
+// The content bar of the Baddie Reels page: four evenly spaced outline icons over
 // a dark strip, the selected one bright white with a white underline beneath it
 // and the rest muted. Each tab carries a visible label as well as its icon, so
 // the control is never icon-only, and arrow keys move between tabs the way a
@@ -23,7 +23,7 @@ export default function VibesContentTabs({ value, onChange, className = "" }) {
     event.currentTarget.querySelectorAll('[role="tab"]')[next]?.focus();
   };
 
-  return <div className={`vp-content-tabs${className ? ` ${className}` : ""}`} role="tablist" aria-label="BaddieVibes content" onKeyDown={move}>
+  return <div className={`vp-content-tabs${className ? ` ${className}` : ""}`} role="tablist" aria-label="Baddie Reels content" onKeyDown={move}>
     {VIBES_CONTENT_TAB_KEYS.map((key) => {
       const Icon = TAB_ICONS[key];
       const selected = value === key;

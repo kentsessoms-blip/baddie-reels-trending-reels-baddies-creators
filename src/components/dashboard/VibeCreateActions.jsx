@@ -6,7 +6,7 @@ import { VIBES_CREATE_ACTION_ORDER, vibesCreateHrefFor } from "@/lib/vibesCreate
 // Compact creation shortcuts on the dashboard.
 //
 // They do NOT upload, record or publish anything themselves: each one opens the
-// existing BaddieVibes composer in the matching mode, which owns the Mux upload,
+// existing Baddie Reels composer in the matching mode, which owns the Mux upload,
 // entitlement/quota checks, preview and the explicit submit. Keeping them as
 // links (not inline handlers) is what preserves the canonical flow and the
 // Browser Back button.
@@ -18,8 +18,8 @@ const ACTION_META = {
 
 export default function VibeCreateActions({ authenticated = true }) {
   return (
-    <section aria-label="Create a BaddieVibe" className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-      <h2 className="font-heading text-sm font-bold text-white/90">Create a BaddieVibe</h2>
+    <section aria-label="Create a Baddie Reel" className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+      <h2 className="font-heading text-sm font-bold text-white/90">Create a Baddie Reel</h2>
       <p className="mt-0.5 text-[11px] leading-relaxed text-white/45">
         Upload or record a video, or add a link. Nothing posts until you review and submit it yourself.
       </p>

@@ -23,7 +23,7 @@ export default function BaddiePages() {
   const photo = index => setModal({kind:'photo',index,title:'KaylaBaddie Photos',text:`Showcase gallery · ${index + 1} of 5`});
   const bag = () => setModal({kind:'bag',title:'My Shopping Bag',text:'Try the showcase shopping experience. No real purchases.'});
   const add = product => { setCart(current => current.some(p => p.id === product.id) ? current.map(p => p.id === product.id ? {...p,quantity:p.quantity+1} : p) : [...current,{...product,quantity:1}]); bag(); };
-  const message = () => setModal({kind:'message',title:'Message KaylaBaddie',text:'KaylaBaddie is a showcase creator, not a real member inbox. Real member pages use BaddieVibes messaging.'});
+  const message = () => setModal({kind:'message',title:'Message KaylaBaddie',text:'KaylaBaddie is a showcase creator, not a real member inbox. Real member pages use Baddie Reels messaging.'});
   const tier = t => setModal({kind:'tier',title:t?.name || 'Fan Access',text:'These fan tiers demonstrate the creator experience. No subscription is purchased or access granted in this showcase.'});
   return <div className="bps"><ShowcaseNav accountPath={accountPath} onBag={bag} onDiscover={() => setDiscover(true)} /><main className="bps-container">
     <ShowcaseIdentity onMessage={message}><ShowcaseShare /></ShowcaseIdentity>

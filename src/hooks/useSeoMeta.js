@@ -11,9 +11,9 @@ const BASE_IMAGE =
 // it is a feed or a video page.
 const VIBES_HOST = "baddievibes.tv";
 const VIBES_URL = `https://${VIBES_HOST}`;
-const VIBES_TITLE = "BaddieVibes | Short Videos, Reels & Baddie Creators";
+const VIBES_TITLE = "Baddie Reels | Short Videos, Reels & Baddie Creators";
 const VIBES_DESCRIPTION =
-  "Watch, create and share short videos on BaddieVibes: reels and vibes from Baddie creators, trending creators and categories to explore.";
+  "Watch, create and share short videos on Baddie Reels: reels and vibes from Baddie creators, trending creators and categories to explore.";
 
 function onVibesHost() {
   if (typeof window === "undefined") return false;
@@ -64,7 +64,7 @@ function applyBase() {
 // useSeoMeta — sets document title, meta description, canonical URL, OG and
 // Twitter cards for a page. Resets to homepage defaults on unmount so the
 // next route never inherits the previous page's metadata.
-export function useSeoMeta({ title, description, path, image, robots, type = "website", canonicalUrl, imageAlt = "BaddieVibes short video community" }) {
+export function useSeoMeta({ title, description, path, image, robots, type = "website", canonicalUrl, imageAlt = "Baddie Reels short video community" }) {
   useEffect(() => {
     const url = canonicalUrl || `${siteBase()}${path || "/"}`;
     const img = image || BASE_IMAGE;

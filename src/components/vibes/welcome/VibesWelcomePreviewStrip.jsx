@@ -13,14 +13,14 @@ const PORTRAITS = [ROOFTOP_CREATOR, LIFESTYLE_YOGA, DEMO_1, DEMO_2];
 export default function VibesWelcomePreviewStrip() {
   return (
     <section className="vw-preview-section">
-      <h2>Inside BaddieVibes</h2>
+      <h2>Inside Baddie Reels</h2>
       <p className="vw-preview-label">Interface preview — demo artwork</p>
       <div className="vw-preview-layout">
         <VibesPhoneMock image={DJ_DECKS} label="Interface preview" />
         <div className="vw-preview-grid">
           {PORTRAITS.map((img, i) => (
             <div key={i} className="vw-preview-card">
-              <Image src={img} alt="BaddieVibes demo artwork" fittingType="fill" className="vw-preview-img" />
+              <Image src={img} alt="Baddie Reels demo artwork" fittingType="fill" className="vw-preview-img" />
               <div className="vw-preview-shade" />
             </div>
           ))}

@@ -33,8 +33,8 @@ const CLUB_BULLETS = [
 export default function BaddieVibesLanding() {
   useSeoMeta({
     path: "/baddievibes",
-    title: "BaddieVibes – Short Videos, Reels & Creator Community",
-    description: "Join BaddieVibes to discover trending short videos, share your reels, connect with creators, and build your community with BaddieLink.",
+    title: "Baddie Reels – Short Videos, Reels & Creator Community",
+    description: "Join Baddie Reels to discover trending short videos, share your reels, connect with creators, and build your community with BaddieLink.",
   });
 
   return <div className="bv-landing">
@@ -62,9 +62,9 @@ export default function BaddieVibesLanding() {
             <Link to="/register" className="bv-btn-primary">JOIN BADDIEVIBE</Link>
             <Link to="/vibes" className="bv-btn-ghost">EXPLORE VIBES</Link>
           </div>
-          <p className="bv-hero-note">✦ 30-day BaddieVibes Premium trial, while launch spots last.</p>
+          <p className="bv-hero-note">✦ 30-day Baddie Reels Premium trial, while launch spots last.</p>
         </div>
-        <div className="bv-hero-phone" aria-label="BaddieVibes feed preview">
+        <div className="bv-hero-phone" aria-label="Baddie Reels feed preview">
           <div className="bv-phone-stack">
             {TRENDING.map((vibe, i) => <MarketingFeedPhone key={vibe.cat} vibe={vibe} index={i} />)}
           </div>
@@ -150,7 +150,7 @@ export default function BaddieVibesLanding() {
         <div className="bv-profile-item"><Calendar className="h-6 w-6" /><span>Bookings</span></div>
         <div className="bv-profile-item"><UserRound className="h-6 w-6" /><span>One login</span></div>
       </div>
-      <p className="bv-profile-text">Your BaddieVibe videos live on your BaddieLink profile next to socials, store, bookings, and your NFC tap card — one profile, one login across the entire ecosystem.</p>
+      <p className="bv-profile-text">Your Baddie Reels live on your BaddieLink profile next to socials, store, bookings, and your NFC tap card — one profile, one login across the entire ecosystem.</p>
       <div className="bv-section-cta"><Link to="/register" className="bv-btn-primary">CREATE YOUR PROFILE</Link></div>
     </section>
 

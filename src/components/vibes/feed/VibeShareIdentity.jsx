@@ -17,7 +17,7 @@ export default function VibeShareIdentity({ vibe }) {
       <div className="min-w-0">
         {creator.username
           ? <Link to={`/${encodeURIComponent(creator.username)}`} className="block truncate text-base font-extrabold">@{creator.username}</Link>
-          : <p className="text-base font-extrabold">BaddieVibes</p>}
+          : <p className="text-base font-extrabold">Baddie Reels</p>}
         {creator.display_name && <p className="mt-0.5 truncate text-xs text-vibes-paper/70">{creator.display_name}</p>}
       </div>
     </div>

@@ -17,7 +17,7 @@ export default function CreatorConversionSetup({ form, set }) {
         <div className="rounded-xl border border-white/10 bg-black/10 p-3">
           <Heart className="h-4 w-4 text-fuchsia-300" />
           <p className="mt-2 text-sm font-semibold">1. Grow followers</p>
-          <p className="mt-1 text-xs text-white/55">Add social links. Your published BaddieVibes appear on your profile automatically.</p>
+          <p className="mt-1 text-xs text-white/55">Add social links. Your published Baddie Reels appear on your profile automatically.</p>
           <button type="button" onClick={jumpToLinks} className="mt-3 text-xs font-semibold text-fuchsia-300 hover:underline">Add a social link</button>
         </div>
         <div className="rounded-xl border border-white/10 bg-black/10 p-3">

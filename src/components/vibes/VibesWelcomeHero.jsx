@@ -9,13 +9,13 @@ export default function VibesWelcomeHero({ onWatch }) {
     <section className="vf-welcome" aria-labelledby="vibes-welcome-title">
       <Image
         src={HERO_ART}
-        alt="BaddieVibes short video community"
+        alt="Baddie Reels short video community"
         className="vf-welcome-art"
         fittingType="fit"
       />
       <div className="vf-welcome-shade" />
       <div className="vf-welcome-copy">
-        <p className="vf-welcome-kicker">BaddieVibes</p>
+        <p className="vf-welcome-kicker">Baddie Reels</p>
         <h1 id="vibes-welcome-title">Short videos. Real vibes.</h1>
         <p>Watch the moments, meet the creators, and find your next vibe.</p>
         <button type="button" className="vf-welcome-cta" onClick={onWatch}>

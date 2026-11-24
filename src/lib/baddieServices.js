@@ -100,7 +100,7 @@ export const SERVICE_CATALOG = [
   // ---- Content ----
   { key: "gallery", label: "Photo Gallery", emoji: "📷", category: "content" },
   { key: "videos", label: "Video Gallery", emoji: "🎬", category: "content" },
-  { key: "reels", label: "BaddieVibes", emoji: "🎞️", category: "content" },
+  { key: "reels", label: "Baddie Reels", emoji: "🎞️", category: "content" },
   { key: "blog", label: "Blog", emoji: "✍️", category: "content" },
   { key: "latest", label: "Latest Content", emoji: "✨", category: "content" },
 

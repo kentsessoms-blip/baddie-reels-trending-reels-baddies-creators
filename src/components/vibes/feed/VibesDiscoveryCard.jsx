@@ -7,7 +7,7 @@ export default function VibesDiscoveryCard({ vibe, user, onWatch }) {
   return <article className="vd-card">
     <VibesPostTile vibe={vibe} user={user} onWatch={onWatch} />
     <div className="vd-card-copy">
-      <h2>{vibe.title || "BaddieVibe"}</h2>
+      <h2>{vibe.title || "Baddie Reel"}</h2>
       {creator.username && <Link className="vd-creator" to={`/${encodeURIComponent(creator.username)}`}>
         {creator.display_name || `@${creator.username}`}
         {creator.display_name && <span>@{creator.username}</span>}

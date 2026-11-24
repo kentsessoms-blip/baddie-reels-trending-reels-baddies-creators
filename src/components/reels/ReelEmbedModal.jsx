@@ -64,7 +64,7 @@ export default function ReelEmbedModal({ reel, open, onClose }) {
         </div>
 
         <div className="flex items-center justify-between gap-3 px-4 py-3">
-          <p className="text-[11px] text-white/40">{reporting ? "Report content for moderation" : isNative ? "BaddieVibes upload" : `Playing from ${reelPlatformLabel(platform)}`}</p>
+          <p className="text-[11px] text-white/40">{reporting ? "Report content for moderation" : isNative ? "Baddie Reels upload" : `Playing from ${reelPlatformLabel(platform)}`}</p>
           {reporting ? <button type="button" onClick={() => setReporting(false)} className="text-[11px] font-semibold text-white/70 hover:text-white">Back to video</button> : <div className="flex items-center gap-3"><button type="button" onClick={() => setReporting(true)} className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-fuchsia-400/60 bg-fuchsia-500/15 px-3 text-[11px] font-bold text-fuchsia-200 hover:bg-fuchsia-500 hover:text-black"><Flag className="h-3.5 w-3.5" /> Report</button></div>}
         </div>
       </DialogContent>

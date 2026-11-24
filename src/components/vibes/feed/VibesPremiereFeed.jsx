@@ -14,7 +14,7 @@ export default function VibesPremiereFeed({ feed, failed, tab, onTab, theme, onT
   const showEmptyMessage = !feed.isPending && !failed && !feed.data?.restricted && items.length === 0 && !search;
   return <section id="live-vibes" className="vp-section vp-live">
     <div className="vp-feed-filters">
-      <div className="vp-tabs" role="tablist" aria-label="BaddieVibes feeds">
+      <div className="vp-tabs" role="tablist" aria-label="Baddie Reels feeds">
         <button type="button" className={tab === "newest" ? "vp-tab vp-tab-on" : "vp-tab"} onClick={() => onTab("newest")}>Newest</button><span>|</span>
         <button type="button" className={tab === "trending" ? "vp-tab vp-tab-on" : "vp-tab"} onClick={() => onTab("trending")}>Trending</button>
       </div>
@@ -23,7 +23,7 @@ export default function VibesPremiereFeed({ feed, failed, tab, onTab, theme, onT
       </div>
       <div className="vp-search">
         <Search className="vp-search-icon" />
-        <input type="search" value={search || ""} onChange={(e) => onSearch(e.target.value)} placeholder="Search creators, captions, hashtags" aria-label="Search BaddieVibes" />
+        <input type="search" value={search || ""} onChange={(e) => onSearch(e.target.value)} placeholder="Search creators, captions, hashtags" aria-label="Search Baddie Reels" />
       </div>
     </div>
     <div className="vp-feed-wrap">

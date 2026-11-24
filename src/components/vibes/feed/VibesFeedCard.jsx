@@ -34,7 +34,7 @@ export default function VibesFeedCard({ vibe, index, active, playing, user, onAc
     reelCall("recordReelTap", { reel_id: vibe.id, surface: "reels_feed", viewer_session: reelViewerSession(), device_type: reelDeviceType() }).catch(() => {});
   };
   const openWatch = () => { recordTap(); onAction?.("watch", vibe); };
-  return <article className="vf-card" data-vibe-item data-index={index} id={`vibe-${vibe.id}`} aria-label={`BaddieVibe by ${creator.username || "creator"}`}>
+  return <article className="vf-card" data-vibe-item data-index={index} id={`vibe-${vibe.id}`} aria-label={`Baddie Reel by ${creator.username || "creator"}`}>
     <div className="vf-card-media">
     {thumbnail && <Image src={thumbnail} alt="" className="absolute inset-0 h-full w-full object-cover" fittingType="fill" />}
     {!vibe.access && (playback.kind === "mux" && active ? <MuxFeedVideo playbackId={playback.playback_id} playing={playing} onInteract={recordTap} />

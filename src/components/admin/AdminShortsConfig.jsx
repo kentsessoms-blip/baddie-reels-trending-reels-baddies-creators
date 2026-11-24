@@ -6,10 +6,10 @@ import { AlertTriangle, Save } from "lucide-react";
 // age-assurance provider, and refuses uploads while the video provider is
 // unconfigured.
 const TOGGLES = [
-  { key: "shorts_enabled", label: "BaddieVibes video uploads enabled", hint: "Master switch for uploads (link vibes work without it)." },
+  { key: "shorts_enabled", label: "Baddie Reels video uploads enabled", hint: "Master switch for uploads (link vibes work without it)." },
   { key: "uploads_enabled", label: "Uploads enabled", hint: "Requires the video provider to be configured." },
   { key: "public_launch_enabled", label: "General public launch", hint: "Blocked until an approved adult age-assurance provider is set." },
-  { key: "ai_review_enabled", label: "Automatic first-pass review (BaddieVibes)", hint: "Clearly safe vibes publish automatically; flagged, unclear or unscreenable ones wait for a person. Never rejects." },
+  { key: "ai_review_enabled", label: "Automatic first-pass review (Baddie Reels)", hint: "Clearly safe vibes publish automatically; flagged, unclear or unscreenable ones wait for a person. Never rejects." },
   { key: "manual_review_required", label: "Manual review before publication", hint: "The plain gate, used when automatic review is off: every submission then waits for a human." },
   { key: "age_assurance_required", label: "Require adult eligibility", hint: "Applies to viewers and uploaders." },
   { key: "teen_environment_isolation", label: "Deny teen-flagged accounts", hint: "Enforced at the API level." },

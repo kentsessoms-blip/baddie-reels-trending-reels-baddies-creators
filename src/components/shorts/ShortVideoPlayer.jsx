@@ -138,7 +138,7 @@ export default function ShortVideoPlayer({
           onPause={() => setPlaying(false)}
           onTimeUpdate={handleTime}
           onClick={togglePlay}
-          aria-label={short.caption || `${short.creator?.username || "Creator"} BaddieVibe`}
+          aria-label={short.caption || `${short.creator?.username || "Creator"} Baddie Reel`}
         >
           {short.captions_url ? <track kind="captions" src={short.captions_url} label="Captions" default /> : null}
         </video>

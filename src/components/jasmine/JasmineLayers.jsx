@@ -4,13 +4,13 @@ import { MessageCircle, DollarSign, UserPen, Film, Users, BarChart3, Lock, Spark
 import { base44 } from "@/api/base44Client";
 
 const FREE_FEATURES = [
-  { icon: MessageCircle, title: "Platform help", body: "How to create a profile, claim a username, add links, upload BaddieVibes, and share with QR or NFC." },
+  { icon: MessageCircle, title: "Platform help", body: "How to create a profile, claim a username, add links, upload Baddie Reels, and share with QR or NFC." },
   { icon: DollarSign, title: "Sales concierge", body: "Plans, pricing, trials, and the First 1000 offer — with links to Pricing and Billing." },
 ];
 
 const PREMIUM_FEATURES = [
   { icon: UserPen, title: "Profile Builder", body: "Jasmine writes your bio, headline, and link titles in your own voice." },
-  { icon: Film, title: "Content Creator", body: "BaddieVibes captions and content ideas tailored to your niche." },
+  { icon: Film, title: "Content Creator", body: "Baddie Reels captions and content ideas tailored to your niche." },
   { icon: Users, title: "Lead Capture", body: "A Jasmine widget on your profile greets visitors, answers questions, and collects their name, email, and phone into your lead list." },
   { icon: BarChart3, title: "Analytics Coach", body: "Plain-language insights from your views and clicks, with one suggested action." },
 ];

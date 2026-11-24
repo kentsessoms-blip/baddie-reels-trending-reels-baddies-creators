@@ -6,7 +6,7 @@ import { reelCall, REEL_PLATFORM_META, reelThumbnailUrl } from "@/lib/reels";
 // Admin moderation queue for vibes submitted to the public /vibes feed.
 // The automated first pass only approves the clearly safe submissions; anything
 // it flags, cannot judge or cannot read arrives here, and a human decides it.
-// Each decision is written to the BaddieVibes moderation log server-side.
+// Each decision is written to the Baddie Reels moderation log server-side.
 
 const TABS = [
   { id: "pending", label: "Pending Review" },
@@ -52,7 +52,7 @@ export default function AdminReelsQueue() {
       if (data?.error) setError(data.error);
       setQueue(data || { pending: [], published: [], rejected: [] });
     } catch {
-      setError("The BaddieVibes queue couldn't load.");
+      setError("The Baddie Reels queue couldn't load.");
     }
     setLoading(false);
   }, []);
@@ -120,7 +120,7 @@ export default function AdminReelsQueue() {
           )}
           {reel.source === "upload" ? (
             <p className="mt-1 text-[11px] font-semibold text-fuchsia-200">
-              BaddieVibes upload · {UPLOAD_STATE[reel.media_state] || "State unavailable"}
+              Baddie Reels upload · {UPLOAD_STATE[reel.media_state] || "State unavailable"}
             </p>
           ) : reel.url ? (
             <a href={reel.url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-fuchsia-300 hover:underline">
@@ -157,8 +157,8 @@ export default function AdminReelsQueue() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-heading text-lg font-bold">BaddieVibes feed</h3>
-          <p className="text-xs text-white/50">Vibes members submitted to the public BaddieVibes feed. Clearly safe vibes are published automatically; everything held here was flagged, unclear or unscreenable, and your decision is what publishes or rejects it.</p>
+          <h3 className="font-heading text-lg font-bold">Baddie Reels feed</h3>
+          <p className="text-xs text-white/50">Vibes members submitted to the public Baddie Reels feed. Clearly safe vibes are published automatically; everything held here was flagged, unclear or unscreenable, and your decision is what publishes or rejects it.</p>
         </div>
         <button type="button" onClick={load} className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-white/15 px-4 text-xs font-semibold text-white/75">
           <RefreshCw className="h-3.5 w-3.5" /> Refresh
