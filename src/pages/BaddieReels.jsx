@@ -6,33 +6,57 @@ import useVibesFeed from "@/components/vibes/feed/useVibesFeed";
 import VibesActionSheet from "@/components/vibes/feed/VibesActionSheet";
 import VibesCreateSheet from "@/components/vibes/feed/VibesCreateSheet";
 import ReelsBrandHeader from "@/components/reels/branded/ReelsBrandHeader";
+import ReelsHero from "@/components/reels/branded/ReelsHero";
 import ReelsSnapFeed from "@/components/reels/branded/ReelsSnapFeed";
+import ReelsBottomNav from "@/components/reels/branded/ReelsBottomNav";
+import ReelsDiscoverSheet from "@/components/reels/branded/ReelsDiscoverSheet";
 import ReelsMoreSheet from "@/components/reels/branded/ReelsMoreSheet";
 import ReelsEmpty from "@/components/reels/branded/ReelsEmpty";
 import "@/components/vibes/feed/VibesFeed.css";
 import "@/components/reels/branded/reels-brand.css";
+import "@/components/reels/branded/reels-mobile.css";
 
-// Baddie Reels — the /reels destination (the future BaddieReels.com landing).
+const prefersReduced = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const scrollToFeed = () =>
+  document.getElementById("br-feed-start")?.scrollIntoView({
+    behavior: prefersReduced() ? "auto" : "smooth",
+    block: "start",
+  });
+
+const scrollToTop = () =>
+  document.getElementById("br-reels-scroll")?.scrollTo({
+    top: 0,
+    behavior: prefersReduced() ? "auto" : "smooth",
+  });
+
+// Baddie Reels — the /reels destination.
 //
 // Same app, same account, same stored reels: this page reads the existing
-// published-reel feed and reuses the existing engagement, moderation and
-// upload functions. It adds a Baddie Reels branded shell and a mobile-first
-// one-reel-per-screen player, and leaves /vibes exactly as it was.
+// published-reel feed and reuses the existing engagement, moderation and upload
+// functions. It adds a Baddie Reels branded, video-first experience and leaves
+// /vibes/welcome as the separate BaddieVibes welcome page.
 export default function BaddieReels() {
   const { user } = useAuth();
   const [tab, setTab] = useState("for_you");
+  const [theme, setTheme] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search, 300);
   const [action, setAction] = useState(null);
   const [more, setMore] = useState(null);
   const [creating, setCreating] = useState(false);
+  const [discover, setDiscover] = useState(false);
 
-  const feed = useVibesFeed(tab, "all", debouncedSearch, "videos");
+  const feed = useVibesFeed(tab, theme, debouncedSearch, "videos");
   const items = feed.items || [];
   const restricted = !!feed.data?.restricted;
   const failed = feed.isError || !!feed.data?.error;
   const query = debouncedSearch.trim();
+  const hasFeed = !restricted && !failed && !feed.isPending && items.length > 0;
+
+  const accountPath = user ? "/onboarding" : "/register";
 
   const toggleSearch = () => {
     setSearchOpen((open) => {
@@ -41,9 +65,23 @@ export default function BaddieReels() {
     });
   };
 
-  const onSearchTag = (tag) => {
+  const openCreate = () => {
+    if (!user) {
+      window.location.href = "/login?returnTo=%2Freels";
+      return;
+    }
+    setCreating(true);
+  };
+
+  const chooseTheme = (id) => {
+    setTheme(id);
+    scrollToFeed();
+  };
+
+  const chooseTag = (tag) => {
     setSearchOpen(true);
     setSearch(tag ? `#${tag}` : "");
+    scrollToFeed();
   };
 
   const onAction = (type, vibe) => {
@@ -54,13 +92,37 @@ export default function BaddieReels() {
     setAction({ type, vibe });
   };
 
-  const openCreate = () => {
-    if (!user) {
-      window.location.href = "/login?returnTo=%2Freels";
-      return;
-    }
-    setCreating(true);
-  };
+  // The hero's backdrop is the newest real reel of the current feed. With no
+  // reels it falls back to the branded gradient and claims nothing.
+  const hero = (
+    <ReelsHero
+      featured={items[0] || null}
+      theme={theme}
+      onTheme={chooseTheme}
+      onWatch={scrollToFeed}
+      accountPath={accountPath}
+    />
+  );
+
+  const state = restricted ? (
+    <ReelsEmpty kind="restricted" reason={feed.data?.reason} />
+  ) : feed.isPending ? (
+    <div className="br-loading" role="status">
+      <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
+      <span className="sr-only">Loading Baddie Reels</span>
+    </div>
+  ) : failed ? (
+    <ReelsEmpty kind="error" onRetry={() => feed.refetch()} />
+  ) : (
+    <ReelsEmpty
+      kind={query ? "no-results" : "empty"}
+      tab={tab}
+      query={query}
+      signedIn={!!user}
+      onClearSearch={() => setSearch("")}
+      onCreate={openCreate}
+    />
+  );
 
   return (
     <main className="br-shell">
@@ -72,50 +134,58 @@ export default function BaddieReels() {
         onSearch={setSearch}
         onToggleSearch={toggleSearch}
         onCreate={openCreate}
+        onDiscover={() => setDiscover(true)}
+        onReels={scrollToTop}
+        user={user}
       />
 
       {query && <p className="br-searchnote" role="status">Results for <strong>{query}</strong></p>}
 
       <div className="br-stage">
-        {restricted ? (
-          <ReelsEmpty kind="restricted" reason={feed.data?.reason} />
-        ) : feed.isPending ? (
-          <div className="br-loading" role="status">
-            <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
-            <span className="sr-only">Loading Baddie Reels</span>
-          </div>
-        ) : failed ? (
-          <ReelsEmpty kind="error" onRetry={() => feed.refetch()} />
-        ) : items.length ? (
+        {hasFeed ? (
           <ReelsSnapFeed
+            hero={hero}
             items={items}
             user={user}
             onAction={onAction}
-            onSearchTag={onSearchTag}
+            onSearchTag={chooseTag}
             hasMore={!!feed.hasNextPage}
             loadingMore={feed.isFetchingNextPage}
             onLoadMore={() => feed.fetchNextPage()}
           />
         ) : (
-          <ReelsEmpty
-            kind={query ? "no-results" : "empty"}
-            tab={tab}
-            query={query}
-            signedIn={!!user}
-            onClearSearch={() => setSearch("")}
-          />
+          <div className="br-scroll">
+            {hero}
+            <div id="br-feed-start" className="br-feed-anchor" aria-hidden="true" />
+            <div className="br-state-block">{state}</div>
+          </div>
         )}
       </div>
 
-      <VibesActionSheet action={action} user={user} onClose={() => setAction(null)} onAction={(type, vibe) => setAction({ type, vibe })} />
+      <ReelsBottomNav
+        user={user}
+        onDiscover={() => setDiscover(true)}
+        onCreate={openCreate}
+        onReels={scrollToTop}
+      />
+
+      <VibesActionSheet
+        action={action}
+        user={user}
+        onClose={() => setAction(null)}
+        onAction={(type, vibe) => setAction({ type, vibe })}
+      />
       {more && (
-        <ReelsMoreSheet
-          key={more.id}
-          vibe={more}
-          user={user}
-          onClose={() => setMore(null)}
-        />
+        <ReelsMoreSheet key={more.id} vibe={more} user={user} onClose={() => setMore(null)} />
       )}
+      <ReelsDiscoverSheet
+        open={discover}
+        onClose={() => setDiscover(false)}
+        items={items}
+        theme={theme}
+        onTheme={chooseTheme}
+        onSearchTag={chooseTag}
+      />
       <VibesCreateSheet open={creating} user={user} onClose={() => setCreating(false)} />
     </main>
   );

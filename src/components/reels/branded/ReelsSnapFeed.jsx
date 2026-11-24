@@ -3,12 +3,14 @@ import ReelsFeedItem from "@/components/reels/branded/ReelsFeedItem";
 
 // One reel per screen. Only the card filling the viewport is allowed to play,
 // and the next page is requested as the last card comes into view.
-export default function ReelsSnapFeed({ items, user, onAction, onSearchTag, hasMore, loadingMore, onLoadMore }) {
+export default function ReelsSnapFeed({ hero, items, user, onAction, onSearchTag, hasMore, loadingMore, onLoadMore }) {
   const scroll = useRef(null);
   const more = useRef(null);
   const busy = useRef(false);
   const loadRef = useRef(onLoadMore);
-  const [active, setActive] = useState(0);
+  // -1 until a card actually fills the viewport: the hero is the first snap
+  // page, so nothing plays behind it on load.
+  const [active, setActive] = useState(-1);
 
   useEffect(() => { loadRef.current = onLoadMore; });
   useEffect(() => { if (!loadingMore) busy.current = false; }, [loadingMore]);
@@ -61,7 +63,9 @@ export default function ReelsSnapFeed({ items, user, onAction, onSearchTag, hasM
   };
 
   return (
-    <div ref={scroll} className="br-scroll" tabIndex={0} onKeyDown={onKeyDown} aria-label="Baddie Reels vertical feed">
+    <div ref={scroll} id="br-reels-scroll" className="br-scroll" tabIndex={0} onKeyDown={onKeyDown} aria-label="Baddie Reels vertical feed">
+      {hero}
+      <div id="br-feed-start" className="br-feed-anchor" aria-hidden="true" />
       {items.map((vibe, index) => (
         <ReelsFeedItem
           key={vibe.id}

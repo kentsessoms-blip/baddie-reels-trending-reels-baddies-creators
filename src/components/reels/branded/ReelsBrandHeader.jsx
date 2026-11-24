@@ -2,16 +2,26 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Plus, Search, X } from "lucide-react";
 
-// The Baddie Reels wordmark and feed tabs. The wordmark links back to
-// BaddieLink, so /reels is a destination inside the same app and the same
-// account — never a second product with its own sign-in.
+// The Baddie Reels wordmark, feed tabs and search. On desktop the five
+// destinations live here; on mobile they move to the bottom navigation.
 const TABS = [
   { id: "for_you", label: "For You" },
   { id: "following", label: "Following" },
   { id: "trending", label: "Trending" },
 ];
 
-export default function ReelsBrandHeader({ tab, onTab, searchOpen, search, onSearch, onToggleSearch, onCreate }) {
+export default function ReelsBrandHeader({
+  tab,
+  onTab,
+  searchOpen,
+  search,
+  onSearch,
+  onToggleSearch,
+  onCreate,
+  onDiscover,
+  onReels,
+  user,
+}) {
   return (
     <header className="br-head">
       <div className="br-head-row">
@@ -19,6 +29,14 @@ export default function ReelsBrandHeader({ tab, onTab, searchOpen, search, onSea
           <span className="br-mark" aria-hidden="true" />
           <span className="br-word">Baddie<em>Reels</em></span>
         </Link>
+
+        <div className="br-desktop-nav">
+          <Link to="/" className="br-desktop-link">Home</Link>
+          <button type="button" className="br-desktop-link" onClick={onDiscover}>Discover</button>
+          <button type="button" className="br-desktop-link br-desktop-link-on" onClick={onReels} aria-current="page">Reels</button>
+          <Link to={user ? "/dashboard" : "/login"} className="br-desktop-link">Profile</Link>
+        </div>
+
         <div className="br-head-actions">
           <button
             type="button"

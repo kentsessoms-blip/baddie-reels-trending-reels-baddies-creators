@@ -7,6 +7,7 @@ import MuxFeedVideo from "@/components/vibes/feed/MuxFeedVideo";
 import Html5VibeVideo from "@/components/vibes/feed/Html5VibeVideo";
 import ReelsRail from "@/components/reels/branded/ReelsRail";
 import ReelsVerifiedBadge from "@/components/reels/branded/ReelsVerifiedBadge";
+import { categoryLabel } from "@/components/reels/branded/reelsCategories";
 
 const AUDIENCE_LABEL = { public: "Public", followers: "Followers only", vip: "VIP only" };
 
@@ -106,6 +107,7 @@ export default function ReelsFeedItem({ vibe, index, active, user, onAction, onS
           <span className={vibe.audience && vibe.audience !== "public" ? "br-pill br-pill-lock" : "br-pill"}>
             {AUDIENCE_LABEL[vibe.audience] || "Public"}
           </span>
+          {categoryLabel(vibe.theme) && <span className="br-pill">{categoryLabel(vibe.theme)}</span>}
           {vibe.pinned && <span className="br-pill"><Sparkles size={10} aria-hidden="true" /> Featured</span>}
         </div>
 
@@ -114,7 +116,7 @@ export default function ReelsFeedItem({ vibe, index, active, user, onAction, onS
 
         {profilePath && (
           <div className="br-links">
-            <Link to={profilePath} className="br-link">BaddiePage</Link>
+            <Link to={profilePath} className="br-link">BaddiePage + AI</Link>
             <button type="button" className="br-link" onClick={() => onAction("more", vibe)}>Creator &amp; reel options</button>
           </div>
         )}
