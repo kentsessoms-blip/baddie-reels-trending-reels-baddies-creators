@@ -17,6 +17,22 @@ const VIBES_BRANDING = {
   routeNames: {},
 };
 
+// baddiereels.com is the reels landing page: its own brand, indexable, with
+// the pages it links to named in the title.
+const REELS_LANDING_BRANDING = {
+  siteName: "Baddie Reels",
+  rootTitle: "Baddie Reels | Watch, Post & Tap In",
+  description:
+    "Baddie Reels is the short-video side of BaddieLink: watch reels from Baddie creators, post your own, and let every video lead back to your profile, links and store.",
+  robots: null,
+  routeNames: {
+    "/reels": "Reels",
+    "/register": "Create Your Profile",
+    "/login": "Log In",
+    "/pricing": "Pricing",
+  },
+};
+
 function truckerBranding(siteName) {
   return {
     siteName,
@@ -39,6 +55,7 @@ function truckerBranding(siteName) {
 
 export function brandingForHost(hostname) {
   const host = String(hostname || "").toLowerCase().replace(/^www\./, "");
+  if (host === "baddiereels.com") return REELS_LANDING_BRANDING;
   if (host === "baddievibes.tv") return VIBES_BRANDING;
   if (host === "baddietrucker.com") return truckerBranding("BaddieTrucker");
   if (host === "baddietruckers.com") return truckerBranding("BaddieTruckers");

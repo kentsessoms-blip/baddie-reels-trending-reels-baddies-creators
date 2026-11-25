@@ -21,6 +21,7 @@ const Pricing = React.lazy(() => import('@/pages/Pricing'));
 const BaddieProfile = React.lazy(() => import('@/pages/BaddieProfile'));
 const BaddieVibes = React.lazy(() => import('@/pages/BaddieVibes'));
 const BaddieReels = React.lazy(() => import('@/pages/BaddieReels'));
+const BaddieReelsLanding = React.lazy(() => import('@/pages/BaddieReelsLanding'));
 const VibesWelcome = React.lazy(() => import('@/pages/VibesWelcome'));
 const VibeShare = React.lazy(() => import('@/pages/VibeShare'));
 const VibesTrial = React.lazy(() => import('@/pages/VibesTrial'));
@@ -110,6 +111,7 @@ const AuthenticatedApp = () => {
       <Route path="/vibes/welcome" element={<VibesWelcome />} />
       <Route path="/vibe/:id" element={<VibeShare />} />
       <Route path="/reels" element={<BaddieReels />} />
+      <Route path="/baddiereels" element={<BaddieReelsLanding />} />
       <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
       <Route path="/" element={<DomainHomepage />} />
       <Route path="/baddie-id" element={<BaddieId />} />
