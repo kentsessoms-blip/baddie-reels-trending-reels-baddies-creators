@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Home, Compass, Plus, Flame, User } from "lucide-react";
+import { Compass, Flame, Home, Plus, User } from "lucide-react";
 
 export default function ReelsTvBottomNav({ active = "", onSelect, user }) {
   const interactive = typeof onSelect === "function";
@@ -8,13 +8,13 @@ export default function ReelsTvBottomNav({ active = "", onSelect, user }) {
   return (
     <nav className="rtv-bottom" aria-label="BaddieReels navigation">
       <Link to="/reels-tv" className={active === "all" ? "rtv-bottom-item rtv-on" : "rtv-bottom-item"}>
-        <Home size={19} aria-hidden="true" /> Home
+        <Home size={20} aria-hidden="true" /> Home
       </Link>
       <Link to="/reels-tv/places" className={active === "explore" ? "rtv-bottom-item rtv-on" : "rtv-bottom-item"}>
-        <Compass size={19} aria-hidden="true" /> Explore
+        <Compass size={20} aria-hidden="true" /> Explore
       </Link>
       <Link to={user ? "/dashboard" : "/register"} className="rtv-bottom-item rtv-bottom-upload">
-        <span><Plus size={15} aria-hidden="true" /></span> Upload
+        <span><Plus size={16} aria-hidden="true" /></span> Upload
       </Link>
       {interactive ? (
         <button
@@ -22,15 +22,18 @@ export default function ReelsTvBottomNav({ active = "", onSelect, user }) {
           onClick={() => onSelect("trending")}
           className={active === "trending" ? "rtv-bottom-item rtv-on" : "rtv-bottom-item"}
         >
-          <Flame size={19} aria-hidden="true" /> Trending
+          <Flame size={20} aria-hidden="true" /> Trending
         </button>
       ) : (
         <Link to="/reels-tv" className="rtv-bottom-item">
-          <Flame size={19} aria-hidden="true" /> Trending
+          <Flame size={20} aria-hidden="true" /> Trending
         </Link>
       )}
-      <Link to={user ? "/dashboard" : "/login"} className="rtv-bottom-item">
-        <User size={19} aria-hidden="true" /> Profile
+      <Link
+        to={user ? "/dashboard" : "/login"}
+        className={active === "profile" ? "rtv-bottom-item rtv-on" : "rtv-bottom-item"}
+      >
+        <User size={20} aria-hidden="true" /> Profile
       </Link>
     </nav>
   );

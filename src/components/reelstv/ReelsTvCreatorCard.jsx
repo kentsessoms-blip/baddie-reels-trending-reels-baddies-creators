@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { BadgeCheck, Sparkles } from "lucide-react";
+import { BadgeCheck, Crown } from "lucide-react";
 import { Image } from "@/components/ui/image";
 
 function initials(name, username) {
@@ -14,34 +14,41 @@ function initials(name, username) {
     .join("");
 }
 
+// A square portrait card. `gold` is the editorial treatment the Featured
+// Baddies row uses; nothing else on the page wears gold.
 export default function ReelsTvCreatorCard({ creator, gold = false }) {
   if (!creator?.username) return null;
   const name = creator.display_name || `@${creator.username}`;
   const followers = Number(creator.followers || 0);
 
   return (
-    <Link to={`/${encodeURIComponent(creator.username)}`} className={gold ? "rtv-creator rtv-creator-gold" : "rtv-creator"}>
-      <span className="rtv-creator-avatar">
-        {creator.photo_url
-          ? <Image src={creator.photo_url} alt="" fittingType="fill" />
-          : initials(creator.display_name, creator.username)}
-      </span>
-      <span className="rtv-creator-name">
-        {name}
-        {creator.verified && <BadgeCheck size={13} aria-label="Verified creator" />}
-      </span>
-      <span className="rtv-creator-handle">@{creator.username}</span>
-      {creator.location && <span className="rtv-creator-handle">{creator.location}</span>}
-      {followers > 0 && (
-        <span className="rtv-creator-meta">
-          {new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(followers)} followers
-        </span>
-      )}
+    <Link
+      to={`/${encodeURIComponent(creator.username)}`}
+      className={gold ? "rtv-baddie rtv-baddie-gold" : "rtv-baddie"}
+    >
+      <div className="rtv-baddie-photo">
+        {creator.photo_url ? (
+          <Image src={creator.photo_url} alt="" fittingType="fill" focalPointY={0.35} />
+        ) : (
+          <span className="rtv-baddie-initials">{initials(creator.display_name, creator.username)}</span>
+        )}
+      </div>
+      <span className="rtv-baddie-shade" aria-hidden="true" />
       {gold && (
-        <span className="rtv-creator-pick">
-          <Sparkles size={9} aria-hidden="true" /> Team pick
+        <span className="rtv-baddie-crown" aria-hidden="true">
+          <Crown size={13} />
         </span>
       )}
+      <span className="rtv-baddie-meta">
+        <span className="rtv-baddie-name">
+          {name}
+          {creator.verified && <BadgeCheck size={13} aria-label="Verified creator" />}
+        </span>
+        <span className="rtv-baddie-handle">
+          @{creator.username}
+          {followers > 0 ? ` · ${new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(followers)} followers` : ""}
+        </span>
+      </span>
     </Link>
   );
 }

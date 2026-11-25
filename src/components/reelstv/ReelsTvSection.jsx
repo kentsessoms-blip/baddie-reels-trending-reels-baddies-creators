@@ -1,17 +1,25 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Crown, Flame, MapPin, BadgeCheck, Sparkles } from "lucide-react";
+import { ArrowRight, BadgeCheck, Crown, Flame, Globe, Heart, MapPin, Play, Sparkles } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import ReelsTvReelCard from "@/components/reelstv/ReelsTvReelCard";
 import ReelsTvCreatorCard from "@/components/reelstv/ReelsTvCreatorCard";
 
 const SECTION_ICON = {
   trending: Flame,
+  featured: Crown,
+  latest: Play,
   verified: BadgeCheck,
-  near_you: MapPin,
+  worldwide: Globe,
   rising: Sparkles,
+  most_followed: Heart,
+  near_you: MapPin,
   baddie_of_week: Crown,
 };
+
+// Where "View All" goes when the section itself has no dedicated page: the
+// creator directory, which lists every creator by place.
+const CREATOR_DIRECTORY = "/reels-tv/places";
 
 function BaddieOfWeek({ creator }) {
   const name = creator.display_name || `@${creator.username}`;
@@ -42,35 +50,42 @@ function BaddieOfWeek({ creator }) {
 }
 
 export default function ReelsTvSection({ section }) {
-  const Icon = SECTION_ICON[section.key];
+  const Icon = SECTION_ICON[section.key] || Sparkles;
+  const isReels = section.kind === "reels";
+  const href = section.href || (section.kind === "creators" ? CREATOR_DIRECTORY : null);
+  const items = isReels ? section.items.slice(0, 5) : section.items.slice(0, 4);
 
   return (
     <section className="rtv-section" aria-labelledby={`rtv-${section.key}`}>
       <div className="rtv-section-head">
-        <div>
+        <div className="rtv-section-heading">
           <h2 className="rtv-section-title" id={`rtv-${section.key}`}>
-            {Icon && <Icon size={17} aria-hidden="true" />}
+            <Icon size={17} aria-hidden="true" />
             {section.title}
           </h2>
           {section.subtitle && <p className="rtv-section-sub">{section.subtitle}</p>}
         </div>
-        {section.kind === "reels" && section.href && (
-          <Link to={section.href} className="rtv-section-link">
-            View all <ArrowRight size={12} aria-hidden="true" />
+        {href && (
+          <Link to={href} className="rtv-section-link">
+            View All <ArrowRight size={13} aria-hidden="true" />
           </Link>
         )}
       </div>
 
-      {section.kind === "reels" && (
-        <div className="rtv-grid">
-          {section.items.map((reel) => <ReelsTvReelCard key={reel.id} reel={reel} />)}
+      {isReels && (
+        <div className="rtv-reel-row">
+          {items.map((reel) => <ReelsTvReelCard key={reel.id} reel={reel} />)}
         </div>
       )}
 
       {section.kind === "creators" && section.items.length > 0 && (
-        <div className="rtv-grid-creators">
-          {section.items.map((creator) => (
-            <ReelsTvCreatorCard key={creator.profile_id || creator.username} creator={creator} gold={section.tone === "gold"} />
+        <div className={section.tone === "gold" ? "rtv-baddie-row" : "rtv-baddie-row"}>
+          {items.map((creator) => (
+            <ReelsTvCreatorCard
+              key={creator.profile_id || creator.username}
+              creator={creator}
+              gold={section.tone === "gold"}
+            />
           ))}
         </div>
       )}
@@ -79,7 +94,7 @@ export default function ReelsTvSection({ section }) {
         <div className="rtv-empty">
           <p className="rtv-empty-title"><MapPin size={14} aria-hidden="true" /> {section.empty_note}</p>
           {section.needs_location && (
-            <Link to="/reels-tv/places" className="rtv-empty-cta">Browse by place</Link>
+            <Link to={CREATOR_DIRECTORY} className="rtv-empty-cta">Browse by place</Link>
           )}
         </div>
       )}

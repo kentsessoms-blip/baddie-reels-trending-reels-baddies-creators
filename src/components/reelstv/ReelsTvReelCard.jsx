@@ -1,45 +1,48 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { BadgeCheck, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { reelPlaceholderStyle, reelThumbnailUrl, reelViewLabel } from "@/lib/reels";
 
-// A view count below this is shown as "New" rather than as a number, so a reel
-// with a handful of plays is never dressed up as a hit.
+// Below this, a view count is shown as "New" instead of a number: a reel with a
+// handful of plays is never dressed up as a hit.
 export const VIEW_LABEL_THRESHOLD = 25;
+
+function durationLabel(seconds) {
+  const total = Math.floor(Number(seconds || 0));
+  if (!total) return null;
+  const minutes = Math.floor(total / 60);
+  return `${minutes}:${String(total % 60).padStart(2, "0")}`;
+}
 
 export default function ReelsTvReelCard({ reel }) {
   const creator = reel.creator || {};
   const poster = reelThumbnailUrl(reel);
   const views = Math.max(0, Number(reel.view_count || 0));
   const viewText = views < VIEW_LABEL_THRESHOLD ? "New" : reelViewLabel(views);
-  const caption = reel.caption || reel.title || "";
+  // A length is only shown when the reel actually reports one.
+  const length = durationLabel(reel.duration_seconds);
   const username = creator.username || "creator";
 
   return (
-    <article className="rtv-card">
-      <Link
-        to={`/reels?v=${encodeURIComponent(reel.id)}`}
-        className="rtv-card-link"
-        aria-label={`Watch a reel by ${username}`}
+    <Link
+      to={`/reels?v=${encodeURIComponent(reel.id)}`}
+      className="rtv-card"
+      aria-label={`Watch a reel by ${username}`}
+    >
+      <div
+        className="rtv-card-media"
+        style={poster ? undefined : reelPlaceholderStyle(creator.theme_color, reel.platform)}
       >
-        <div
-          className="rtv-card-media"
-          style={poster ? undefined : reelPlaceholderStyle(creator.theme_color, reel.platform)}
-        >
-          {poster && <Image src={poster} alt="" className="rtv-card-img" fittingType="fill" />}
-          <span className="rtv-card-shade" aria-hidden="true" />
-          <span className="rtv-card-play" aria-hidden="true"><Play size={15} className="fill-current" /></span>
-          <span className="rtv-card-views">{viewText}</span>
-        </div>
-        <div className="rtv-card-meta">
-          <span className="rtv-card-user">
-            @{username}
-            {creator.verified && <BadgeCheck size={13} aria-label="Verified creator" />}
-          </span>
-          {caption && <span className="rtv-card-caption">{caption}</span>}
-        </div>
-      </Link>
-    </article>
+        {poster && <Image src={poster} alt="" className="rtv-card-img" fittingType="fill" />}
+        <span className="rtv-card-shade" aria-hidden="true" />
+        <span className="rtv-card-play" aria-hidden="true"><Play size={16} className="fill-current" /></span>
+        <span className="rtv-card-views">
+          <Play size={9} className="fill-current" aria-hidden="true" />
+          {viewText}
+        </span>
+        {length && <span className="rtv-card-time">{length}</span>}
+      </div>
+    </Link>
   );
 }

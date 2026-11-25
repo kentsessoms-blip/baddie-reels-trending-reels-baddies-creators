@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Crown, Flame, Play, Search, Sparkles, Globe, BadgeCheck, X } from "lucide-react";
+import { BadgeCheck, Crown, Flame, Globe, Play, Search, Sparkles, User, X } from "lucide-react";
 
 const LINKS = [
   { key: "all", label: "For You", icon: Sparkles },
@@ -9,9 +9,9 @@ const LINKS = [
   { key: "verified", label: "Verified", icon: BadgeCheck },
 ];
 
-// The bar is shared by the homepage and the secondary pages. On the homepage it
-// switches the feed in place; elsewhere the same links navigate back to the
-// feed, so no control is ever a dead click.
+// One row: brand, centred sections, icon utilities and the pink join pill.
+// On the homepage the sections switch the feed in place; on the secondary pages
+// the same links navigate back, so no control is ever a dead click.
 export default function ReelsTvNav({ user, active = "", onSelect, searchOpen = false, query = "", onQuery, onToggleSearch }) {
   const interactive = typeof onSelect === "function";
   const searchable = typeof onToggleSearch === "function";
@@ -21,7 +21,7 @@ export default function ReelsTvNav({ user, active = "", onSelect, searchOpen = f
       <div className="rtv-wrap">
         <div className="rtv-nav-row">
           <Link to="/reels-tv" className="rtv-brand" aria-label="BaddieReels.tv home">
-            <span className="rtv-brand-mark"><Crown size={19} aria-hidden="true" /></span>
+            <span className="rtv-brand-mark"><Crown size={20} aria-hidden="true" /></span>
             <span className="rtv-brand-word">BaddieReels<em>.tv</em></span>
           </Link>
 
@@ -67,14 +67,16 @@ export default function ReelsTvNav({ user, active = "", onSelect, searchOpen = f
                 <Search size={17} aria-hidden="true" />
               </Link>
             )}
-            {user ? (
-              <Link to="/dashboard" className="rtv-join">My Dashboard</Link>
-            ) : (
-              <>
-                <Link to="/login" className="rtv-login">Login</Link>
-                <Link to="/register" className="rtv-join">Join Now</Link>
-              </>
-            )}
+            <Link
+              to={user ? "/dashboard" : "/login"}
+              className="rtv-icon-btn"
+              aria-label={user ? "Your profile" : "Log in"}
+            >
+              <User size={17} aria-hidden="true" />
+            </Link>
+            <Link to={user ? "/dashboard" : "/register"} className="rtv-join">
+              {user ? "My Dashboard" : "Join Now"}
+            </Link>
           </div>
         </div>
 
