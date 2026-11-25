@@ -66,16 +66,6 @@ export default function ReelsTvNav({ user, active = "", onSelect, searchOpen = f
           </nav>
 
           <div className="rtv-nav-right">
-            <button
-              type="button"
-              className="rtv-menu-btn"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={menuOpen}
-              aria-controls="rtv-mobile-menu"
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
-            </button>
             {searchable ? (
               <button
                 type="button"
@@ -101,6 +91,16 @@ export default function ReelsTvNav({ user, active = "", onSelect, searchOpen = f
             <Link to={user ? "/dashboard" : "/register"} className="rtv-join">
               {user ? "My Dashboard" : "Join Now"}
             </Link>
+            <button
+              type="button"
+              className="rtv-menu-btn"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="rtv-mobile-menu"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+            </button>
           </div>
         </div>
 
