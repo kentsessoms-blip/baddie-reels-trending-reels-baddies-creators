@@ -9,6 +9,8 @@ const RESERVED_USERNAMES = new Set([
   "reset-password", "order", "t", "api", "settings", "account", "billing",
   "cards", "analytics", "help", "support", "about", "terms", "privacy",
   "contact", "blog", "search", "oauthconsent",
+  // Real routes that must win over a username of the same name.
+  "links", "reels", "vibes", "tap", "features", "how-it-works",
   // Region hubs that were never built: a real 404, not a fake profile.
   "europe", "africa", "asia", "south-america",
 ]);

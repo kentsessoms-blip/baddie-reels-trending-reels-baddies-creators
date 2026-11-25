@@ -88,7 +88,6 @@ import useSystemTheme from '@/hooks/useSystemTheme';
 import useDomainBranding from '@/hooks/useDomainBranding';
 import useUtilityRouteSeo from '@/hooks/useUtilityRouteSeo';
 import MobileAppEnhancements from '@/components/mobile/MobileAppEnhancements';
-import DomainHomepage from '@/components/domains/DomainHomepage';
 const BaddieTapIn = React.lazy(() => import('@/pages/BaddieTapIn'));
 const BaddiePages = React.lazy(() => import('@/pages/BaddiePages'));
 const BaddieTrucker = React.lazy(() => import('@/pages/BaddieTrucker'));
@@ -122,7 +121,10 @@ const AuthenticatedApp = () => {
       <Route path="/reels-tv/places" element={<ReelsTvPlaces />} />
       <Route path="/community-guidelines" element={<CommunityGuidelines />} />
       <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
-      <Route path="/" element={<DomainHomepage />} />
+      <Route path="/" element={<ReelsTvHome />} />
+      {/* BaddieReels is the front door on every host; the BaddieLink homepage
+          lives at /links, ahead of the username fallback. */}
+      <Route path="/links" element={<Home />} />
       {/* /baddie-id duplicated the homepage: it now resolves to it. */}
       <Route path="/baddie-id" element={<Navigate to="/" replace />} />
       <Route path="/tap-in" element={<BaddieTapIn />} />

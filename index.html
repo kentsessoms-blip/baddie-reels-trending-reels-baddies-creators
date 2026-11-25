@@ -59,6 +59,28 @@
           var node = document.querySelector(selector);
           if (node) node.setAttribute('content', value);
         };
+        // BaddieReels is the front door on every domain this app serves, so "/"
+        // carries the reels identity and canonical no matter which host asked.
+        var frontPath = window.location.pathname.replace(/\/+$/, '') || '/';
+        if (frontPath === '/') {
+          var frontTitle = 'BaddieReels.tv | Where All The Baddies At';
+          var frontDescription = 'Watch short vertical reels from Baddie creators on BaddieReels.tv. Discover, watch, follow and get discovered.';
+          var frontImage = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/e48b9bdc8dc275e98a809e8421c9bc0b_generated_image.png';
+          document.title = frontTitle;
+          setContent('meta[name="description"]', frontDescription);
+          setContent('meta[property="og:title"]', frontTitle);
+          setContent('meta[property="og:description"]', frontDescription);
+          setContent('meta[property="og:url"]', 'https://baddiereels.tv/');
+          setContent('meta[property="og:site_name"]', 'BaddieReels.tv');
+          setContent('meta[property="og:image"]', frontImage);
+          setContent('meta[name="application-name"]', 'BaddieReels.tv');
+          setContent('meta[name="twitter:title"]', frontTitle);
+          setContent('meta[name="twitter:description"]', frontDescription);
+          setContent('meta[name="twitter:image"]', frontImage);
+          var frontCanonical = document.querySelector('link[rel="canonical"]');
+          if (frontCanonical) frontCanonical.setAttribute('href', 'https://baddiereels.tv/');
+          return;
+        }
         if (host === 'baddiereels.com' || host === 'baddiereels.tv') {
           var reelsTitle = 'BaddieReels.tv | Where All The Baddies At';
           var reelsDescription = 'Watch short vertical reels from Baddie creators on BaddieReels.tv. Discover, watch, follow and get discovered.';
@@ -76,9 +98,7 @@
           setContent('meta[name="twitter:title"]', reelsTitle);
           setContent('meta[name="twitter:description"]', reelsDescription);
           setContent('meta[name="twitter:image"]', reelsImage);
-          var reelsCanonical = document.querySelector('link[rel="canonical"]');
-          if (reelsCanonical) reelsCanonical.setAttribute('href', reelsHome);
-          // A late SEO pass can replace these again before the app mounts.
+          // Every other reels-host path keeps its content canonical from the app.
           var holdsBaddieLinkReels = function () { return /baddie\s*link/i.test(document.title); };
           var assertReels = function () {
             if (!document.title || holdsBaddieLinkReels()) document.title = reelsTitle;

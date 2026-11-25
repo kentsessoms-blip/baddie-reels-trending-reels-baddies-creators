@@ -5,6 +5,7 @@ import { Crown, Film, Loader2, SearchX } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import { reelCall } from "@/lib/reels";
+import { canonicalFor } from "@/lib/canonical";
 import ReelsTvNav from "@/components/reelstv/ReelsTvNav";
 import ReelsTvHero from "@/components/reelstv/ReelsTvHero";
 import ReelsTvCategories from "@/components/reelstv/ReelsTvCategories";
@@ -52,9 +53,8 @@ export default function ReelsTvHome() {
     description: DESCRIPTION,
     image: HERO_IMAGE,
     siteName: "BaddieReels.tv",
-    canonicalUrl: onReelsHost
-      ? `https://${window.location.hostname.toLowerCase().replace(/^www\./, "")}${window.location.pathname === "/" ? "/" : window.location.pathname}`
-      : "https://baddie.id/reels-tv",
+    // The front door on every host: always canonical to the reels site.
+    canonicalUrl: canonicalFor(window.location.pathname),
   });
 
   const home = useQuery({

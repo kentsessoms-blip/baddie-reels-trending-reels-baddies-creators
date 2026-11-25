@@ -7,7 +7,7 @@ import "@/components/home/bl-nav.css";
 
 // Section links on the homepage plus a real Shop destination (/tap, the
 // separate BaddieTap hardware page). One primary Start Free CTA.
-const LINKS = [["Features", "/features"], ["Pricing", "/#pricing"], ["How it works", "/how-it-works"], ["Shop", "/tap"]];
+const LINKS = [["Features", "/features"], ["Pricing", "/pricing"], ["How it works", "/how-it-works"], ["Shop", "/tap"]];
 
 export default function HomeNav() {
   const { isAuthenticated } = useAuth();

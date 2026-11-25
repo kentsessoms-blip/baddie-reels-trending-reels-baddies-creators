@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- BaddieReels sitemap: the reels hosts (baddiereels.tv, baddiereels.com) only.
-     It never lists a BaddieLink page, and the BaddieLink sitemap never lists a
-     reels page. The platform rewrites the origin to the domain that serves it. -->
+<!-- Reels pages only: "/" and its sections, canonical to baddiereels.tv.
+     BaddieLink pages live in sitemap.xml and are never listed here. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://baddiereels.tv/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
   <url><loc>https://baddiereels.tv/reels</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
   <url><loc>https://baddiereels.tv/reels-tv</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://baddiereels.tv/reels-tv/plans</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://baddiereels.tv/reels-tv/places</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://baddiereels.tv/community-guidelines</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>

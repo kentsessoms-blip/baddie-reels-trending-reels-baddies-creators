@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { BadgeCheck, Crown, Flame, Globe, Play, Search, Sparkles, User, X } from "lucide-react";
+import { BadgeCheck, Crown, Flame, Globe, Link2, Play, Search, Sparkles, User, X } from "lucide-react";
 
 const LINKS = [
   { key: "all", label: "For You", icon: Sparkles },
@@ -20,12 +20,16 @@ export default function ReelsTvNav({ user, active = "", onSelect, searchOpen = f
     <header className="rtv-nav">
       <div className="rtv-wrap">
         <div className="rtv-nav-row">
-          <Link to="/reels-tv" className="rtv-brand" aria-label="BaddieReels.tv home">
+          <Link to="/" className="rtv-brand" aria-label="BaddieReels.tv home">
             <span className="rtv-brand-mark"><Crown size={20} aria-hidden="true" /></span>
             <span className="rtv-brand-word">BaddieReels<em>.tv</em></span>
           </Link>
 
           <nav className="rtv-nav-links" aria-label="BaddieReels sections">
+            <Link to="/links" className="rtv-nav-link">
+              <Link2 size={14} aria-hidden="true" />
+              Links
+            </Link>
             {LINKS.map((link) =>
               interactive ? (
                 <button

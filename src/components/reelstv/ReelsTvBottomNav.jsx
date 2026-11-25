@@ -1,14 +1,17 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Compass, Flame, Home, Plus, User } from "lucide-react";
+import { Compass, Flame, Home, Link2, Plus, User } from "lucide-react";
 
 export default function ReelsTvBottomNav({ active = "", onSelect, user }) {
   const interactive = typeof onSelect === "function";
 
   return (
     <nav className="rtv-bottom" aria-label="BaddieReels navigation">
-      <Link to="/reels-tv" className={active === "all" ? "rtv-bottom-item rtv-on" : "rtv-bottom-item"}>
+      <Link to="/" className={active === "all" ? "rtv-bottom-item rtv-on" : "rtv-bottom-item"}>
         <Home size={20} aria-hidden="true" /> Home
+      </Link>
+      <Link to="/links" className="rtv-bottom-item">
+        <Link2 size={20} aria-hidden="true" /> Links
       </Link>
       <Link to="/reels-tv/places" className={active === "explore" ? "rtv-bottom-item rtv-on" : "rtv-bottom-item"}>
         <Compass size={20} aria-hidden="true" /> Explore

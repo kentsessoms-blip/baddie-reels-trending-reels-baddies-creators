@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
-import { brandingForHost } from "@/lib/domainBranding";
+import { canonicalFor, isReelsPath, LINKS_SITE, REELS_SITE } from "@/lib/canonical";
 
 // Account, checkout and admin screens are tools, not pages: they must never be
 // indexed and must never declare a canonical address. Applied from the router so
@@ -21,7 +21,6 @@ const NOINDEX_PATHS = [
 
 const INDEX_ROBOTS = "index, follow, max-image-preview:large";
 const NOINDEX_ROBOTS = "noindex,nofollow";
-const CANONICAL_HOST = "https://baddie.id";
 
 function isUtilityRoute(pathname) {
   const path = String(pathname || "/").toLowerCase().replace(/\/+$/, "") || "/";
@@ -61,21 +60,19 @@ export default function useUtilityRouteSeo() {
       }
     }
 
-    // Canonicals are host-aware: baddie.id and baddielink.me pages point at
-    // baddie.id, while a branded host (the reels site, the trucker site) is
-    // canonical to itself so it never hands its ranking to baddie.id.
+    // Canonicals are decided by content, not by the host that served the page:
+    // reels pages point at baddiereels.tv, every BaddieLink page at baddie.id,
+    // so the reels site is never duplicated across the attached domains.
     const indexable = (meta.getAttribute("content") || "").startsWith("index");
     if (!indexable) return;
 
-    const branded = brandingForHost(window.location.hostname);
-    const base = branded ? window.location.origin : CANONICAL_HOST;
-    const target = `${base}${pathname === "/" ? "/" : pathname}`;
+    const expected = canonicalFor(pathname);
     const canonical = document.querySelector('link[rel="canonical"]');
 
     if (!canonical) {
       const link = document.createElement("link");
       link.rel = "canonical";
-      link.setAttribute("href", target);
+      link.setAttribute("href", expected);
       document.head.appendChild(link);
       return;
     }
@@ -84,13 +81,14 @@ export default function useUtilityRouteSeo() {
     const mustFix =
       // never a base44.app canonical, on any host
       href.includes(".base44.app") ||
-      // a branded host is never canonical to another site
-      (!!branded && !href.startsWith(window.location.origin)) ||
       // the retired link-in-bio host is never canonical
       href.includes("baddielink.me") ||
-      // an indexable page never inherits the homepage canonical
-      (href === `${base}/` && pathname !== "/");
+      // the wrong site for this content
+      (isReelsPath(pathname) ? !href.startsWith(REELS_SITE) : !href.startsWith(LINKS_SITE)) ||
+      // an indexable page never inherits a homepage canonical
+      (href === `${REELS_SITE}/` && pathname !== "/") ||
+      (href === `${LINKS_SITE}/` && pathname !== "/");
 
-    if (mustFix && href !== target) canonical.setAttribute("href", target);
+    if (mustFix && href !== expected) canonical.setAttribute("href", expected);
   }, [pathname]);
 }
