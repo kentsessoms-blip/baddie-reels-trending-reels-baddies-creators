@@ -61,14 +61,17 @@ export default function useUtilityRouteSeo() {
       }
     }
 
-    // One canonical host, naming the page itself: an indexable page must never
-    // inherit the document's homepage canonical. A page that set its own is
-    // left exactly as it is, and a noindex page declares none.
-    if (brandingForHost(window.location.hostname)) return;
+    // Canonicals are host-aware: baddie.id and baddielink.me pages point at
+    // baddie.id, while a branded host (the reels site, the trucker site) is
+    // canonical to itself so it never hands its ranking to baddie.id.
     const indexable = (meta.getAttribute("content") || "").startsWith("index");
     if (!indexable) return;
-    const target = `${CANONICAL_HOST}${pathname === "/" ? "/" : pathname}`;
+
+    const branded = brandingForHost(window.location.hostname);
+    const base = branded ? window.location.origin : CANONICAL_HOST;
+    const target = `${base}${pathname === "/" ? "/" : pathname}`;
     const canonical = document.querySelector('link[rel="canonical"]');
+
     if (!canonical) {
       const link = document.createElement("link");
       link.rel = "canonical";
@@ -76,8 +79,18 @@ export default function useUtilityRouteSeo() {
       document.head.appendChild(link);
       return;
     }
-    if (canonical.getAttribute("href") === `${CANONICAL_HOST}/` && pathname !== "/") {
-      canonical.setAttribute("href", target);
-    }
+
+    const href = canonical.getAttribute("href") || "";
+    const mustFix =
+      // never a base44.app canonical, on any host
+      href.includes(".base44.app") ||
+      // a branded host is never canonical to another site
+      (!!branded && !href.startsWith(window.location.origin)) ||
+      // the retired link-in-bio host is never canonical
+      href.includes("baddielink.me") ||
+      // an indexable page never inherits the homepage canonical
+      (href === `${base}/` && pathname !== "/");
+
+    if (mustFix && href !== target) canonical.setAttribute("href", target);
   }, [pathname]);
 }

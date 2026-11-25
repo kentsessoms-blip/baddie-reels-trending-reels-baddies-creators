@@ -12,6 +12,9 @@ const BASE_IMAGE =
 // it is a feed or a video page.
 const VIBES_HOST = "baddievibes.tv";
 const VIBES_URL = `https://${VIBES_HOST}`;
+// The reels site owns its own canonical host: its pages must never point at
+// baddie.id, which would hand the reels ranking to the link-in-bio site.
+const REELS_HOSTS = ["baddiereels.tv", "baddiereels.com"];
 const VIBES_TITLE = "Baddie Reels | Short Videos, Reels & Baddie Creators";
 const VIBES_DESCRIPTION =
   "Watch, create and share short videos on Baddie Reels: reels and vibes from Baddie creators, trending creators and categories to explore.";
@@ -22,7 +25,10 @@ function onVibesHost() {
 }
 
 function siteBase() {
-  return onVibesHost() ? VIBES_URL : BASE_URL;
+  if (typeof window === "undefined") return BASE_URL;
+  const host = window.location.hostname.toLowerCase().replace(/^www\./, "");
+  if (host === VIBES_HOST || REELS_HOSTS.includes(host)) return `https://${host}`;
+  return BASE_URL;
 }
 
 function upsertMeta(selector, key, value, content) {

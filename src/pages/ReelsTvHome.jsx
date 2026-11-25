@@ -53,7 +53,7 @@ export default function ReelsTvHome() {
     image: HERO_IMAGE,
     siteName: "BaddieReels.tv",
     canonicalUrl: onReelsHost
-      ? `https://${window.location.hostname.toLowerCase().replace(/^www\./, "")}/`
+      ? `https://${window.location.hostname.toLowerCase().replace(/^www\./, "")}${window.location.pathname === "/" ? "/" : window.location.pathname}`
       : "https://baddie.id/reels-tv",
   });
 

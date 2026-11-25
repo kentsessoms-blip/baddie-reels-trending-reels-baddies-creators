@@ -25,8 +25,8 @@ export default function BaddieReelsLanding() {
     description: DESCRIPTION,
     siteName: "Baddie Reels",
     canonicalUrl: onReelsDomain
-      ? "https://baddiereels.com/"
-      : `${window.location.origin}/baddiereels`,
+      ? `${window.location.origin}/`
+      : "https://baddie.id/baddiereels",
   });
 
   return (

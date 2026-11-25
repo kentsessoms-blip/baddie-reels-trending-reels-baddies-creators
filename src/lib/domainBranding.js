@@ -128,6 +128,19 @@ export function applyDomainBranding(branding, pathname) {
   // The site name belongs to the domain, not to a page.
   setMeta('meta[property="og:site_name"]', "property", "og:site_name", branding.siteName, { alwaysForce: true });
   setMeta('meta[name="application-name"]', "name", "application-name", branding.siteName, { alwaysForce: true });
+
+  // A branded host is its own canonical host. Its pages must never declare
+  // baddie.id or the base44.app address, or the site hands its ranking away.
+  const canonical = document.querySelector('link[rel="canonical"]');
+  if (canonical) {
+    const origin = window.location.origin;
+    const href = canonical.getAttribute("href") || "";
+    if (href.includes(".base44.app") || !href.startsWith(origin)) {
+      const path = String(pathname || "/").replace(/\/+$/, "") || "/";
+      canonical.setAttribute("href", `${origin}${path}`);
+    }
+  }
+
   if (branding.robots) {
     setMeta('meta[name="robots"]', "name", "robots", branding.robots, { alwaysForce: true });
   }
