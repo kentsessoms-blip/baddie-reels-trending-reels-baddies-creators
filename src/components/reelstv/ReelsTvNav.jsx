@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { BadgeCheck, Crown, Flame, Globe, Link2, Play, Search, Sparkles, User, X } from "lucide-react";
+import { BadgeCheck, Crown, Flame, Globe, Link2, Menu, Play, Search, Sparkles, User, X } from "lucide-react";
 
 const LINKS = [
   { key: "all", label: "For You", icon: Sparkles },
@@ -15,6 +15,16 @@ const LINKS = [
 export default function ReelsTvNav({ user, active = "", onSelect, searchOpen = false, query = "", onQuery, onToggleSearch }) {
   const interactive = typeof onSelect === "function";
   const searchable = typeof onToggleSearch === "function";
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   return (
     <header className="rtv-nav">
@@ -56,6 +66,16 @@ export default function ReelsTvNav({ user, active = "", onSelect, searchOpen = f
           </nav>
 
           <div className="rtv-nav-right">
+            <button
+              type="button"
+              className="rtv-menu-btn"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="rtv-mobile-menu"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+            </button>
             {searchable ? (
               <button
                 type="button"
@@ -83,6 +103,46 @@ export default function ReelsTvNav({ user, active = "", onSelect, searchOpen = f
             </Link>
           </div>
         </div>
+
+        {menuOpen && (
+          <div id="rtv-mobile-menu" className="rtv-menu-panel">
+            <Link to="/links" className="rtv-menu-item" onClick={() => setMenuOpen(false)}>
+              <Link2 size={16} aria-hidden="true" />
+              Links
+            </Link>
+            {LINKS.map((link) =>
+              interactive ? (
+                <button
+                  key={link.key}
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onSelect(link.key);
+                  }}
+                  className={active === link.key ? "rtv-menu-item rtv-on" : "rtv-menu-item"}
+                  aria-current={active === link.key ? "page" : undefined}
+                >
+                  <link.icon size={16} aria-hidden="true" />
+                  {link.label}
+                </button>
+              ) : (
+                <Link
+                  key={link.key}
+                  to="/reels-tv"
+                  className="rtv-menu-item"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <link.icon size={16} aria-hidden="true" />
+                  {link.label}
+                </Link>
+              )
+            )}
+            <Link to="/reels-tv/places" className="rtv-menu-item" onClick={() => setMenuOpen(false)}>
+              <Globe size={16} aria-hidden="true" />
+              Worldwide
+            </Link>
+          </div>
+        )}
 
         {searchable && searchOpen && (
           <label className="rtv-searchbar">

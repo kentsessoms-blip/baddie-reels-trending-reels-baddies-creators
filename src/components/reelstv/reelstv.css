@@ -83,6 +83,50 @@
 }
 
 .rtv-nav-right { display: flex; align-items: center; gap: 8px; justify-self: end; }
+.rtv-menu-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--rtv-line);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  cursor: pointer;
+}
+.rtv-menu-panel {
+  display: grid;
+  gap: 2px;
+  padding: 4px 0 12px;
+  border-top: 1px solid var(--rtv-line);
+}
+.rtv-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #f3f3f5;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.rtv-menu-item svg { opacity: 0.85; }
+.rtv-menu-item.rtv-on { color: var(--rtv-pink); }
+.rtv-menu-item.rtv-on svg { opacity: 1; }
+
+/* Small phones: the menu button and the account icon carry the header, so the
+   join pill steps aside and the wordmark may shrink instead of overflowing. */
+@media (max-width: 520px) {
+  .rtv-nav-row { gap: 8px; }
+  .rtv-nav-right { gap: 6px; }
+  .rtv-join { display: none; }
+  .rtv-brand { flex: 0 1 auto; min-width: 0; }
+  .rtv-brand-word { font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
 .rtv-icon-btn {
   display: grid;
   place-items: center;
@@ -613,6 +657,7 @@
 
 @media (min-width: 900px) {
   .rtv-nav-links { display: flex; }
+  .rtv-menu-btn, .rtv-menu-panel { display: none; }
   .rtv-hero-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 34px; }
   .rtv-hero-portrait { height: 372px; }
   .rtv-hero h1 { font-size: clamp(44px, 5.2vw, 64px); }
