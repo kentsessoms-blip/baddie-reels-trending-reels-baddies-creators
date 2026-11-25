@@ -8,6 +8,7 @@ const BaddieTapIn = React.lazy(() => import("@/pages/BaddieTapIn"));
 const BaddiePages = React.lazy(() => import("@/pages/BaddiePages"));
 const BaddieTrucker = React.lazy(() => import("@/pages/BaddieTrucker"));
 const BaddieReelsLanding = React.lazy(() => import("@/pages/BaddieReelsLanding"));
+const ReelsTvHome = React.lazy(() => import("@/pages/ReelsTvHome"));
 
 export default function DomainHomepage() {
   const location = useLocation();
@@ -17,7 +18,10 @@ export default function DomainHomepage() {
   switch (hostname) {
     case "baddietrucker.com":
     case "baddietruckers.com": return <BaddieTrucker />;
-    case "baddiereels.com":
+    // The two reels hosts carry the reels platform as their main page. The
+    // baddiereels.base44.app alias keeps the landing page it has today.
+    case "baddiereels.tv":
+    case "baddiereels.com": return <ReelsTvHome />;
     case "baddiereels.base44.app": return <BaddieReelsLanding />;
     case "baddievibes.tv": return redirect("/vibes");
     case "baddiepage.com":

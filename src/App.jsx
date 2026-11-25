@@ -22,6 +22,10 @@ const BaddieProfile = React.lazy(() => import('@/pages/BaddieProfile'));
 const BaddieVibes = React.lazy(() => import('@/pages/BaddieVibes'));
 const BaddieReels = React.lazy(() => import('@/pages/BaddieReels'));
 const BaddieReelsLanding = React.lazy(() => import('@/pages/BaddieReelsLanding'));
+const ReelsTvHome = React.lazy(() => import('@/pages/ReelsTvHome'));
+const ReelsTvPlans = React.lazy(() => import('@/pages/ReelsTvPlans'));
+const ReelsTvPlaces = React.lazy(() => import('@/pages/ReelsTvPlaces'));
+const CommunityGuidelines = React.lazy(() => import('@/pages/CommunityGuidelines'));
 const VibesWelcome = React.lazy(() => import('@/pages/VibesWelcome'));
 const VibeShare = React.lazy(() => import('@/pages/VibeShare'));
 const VibesTrial = React.lazy(() => import('@/pages/VibesTrial'));
@@ -112,6 +116,10 @@ const AuthenticatedApp = () => {
       <Route path="/vibe/:id" element={<VibeShare />} />
       <Route path="/reels" element={<BaddieReels />} />
       <Route path="/baddiereels" element={<BaddieReelsLanding />} />
+      <Route path="/reels-tv" element={<ReelsTvHome />} />
+      <Route path="/reels-tv/plans" element={<ReelsTvPlans />} />
+      <Route path="/reels-tv/places" element={<ReelsTvPlaces />} />
+      <Route path="/community-guidelines" element={<CommunityGuidelines />} />
       <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
       <Route path="/" element={<DomainHomepage />} />
       <Route path="/baddie-id" element={<BaddieId />} />

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
@@ -57,6 +57,13 @@ export default function BaddieReels() {
   const hasFeed = !restricted && !failed && !feed.isPending && items.length > 0;
 
   const accountPath = user ? "/onboarding" : "/register";
+
+  // A homepage card opens this feed at its own reel (?v=<reel id>).
+  const deepLinkReel = new URLSearchParams(window.location.search).get("v");
+  useEffect(() => {
+    if (!deepLinkReel || !items.length) return;
+    document.getElementById(`reel-${deepLinkReel}`)?.scrollIntoView({ block: "start" });
+  }, [deepLinkReel, items.length]);
 
   const toggleSearch = () => {
     setSearchOpen((open) => {

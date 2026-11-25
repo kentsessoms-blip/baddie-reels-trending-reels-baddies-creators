@@ -33,6 +33,25 @@ const REELS_LANDING_BRANDING = {
   },
 };
 
+// baddiereels.tv and baddiereels.com serve the reels platform as their main page.
+const REELS_TV_BRANDING = {
+  siteName: "BaddieReels.tv",
+  rootTitle: "BaddieReels.tv | Where All The Baddies At",
+  description:
+    "Watch short vertical reels from Baddie creators on BaddieReels.tv. Discover, watch, follow and get discovered.",
+  robots: null,
+  routeNames: {
+    "/reels": "Watch Reels",
+    "/reels-tv/plans": "Memberships",
+    "/reels-tv/places": "Baddies Worldwide",
+    "/community-guidelines": "Community Guidelines",
+    "/register": "Join Now",
+    "/login": "Log In",
+    "/privacy-policy": "Privacy Policy",
+    "/terms-of-use": "Terms of Use",
+  },
+};
+
 function truckerBranding(siteName) {
   return {
     siteName,
@@ -55,7 +74,7 @@ function truckerBranding(siteName) {
 
 export function brandingForHost(hostname) {
   const host = String(hostname || "").toLowerCase().replace(/^www\./, "");
-  if (host === "baddiereels.com") return REELS_LANDING_BRANDING;
+  if (host === "baddiereels.com" || host === "baddiereels.tv") return REELS_TV_BRANDING;
   if (host === "baddievibes.tv") return VIBES_BRANDING;
   if (host === "baddietrucker.com") return truckerBranding("BaddieTrucker");
   if (host === "baddietruckers.com") return truckerBranding("BaddieTruckers");

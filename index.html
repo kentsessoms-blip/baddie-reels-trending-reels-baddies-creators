@@ -59,32 +59,33 @@
           var node = document.querySelector(selector);
           if (node) node.setAttribute('content', value);
         };
-        if (host === 'baddiereels.com') {
-          var reelsTitle = 'Baddie Reels | Watch, Post & Tap In';
-          var reelsDescription = 'Baddie Reels is the short-video side of BaddieLink: watch reels from Baddie creators, post your own, and let every video lead back to your profile, links and store.';
-          var reelsImage = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/6af519080_generated_image.png';
+        if (host === 'baddiereels.com' || host === 'baddiereels.tv') {
+          var reelsTitle = 'BaddieReels.tv | Where All The Baddies At';
+          var reelsDescription = 'Watch short vertical reels from Baddie creators on BaddieReels.tv. Discover, watch, follow and get discovered.';
+          var reelsImage = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/e48b9bdc8dc275e98a809e8421c9bc0b_generated_image.png';
+          var reelsHome = window.location.origin + '/';
           document.title = reelsTitle;
           setContent('meta[name="description"]', reelsDescription);
           setContent('meta[property="og:title"]', reelsTitle);
           setContent('meta[property="og:description"]', reelsDescription);
-          setContent('meta[property="og:url"]', 'https://baddiereels.com/');
-          setContent('meta[property="og:site_name"]', 'Baddie Reels');
+          setContent('meta[property="og:url"]', reelsHome);
+          setContent('meta[property="og:site_name"]', 'BaddieReels.tv');
           setContent('meta[property="og:image"]', reelsImage);
-          setContent('meta[name="application-name"]', 'Baddie Reels');
+          setContent('meta[name="application-name"]', 'BaddieReels.tv');
           setContent('meta[name="twitter:card"]', 'summary_large_image');
           setContent('meta[name="twitter:title"]', reelsTitle);
           setContent('meta[name="twitter:description"]', reelsDescription);
           setContent('meta[name="twitter:image"]', reelsImage);
           var reelsCanonical = document.querySelector('link[rel="canonical"]');
-          if (reelsCanonical) reelsCanonical.setAttribute('href', 'https://baddiereels.com/');
+          if (reelsCanonical) reelsCanonical.setAttribute('href', reelsHome);
           // A late SEO pass can replace these again before the app mounts.
           var holdsBaddieLinkReels = function () { return /baddie\s*link/i.test(document.title); };
           var assertReels = function () {
             if (!document.title || holdsBaddieLinkReels()) document.title = reelsTitle;
             var ogReels = document.querySelector('meta[property="og:title"]');
             if (ogReels && holdsBaddieLinkReels()) ogReels.setAttribute('content', document.title);
-            setContent('meta[property="og:site_name"]', 'Baddie Reels');
-            setContent('meta[name="application-name"]', 'Baddie Reels');
+            setContent('meta[property="og:site_name"]', 'BaddieReels.tv');
+            setContent('meta[name="application-name"]', 'BaddieReels.tv');
           };
           var reelsTicks = 0;
           var reelsTimer = setInterval(function () {
