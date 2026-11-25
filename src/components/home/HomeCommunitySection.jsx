@@ -30,7 +30,7 @@ export default function HomeCommunitySection() {
             query={{ scope: "featured" }}
             limit={10}
             ariaLabel="BaddieLink member community"
-            note="No approved member profiles yet. Be one of the first."
+            note="No members have switched discovery on yet. Be one of the first."
           />
         </div>
       </div>

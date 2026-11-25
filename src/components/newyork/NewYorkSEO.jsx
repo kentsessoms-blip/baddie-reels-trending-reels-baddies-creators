@@ -4,7 +4,7 @@ export default function NewYorkSEO() {
   useEffect(() => {
     const title = 'Baddie New York | One Tap. One Profile. All Your Links';
     const description = 'Explore Baddie New York creators in Manhattan, Brooklyn, Queens, the Bronx and Staten Island. Share your socials, content and business with one BaddieLink.';
-    const url = 'https://baddietap.base44.app/new-york';
+    const url = 'https://baddie.id/new-york';
     const image = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/0990b565b_baddietapnewyork.png';
     const oldTitle = document.title;
     const restore = [];

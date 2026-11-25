@@ -4,7 +4,7 @@ import { base44 } from "@/api/base44Client";
 import HomeNav from "@/components/home/HomeNav";
 import HomeFooter from "@/components/home/HomeFooter";
 import { Check, Loader2, Sparkles, Mic, MessageSquare, Lock } from "lucide-react";
-import { TRIAL_HEADLINE, TRIAL_DISCLOSURE, PREMIUM_HEADLINE, PREMIUM_SUBHEADLINE, VOICE_STATUS, VOICE_DISCLAIMER } from "@/lib/premiumTrialCopy";
+import { TRIAL_HEADLINE, TRIAL_DISCLOSURE, PREMIUM_PRICE_LABEL, PREMIUM_SUBHEADLINE, VOICE_STATUS, VOICE_DISCLAIMER } from "@/lib/premiumTrialCopy";
 
 // Public pricing page. New customers see Free + BaddieLink Premium ($10/mo).
 // The retired Basic/Pro/VIP tiers are no longer sold and no longer exist as
@@ -28,14 +28,14 @@ export default function Pricing() {
   const fmt = (c) => `$${(c / 100).toFixed(2)}`;
 
   return <div className="bt-landing"><HomeNav /><main>
-    {/* Hero: "Want your own personal AI assistant?" */}
+    {/* Hero: the price and what the buyer gets, not a feature that isn't live. */}
     <section className="px-5vw py-16 text-center" style={{ paddingInline: "5vw", background: "radial-gradient(circle at 50% 30%,#c990a620,transparent 50%),#050505" }}>
       <p className="bt-kicker">PRICING</p>
       <h1 className="mt-3 font-black max-w-3xl mx-auto" style={{ fontSize: "clamp(36px,5.5vw,64px)", lineHeight: 1, letterSpacing: "-.04em" }}>
-        {PREMIUM_HEADLINE}
+        Free forever.<br />Premium is {PREMIUM_PRICE_LABEL} a month.
       </h1>
       <p className="mt-5 text-white/60 max-w-2xl mx-auto leading-relaxed" style={{ fontSize: "16px" }}>
-        {PREMIUM_SUBHEADLINE}
+        Unlimited social links, premium themes, full analytics and AI text tools. Cancel anytime and your free profile stays yours.
       </p>
       <div className="mt-8 flex justify-center gap-3 flex-wrap">
         <Link to="/register" className="bt-pill bt-large">Create free profile</Link>
@@ -97,6 +97,15 @@ export default function Pricing() {
       <p className="text-center text-xs text-white/30 mt-4 max-w-lg mx-auto leading-relaxed">
         There is one paid plan: Premium. Paid members from our earlier tiers keep Premium features — manage your plan in your dashboard. Physical NFC hardware is sold separately.
       </p>
+    </section>
+
+    {/* Personal AI assistant: secondary, and clearly not available yet. */}
+    <section className="px-5vw pb-16" style={{ paddingInline: "5vw" }}>
+      <div className="max-w-4xl mx-auto rounded-2xl border p-7" style={{ borderColor: "#ffffff20", background: "#0d0a0f" }}>
+        <p className="text-[10px] font-extrabold uppercase tracking-[.2em]" style={{ color: "var(--bt-rose)" }}>Coming soon</p>
+        <h2 className="mt-2 text-xl font-bold">Your own personal AI assistant</h2>
+        <p className="mt-2 text-sm leading-relaxed text-white/60">{PREMIUM_SUBHEADLINE}</p>
+      </div>
     </section>
 
     <section className="px-5vw py-20 text-center" style={{ paddingInline: "5vw", background: "radial-gradient(circle at 50% 40%,#c990a620,transparent 42%),#050505" }}>

@@ -8,7 +8,9 @@ const RESERVED_USERNAMES = new Set([
   "pricing", "dashboard", "admin", "login", "register", "forgot-password",
   "reset-password", "order", "t", "api", "settings", "account", "billing",
   "cards", "analytics", "help", "support", "about", "terms", "privacy",
-  "contact", "blog", "search", "oauthconsent", "europe",
+  "contact", "blog", "search", "oauthconsent",
+  // Region hubs that were never built: a real 404, not a fake profile.
+  "europe", "africa", "asia", "south-america",
 ]);
 import { base44 } from "@/api/base44Client";
 import { Lock, MapPin, Briefcase, Globe, ArrowUpRight, ExternalLink, Share2, QrCode, Check, Download, UserPlus, Pencil, ShieldAlert } from "lucide-react";
@@ -113,7 +115,9 @@ export default function BaddieProfile({ expanded = false }) {
         setPortfolio(data.portfolio || []);
         setAssistant(data.assistant || null);
         setUnlocked(true);
-        const currentViewer = await base44.auth.me().catch(() => null);
+        // A signed-out visitor has no session to confirm, so the probe is
+        // skipped and never puts a 401 in the console.
+        const currentViewer = base44.auth.hasToken?.() ? await base44.auth.me().catch(() => null) : null;
         setViewer(currentViewer);
         if (data.profile.smart_links) {
           base44.functions.invoke("getLinkRanking", { profile_id: data.profile.id })

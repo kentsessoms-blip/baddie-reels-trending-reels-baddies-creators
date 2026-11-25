@@ -4,7 +4,7 @@ export default function CaliforniaSEO() {
   useEffect(() => {
     const title = 'Baddies of California | Creator Profiles, QR & NFC | BaddieLink';
     const description = 'Explore Baddies of California in Los Angeles, San Francisco, San Diego, Oakland and Sacramento. Create a BaddieLink profile and share by link, QR or NFC.';
-    const url = 'https://baddietap.base44.app/california';
+    const url = 'https://baddie.id/california';
     const image = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/88a35d345_generated_image.png';
     const oldTitle = document.title;
     const restore = [];
@@ -31,7 +31,7 @@ export default function CaliforniaSEO() {
     set('meta[name="twitter:image"]', 'meta', { name: 'twitter:image', content: image });
     const script = document.createElement('script');
     script.type = 'application/ld+json';
-    script.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Baddies of California', headline: title, description, url, image, inLanguage: 'en-US', isPartOf: { '@type': 'WebSite', name: 'BaddieLink', url: 'https://baddietap.base44.app/' }, about: { '@type': 'State', name: 'California' }, spatialCoverage: { '@type': 'State', name: 'California' } });
+    script.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Baddies of California', headline: title, description, url, image, inLanguage: 'en-US', isPartOf: { '@type': 'WebSite', name: 'BaddieLink', url: 'https://baddie.id/' }, about: { '@type': 'State', name: 'California' }, spatialCoverage: { '@type': 'State', name: 'California' } });
     document.head.appendChild(script);
     return () => { document.title = oldTitle; restore.reverse().forEach(fn => fn()); script.remove(); };
   }, []);

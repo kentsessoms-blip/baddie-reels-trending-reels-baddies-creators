@@ -17,7 +17,7 @@ const BASE_DESCRIPTION =
   "Create your free BaddieLink profile. Share social media, photos, videos, business links and more with one customizable link. Build your brand and get discovered.";
 const BASE_IMAGE =
   "https://media.base44.com/images/public/6ab041b4a106539f0880807e/5310c8b46_generated_image.png";
-const BASE_URL = "https://www.baddielink.me/";
+const BASE_URL = "https://baddie.id/";
 const BASE_ROBOTS = "index, follow, max-image-preview:large";
 // Fail-closed default: profiles are noindex until the member explicitly opts in.
 // Even with opt-in, private/paused/age-restricted profiles stay noindex.

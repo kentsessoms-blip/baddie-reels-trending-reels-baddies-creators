@@ -4,7 +4,7 @@ export default function VegasSEO() {
   useEffect(() => {
     const title = 'Baddies Vegas | Las Vegas Creators, BaddieLink & NFC';
     const description = 'Discover Baddies Vegas. Create your BaddieLink, connect with Las Vegas creators, and share your socials, content and business with a link, QR code or NFC card.';
-    const url = 'https://baddietap.base44.app/vegas';
+    const url = 'https://baddie.id/vegas';
     const image = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/c263f877c_generated_image.png';
     const oldTitle = document.title;
     const restore = [];

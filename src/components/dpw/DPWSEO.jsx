@@ -4,7 +4,7 @@ export default function DPWSEO({ image }) {
   useEffect(() => {
     const title = 'Baddies DPW | DC, Maryland & Washington Creators';
     const description = 'Discover Baddies DPW. Create your BaddieLink, connect across DC, Maryland and Washington, and share your socials, content and business by link, QR or NFC card.';
-    const url = 'https://baddietap.base44.app/dpw';
+    const url = 'https://baddie.id/dpw';
     const oldTitle = document.title;
     const restore = [];
     const set = (selector, tag, attrs) => {

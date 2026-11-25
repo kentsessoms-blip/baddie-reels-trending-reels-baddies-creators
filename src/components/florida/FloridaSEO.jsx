@@ -9,7 +9,7 @@ export default function FloridaSEO({ city }) {
   useEffect(() => {
     const title = city ? `Baddie ${city.name} | Florida Creators & BaddieLink` : seoTitle;
     const description = city ? `Discover Baddie ${city.name}. ${city.intro}` : floridaDescription;
-    const url = `https://baddietap.base44.app/florida${city ? `/${city.slug}` : ''}`;
+    const url = `https://baddie.id/florida${city ? `/${city.slug}` : ''}`;
     const oldTitle = document.title;
     const restore = [];
     const set = (selector, tag, attrs) => {

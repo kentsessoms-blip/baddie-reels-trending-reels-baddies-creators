@@ -23,7 +23,10 @@ export const AuthProvider = ({ children }) => {
 
     // Check the session independently: a settings request must not prevent an
     // already signed-in user from reaching their protected pages.
-    const hasSession = appParams.token || await base44.auth.isAuthenticated().catch(() => false);
+    // No stored token means the visitor is signed out, so the session probe is
+    // skipped: it would only add a 401 to the console on every page load.
+    const hasToken = Boolean(appParams.token) || base44.auth.hasToken?.() === true;
+    const hasSession = hasToken ? await base44.auth.isAuthenticated().catch(() => false) : false;
     if (hasSession) {
       await checkUserAuth();
     } else {

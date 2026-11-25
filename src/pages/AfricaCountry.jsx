@@ -32,7 +32,7 @@ export default function AfricaCountry({ country }) {
     <AfricaCountrySEO country={country} />
     <header className="border-b border-white/10 bg-[#0a070c] px-4 sm:px-8 py-4">
       <nav aria-label="Country navigation" className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-        <Link to="/africa" className="font-serif text-2xl font-bold">Baddie<span className="italic text-[#ff27ad]">Link</span> <span className="text-sm font-sans font-medium">Africa 🌍</span></Link>
+        <Link to="/" className="font-serif text-2xl font-bold">Baddie<span className="italic text-[#ff27ad]">Link</span> <span className="text-sm font-sans font-medium">🌍</span></Link>
         <div className="flex flex-wrap items-center gap-4 text-sm"><Link to="/africa#regions" className="hover:text-[#ff80cc]">All countries</Link><Link to="/pricing" className="hover:text-[#ff80cc]">View pricing</Link><LandingSignupButton /><MobileNav /></div>
       </nav>
     </header>
@@ -50,6 +50,6 @@ export default function AfricaCountry({ country }) {
       <CountryShowcaseSection countryName={country.name} />
       <AfricaRegions />
     </main>
-    <footer className="border-t border-white/10 px-4 sm:px-8 py-8 text-sm text-[#b8aeb7] flex flex-wrap gap-5 justify-between"><Link to="/africa" className="hover:text-white">← BaddieLink Africa</Link><div className="flex gap-5"><Link to="/privacy-policy" className="hover:text-white">Privacy Policy</Link><Link to="/terms-of-use" className="hover:text-white">Terms of Use</Link></div></footer>
+    <footer className="border-t border-white/10 px-4 sm:px-8 py-8 text-sm text-[#b8aeb7] flex flex-wrap gap-5 justify-between"><Link to="/" className="hover:text-white">← BaddieLink</Link><div className="flex gap-5"><Link to="/privacy-policy" className="hover:text-white">Privacy Policy</Link><Link to="/terms-of-use" className="hover:text-white">Terms of Use</Link></div></footer>
   </div>;
 }

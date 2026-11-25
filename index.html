@@ -9,9 +9,9 @@
     <meta name="application-name" content="BaddieLink" />
     <meta name="description" content="Create your free BaddieLink profile. Share social media, photos, videos, business links and more with one customizable link. Build your brand and get discovered." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <link rel="canonical" href="https://www.baddielink.me/" />
+    <link rel="canonical" href="https://baddie.id/" />
     <meta property="og:site_name" content="BaddieLink" />
-    <meta property="og:url" content="https://www.baddielink.me/" />
+    <meta property="og:url" content="https://baddie.id/" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="BaddieLink | Free Link in Bio &amp; Digital Profile for Creators" />
     <meta property="og:description" content="Create your free BaddieLink profile. Share social media, photos, videos, business links and more with one customizable link. Build your brand and get discovered." />
@@ -28,20 +28,20 @@
           {
             "@type": "Organization",
             "name": "BaddieLink",
-            "url": "https://www.baddielink.me/",
+            "url": "https://baddie.id/",
             "logo": "https://media.base44.com/images/public/6ab041b4a106539f0880807e/09f946f2b_baddiecard.png",
             "description": "BaddieLink is a free link in bio and digital profile platform for creators. Share social media, photos, videos, business links and more with one customizable link."
           },
           {
             "@type": "WebSite",
             "name": "BaddieLink",
-            "url": "https://www.baddielink.me/",
+            "url": "https://baddie.id/",
             "description": "Free link in bio and digital profile platform for creators."
           },
           {
             "@type": "WebPage",
             "name": "BaddieLink | Free Link in Bio & Digital Profile for Creators",
-            "url": "https://www.baddielink.me/",
+            "url": "https://baddie.id/",
             "description": "Create your free BaddieLink profile. Share social media, photos, videos, business links and more with one customizable link."
           }
         ]
@@ -148,8 +148,10 @@
           '/dashboard': 'Dashboard'
         };
         var truckerTitle = truckerPages[truckerPath] ? truckerPages[truckerPath] + ' | ' + truckerBrand : TRUCKER_TITLE;
-        // The page's own address is the canonical one, on every host.
-        var truckerCanonical = window.location.origin + (onTruckerRoute || truckerPath === '/' ? '/baddietrucker' : truckerPath);
+        // On the trucker domains the page owns its host; everywhere else it
+        // canonicalises to baddie.id, never to the base44.app address.
+        var truckerCanonicalBase = truckerHost ? window.location.origin : 'https://baddie.id';
+        var truckerCanonical = truckerCanonicalBase + (onTruckerRoute || truckerPath === '/' ? '/baddietrucker' : truckerPath);
         document.title = truckerTitle;
         setContent('meta[name="description"]', TRUCKER_DESCRIPTION);
         setContent('meta[property="og:title"]', truckerTitle);

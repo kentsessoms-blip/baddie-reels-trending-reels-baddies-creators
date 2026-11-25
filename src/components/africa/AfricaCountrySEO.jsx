@@ -15,7 +15,7 @@ export default function AfricaCountrySEO({ country }) {
     const oldHref = oldCanonical?.getAttribute('href');
     const canonical = oldCanonical || document.createElement('link');
     if (!oldCanonical) { canonical.rel = 'canonical'; document.head.appendChild(canonical); }
-    canonical.href = `https://baddietap.base44.app/${country.slug}`;
+    canonical.href = `https://baddie.id/${country.slug}`;
     document.title = title;
     return () => {
       document.title = oldTitle;

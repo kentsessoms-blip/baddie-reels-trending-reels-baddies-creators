@@ -18,13 +18,13 @@ const cardImages = {
   "Bling Edition": "https://media.base44.com/images/public/6ab041b4a106539f0880807e/7c82f2044_generated_image.png",
 };
 
-const NAV_LINKS = [["Home", "/"], ["Features", "/features"], ["NFC Cards", "/order"], ["For Creators", "/creator-link-in-bio"], ["Pricing", "/pricing"], ["FAQ", "/help"]];
+const NAV_LINKS = [["Home", "/"], ["Features", "/features"], ["NFC Cards", "/tap"], ["For Creators", "/creator-link-in-bio"], ["Pricing", "/pricing"], ["FAQ", "/help"]];
 
 const FOOTER_GROUPS = [
   { title: "BaddieLink", links: [["Create profile", "/register"], ["Features", "/features"], ["How it works", "/how-it-works"], ["Pricing", "/pricing"], ["Link in bio", "/link-in-bio"], ["Digital profile", "/digital-profile"], ["Log in", "/login"]] },
   { title: "Link in Bio", links: [["Free link in bio", "/link-in-bio"], ["Instagram link in bio", "/instagram-link-in-bio"], ["TikTok link in bio", "/tiktok-link-in-bio"], ["Creator link in bio", "/creator-link-in-bio"], ["Linktree alternative", "/linktree-alternative"], ["Beacons alternative", "/beacons-alternative"]] },
   { title: "Shop", links: [["Cards & keychains", "/tap"], ["Activate my card", "/register-card"], ["Phone sticker", "/#tap-offer"]] },
-  { title: "Explore", links: [["Africa", "/africa"], ["Europe", "/europe"], ["Asia", "/asia"], ["Florida", "/florida"], ["New York", "/new-york"], ["Texas", "/texas"], ["California", "/california"], ["Vegas", "/vegas"], ["HBCU Baddies", "/hbcu-baddies"]] },
+  { title: "Explore", links: [["Florida", "/florida"], ["New York", "/new-york"], ["Texas", "/texas"], ["California", "/california"], ["Vegas", "/vegas"], ["HBCU Baddies", "/hbcu-baddies"]] },
   { title: "Support", links: [["Help center", "/help"], ["Privacy", "/privacy-policy"], ["Terms", "/terms-of-use"]] },
 ];
 

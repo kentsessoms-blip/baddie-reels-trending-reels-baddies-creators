@@ -4,7 +4,7 @@ export default function TexasSEO() {
   useEffect(() => {
     const title = 'BaddieTap Texas | Creator Profiles, QR & NFC Cards';
     const description = 'Meet BaddieTap Texas. Bring your socials, content and business into one creator profile and share it by link, QR or NFC card in Dallas, Houston, Austin and beyond.';
-    const url = 'https://baddietap.base44.app/texas';
+    const url = 'https://baddie.id/texas';
     const image = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/ed5b8c8d1_baddietexas.png';
     const oldTitle = document.title;
     const restore = [];

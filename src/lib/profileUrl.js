@@ -1,7 +1,8 @@
 // Centralized canonical profile URL helper.
 // All app-generated public profile URLs must use this base.
-// Canonical domain: https://www.baddielink.me (Kent's confirmed brand domain).
-export const PROFILE_BASE_URL = "https://www.baddielink.me";
+// Canonical domain: https://baddie.id — one host for every profile link,
+// share URL and canonical tag.
+export const PROFILE_BASE_URL = "https://baddie.id";
 
 export function profileUrl(username) {
   return `${PROFILE_BASE_URL}/${encodeURIComponent(username || "")}`;

@@ -54,7 +54,7 @@ export default function ReelsTvHome() {
     siteName: "BaddieReels.tv",
     canonicalUrl: onReelsHost
       ? `https://${window.location.hostname.toLowerCase().replace(/^www\./, "")}/`
-      : `${window.location.origin}/reels-tv`,
+      : "https://baddie.id/reels-tv",
   });
 
   const home = useQuery({

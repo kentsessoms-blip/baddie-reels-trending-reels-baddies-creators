@@ -86,9 +86,9 @@ const DownloadApp = React.lazy(() => import('@/pages/DownloadApp'));
 const VibesInbox = React.lazy(() => import('@/pages/VibesInbox'));
 import useSystemTheme from '@/hooks/useSystemTheme';
 import useDomainBranding from '@/hooks/useDomainBranding';
+import useUtilityRouteSeo from '@/hooks/useUtilityRouteSeo';
 import MobileAppEnhancements from '@/components/mobile/MobileAppEnhancements';
 import DomainHomepage from '@/components/domains/DomainHomepage';
-const BaddieId = React.lazy(() => import('@/pages/BaddieId'));
 const BaddieTapIn = React.lazy(() => import('@/pages/BaddieTapIn'));
 const BaddiePages = React.lazy(() => import('@/pages/BaddiePages'));
 const BaddieTrucker = React.lazy(() => import('@/pages/BaddieTrucker'));
@@ -98,6 +98,7 @@ const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings } = useAuth();
   const location = useLocation();
   useDomainBranding();
+  useUtilityRouteSeo();
 
   // Show loading spinner while checking app public settings or auth
   if (isLoadingPublicSettings || isLoadingAuth) {
@@ -122,7 +123,8 @@ const AuthenticatedApp = () => {
       <Route path="/community-guidelines" element={<CommunityGuidelines />} />
       <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
       <Route path="/" element={<DomainHomepage />} />
-      <Route path="/baddie-id" element={<BaddieId />} />
+      {/* /baddie-id duplicated the homepage: it now resolves to it. */}
+      <Route path="/baddie-id" element={<Navigate to="/" replace />} />
       <Route path="/tap-in" element={<BaddieTapIn />} />
       <Route path="/baddietrucker" element={<BaddieTrucker />} />
       {/* BaddiePages hub. /baddiepage stays a working alias of the same hub. */}

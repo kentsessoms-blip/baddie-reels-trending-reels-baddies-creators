@@ -24,7 +24,7 @@ export default function VibesTrial() {
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
-    const ok = await base44.auth.isAuthenticated().catch(() => false);
+    const ok = base44.auth.hasToken?.() ? await base44.auth.isAuthenticated().catch(() => false) : false;
     if (ok) {
       const me = await base44.auth.me().catch(() => null);
       setUser(me);

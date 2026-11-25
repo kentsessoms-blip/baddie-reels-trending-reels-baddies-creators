@@ -43,7 +43,7 @@ export default function ShortDetail() {
       uploadDate: seoShort.published_at || new Date().toISOString(),
       duration: `PT${Math.max(1, Math.round(seoShort.duration || 1))}S`,
       contentUrl: `https://stream.mux.com/${seoShort.mux_playback_id}.m3u8`,
-      embedUrl: `https://www.baddielink.me/short/${seoShort.short_code}`,
+      embedUrl: `https://baddie.id/short/${seoShort.short_code}`,
     };
     const script = document.createElement("script");
     script.type = "application/ld+json";

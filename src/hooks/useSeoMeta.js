@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
-const BASE_URL = "https://www.baddielink.me";
+// The one canonical host for this app's indexable pages.
+const BASE_URL = "https://baddie.id";
 const BASE_TITLE = "BaddieLink | Free Link in Bio & Digital Profile for Creators";
 const BASE_DESCRIPTION =
   "Create your free BaddieLink profile. Share social media, photos, videos, business links and more with one customizable link. Build your brand and get discovered.";

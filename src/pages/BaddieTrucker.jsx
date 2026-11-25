@@ -31,7 +31,7 @@ export default function BaddieTrucker() {
   useSeoMeta({
     title: 'BaddieTruckers | Women in Trucking & Female Truck Drivers',
     description: 'BaddieTruckers connects women truck drivers and trucking professionals through digital profiles, community discovery, job and resource links, and creator AI profiles.',
-    canonicalUrl: `${window.location.origin}/baddietrucker`,
+    canonicalUrl: `${['baddietrucker.com', 'baddietruckers.com'].includes(hostname) ? window.location.origin : 'https://baddie.id'}/baddietrucker`,
     image: 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/30df9ce74_generated_image.png',
     imageAlt: 'BaddieTruckers: women in trucking',
     siteName: 'BaddieTruckers',
