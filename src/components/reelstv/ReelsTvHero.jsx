@@ -3,10 +3,9 @@ import { Link } from "react-router-dom";
 import { Play, Sparkles } from "lucide-react";
 import { Image } from "@/components/ui/image";
 
-// Editorial portrait for the hero. It is a generated illustration, and the
-// caption on the frame says so: it is never presented as a real member.
+// Hero portrait supplied by the site owner.
 const HERO_PORTRAIT =
-  "https://media.base44.com/images/public/6ab041b4a106539f0880807e/4f0e4c99ddd6ee12e55e7c54051e3a9f_generated_image.png";
+  "https://base44.app/api/apps/6ab041b4a106539f0880807e/files/mp/public/6ab041b4a106539f0880807e/9b92830577576f5076b4dafd5968607e_baddiereels-hero-baddies.jpg";
 
 export default function ReelsTvHero({ signedIn }) {
   return (
@@ -34,12 +33,11 @@ export default function ReelsTvHero({ signedIn }) {
           <figure className="rtv-hero-portrait">
             <Image
               src={HERO_PORTRAIT}
-              alt="Illustrative editorial portrait"
+              alt="Baddies featured on BaddieReels.tv"
               fittingType="fill"
               focalPointX={0.5}
-              focalPointY={0.3}
+              focalPointY={0.4}
             />
-            <figcaption className="rtv-hero-portrait-note">Illustrative image · not a member</figcaption>
           </figure>
         </div>
       </div>
