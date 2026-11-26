@@ -118,15 +118,6 @@
 .rtv-menu-item.rtv-on { color: var(--rtv-pink); }
 .rtv-menu-item.rtv-on svg { opacity: 1; }
 
-/* Small phones: the menu button and the account icon carry the header, so the
-   join pill steps aside and the wordmark may shrink instead of overflowing. */
-@media (max-width: 520px) {
-  .rtv-nav-row { gap: 8px; }
-  .rtv-nav-right { gap: 6px; }
-  .rtv-join { display: none; }
-  .rtv-brand { flex: 0 1 auto; min-width: 0; }
-  .rtv-brand-word { font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-}
 .rtv-icon-btn {
   display: grid;
   place-items: center;
@@ -154,6 +145,17 @@
   white-space: nowrap;
 }
 .rtv-join:hover { background: var(--rtv-pink-soft); }
+
+/* Small phones: the account icon and the menu button carry the header, so the
+   join pill steps aside and the wordmark shrinks instead of overflowing into
+   the icons. Declared after the header rules above so it actually wins. */
+@media (max-width: 560px) {
+  .rtv-nav-row { gap: 8px; }
+  .rtv-nav-right { gap: 6px; }
+  .rtv-join { display: none; }
+  .rtv-brand { flex: 0 1 auto; min-width: 0; }
+  .rtv-brand-word { font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
 
 .rtv-searchbar {
   display: flex;
