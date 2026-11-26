@@ -185,7 +185,9 @@ export default function ReelsTvHome() {
             </div>
             {filtered.length > 0 ? (
               <div className="rtv-reel-row">
-                {filtered.map((reel) => <ReelsTvReelCard key={reel.id} reel={reel} onOpen={openPlayer} />)}
+                {filtered.map((reel) => (
+                  <ReelsTvReelCard key={reel.id} reel={reel} onOpen={openPlayer} showCreator />
+                ))}
               </div>
             ) : (
               <div className="rtv-empty">

@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Play } from "lucide-react";
+import { BadgeCheck, Play } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { reelPlaceholderStyle, reelThumbnailUrl, reelViewLabel } from "@/lib/reels";
 
@@ -15,7 +15,7 @@ function durationLabel(seconds) {
   return `${minutes}:${String(total % 60).padStart(2, "0")}`;
 }
 
-export default function ReelsTvReelCard({ reel, onOpen }) {
+export default function ReelsTvReelCard({ reel, onOpen, showCreator = false }) {
   const creator = reel.creator || {};
   const poster = reelThumbnailUrl(reel);
   const views = Math.max(0, Number(reel.view_count || 0));
@@ -49,6 +49,17 @@ export default function ReelsTvReelCard({ reel, onOpen }) {
         </span>
         {length && <span className="rtv-card-time">{length}</span>}
       </div>
+
+      {/* Search results name the creator, so a verified member is recognisable
+          in the result list itself. Only an admin-granted badge is shown. */}
+      {showCreator && (
+        <span className="rtv-card-creator">
+          @{username}
+          {creator.verified && (
+            <BadgeCheck size={12} className="rtv-card-verified" aria-label="Verified creator" />
+          )}
+        </span>
+      )}
     </Link>
   );
 }
