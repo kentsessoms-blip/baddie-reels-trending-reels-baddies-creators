@@ -11,6 +11,7 @@ import ReelsTvHero from "@/components/reelstv/ReelsTvHero";
 import ReelsTvCategories from "@/components/reelstv/ReelsTvCategories";
 import ReelsTvSection from "@/components/reelstv/ReelsTvSection";
 import ReelsTvReelCard from "@/components/reelstv/ReelsTvReelCard";
+import ReelsTvFeaturedCarousel from "@/components/reelstv/ReelsTvFeaturedCarousel";
 import ReelsTvBottomNav from "@/components/reelstv/ReelsTvBottomNav";
 import ReelsTvPlayer from "@/components/reelstv/ReelsTvPlayer";
 import "@/components/reelstv/reelstv.css";
@@ -72,6 +73,7 @@ export default function ReelsTvHome() {
 
   const trending = sections.find((section) => section.key === "trending");
   const featured = sections.find((section) => section.key === "featured");
+  const featuredCreators = featured?.items || [];
   const rest = sections.filter((section) => section.key !== "trending" && section.key !== "featured");
 
   const trimmedQuery = query.trim().toLowerCase();
@@ -133,6 +135,13 @@ export default function ReelsTvHome() {
       />
 
       <ReelsTvHero signedIn={!!user} onWatch={openLatest} />
+
+      {featuredCreators.length > 0 && (
+        <div className="rtv-wrap">
+          <ReelsTvFeaturedCarousel creators={featuredCreators} />
+        </div>
+      )}
+
       <ReelsTvCategories active={category} onChange={onCategory} />
 
       <main className="rtv-wrap rtv-main">
@@ -230,9 +239,7 @@ export default function ReelsTvHome() {
               </section>
             )}
 
-            {featured ? (
-              <ReelsTvSection section={featured} onOpen={openPlayer} />
-            ) : (
+            {!featured && (
               <section className="rtv-section">
                 <div className="rtv-section-head">
                   <div className="rtv-section-heading">
