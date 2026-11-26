@@ -12,6 +12,7 @@ import ReelsTvCategories from "@/components/reelstv/ReelsTvCategories";
 import ReelsTvSection from "@/components/reelstv/ReelsTvSection";
 import ReelsTvReelCard from "@/components/reelstv/ReelsTvReelCard";
 import ReelsTvBottomNav from "@/components/reelstv/ReelsTvBottomNav";
+import ReelsTvPlayer from "@/components/reelstv/ReelsTvPlayer";
 import "@/components/reelstv/reelstv.css";
 
 const TITLE = "BaddieReels.tv | Where All The Baddies At";
@@ -43,6 +44,7 @@ export default function ReelsTvHome() {
   const [category, setCategory] = useState("all");
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [watching, setWatching] = useState(null);
 
   const onReelsHost =
     typeof window !== "undefined" &&
@@ -96,6 +98,9 @@ export default function ReelsTvHome() {
     }
     return list;
   }, [allReels, category, trimmedQuery]);
+
+  // A reel card opens the full-screen player in place, starting on that reel.
+  const openPlayer = (reel) => setWatching(reel.id);
 
   const onCategory = (key) => {
     if (PLACE_KEYS.includes(key)) {
@@ -178,7 +183,7 @@ export default function ReelsTvHome() {
             </div>
             {filtered.length > 0 ? (
               <div className="rtv-reel-row">
-                {filtered.map((reel) => <ReelsTvReelCard key={reel.id} reel={reel} />)}
+                {filtered.map((reel) => <ReelsTvReelCard key={reel.id} reel={reel} onOpen={openPlayer} />)}
               </div>
             ) : (
               <div className="rtv-empty">
@@ -203,7 +208,7 @@ export default function ReelsTvHome() {
         {data?.live && allReels.length > 0 && !focused && (
           <>
             {trending ? (
-              <ReelsTvSection section={trending} />
+              <ReelsTvSection section={trending} onOpen={openPlayer} />
             ) : (
               <section className="rtv-section">
                 <div className="rtv-section-head">
@@ -222,7 +227,7 @@ export default function ReelsTvHome() {
             )}
 
             {featured ? (
-              <ReelsTvSection section={featured} />
+              <ReelsTvSection section={featured} onOpen={openPlayer} />
             ) : (
               <section className="rtv-section">
                 <div className="rtv-section-head">
@@ -244,7 +249,7 @@ export default function ReelsTvHome() {
             )}
 
             {rest.map((section) => (
-              <ReelsTvSection key={section.key} section={section} />
+              <ReelsTvSection key={section.key} section={section} onOpen={openPlayer} />
             ))}
           </>
         )}
@@ -277,6 +282,15 @@ export default function ReelsTvHome() {
       </footer>
 
       <ReelsTvBottomNav active={category} onSelect={onCategory} user={user} />
+
+      {watching && (
+        <ReelsTvPlayer
+          items={allReels}
+          startId={watching}
+          user={user}
+          onClose={() => setWatching(null)}
+        />
+      )}
     </div>
   );
 }

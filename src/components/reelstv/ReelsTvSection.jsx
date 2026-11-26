@@ -49,7 +49,7 @@ function BaddieOfWeek({ creator }) {
   );
 }
 
-export default function ReelsTvSection({ section }) {
+export default function ReelsTvSection({ section, onOpen }) {
   const Icon = SECTION_ICON[section.key] || Sparkles;
   const isReels = section.kind === "reels";
   const href = section.href || (section.kind === "creators" ? CREATOR_DIRECTORY : null);
@@ -74,7 +74,7 @@ export default function ReelsTvSection({ section }) {
 
       {isReels && (
         <div className="rtv-reel-row">
-          {items.map((reel) => <ReelsTvReelCard key={reel.id} reel={reel} />)}
+          {items.map((reel) => <ReelsTvReelCard key={reel.id} reel={reel} onOpen={onOpen} />)}
         </div>
       )}
 

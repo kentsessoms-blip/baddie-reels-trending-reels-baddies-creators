@@ -17,7 +17,7 @@ const REPORT_REASONS = [
 // Everything a viewer can do about a reel or its creator, in one place:
 // tune the feed, report the reel, start a copyright/takedown report, or block
 // the creator. Each action calls the existing server function that owns it.
-export default function ReelsMoreSheet({ vibe, user, onClose }) {
+export default function ReelsMoreSheet({ vibe, user, onClose, elevated = false }) {
   const queryClient = useQueryClient();
   const [view, setView] = useState("menu");
   const [reason, setReason] = useState("");
@@ -88,7 +88,7 @@ export default function ReelsMoreSheet({ vibe, user, onClose }) {
 
   return (
     <Sheet open onOpenChange={(next) => { if (!next) onClose(); }}>
-      <SheetContent side="bottom" className="br-sheet dark">
+      <SheetContent side="bottom" className={`br-sheet dark${elevated ? " !z-[95]" : ""}`}>
         {view === "menu" && (
           <>
             <SheetTitle className="br-sheet-title">Reel options</SheetTitle>

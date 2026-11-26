@@ -15,7 +15,7 @@ function durationLabel(seconds) {
   return `${minutes}:${String(total % 60).padStart(2, "0")}`;
 }
 
-export default function ReelsTvReelCard({ reel }) {
+export default function ReelsTvReelCard({ reel, onOpen }) {
   const creator = reel.creator || {};
   const poster = reelThumbnailUrl(reel);
   const views = Math.max(0, Number(reel.view_count || 0));
@@ -24,11 +24,17 @@ export default function ReelsTvReelCard({ reel }) {
   const length = durationLabel(reel.duration_seconds);
   const username = creator.username || "creator";
 
+  // With an onOpen handler the card plays in place instead of navigating.
+  const play = onOpen
+    ? { onClick: (event) => { event.preventDefault(); onOpen(reel); } }
+    : {};
+
   return (
     <Link
       to={`/reels?v=${encodeURIComponent(reel.id)}`}
       className="rtv-card"
       aria-label={`Watch a reel by ${username}`}
+      {...play}
     >
       <div
         className="rtv-card-media"
