@@ -99,8 +99,10 @@ export default function ReelsTvHome() {
     return list;
   }, [allReels, category, trimmedQuery]);
 
-  // A reel card opens the full-screen player in place, starting on that reel.
+  // Reel cards, and the hero's own watch button, open the full-screen player in
+  // place instead of sending the viewer to another page.
   const openPlayer = (reel) => setWatching(reel.id);
+  const openLatest = allReels[0] ? () => setWatching(allReels[0].id) : undefined;
 
   const onCategory = (key) => {
     if (PLACE_KEYS.includes(key)) {
@@ -130,7 +132,7 @@ export default function ReelsTvHome() {
         }}
       />
 
-      <ReelsTvHero signedIn={!!user} />
+      <ReelsTvHero signedIn={!!user} onWatch={openLatest} />
       <ReelsTvCategories active={category} onChange={onCategory} />
 
       <main className="rtv-wrap rtv-main">
