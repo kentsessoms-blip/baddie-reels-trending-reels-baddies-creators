@@ -106,6 +106,32 @@ export default function ReelsTvNav({ user, active = "", onSelect, searchOpen = f
 
         {menuOpen && (
           <div id="rtv-mobile-menu" className="rtv-menu-panel">
+            {searchable ? (
+              <button
+                type="button"
+                className="rtv-menu-item"
+                onClick={() => {
+                  setMenuOpen(false);
+                  if (!searchOpen) onToggleSearch();
+                }}
+              >
+                <Search size={16} aria-hidden="true" />
+                Search
+              </button>
+            ) : (
+              <Link to="/reels-tv" className="rtv-menu-item" onClick={() => setMenuOpen(false)}>
+                <Search size={16} aria-hidden="true" />
+                Search
+              </Link>
+            )}
+            <Link
+              to={user ? "/dashboard" : "/login"}
+              className="rtv-menu-item"
+              onClick={() => setMenuOpen(false)}
+            >
+              <User size={16} aria-hidden="true" />
+              {user ? "Dashboard" : "Log in"}
+            </Link>
             <Link to="/links" className="rtv-menu-item" onClick={() => setMenuOpen(false)}>
               <Link2 size={16} aria-hidden="true" />
               Links
