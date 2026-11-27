@@ -91,6 +91,7 @@ import MobileAppEnhancements from '@/components/mobile/MobileAppEnhancements';
 const BaddieTapIn = React.lazy(() => import('@/pages/BaddieTapIn'));
 const BaddiePages = React.lazy(() => import('@/pages/BaddiePages'));
 const BaddieTrucker = React.lazy(() => import('@/pages/BaddieTrucker'));
+const LinksHub = React.lazy(() => import('@/pages/LinksHub'));
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -125,6 +126,8 @@ const AuthenticatedApp = () => {
       {/* BaddieReels is the front door on every host; the BaddieLink homepage
           lives at /links, ahead of the username fallback. */}
       <Route path="/links" element={<Home />} />
+      {/* Links control destination: the network's main destinations. */}
+      <Route path="/destinations" element={<LinksHub />} />
       {/* /baddie-id duplicated the homepage: it now resolves to it. */}
       <Route path="/baddie-id" element={<Navigate to="/" replace />} />
       <Route path="/tap-in" element={<BaddieTapIn />} />
