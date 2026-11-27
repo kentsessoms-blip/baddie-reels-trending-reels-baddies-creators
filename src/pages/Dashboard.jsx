@@ -19,7 +19,7 @@ import MemberDestinations from "@/components/baddiepage/MemberDestinations";
 import CardBenefitPanel from "@/components/CardBenefitPanel";
 import NfcToolsHub from "@/components/NfcToolsHub";
 import AnalyticsDashboard from "@/components/analytics/AnalyticsDashboard";
-import VibesGrowthTab from "@/components/analytics/VibesGrowthTab";
+import { LazyVibesGrowthTab, ChartSuspense } from "@/components/charts/lazyCharts";
 import ContactLeadsPanel from "@/components/ContactLeadsPanel";
 import FollowersPanel from "@/components/FollowersPanel";
 import GetFeaturedPanel from "@/components/dashboard/GetFeaturedPanel";
@@ -223,7 +223,7 @@ export default function Dashboard() {
           {tab === "import" && <LinkImportPanel profile={profile} onOpenTab={setTab} />}
           {tab === "reels" && <MyReelsManager profile={profile} entitlement={entitlement} />}
           {tab === "analytics" && <AnalyticsDashboard profile={profile} />}
-          {tab === "growth" && <VibesGrowthTab />}
+          {tab === "growth" && <ChartSuspense><LazyVibesGrowthTab /></ChartSuspense>}
           {tab === "contacts" && <ContactLeadsPanel profile={profile} />}
           {tab === "followers" && <FollowersPanel profile={profile} />}
           {tab === "bookings" && <BookingManager profile={profile} />}

@@ -59,6 +59,13 @@
           var node = document.querySelector(selector);
           if (node) node.setAttribute('content', value);
         };
+        // One short bounded pass instead of a polling interval: re-assert a few
+        // times while the platform's own SEO pass may still be writing, then stop.
+        var assertSoon = function (assert) {
+          [0, 120, 400, 900].forEach(function (ms) {
+            window.setTimeout(assert, ms);
+          });
+        };
         // BaddieReels is the front door on every domain this app serves, so "/"
         // carries the reels identity and canonical no matter which host asked.
         var frontPath = window.location.pathname.replace(/\/+$/, '') || '/';
@@ -107,11 +114,7 @@
             setContent('meta[property="og:site_name"]', 'BaddieReels.tv');
             setContent('meta[name="application-name"]', 'BaddieReels.tv');
           };
-          var reelsTicks = 0;
-          var reelsTimer = setInterval(function () {
-            assertReels();
-            if (++reelsTicks > 20) clearInterval(reelsTimer);
-          }, 500);
+          assertSoon(assertReels);
           return;
         }
         if (host === 'baddievibes.tv') {
@@ -142,11 +145,7 @@
             setContent('meta[property="og:site_name"]', 'Baddie Reels');
             setContent('meta[name="application-name"]', 'Baddie Reels');
           };
-          var vibesTicks = 0;
-          var vibesTimer = setInterval(function () {
-            assertVibes();
-            if (++vibesTicks > 20) clearInterval(vibesTimer);
-          }, 500);
+          assertSoon(assertVibes);
           return;
         }
         var TRUCKER_TITLE = 'BaddieTruckers | Women in Trucking & Female Truck Drivers';
@@ -195,11 +194,7 @@
           setContent('meta[property="og:site_name"]', truckerBrand);
           setContent('meta[name="application-name"]', truckerBrand);
         };
-        var truckerTicks = 0;
-        var truckerTimer = setInterval(function () {
-          assertTrucker();
-          if (++truckerTicks > 20) clearInterval(truckerTimer);
-        }, 500);
+        assertSoon(assertTrucker);
       })();
     </script>
   </head>

@@ -3,12 +3,12 @@ import { base44 } from "@/api/base44Client";
 import { Loader2, Eye, Nfc, QrCode, MousePointerClick, TrendingUp, Compass, CalendarDays, Smartphone } from "lucide-react";
 import { computeStats } from "@/lib/analyticsStats";
 import AnalyticsMetrics from "@/components/analytics/AnalyticsMetrics";
-import PerformanceChart from "@/components/analytics/PerformanceChart";
+import { LazyPerformanceChart, LazyDailyPerformancePanel, ChartSuspense } from "@/components/charts/lazyCharts";
 import PlatformClicks from "@/components/analytics/PlatformClicks";
 import TopLinks from "@/components/analytics/TopLinks";
 import BaddieLinkPerformance from '@/components/analytics/BaddieLinkPerformance';
 import VibesAnalyticsSummary from '@/components/analytics/VibesAnalyticsSummary';
-import DailyPerformancePanel from '@/components/analytics/DailyPerformancePanel';
+
 
 const RANGES = [
   { id: "7", label: "7 days", days: 7 },
@@ -55,8 +55,8 @@ export default function AnalyticsDashboard({ profile }) {
       { label: "Top day", value: stats.topDay || "—", icon: CalendarDays },
       { label: "Top device", value: stats.topDevice || "—", icon: Smartphone },
     ]} />
-    <DailyPerformancePanel series={stats.series} days={range.days} />
-    <PerformanceChart series={stats.series} title={range.days ? `Last ${range.label}` : "Lifetime"} />
+    <ChartSuspense><LazyDailyPerformancePanel series={stats.series} days={range.days} /></ChartSuspense>
+    <ChartSuspense><LazyPerformanceChart series={stats.series} title={range.days ? `Last ${range.label}` : "Lifetime"} /></ChartSuspense>
     <PlatformClicks rows={stats.platforms} />
     <TopLinks rows={stats.linkRows} />
     <BaddieLinkPerformance cards={data.cards} taps={data.taps} days={range.days} />

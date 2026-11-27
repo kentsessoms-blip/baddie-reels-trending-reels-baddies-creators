@@ -54,13 +54,42 @@ export default function PortfolioManager({ profileId }) {
     if (saved) setAdding(false);
   };
 
+  // Optimistic: the row changes on screen first, then the server call runs. On
+  // failure the previous list comes back with a toast.
   const update = async (id, patch) => {
-    const saved = await run(() => base44.entities.PortfolioItem.update(id, patch), "Project updated");
-    if (saved) setEditingId(null);
+    const previous = items;
+    setItems((list) => list.map((item) => (item.id === id ? { ...item, ...patch } : item)));
+    setBusy(true);
+    setError("");
+    try {
+      const saved = await base44.entities.PortfolioItem.update(id, patch);
+      setItems((list) => list.map((item) => (item.id === id ? { ...item, ...patch, ...(saved || {}) } : item)));
+      setEditingId(null);
+      toast({ title: "Project updated" });
+    } catch (e) {
+      setItems(previous);
+      setError(e.response?.data?.error || "That change did not save. Please try again.");
+      toast({ title: "Project wasn't updated", description: "Your previous details were restored.", variant: "destructive" });
+    } finally {
+      setBusy(false);
+    }
   };
 
   const remove = async (id) => {
-    await run(() => base44.entities.PortfolioItem.delete(id), "Project removed");
+    const previous = items;
+    setItems((list) => list.filter((item) => item.id !== id));
+    setBusy(true);
+    setError("");
+    try {
+      await base44.entities.PortfolioItem.delete(id);
+      toast({ title: "Project removed" });
+    } catch (e) {
+      setItems(previous);
+      setError(e.response?.data?.error || "That change did not save. Please try again.");
+      toast({ title: "Project wasn't removed", description: "It is back in your portfolio.", variant: "destructive" });
+    } finally {
+      setBusy(false);
+    }
   };
 
   const atLimit = items.length >= MAX_PROJECTS;

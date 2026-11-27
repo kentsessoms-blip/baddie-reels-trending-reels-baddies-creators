@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2, DollarSign, Settings2, ShieldAlert, History } from 'lucide-react';
-import AdminAiCosts from '@/components/admin/AdminAiCosts';
+import { LazyAdminAiCosts, ChartSuspense } from '@/components/charts/lazyCharts';
 import AdminAiRules from '@/components/admin/AdminAiRules';
 import AdminAiModeration from '@/components/admin/AdminAiModeration';
 import { callAiFn } from '@/lib/aiClient';
@@ -39,7 +39,7 @@ export default function AdminBaddieAi() {
         ))}
       </div>
 
-      {view === 'costs' && <AdminAiCosts />}
+      {view === 'costs' && <ChartSuspense><LazyAdminAiCosts /></ChartSuspense>}
       {view === 'rules' && <AdminAiRules />}
       {view === 'moderation' && <AdminAiModeration />}
 

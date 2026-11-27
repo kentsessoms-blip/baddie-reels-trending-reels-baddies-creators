@@ -20,7 +20,7 @@ import AdminProvisionCard from "@/components/admin/AdminProvisionCard";
 import AdminNfcBulkCreate from "@/components/admin/AdminNfcBulkCreate";
 import CardProvisioningOutput from "@/components/admin/CardProvisioningOutput";
 import AdminAuditLog from "@/components/admin/AdminAuditLog";
-import AdminAnalytics from "@/components/admin/AdminAnalytics";
+import { LazyAdminAnalytics, ChartSuspense } from "@/components/charts/lazyCharts";
 import AdminShorts from "@/components/admin/AdminShorts";
 import AdminVibesTrial from "@/components/admin/AdminVibesTrial";
 import AdminBaddieAi from "@/components/admin/AdminBaddieAi";
@@ -96,7 +96,7 @@ export default function AdminToolsPage() {
       {view === "provision" && <AdminProvisionCard />}
       {view === "nfc-bulk" && <AdminNfcBulkCreate />}
       {view === "tap-orders" && <AdminTapOrders />}
-      {view === "analytics" && <AdminAnalytics />}
+      {view === "analytics" && <ChartSuspense><LazyAdminAnalytics /></ChartSuspense>}
       {view === "audit" && <AdminAuditLog />}
       {view === "shorts" && <AdminShorts />}
       {view === "vibes-trial" && <AdminVibesTrial />}

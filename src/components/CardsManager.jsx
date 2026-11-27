@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/use-toast";
 import { profileUrl, cardTapUrl } from "@/lib/profileUrl";
-import CardTapChart from "@/components/CardTapChart";
+import { LazyCardTapChart, ChartSuspense } from "@/components/charts/lazyCharts";
 import BaddieLinkQrActions from '@/components/BaddieLinkQrActions';
 import {
   Loader2, QrCode, Plus, Power, PowerOff, RefreshCw, ChevronDown, ChevronUp,
@@ -260,7 +260,7 @@ export default function CardsManager({ profile, user }) {
                           {loadingTaps[c.id] ? (
                             <div className="h-[150px] grid place-items-center"><Loader2 className="w-5 h-5 animate-spin text-fuchsia-400" /></div>
                           ) : (
-                            <><div className="flex gap-4 text-xs text-white/60 pb-2"><span>NFC taps: {taps.filter(t => t.source !== 'qr').length}</span><span>QR scans: {taps.filter(t => t.source === 'qr').length}</span></div><CardTapChart taps={taps} /></>
+                            <><div className="flex gap-4 text-xs text-white/60 pb-2"><span>NFC taps: {taps.filter(t => t.source !== 'qr').length}</span><span>QR scans: {taps.filter(t => t.source === 'qr').length}</span></div><ChartSuspense><LazyCardTapChart taps={taps} /></ChartSuspense></>
                           )}
                         </div>
                         <div className="space-y-3">

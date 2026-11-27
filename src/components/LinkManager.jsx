@@ -56,32 +56,66 @@ export default function LinkManager({ profileId, profile, entitlement }) {
   const load = async () => { setLoading(true); try { const records = await base44.entities.BaddieLink.filter({ profile_id: profileId }, "order", 200); setLinks((records || []).filter((link) => link.category !== "reel")); } finally { setLoading(false); } };
   useMobileRefresh(load, !!profileId && !adding && !editingId && !promoOpen);
   useEffect(() => { load(); }, [profileId]);
-  const save = async (link, changes) => { const updated = await base44.entities.BaddieLink.update(link.id, changes); setLinks((items) => items.map((item) => item.id === link.id ? updated : item)); };
+  // Optimistic: show the change immediately, keep it if the server agrees and
+  // put the previous row back with a toast when it doesn't.
+  const save = async (link, changes) => {
+    const previous = links;
+    setLinks((items) => items.map((item) => item.id === link.id ? { ...item, ...changes } : item));
+    try {
+      const updated = await base44.entities.BaddieLink.update(link.id, changes);
+      setLinks((items) => items.map((item) => item.id === link.id ? { ...item, ...changes, ...(updated || {}) } : item));
+      return true;
+    } catch {
+      setLinks(previous);
+      toast({ title: "That change didn't save", description: "Your link was restored. Please try again.", variant: "destructive" });
+      return false;
+    }
+  };
   const toggleLive = async (link) => {
     setLiveSavingId(link.id);
     try {
-      await save(link, { is_live: !link.is_live });
-      toast({ title: link.is_live ? "LIVE ended" : "Link is LIVE", description: link.is_live ? "The link is back in its usual position." : "Your link now appears first on your profile." });
-    } catch {
-      toast({ title: "Could not update LIVE status", variant: "destructive" });
+      const saved = await save(link, { is_live: !link.is_live });
+      if (saved) toast({ title: link.is_live ? "LIVE ended" : "Link is LIVE", description: link.is_live ? "The link is back in its usual position." : "Your link now appears first on your profile." });
     } finally { setLiveSavingId(null); }
   };
-  const remove = async (link) => { await base44.entities.BaddieLink.delete(link.id); setLinks((items) => items.filter((item) => item.id !== link.id)); };
+  const remove = async (link) => {
+    const previous = links;
+    setLinks((items) => items.filter((item) => item.id !== link.id));
+    try {
+      await base44.entities.BaddieLink.delete(link.id);
+    } catch {
+      setLinks(previous);
+      toast({ title: "Link wasn't removed", description: "It is back in your list. Please try again.", variant: "destructive" });
+    }
+  };
   const addPromo = async (draft) => {
     const created = await base44.entities.BaddieLink.create({ profile_id: profileId, category: "promo", label: draft.promo_headline.trim(), ...draft, enabled: true, featured: false, order: links.length });
     setLinks((items) => [...items, created]); setPromoOpen(false);
   };
   const onDragEnd = async ({ source, destination }) => {
     if (!destination || source.index === destination.index) return;
+    const previous = links;
     const next = [...links]; const [moved] = next.splice(source.index, 1); next.splice(destination.index, 0, moved);
     setLinks(next);
-    await base44.entities.BaddieLink.bulkUpdate(next.map((link, index) => ({ id: link.id, order: index })));
+    try {
+      await base44.entities.BaddieLink.bulkUpdate(next.map((link, index) => ({ id: link.id, order: index })));
+    } catch {
+      setLinks(previous);
+      toast({ title: "New order wasn't saved", description: "Your links were put back. Please try again.", variant: "destructive" });
+    }
   };
   const [smart, setSmart] = useState(!!profile?.smart_links);
   const toggleSmart = async (value) => {
+    const previous = smart;
     setSmart(value);
-    await base44.functions.invoke("saveProfile", { profileId, fields: { smart_links: value } });
-    toast({ title: value ? "Smart Mode on" : "Smart Mode off", description: value ? "Your most-clicked links now rise to the top." : "Your links show in the order you set." });
+    try {
+      const res = await base44.functions.invoke("saveProfile", { profileId, fields: { smart_links: value } });
+      if (res.data?.error) throw new Error(res.data.error);
+      toast({ title: value ? "Smart Mode on" : "Smart Mode off", description: value ? "Your most-clicked links now rise to the top." : "Your links show in the order you set." });
+    } catch {
+      setSmart(previous);
+      toast({ title: "Smart Mode wasn't saved", description: "Your previous setting was restored.", variant: "destructive" });
+    }
   };
   const blocked = () => toast({ title: "Pro feature", description: "Upgrade to Pro to add link subtitles and promo cards." });
   return <div className="space-y-5">

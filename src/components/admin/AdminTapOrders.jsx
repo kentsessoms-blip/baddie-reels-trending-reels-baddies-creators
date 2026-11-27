@@ -112,7 +112,7 @@ export default function AdminTapOrders() {
       {rows.length === 0 ? (
         <p className="rounded-2xl border border-white/10 bg-white/5 py-10 text-center text-sm text-white/40">No tap product orders yet.</p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-white/10">
+        <div className="hidden overflow-x-auto rounded-2xl border border-white/10 md:block">
           <table className="w-full text-sm">
             <thead className="bg-white/5 text-left text-[11px] uppercase tracking-wider text-white/50">
               <tr>
@@ -200,6 +200,65 @@ export default function AdminTapOrders() {
               })}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Stacked cards below md; the table above is untouched from md up. */}
+      {rows.length > 0 && (
+        <div className="space-y-3 md:hidden">
+          {rows.map((o) => {
+            const stage = stageOf(o.status);
+            return (
+              <div key={o.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-medium">{productLabel(o.product)}</p>
+                    <p className="font-mono text-[10px] text-white/40">{o.order_number}</p>
+                  </div>
+                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] ${stage.color}`}>{stage.label}</span>
+                </div>
+                <p className="mt-1 text-sm">{o.customer_name}{o.handle && <span className="text-fuchsia-400"> · @{o.handle}</span>}</p>
+                <p className="text-xs text-white/40">{o.email}</p>
+                <dl className="mt-3 space-y-1.5 text-sm">
+                  <div className="flex justify-between gap-3">
+                    <dt className="shrink-0 text-white/45">Ship to</dt>
+                    <dd className="text-right text-white/75">{o.shipping_name}<br />{o.shipping_address_line1}{o.shipping_address_line2 ? `, ${o.shipping_address_line2}` : ''}<br />{o.shipping_city} {o.shipping_postcode} {o.shipping_country_code}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3"><dt className="text-white/45">Tap ID</dt><dd className="font-mono text-xs text-fuchsia-300">{o.card_code || '—'}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-white/45">Payment</dt><dd className="text-right text-white/70">{o.included_benefit && !o.amount ? 'Free with Premium' : `$${(o.amount || 0).toFixed(2)}`} · {o.payment_status}</dd></div>
+                </dl>
+                <div className="mt-3 space-y-2">
+                  <select
+                    value={o.status}
+                    onChange={(e) => setStage(o, e.target.value)}
+                    disabled={busyId === o.id}
+                    aria-label={`Status for order ${o.order_number}`}
+                    className={`min-h-[44px] w-full rounded-xl border px-2 text-sm font-medium ${stage.color}`}
+                  >
+                    {STAGES.map((s) => <option key={s.id} value={s.id} className="bg-[#1a1a24] text-white">{s.label}</option>)}
+                  </select>
+                  {!o.card_code && (
+                    <Button size="sm" onClick={() => assignId(o)} disabled={busyId === o.id} className="h-11 w-full rounded-xl bg-white/10 text-sm text-white hover:bg-white/20">
+                      <Nfc className="h-3 w-3" /> Assign tap ID
+                    </Button>
+                  )}
+                  <div className="flex gap-2">
+                    <Input
+                      value={tracking[o.id] ?? o.tracking_number ?? ''}
+                      onChange={(e) => setTracking({ ...tracking, [o.id]: e.target.value })}
+                      placeholder="Tracking #"
+                      aria-label={`Tracking for order ${o.order_number}`}
+                      className="h-11 flex-1 border-white/10 bg-white/5 text-sm"
+                    />
+                    <Button size="sm" variant="ghost" onClick={() => saveTracking(o)} disabled={busyId === o.id} className="h-11 rounded-xl text-sm text-white/70 hover:text-white">
+                      <Truck className="h-4 w-4" /> Save
+                    </Button>
+                  </div>
+                  {busyId === o.id && <Loader2 className="h-4 w-4 animate-spin text-fuchsia-400" />}
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 

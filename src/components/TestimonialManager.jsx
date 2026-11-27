@@ -47,40 +47,79 @@ export default function TestimonialManager({ profile, user }) {
   const startEdit = (it) => { setEditId(it.id); setEdit({ quote: it.quote || "", name: it.name || "", role: it.role || "", source_label: it.source_label || "", source_url: it.source_url || "", review_date: it.review_date || "" }); };
   const cancelEdit = () => { setEditId(null); setEdit(empty()); };
 
+  // Optimistic: every review action lands on screen first, then the server call
+  // runs. A failure puts the previous list back with a toast.
   const saveEdit = async (id) => {
     if (!edit.quote.trim() || !edit.name.trim()) { toast({ title: "Add a quote and a name.", variant: "destructive" }); return; }
     if (edit.source_url && !isValidUrl(edit.source_url)) { toast({ title: "Source link must be a valid http(s) or mailto URL.", variant: "destructive" }); return; }
-    await base44.entities.Testimonial.update(id, {
+    const previous = items;
+    const patch = {
       quote: edit.quote.trim(), name: edit.name.trim(), role: edit.role.trim(),
       source_label: edit.source_label.trim(), source_url: edit.source_url.trim(),
       review_date: edit.review_date || undefined,
-    });
-    cancelEdit(); load();
-    toast({ title: "Testimonial updated." });
+    };
+    setItems((list) => list.map((i) => (i.id === id ? { ...i, ...patch } : i)));
+    cancelEdit();
+    try {
+      await base44.entities.Testimonial.update(id, patch);
+      toast({ title: "Testimonial updated." });
+    } catch {
+      setItems(previous);
+      toast({ title: "Testimonial wasn't updated", description: "Your previous text was restored.", variant: "destructive" });
+    }
   };
 
   const togglePin = async (it) => {
     if (!it.pinned && items.filter((i) => i.pinned).length >= PIN_LIMIT) { toast({ title: `You can pin up to ${PIN_LIMIT} testimonials. Unpin one first.`, variant: "destructive" }); return; }
-    await base44.entities.Testimonial.update(it.id, { pinned: !it.pinned });
-    load();
+    const previous = items;
+    setItems((list) => list.map((i) => (i.id === it.id ? { ...i, pinned: !i.pinned } : i)));
+    try {
+      await base44.entities.Testimonial.update(it.id, { pinned: !it.pinned });
+    } catch {
+      setItems(previous);
+      toast({ title: "Pin wasn't updated", description: "Your previous setting was restored.", variant: "destructive" });
+    }
   };
 
   const togglePublish = async (it) => {
-    await base44.entities.Testimonial.update(it.id, { status: it.status === "published" ? "draft" : "published" });
-    load();
+    const previous = items;
+    const next = it.status === "published" ? "draft" : "published";
+    setItems((list) => list.map((i) => (i.id === it.id ? { ...i, status: next } : i)));
+    try {
+      await base44.entities.Testimonial.update(it.id, { status: next });
+    } catch {
+      setItems(previous);
+      toast({ title: "Publish state wasn't saved", description: "Your previous setting was restored.", variant: "destructive" });
+    }
   };
 
-  const remove = async (it) => { await base44.entities.Testimonial.delete(it.id); load(); };
+  const remove = async (it) => {
+    const previous = items;
+    setItems((list) => list.filter((i) => i.id !== it.id));
+    try {
+      await base44.entities.Testimonial.delete(it.id);
+    } catch {
+      setItems(previous);
+      toast({ title: "Testimonial wasn't removed", description: "It is back in your list.", variant: "destructive" });
+    }
+  };
 
   const movePinned = async (it, dir) => {
     const pinned = items.filter((i) => i.pinned).sort((a, b) => a.order - b.order);
     const idx = pinned.findIndex((i) => i.id === it.id);
     const swap = idx + dir;
     if (swap < 0 || swap >= pinned.length) return;
+    const previous = items;
     const reordered = [...pinned];
     [reordered[idx], reordered[swap]] = [reordered[swap], reordered[idx]];
-    await base44.entities.Testimonial.bulkUpdate(reordered.map((i, n) => ({ id: i.id, order: n })));
-    load();
+    const orderById = new Map(reordered.map((i, n) => [i.id, n]));
+    setItems((list) => list.map((i) => (orderById.has(i.id) ? { ...i, order: orderById.get(i.id) } : i)));
+    try {
+      await base44.entities.Testimonial.bulkUpdate(reordered.map((i, n) => ({ id: i.id, order: n })));
+    } catch {
+      setItems(previous);
+      toast({ title: "Order wasn't saved", description: "Your pinned reviews were put back.", variant: "destructive" });
+    }
   };
 
   return (

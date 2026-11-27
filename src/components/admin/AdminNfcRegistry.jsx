@@ -136,7 +136,7 @@ export default function AdminNfcRegistry() {
       </div>
 
       {items === null ? <Loader2 className="w-6 h-6 animate-spin text-fuchsia-400" /> : (
-        <div className="rounded-2xl border border-white/10 overflow-x-auto">
+        <div className="hidden rounded-2xl border border-white/10 overflow-x-auto md:block">
           <table className="w-full text-sm">
             <thead className="bg-white/5 text-white/50 text-xs uppercase tracking-wider">
               <tr>
@@ -184,6 +184,41 @@ export default function AdminNfcRegistry() {
               {(items || []).length === 0 && <tr><td colSpan={8} className="px-4 py-10 text-center text-white/40">No products match these filters.</td></tr>}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Stacked cards below md; the table above is untouched from md up. */}
+      {items !== null && (
+        <div className="space-y-3 md:hidden">
+          {(items || []).map((c) => (
+            <div key={c.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-mono text-sm text-fuchsia-400">{c.card_code}</p>
+                  <p className="text-xs text-white/40">{c.nickname || '—'}</p>
+                </div>
+                <span className={`shrink-0 px-2 py-1 rounded-full text-[10px] font-semibold ${c.claimed ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-200'}`}>
+                  {c.claimed ? 'Claimed' : 'Unclaimed'}
+                </span>
+              </div>
+              <dl className="mt-3 space-y-1.5 text-sm">
+                <div className="flex justify-between gap-3"><dt className="text-white/45">Type</dt><dd>{nfcProductTypeLabel(c.product_type)}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="text-white/45">Customer</dt><dd className="truncate">{c.owner_email || 'Unclaimed'}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="text-white/45">Username</dt><dd>{c.assigned_username ? `@${c.assigned_username}` : '—'}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="text-white/45">Activated</dt><dd className="text-white/70">{day(c.activated_date)}</dd></div>
+              </dl>
+              <div className="mt-3 flex items-center gap-2">
+                {busyCode === c.card_code ? <Loader2 className="w-4 h-4 animate-spin text-fuchsia-400" /> : (
+                  <select value={c.status} onChange={(e) => setCardStatus(c, e.target.value)} aria-label={`Status for ${c.card_code}`} className="h-11 flex-1 rounded-xl bg-white/5 border border-white/10 px-2 text-sm text-white">
+                    {STATUSES.map((s) => <option key={s} value={s} className="bg-[#1a1a24]">{s}</option>)}
+                  </select>
+                )}
+                <Button size="icon" variant="ghost" aria-label={`QR code for ${c.card_code}`} onClick={() => setQrProduct(c)}><QrCode className="w-4 h-4" /></Button>
+                <Button size="icon" variant="ghost" aria-label={`Reassign ${c.card_code}`} onClick={() => setReassign(c)}><Repeat className="w-4 h-4" /></Button>
+              </div>
+            </div>
+          ))}
+          {(items || []).length === 0 && <p className="rounded-2xl border border-white/10 px-4 py-8 text-center text-sm text-white/40">No products match these filters.</p>}
         </div>
       )}
 

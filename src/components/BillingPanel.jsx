@@ -34,14 +34,20 @@ export default function BillingPanel({ profile }) {
     } catch (error) { toast({ title: error.message || "Unable to start checkout", variant: "destructive" }); }
     finally { setBusy(""); }
   };
+  // Optimistic: the plan reads as canceling straight away, and goes back to its
+  // previous state with a toast if the request fails.
   const cancel = async () => {
+    const previous = purchase;
+    setPurchase((current) => current ? { ...current, status: "canceling" } : current);
     setBusy("cancel");
     try {
       const res = await base44.functions.invoke("cancelBase44Subscription", {});
       if (!res.data?.ok) throw new Error(res.data?.error || "Unable to cancel membership");
-      setPurchase((current) => current ? { ...current, status: "canceling" } : current);
       toast({ title: "Cancellation requested", description: "Your Premium access stays active until the end of the current billing period." });
-    } catch (error) { toast({ title: error.message || "Unable to cancel membership", variant: "destructive" }); }
+    } catch (error) {
+      setPurchase(previous);
+      toast({ title: error.message || "Unable to cancel membership", variant: "destructive" });
+    }
     finally { setBusy(""); }
   };
   const portal = async () => {
