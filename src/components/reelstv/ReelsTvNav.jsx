@@ -36,7 +36,7 @@ export default function ReelsTvNav({ user, active = "", onSelect, searchOpen = f
           </Link>
 
           <nav className="rtv-nav-links" aria-label="BaddieReels sections">
-            <Link to="/destinations" className="rtv-nav-link">
+            <Link to="/links" className="rtv-nav-link">
               <Link2 size={14} aria-hidden="true" />
               Links
             </Link>
@@ -132,7 +132,7 @@ export default function ReelsTvNav({ user, active = "", onSelect, searchOpen = f
               <User size={16} aria-hidden="true" />
               {user ? "Dashboard" : "Log in"}
             </Link>
-            <Link to="/destinations" className="rtv-menu-item" onClick={() => setMenuOpen(false)}>
+            <Link to="/links" className="rtv-menu-item" onClick={() => setMenuOpen(false)}>
               <Link2 size={16} aria-hidden="true" />
               Links
             </Link>

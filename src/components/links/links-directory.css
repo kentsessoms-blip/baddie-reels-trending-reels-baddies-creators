@@ -1,0 +1,83 @@
+/* Links directory — the network's main navigation hub. Scoped inside .rtv so it
+   inherits the BaddieReels palette without touching any other surface. */
+
+.ld { padding-top: 34px; padding-bottom: 46px; }
+.ld-hero-title {
+  margin: 10px 0 0;
+  font-size: clamp(32px, 7vw, 52px);
+  line-height: 0.94;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+.ld-hero-title span { color: var(--rtv-pink); }
+
+.ld-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 26px; }
+.ld-section {
+  padding: 18px 16px 10px;
+  border: 1px solid var(--rtv-line);
+  border-radius: 20px;
+  background: linear-gradient(165deg, #141418, #0b0b0d);
+}
+.ld-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rtv-line);
+}
+.ld-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 20, 147, 0.4);
+  background: rgba(255, 20, 147, 0.12);
+  color: var(--rtv-pink);
+}
+.ld-name { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -0.01em; }
+.ld-sub { margin: 4px 0 0; font-size: 12px; line-height: 1.55; color: var(--rtv-muted); }
+
+.ld-rows { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.ld-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 10px 14px;
+  border: 1px solid var(--rtv-line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #fff;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+.ld-row > svg { flex: none; color: var(--rtv-pink); opacity: 0.85; }
+.ld-row:hover,
+.ld-row:focus-visible {
+  border-color: rgba(255, 20, 147, 0.6);
+  background: rgba(255, 20, 147, 0.08);
+  outline: none;
+}
+.ld-row-body { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.ld-row-label { font-size: 13.5px; font-weight: 800; }
+.ld-row-note { font-size: 11.5px; line-height: 1.5; color: var(--rtv-muted); }
+.ld-row-primary {
+  border-color: rgba(255, 20, 147, 0.45);
+  background: linear-gradient(120deg, rgba(255, 20, 147, 0.14), rgba(255, 20, 147, 0.04));
+}
+
+@media (min-width: 760px) {
+  .ld-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ld-section { padding: 20px 18px 12px; }
+}
+
+@media (min-width: 1100px) {
+  .ld-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ld-rows { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-row { transition: none; }
+}

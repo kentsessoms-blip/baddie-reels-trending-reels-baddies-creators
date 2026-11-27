@@ -10,7 +10,7 @@ export default function ReelsTvBottomNav({ active = "", onSelect, user }) {
       <Link to="/" className={active === "all" ? "rtv-bottom-item rtv-on" : "rtv-bottom-item"}>
         <Home size={20} aria-hidden="true" /> Home
       </Link>
-      <Link to="/destinations" className={active === "links" ? "rtv-bottom-item rtv-on" : "rtv-bottom-item"}>
+      <Link to="/links" className={active === "links" ? "rtv-bottom-item rtv-on" : "rtv-bottom-item"}>
         <Link2 size={20} aria-hidden="true" /> Links
       </Link>
       <Link to="/reels-tv/places" className={active === "explore" ? "rtv-bottom-item rtv-on" : "rtv-bottom-item"}>
