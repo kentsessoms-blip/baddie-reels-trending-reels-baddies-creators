@@ -76,6 +76,52 @@ export default function FulfillmentQueue({ orders, onReload }) {
     setBusy("");
   };
 
+  // One editor, rendered in the expanded table row on desktop and inside the
+  // stacked card on phones, so both views stay in step.
+  const renderEditor = (o) => (
+    <div className="grid md:grid-cols-2 gap-4">
+      <div className="space-y-3">
+        <div>
+          <p className="text-[10px] uppercase tracking-wider text-white/40 mb-1">Eligibility Evidence</p>
+          <pre className="text-[10px] text-white/60 bg-black/30 rounded p-2 overflow-x-auto max-h-32 whitespace-pre-wrap break-all">{o.eligibility_evidence || "N/A"}</pre>
+        </div>
+        <div>
+          <p className="text-[10px] uppercase tracking-wider text-white/40 mb-1">Payment Evidence</p>
+          <pre className="text-[10px] text-white/60 bg-black/30 rounded p-2 overflow-x-auto max-h-32 whitespace-pre-wrap break-all">{o.payment_evidence || "N/A"}</pre>
+        </div>
+        <div>
+          <p className="text-[10px] uppercase tracking-wider text-white/40 mb-1">Proof & Artwork</p>
+          <p className="text-[10px] text-white/50">Approved: {o.approval_status === "approved" ? "✓" : "—"} | Front: {o.production_assets_front ? "✓" : "—"} | Back: {o.production_assets_back ? "✓" : "—"}</p>
+        </div>
+      </div>
+      <div className="space-y-2">
+        <div>
+          <Label className="text-xs">Tracking Number</Label>
+          <Input value={editForm.tracking_number} onChange={e => setEditForm({ ...editForm, tracking_number: e.target.value })} className="bg-white/5 border-white/10 mt-1 h-8 text-xs" placeholder="9400111899223..." />
+        </div>
+        <div>
+          <Label className="text-xs">Carrier</Label>
+          <Input value={editForm.carrier} onChange={e => setEditForm({ ...editForm, carrier: e.target.value })} className="bg-white/5 border-white/10 mt-1 h-8 text-xs" placeholder="USPS, UPS, FedEx" />
+        </div>
+        <div>
+          <Label className="text-xs">Status</Label>
+          <select value={editForm.order_flow_status} onChange={e => setEditForm({ ...editForm, order_flow_status: e.target.value })} className="mt-1 w-full bg-white/5 border border-white/10 rounded h-8 text-xs text-white px-2">
+            {FLOW_STATUSES.map(s => <option key={s.id} value={s.id} className="bg-[#1a1a24]">{s.label}</option>)}
+          </select>
+        </div>
+        {editForm.order_flow_status === "exception" && (
+          <div>
+            <Label className="text-xs">Exception Detail</Label>
+            <Input value={editForm.exception_detail} onChange={e => setEditForm({ ...editForm, exception_detail: e.target.value })} className="bg-white/5 border-white/10 mt-1 h-8 text-xs" placeholder="Describe the issue" />
+          </div>
+        )}
+        <Button onClick={() => saveEdit(o)} disabled={busy === o.id} size="sm" className="rounded-xl bg-fuchsia-500 mt-2">
+          {busy === o.id ? "Saving..." : "Save"}
+        </Button>
+      </div>
+    </div>
+  );
+
   if (queueOrders.length === 0) {
     return <div className="p-8 text-center text-white/40 text-sm">No orders in the fulfillment queue yet.</div>;
   }
@@ -88,7 +134,7 @@ export default function FulfillmentQueue({ orders, onReload }) {
           <Download className="w-3.5 h-3.5 mr-1.5" /> Export CSV
         </Button>
       </div>
-      <div className="rounded-2xl border border-white/10 overflow-hidden">
+      <div className="hidden rounded-2xl border border-white/10 overflow-hidden md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-white/5 text-white/50 text-xs uppercase tracking-wider">
@@ -141,47 +187,7 @@ export default function FulfillmentQueue({ orders, onReload }) {
                     {isExp && (
                       <tr className="bg-white/[0.02]">
                         <td colSpan={7} className="px-4 py-4">
-                          <div className="grid md:grid-cols-2 gap-4">
-                            <div className="space-y-3">
-                              <div>
-                                <p className="text-[10px] uppercase tracking-wider text-white/40 mb-1">Eligibility Evidence</p>
-                                <pre className="text-[10px] text-white/60 bg-black/30 rounded p-2 overflow-x-auto max-h-32 whitespace-pre-wrap break-all">{o.eligibility_evidence || "N/A"}</pre>
-                              </div>
-                              <div>
-                                <p className="text-[10px] uppercase tracking-wider text-white/40 mb-1">Payment Evidence</p>
-                                <pre className="text-[10px] text-white/60 bg-black/30 rounded p-2 overflow-x-auto max-h-32 whitespace-pre-wrap break-all">{o.payment_evidence || "N/A"}</pre>
-                              </div>
-                              <div>
-                                <p className="text-[10px] uppercase tracking-wider text-white/40 mb-1">Proof & Artwork</p>
-                                <p className="text-[10px] text-white/50">Approved: {o.approval_status === "approved" ? "✓" : "—"} | Front: {o.production_assets_front ? "✓" : "—"} | Back: {o.production_assets_back ? "✓" : "—"}</p>
-                              </div>
-                            </div>
-                            <div className="space-y-2">
-                              <div>
-                                <Label className="text-xs">Tracking Number</Label>
-                                <Input value={editForm.tracking_number} onChange={e => setEditForm({ ...editForm, tracking_number: e.target.value })} className="bg-white/5 border-white/10 mt-1 h-8 text-xs" placeholder="9400111899223..." />
-                              </div>
-                              <div>
-                                <Label className="text-xs">Carrier</Label>
-                                <Input value={editForm.carrier} onChange={e => setEditForm({ ...editForm, carrier: e.target.value })} className="bg-white/5 border-white/10 mt-1 h-8 text-xs" placeholder="USPS, UPS, FedEx" />
-                              </div>
-                              <div>
-                                <Label className="text-xs">Status</Label>
-                                <select value={editForm.order_flow_status} onChange={e => setEditForm({ ...editForm, order_flow_status: e.target.value })} className="mt-1 w-full bg-white/5 border border-white/10 rounded h-8 text-xs text-white px-2">
-                                  {FLOW_STATUSES.map(s => <option key={s.id} value={s.id} className="bg-[#1a1a24]">{s.label}</option>)}
-                                </select>
-                              </div>
-                              {editForm.order_flow_status === "exception" && (
-                                <div>
-                                  <Label className="text-xs">Exception Detail</Label>
-                                  <Input value={editForm.exception_detail} onChange={e => setEditForm({ ...editForm, exception_detail: e.target.value })} className="bg-white/5 border-white/10 mt-1 h-8 text-xs" placeholder="Describe the issue" />
-                                </div>
-                              )}
-                              <Button onClick={() => saveEdit(o)} disabled={busy === o.id} size="sm" className="rounded-xl bg-fuchsia-500 mt-2">
-                                {busy === o.id ? "Saving..." : "Save"}
-                              </Button>
-                            </div>
-                          </div>
+                          {renderEditor(o)}
                         </td>
                       </tr>
                     )}
@@ -191,6 +197,36 @@ export default function FulfillmentQueue({ orders, onReload }) {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Stacked cards below md; the table above is untouched from md up. */}
+      <div className="space-y-3 md:hidden">
+        {queueOrders.map(o => {
+          const st = statusMap[o.order_flow_status] || FLOW_STATUSES[0];
+          const isExp = expanded === o.id;
+          return (
+            <div key={o.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-mono text-xs text-white/70">{o.order_number || o.id.slice(0, 8)}</p>
+                  <p className="mt-0.5 font-medium">{o.customer_name}</p>
+                  <p className="text-sm text-fuchsia-400">@{o.handle}</p>
+                </div>
+                <span className={`shrink-0 px-2.5 py-1 rounded-lg border text-[11px] font-medium ${st.color}`}>{st.label}</span>
+              </div>
+              <dl className="mt-3 space-y-1.5 text-sm">
+                <div className="flex justify-between gap-3"><dt className="shrink-0 text-white/45">Email</dt><dd className="truncate text-white/80">{o.email}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="shrink-0 text-white/45">Card</dt><dd className="text-right font-mono text-xs text-fuchsia-400">{o.card_code ? `baddie.cards/t/${o.card_code}` : "Not set"}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="shrink-0 text-white/45">Shipping</dt><dd className="text-right text-white/70">{o.shipping_name ? `${o.shipping_name}, ${o.shipping_address_line1}, ${o.shipping_city} ${o.shipping_postcode}` : "Not provided"}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="shrink-0 text-white/45">Tracking</dt><dd className="text-cyan-400">{o.tracking_number || "—"}</dd></div>
+              </dl>
+              <button onClick={() => startEdit(o)} className="mt-3 min-h-[44px] w-full rounded-xl border border-white/15 text-sm text-white/70 hover:text-white">
+                {isExp ? "Collapse" : "Manage"}
+              </button>
+              {isExp && <div className="mt-3 border-t border-white/10 pt-3">{renderEditor(o)}</div>}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

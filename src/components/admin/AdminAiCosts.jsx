@@ -71,7 +71,7 @@ export default function AdminAiCosts() {
 
       <section className="rounded-2xl border border-white/10 bg-white/5 p-5">
         <h3 className="font-semibold">By feature</h3>
-        <div className="mt-3 overflow-x-auto">
+        <div className="mt-3 hidden overflow-x-auto md:block">
           <table className="w-full text-sm">
             <thead className="text-left text-[10px] uppercase tracking-wider text-white/40">
               <tr><th className="py-2">Feature</th><th className="py-2">Actions</th><th className="py-2">Est. tokens</th></tr>
@@ -84,11 +84,23 @@ export default function AdminAiCosts() {
             </tbody>
           </table>
         </div>
+        <div className="mt-3 space-y-2 md:hidden">
+          {(data.by_feature || []).map((r) => (
+            <div key={r.feature} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+              <p className="text-sm font-medium">{r.feature}</p>
+              <dl className="mt-2 space-y-1 text-sm">
+                <div className="flex justify-between gap-3"><dt className="text-white/45">Actions</dt><dd>{r.events}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="text-white/45">Est. tokens</dt><dd>{r.tokens_est}</dd></div>
+              </dl>
+            </div>
+          ))}
+          {(data.by_feature || []).length === 0 && <p className="rounded-xl border border-white/10 px-4 py-6 text-center text-sm text-white/40">No AI usage recorded yet.</p>}
+        </div>
       </section>
 
       <section className="rounded-2xl border border-white/10 bg-white/5 p-5">
         <h3 className="flex items-center gap-2 font-semibold"><Users className="w-4 h-4 text-fuchsia-400" /> Per member, per day</h3>
-        <div className="mt-3 max-h-80 overflow-y-auto">
+        <div className="mt-3 hidden max-h-80 overflow-y-auto md:block">
           <table className="w-full text-sm">
             <thead className="text-left text-[10px] uppercase tracking-wider text-white/40">
               <tr><th className="py-2">Member</th><th className="py-2">Day</th><th className="py-2">Actions</th><th className="py-2">Est. tokens</th></tr>
@@ -105,6 +117,19 @@ export default function AdminAiCosts() {
               {(data.per_member_day || []).length === 0 && <tr><td colSpan={4} className="py-4 text-center text-white/40">Nothing yet.</td></tr>}
             </tbody>
           </table>
+        </div>
+        <div className="mt-3 max-h-80 space-y-2 overflow-y-auto md:hidden">
+          {(data.per_member_day || []).map((r, i) => (
+            <div key={`m-${r.user_id}-${r.day}-${i}`} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+              <p className="truncate text-sm font-medium">{r.email || r.user_id}</p>
+              <dl className="mt-2 space-y-1 text-sm">
+                <div className="flex justify-between gap-3"><dt className="text-white/45">Day</dt><dd className="text-white/70">{r.day}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="text-white/45">Actions</dt><dd>{r.events}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="text-white/45">Est. tokens</dt><dd>{r.tokens_est}</dd></div>
+              </dl>
+            </div>
+          ))}
+          {(data.per_member_day || []).length === 0 && <p className="rounded-xl border border-white/10 px-4 py-6 text-center text-sm text-white/40">Nothing yet.</p>}
         </div>
       </section>
 
@@ -124,7 +149,7 @@ export default function AdminAiCosts() {
 
       <section className="rounded-2xl border border-white/10 bg-white/5 p-5">
         <h3 className="font-semibold">Recent actions (metadata only)</h3>
-        <div className="mt-3 max-h-80 overflow-y-auto">
+        <div className="mt-3 hidden max-h-80 overflow-y-auto md:block">
           <table className="w-full text-sm">
             <thead className="text-left text-[10px] uppercase tracking-wider text-white/40">
               <tr><th className="py-2">Member</th><th className="py-2">Feature</th><th className="py-2">Source</th><th className="py-2">Model</th><th className="py-2">Status</th><th className="py-2">Est. tokens</th><th className="py-2">ms</th></tr>
@@ -143,6 +168,21 @@ export default function AdminAiCosts() {
               ))}
             </tbody>
           </table>
+        </div>
+        <div className="mt-3 max-h-80 space-y-2 overflow-y-auto md:hidden">
+          {(data.recent_events || []).map((r, i) => (
+            <div key={`e-${r.user_id}-${r.created_date}-${i}`} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+              <p className="truncate text-sm font-medium">{r.email || r.user_id}</p>
+              <dl className="mt-2 space-y-1 text-sm">
+                <div className="flex justify-between gap-3"><dt className="text-white/45">Feature</dt><dd>{r.feature}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="text-white/45">Source</dt><dd className="text-white/70">{r.source}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="text-white/45">Model</dt><dd className="text-white/70">{r.model}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="text-white/45">Status</dt><dd>{r.status}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="text-white/45">Est. tokens</dt><dd>{r.tokens_est}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="text-white/45">ms</dt><dd className="text-white/70">{r.latency_ms}</dd></div>
+              </dl>
+            </div>
+          ))}
         </div>
         <p className="mt-3 text-[11px] text-white/40">The log deliberately stores no prompts, answers or lead details — enough to debug and cost-report, nothing personal.</p>
       </section>
