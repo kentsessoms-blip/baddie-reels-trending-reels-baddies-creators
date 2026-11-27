@@ -8,6 +8,7 @@ import CreatorPortfolio from "@/components/portfolio/CreatorPortfolio";
 import ProfileReelsStrip from "@/components/reels/ProfileReelsStrip";
 import ProfileShortsSection from "@/components/shorts/ProfileShortsSection";
 import VisitorContactForm from "@/components/VisitorContactForm";
+import BookingSection from "@/components/booking/BookingSection";
 import ProfileReceptionist from "@/components/ai/ProfileReceptionist";
 import ProfileFooter from "@/components/profile/ProfileFooter";
 import "@/components/baddiepage/personal-page.css";
@@ -18,6 +19,7 @@ export default function PersonalBaddiePage({ profile, viewer, links, enabled, te
     <PersonalPageHeader profile={profile} viewer={viewer} isOwner={isOwner} />
     <PersonalPageShare profile={profile} links={enabled} url={url} />
     <PersonalPageLinks links={enabled} onOpen={onOpen} onTrack={onTrack} />
+    <section className="personal-page-panel"><BookingSection profile={profile} dark framed={false} theme="hsl(var(--bl-pink))" /></section>
     <div className="personal-page-columns">
       <aside><section className="personal-page-panel"><h2>About Me</h2><p className="personal-page-bio">{profile.bio || "This creator hasn't added a bio yet."}</p>{profile.location && <p>{profile.location}</p>}{profile.website && <a href={profile.website} target="_blank" rel="noopener noreferrer" className="personal-page-accent">My website ↗</a>}</section></aside>
       <main><section className="personal-page-panel"><h2>Photos & Videos</h2><BaddiePageMedia profile={profile} dark theme="hsl(var(--bl-pink))" />{!profile.gallery?.length && !profile.video_url && <p className="personal-page-empty">Photos and videos will appear here when added.</p>}</section>

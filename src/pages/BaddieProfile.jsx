@@ -47,6 +47,7 @@ import ProfileSocialShareBar from "@/components/profile/ProfileSocialShareBar";
 import PublicProfileIdentity from "@/components/profile/PublicProfileIdentity";
 import BaddiePageLinkCard from "@/components/profile/BaddiePageLinkCard";
 import BookNowButton from "@/components/profile/BookNowButton";
+import BookingSection from "@/components/booking/BookingSection";
 import { findBookingLink } from "@/lib/bookingLink";
 import PersonalBaddiePage from "@/components/baddiepage/PersonalBaddiePage";
 import ProfileOwnerTabs from "@/components/vibes/saved/ProfileOwnerTabs";
@@ -452,6 +453,7 @@ export default function BaddieProfile({ expanded = false }) {
         {isOwner && <ProfileOwnerTabs value={ownerView} onChange={setOwnerView} dark={dark} />}
 
         {isOwner && ownerView === "saved" ? <div className="mt-6"><ProfileSavedTab theme={theme} dark={dark} /></div> : <>
+        <BookingSection profile={profile} dark={dark} theme={theme} />
         {orderedLive.length > 0 && <section aria-label="Live now" className={`hp-live-section mt-7 space-y-2.5 ${verifiedTheme ? "vb-live-section" : ""}`}><p className="hp-section-label">Live now</p>
           {orderedLive.map((link) => <LiveLinkCard key={link.id} link={link} dark={dark} theme={theme} onOpen={openProtectedLink} verifiedTheme={verifiedTheme} />)}
         </section>}

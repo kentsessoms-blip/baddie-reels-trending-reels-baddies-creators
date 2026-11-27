@@ -1,0 +1,128 @@
+{
+  "name": "BookingAvailability",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "title": "BaddieProfile ID"
+    },
+    "owner_id": {
+      "type": "string",
+      "title": "Creator user ID"
+    },
+    "enabled": {
+      "type": "boolean",
+      "title": "Accept bookings on the profile",
+      "default": false
+    },
+    "session_title": {
+      "type": "string",
+      "title": "Session name",
+      "maxLength": 80,
+      "default": "Session"
+    },
+    "session_minutes": {
+      "type": "number",
+      "title": "Session length (minutes)",
+      "default": 30,
+      "minimum": 5,
+      "maximum": 240
+    },
+    "buffer_minutes": {
+      "type": "number",
+      "title": "Buffer between sessions (minutes)",
+      "default": 10,
+      "minimum": 0,
+      "maximum": 120
+    },
+    "lead_hours": {
+      "type": "number",
+      "title": "Minimum notice (hours)",
+      "default": 12,
+      "minimum": 0,
+      "maximum": 336
+    },
+    "horizon_days": {
+      "type": "number",
+      "title": "How far ahead bookings open (days)",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 90
+    },
+    "timezone": {
+      "type": "string",
+      "title": "Creator timezone (IANA)",
+      "default": "America/New_York"
+    },
+    "weekly": {
+      "type": "array",
+      "title": "Weekly availability",
+      "description": "One entry per weekday: day 0 = Sunday. start/end are local times in the creator's timezone.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "number"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          }
+        }
+      },
+      "default": []
+    },
+    "blocked_dates": {
+      "type": "array",
+      "title": "Blocked dates (YYYY-MM-DD)",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "instructions": {
+      "type": "string",
+      "title": "Note shown with the booking form",
+      "maxLength": 240
+    }
+  },
+  "required": [
+    "profile_id",
+    "owner_id"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
