@@ -1,0 +1,41 @@
+/* Mobile readability floor.
+   Only applies inside the mobile shell (<=1023px); desktop typography and
+   layouts are untouched. Labels and body copy land on 14px, the smallest
+   secondary captions on 12px. Interactive controls keep the 44x44 floor from
+   mobile-app.css. */
+@media (max-width: 1023px) {
+  body.mobile-app-shell :where(.text-\[9px\], .text-\[10px\]) {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  body.mobile-app-shell :where(.text-\[11px\], .text-xs) {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  /* Component styles that hardcode the smallest sizes. */
+  body.mobile-app-shell :is(.vf-nav-item span, .vf-bottom-nav span) {
+    font-size: 12px;
+  }
+
+  body.mobile-app-shell :is(.rtv-nav-link, .rtv-menu-item, .rtv-chip, .rtv-section-sub) {
+    font-size: 14px;
+  }
+
+  body.mobile-app-shell :is(.rtv-card-creator, .rtv-card-views, .rtv-card-time, .rtv-baddie-handle, .rtv-baddie-name) {
+    font-size: 12px;
+  }
+
+  body.mobile-app-shell .rtv-bottom-item {
+    font-size: 11px;
+  }
+
+  body.mobile-app-shell :is(.bc-gallery-card-info > p, .bc-gallery-card-badge, .bc-gallery-card-note, .bc-keychain-info p, .bc-keychain-tags span, .bc-gallery-foot) {
+    font-size: 12px;
+  }
+
+  body.mobile-app-shell :is(.shorts-rail-btn, .mobile-select-option, .mobile-app-tab) {
+    font-size: 12px;
+  }
+}

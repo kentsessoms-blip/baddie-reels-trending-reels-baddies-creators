@@ -1,6 +1,7 @@
 import React from 'react';
 import Loader from '@/components/Loader';
 import MobileRouteTransition from '@/components/mobile/MobileRouteTransition';
+import MobilePageHeader from '@/components/mobile/MobilePageHeader';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
@@ -108,6 +109,7 @@ const AuthenticatedApp = () => {
   // Render the main app
   return (
     <React.Suspense fallback={<Loader />}>
+      <MobilePageHeader />
       <MobileRouteTransition>
     <Routes location={location}>
       {/* Canonical feed and legacy aliases must precede the username fallback. */}
