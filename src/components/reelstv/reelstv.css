@@ -761,6 +761,7 @@
 /* ---------- responsive ---------- */
 @media (min-width: 640px) {
   .rtv-wrap { padding-inline: 24px; }
+  .rtv-nav .rtv-brand { flex-shrink: 0; }
   .rtv-cats-scroll { padding: 10px 24px; }
   .rtv-hero { padding: 22px 0 24px; }
   .rtv-hero-portrait { height: 320px; border-radius: 22px; }
@@ -771,9 +772,13 @@
   .rtv-foot-inner { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
 }
 
-@media (min-width: 900px) {
+/* Keep tablet navigation in the menu until the full header has room. */
+@media (min-width: 1280px) {
   .rtv-nav-links { display: flex; flex: 1 1 auto; min-width: 0; }
   .rtv-menu-btn, .rtv-menu-panel { display: none; }
+}
+
+@media (min-width: 900px) {
   .rtv-hero-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 34px; }
   .rtv-hero-portrait { height: 372px; }
   .rtv-hero h1 { font-size: clamp(44px, 5.2vw, 64px); }
