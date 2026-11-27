@@ -9,7 +9,7 @@ import "@/components/reelstv/reelstv.css";
 import "@/components/links/links-directory.css";
 
 // The network's main navigation hub: three clear sections that lead to
-// BaddiePage, BaddieClubs and BaddieLinks.
+// BaddiePage, BaddieClubs and BaddieLink.
 export default function LinksPage() {
   const { user } = useAuth();
   const accountPath = user ? "/dashboard" : "/register";
@@ -17,7 +17,7 @@ export default function LinksPage() {
   useSeoMeta({
     title: "Links | Every Baddie destination in one place",
     description:
-      "BaddiePage, BaddieClubs and BaddieLinks in one place. Pick a section and go straight to the right place.",
+      "BaddiePage, BaddieClubs and BaddieLink in one place. Pick a section and go straight to the right place.",
     path: "/links",
   });
 

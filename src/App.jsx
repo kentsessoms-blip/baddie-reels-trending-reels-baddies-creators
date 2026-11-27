@@ -124,8 +124,8 @@ const AuthenticatedApp = () => {
       <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
       <Route path="/" element={<ReelsTvHome />} />
       {/* BaddieReels is the front door on every host; the BaddieLink homepage
-          lives at /baddielinks, ahead of the username fallback. */}
-      <Route path="/baddielinks" element={<Home />} />
+          lives at /baddielink, ahead of the username fallback. */}
+      <Route path="/baddielink" element={<Home />} />
       {/* The Links directory is the network's main navigation hub. */}
       <Route path="/links" element={<LinksPage />} />
       <Route path="/destinations" element={<Navigate to="/links" replace />} />

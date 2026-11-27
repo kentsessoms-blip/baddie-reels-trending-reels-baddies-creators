@@ -25,12 +25,12 @@ export const SECTIONS = [
     ],
   },
   {
-    key: "baddielinks",
-    label: "BaddieLinks",
+    key: "baddielink",
+    label: "BaddieLink",
     icon: Link2,
-    sub: "Link-in-bio pages, the free starting point for every creator.",
+    sub: "Your own link in bio, built for baddies.",
     links: [
-      { label: "BaddieLinks home", to: "/baddielinks", note: "The link-in-bio platform for creators and businesses." },
+      { label: "BaddieLink home", to: "/baddielink", note: "One link for everything you do. Free to start." },
       { label: "What is a link in bio?", to: "/link-in-bio", note: "How one link puts everything you do in one place." },
       { label: "Manage my links", to: "/dashboard?tab=links", note: "Reorder, style and track every link on your page." },
     ],
