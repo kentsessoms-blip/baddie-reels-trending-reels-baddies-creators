@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import ReelsFeedItem from "@/components/reels/branded/ReelsFeedItem";
 import VibesActionSheet from "@/components/vibes/feed/VibesActionSheet";
 import ReelsMoreSheet from "@/components/reels/branded/ReelsMoreSheet";
+import useReelSwipe from "@/components/reelstv/useReelSwipe";
 // The reel card's frame, playback and action rail styles travel with the
 // player, so a viewer who never opened /reels still gets the same card.
 import "@/components/vibes/feed/VibesFeed.css";
@@ -29,6 +30,7 @@ export default function ReelsTvPlayer({ items, startId, user, onClose }) {
   const [active, setActive] = useState(0);
   const [action, setAction] = useState(null);
   const [more, setMore] = useState(null);
+  const [moved, setMoved] = useState(false);
 
   useEffect(() => {
     const previous = document.body.style.overflow;
@@ -38,9 +40,14 @@ export default function ReelsTvPlayer({ items, startId, user, onClose }) {
     };
     window.addEventListener("keydown", onKey);
     scroll.current?.focus();
+    // Any movement (a touch swipe included) retires the swipe hint.
+    const root = scroll.current;
+    const hideHint = () => setMoved(true);
+    root?.addEventListener("scroll", hideHint, { passive: true });
     return () => {
       document.body.style.overflow = previous;
       window.removeEventListener("keydown", onKey);
+      root?.removeEventListener("scroll", hideHint);
     };
   }, [onClose]);
 
@@ -60,12 +67,31 @@ export default function ReelsTvPlayer({ items, startId, user, onClose }) {
     return () => observer.disconnect();
   }, [ordered]);
 
+  const goTo = (index) => {
+    const root = scroll.current;
+    const target = root?.querySelector(`[data-index="${index}"]`);
+    if (!root || !target) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    root.scrollTo({
+      top: root.scrollTop + target.getBoundingClientRect().top - root.getBoundingClientRect().top,
+      behavior: reduce ? "instant" : "smooth",
+    });
+  };
+
+  // Moves exactly one reel, never past either end of the collection.
+  const step = (delta) => {
+    if (!delta) return;
+    setMoved(true);
+    goTo(Math.max(0, Math.min(ordered.length - 1, active + delta)));
+  };
+
+  useReelSwipe({ rootRef: scroll, onStep: step, enabled: ordered.length > 1 });
+
   const onKeyDown = (event) => {
-    const step = ["ArrowDown", "PageDown"].includes(event.key) ? 1 : ["ArrowUp", "PageUp"].includes(event.key) ? -1 : 0;
-    if (!step) return;
+    const delta = ["ArrowDown", "PageDown"].includes(event.key) ? 1 : ["ArrowUp", "PageUp"].includes(event.key) ? -1 : 0;
+    if (!delta) return;
     event.preventDefault();
-    const next = Math.max(0, Math.min(ordered.length - 1, active + step));
-    scroll.current?.querySelector(`[data-index="${next}"]`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+    step(delta);
   };
 
   const onAction = (type, vibe) => {
@@ -109,6 +135,10 @@ export default function ReelsTvPlayer({ items, startId, user, onClose }) {
           {active + 1} / {ordered.length}
         </p>
       </div>
+
+      {ordered.length > 1 && !moved && (
+        <p className="rtv-player-hint" aria-hidden="true">Swipe up for the next reel</p>
+      )}
 
       <VibesActionSheet
         elevated

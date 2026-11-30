@@ -103,9 +103,14 @@ export default function ReelsTvHome() {
   }, [allReels, category, trimmedQuery]);
 
   // Reel cards, and the hero's own watch button, open the full-screen player in
-  // place instead of sending the viewer to another page.
-  const openPlayer = (reel) => setWatching(reel.id);
-  const openLatest = allReels[0] ? () => setWatching(allReels[0].id) : undefined;
+  // place instead of sending the viewer to another page. The player gets the
+  // collection the viewer tapped, so swiping continues through that row in its
+  // own order rather than jumping into the whole feed.
+  const openPlayer = (reel, list) => setWatching({
+    startId: reel.id,
+    items: list && list.length ? list : allReels,
+  });
+  const openLatest = allReels[0] ? () => openPlayer(allReels[0], allReels) : undefined;
 
   const onCategory = (key) => {
     if (PLACE_KEYS.includes(key)) {
@@ -200,7 +205,12 @@ export default function ReelsTvHome() {
             {filtered.length > 0 ? (
               <div className="rtv-reel-row">
                 {filtered.map((reel) => (
-                  <ReelsTvReelCard key={reel.id} reel={reel} onOpen={openPlayer} showCreator />
+                  <ReelsTvReelCard
+                    key={reel.id}
+                    reel={reel}
+                    onOpen={(picked) => openPlayer(picked, filtered)}
+                    showCreator
+                  />
                 ))}
               </div>
             ) : (
@@ -226,7 +236,7 @@ export default function ReelsTvHome() {
         {data?.live && allReels.length > 0 && !focused && (
           <>
             {trending ? (
-              <ReelsTvSection section={trending} onOpen={openPlayer} />
+              <ReelsTvSection section={trending} onOpen={(reel) => openPlayer(reel, trending.items)} />
             ) : (
               <section className="rtv-section">
                 <div className="rtv-section-head">
@@ -265,7 +275,11 @@ export default function ReelsTvHome() {
             )}
 
             {rest.map((section) => (
-              <ReelsTvSection key={section.key} section={section} onOpen={openPlayer} />
+              <ReelsTvSection
+                key={section.key}
+                section={section}
+                onOpen={(reel) => openPlayer(reel, section.items)}
+              />
             ))}
           </>
         )}
@@ -301,8 +315,8 @@ export default function ReelsTvHome() {
 
       {watching && (
         <ReelsTvPlayer
-          items={allReels}
-          startId={watching}
+          items={watching.items}
+          startId={watching.startId}
           user={user}
           onClose={() => setWatching(null)}
         />
