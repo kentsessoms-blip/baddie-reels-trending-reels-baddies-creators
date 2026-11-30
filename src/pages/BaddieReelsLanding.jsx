@@ -10,7 +10,7 @@ import "@/components/reels/branded/reels-landing.css";
 
 const TITLE = "Baddie Reels | Watch, Post & Tap In";
 const DESCRIPTION =
-  "Baddie Reels is the short-video side of BaddieLink: watch reels from Baddie creators, post your own, and let every video lead back to your profile, links and store.";
+  "Baddie Reels is the short-video side of BaddieLink: watch reels from women creators of every background, post your own, and let every video lead back to your profile, links and store.";
 
 // Baddie Reels landing page, reached at /baddiereels on every host.
 export default function BaddieReelsLanding() {

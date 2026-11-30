@@ -19,8 +19,9 @@ export default function ReelsLandingHero() {
         </p>
         <h1 className="brl-h1">Watch. Post. <em>Tap In.</em></h1>
         <p className="brl-sub">
-          Short vertical reels from Baddie creators, with a profile behind every one of them.
-          Watch the feed, post your own, and let each reel lead back to your BaddieLink.
+          Short vertical reels from women creators of every background, with a profile behind every
+          one of them. Watch the feed for free, post your own, and let each reel lead back to your
+          BaddieLink.
         </p>
         <div className="brl-actions">
           <Link to="/reels" className="brl-btn brl-btn-primary">

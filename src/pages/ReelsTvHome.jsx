@@ -8,6 +8,7 @@ import { reelCall } from "@/lib/reels";
 import { canonicalFor } from "@/lib/canonical";
 import ReelsTvNav from "@/components/reelstv/ReelsTvNav";
 import ReelsTvHero from "@/components/reelstv/ReelsTvHero";
+import ReelsTvWomenBand from "@/components/reelstv/ReelsTvWomenBand";
 import ReelsTvCategories from "@/components/reelstv/ReelsTvCategories";
 import ReelsTvSection from "@/components/reelstv/ReelsTvSection";
 import ReelsTvReelCard from "@/components/reelstv/ReelsTvReelCard";
@@ -18,7 +19,7 @@ import "@/components/reelstv/reelstv.css";
 
 const TITLE = "BaddieReels.tv | Where All The Baddies At";
 const DESCRIPTION =
-  "Watch short vertical reels from Baddie creators on BaddieReels.tv. Discover, watch, follow and get discovered — free to watch, no account needed.";
+  "Watch short vertical reels from women creators of every background on BaddieReels.tv. Discover, watch, follow and get discovered — free to watch, no account needed.";
 const HERO_IMAGE =
   "https://media.base44.com/images/public/6ab041b4a106539f0880807e/e48b9bdc8dc275e98a809e8421c9bc0b_generated_image.png";
 
@@ -135,6 +136,10 @@ export default function ReelsTvHome() {
       />
 
       <ReelsTvHero signedIn={!!user} onWatch={openLatest} />
+
+      <div className="rtv-wrap">
+        <ReelsTvWomenBand />
+      </div>
 
       {featuredCreators.length > 0 && (
         <div className="rtv-wrap">
@@ -271,8 +276,8 @@ export default function ReelsTvHome() {
           <div>
             <p className="rtv-brand-word">BaddieReels<em>.tv</em></p>
             <p className="rtv-foot-tag">
-              Don't just watch. Tap in. Watch reels from Baddie creators, follow the ones you love, and every
-              creator links back to their own profile.
+              Don't just watch. Tap in. Watch reels from women creators of every background, follow the ones
+              you love, and every creator links back to their own profile.
             </p>
           </div>
           <div className="rtv-foot-links">

@@ -14,12 +14,14 @@ export default function ReelsTvHero({ signedIn, onWatch }) {
         <div className="rtv-hero-grid">
           <div className="rtv-hero-copy">
             <p className="rtv-hero-kicker">
-              <Sparkles size={11} aria-hidden="true" /> Short reels, real creators
+              <Sparkles size={11} aria-hidden="true" /> Short reels from women creators
             </p>
             <h1>
               Where all the <span>baddies</span> at?
             </h1>
-            <p className="rtv-hero-tag">Discover. Watch. Follow. Get Discovered.</p>
+            <p className="rtv-hero-tag">
+              Discover. Watch. Follow. Get discovered — every woman, every background.
+            </p>
             <div className="rtv-hero-ctas">
               {onWatch ? (
                 <button type="button" onClick={onWatch} className="rtv-btn rtv-btn-primary">
@@ -39,7 +41,7 @@ export default function ReelsTvHero({ signedIn, onWatch }) {
           <figure className="rtv-hero-portrait">
             <Image
               src={HERO_PORTRAIT}
-              alt="Baddies featured on BaddieReels.tv"
+              alt="Women creators featured on BaddieReels.tv"
               fittingType="fill"
               focalPointX={0.5}
               focalPointY={0.4}
