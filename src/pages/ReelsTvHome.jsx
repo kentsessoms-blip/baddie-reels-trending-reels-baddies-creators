@@ -44,7 +44,6 @@ export default function ReelsTvHome() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [category, setCategory] = useState("all");
-  const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [watching, setWatching] = useState(null);
 
@@ -125,31 +124,25 @@ export default function ReelsTvHome() {
 
   return (
     <div className="rtv">
-      <ReelsTvNav
-        user={user}
-        active={category}
-        onSelect={onCategory}
-        searchOpen={searchOpen}
-        query={query}
-        onQuery={setQuery}
-        onToggleSearch={() => {
-          setSearchOpen((open) => {
-            if (open) setQuery("");
-            return !open;
-          });
-        }}
-      />
+      <ReelsTvNav user={user} active={category} onSelect={onCategory} query={query} onQuery={setQuery} />
 
-      <ReelsTvHero signedIn={!!user} onWatch={openLatest} />
+      {/* While a search or a category is active the feed jumps straight to its
+          results, so the hero never stands between the viewer and what they
+          typed. */}
+      {!focused && (
+        <>
+          <ReelsTvHero signedIn={!!user} onWatch={openLatest} />
 
-      <div className="rtv-wrap">
-        <ReelsTvWomenBand />
-      </div>
+          <div className="rtv-wrap">
+            <ReelsTvWomenBand />
+          </div>
 
-      {featuredCreators.length > 0 && (
-        <div className="rtv-wrap">
-          <ReelsTvFeaturedCarousel creators={featuredCreators} />
-        </div>
+          {featuredCreators.length > 0 && (
+            <div className="rtv-wrap">
+              <ReelsTvFeaturedCarousel creators={featuredCreators} />
+            </div>
+          )}
+        </>
       )}
 
       <ReelsTvCategories active={category} onChange={onCategory} />

@@ -189,18 +189,22 @@
   .rtv-menu-btn { flex: none; width: 44px; height: 44px; }
 }
 
+/* Always-visible search: sits directly under the sticky header, so the field
+   is on screen the moment the page opens instead of behind a tap. */
+.rtv-searchbar-wrap { padding-top: 12px; }
 .rtv-searchbar {
   display: flex;
   align-items: center;
   gap: 9px;
   padding: 0 14px;
-  height: 44px;
-  margin-bottom: 10px;
+  height: 46px;
   border: 1px solid var(--rtv-line);
   border-radius: 999px;
   background: var(--rtv-panel);
   color: var(--rtv-muted);
+  transition: border-color 0.18s ease;
 }
+.rtv-searchbar:focus-within { border-color: var(--rtv-pink); }
 .rtv-searchbar input {
   flex: 1;
   min-width: 0;
@@ -209,8 +213,24 @@
   background: transparent;
   color: #fff;
   font-size: 14px;
+  -webkit-appearance: none;
+  appearance: none;
 }
+.rtv-searchbar input::-webkit-search-cancel-button { display: none; }
 .rtv-searchbar input::placeholder { color: rgba(255, 255, 255, 0.4); }
+.rtv-searchbar-clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  cursor: pointer;
+}
+.rtv-searchbar-clear:hover { background: rgba(255, 255, 255, 0.2); }
 
 /* ---------- hero: compact two columns ---------- */
 .rtv-hero { padding: 16px 0 18px; }

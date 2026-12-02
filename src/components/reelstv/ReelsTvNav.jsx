@@ -12,9 +12,11 @@ const LINKS = [
 // One row: brand, centred sections, icon utilities and the pink join pill.
 // On the homepage the sections switch the feed in place; on the secondary pages
 // the same links navigate back, so no control is ever a dead click.
-export default function ReelsTvNav({ user, active = "", onSelect, searchOpen = false, query = "", onQuery, onToggleSearch }) {
+export default function ReelsTvNav({ user, active = "", onSelect, query = "", onQuery }) {
   const interactive = typeof onSelect === "function";
-  const searchable = typeof onToggleSearch === "function";
+  // A page that passes onQuery gets a search field that is always on screen,
+  // the way Instagram and YouTube keep search visible instead of behind a tap.
+  const searchable = typeof onQuery === "function";
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -27,6 +29,7 @@ export default function ReelsTvNav({ user, active = "", onSelect, searchOpen = f
   }, [menuOpen]);
 
   return (
+    <>
     <header className="rtv-nav">
       <div className="rtv-wrap">
         <div className="rtv-nav-row">
@@ -66,17 +69,7 @@ export default function ReelsTvNav({ user, active = "", onSelect, searchOpen = f
           </nav>
 
           <div className="rtv-nav-right">
-            {searchable ? (
-              <button
-                type="button"
-                onClick={onToggleSearch}
-                className="rtv-icon-btn"
-                aria-label={searchOpen ? "Close search" : "Search reels and creators"}
-                aria-expanded={searchOpen}
-              >
-                {searchOpen ? <X size={17} aria-hidden="true" /> : <Search size={17} aria-hidden="true" />}
-              </button>
-            ) : (
+            {!searchable && (
               <Link to="/reels-tv" className="rtv-icon-btn" aria-label="Search reels and creators">
                 <Search size={17} aria-hidden="true" />
               </Link>
@@ -106,19 +99,7 @@ export default function ReelsTvNav({ user, active = "", onSelect, searchOpen = f
 
         {menuOpen && (
           <div id="rtv-mobile-menu" className="rtv-menu-panel">
-            {searchable ? (
-              <button
-                type="button"
-                className="rtv-menu-item"
-                onClick={() => {
-                  setMenuOpen(false);
-                  if (!searchOpen) onToggleSearch();
-                }}
-              >
-                <Search size={16} aria-hidden="true" />
-                Search
-              </button>
-            ) : (
+            {!searchable && (
               <Link to="/reels-tv" className="rtv-menu-item" onClick={() => setMenuOpen(false)}>
                 <Search size={16} aria-hidden="true" />
                 Search
@@ -170,19 +151,33 @@ export default function ReelsTvNav({ user, active = "", onSelect, searchOpen = f
           </div>
         )}
 
-        {searchable && searchOpen && (
-          <label className="rtv-searchbar">
-            <Search size={15} aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => onQuery(event.target.value)}
-              placeholder="Search reels, captions and creators"
-              autoFocus
-            />
-          </label>
-        )}
       </div>
     </header>
+
+    {searchable && (
+      <div className="rtv-wrap rtv-searchbar-wrap">
+        <div className="rtv-searchbar" role="search">
+          <Search size={16} aria-hidden="true" />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => onQuery(event.target.value)}
+            placeholder="Search reels and creators"
+            aria-label="Search reels and creators"
+          />
+          {query && (
+            <button
+              type="button"
+              className="rtv-searchbar-clear"
+              onClick={() => onQuery("")}
+              aria-label="Clear search"
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </div>
+    )}
+    </>
   );
 }
