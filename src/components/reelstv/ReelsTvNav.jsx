@@ -29,7 +29,6 @@ export default function ReelsTvNav({ user, active = "", onSelect, query = "", on
   }, [menuOpen]);
 
   return (
-    <>
     <header className="rtv-nav">
       <div className="rtv-wrap">
         <div className="rtv-nav-row">
@@ -97,6 +96,31 @@ export default function ReelsTvNav({ user, active = "", onSelect, query = "", on
           </div>
         </div>
 
+        {searchable && (
+          <div className="rtv-searchbar-wrap" role="search">
+            <div className="rtv-searchbar">
+              <Search size={16} aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => onQuery(event.target.value)}
+                placeholder="Search reels and creators"
+                aria-label="Search reels and creators"
+              />
+              {query && (
+                <button
+                  type="button"
+                  className="rtv-searchbar-clear"
+                  onClick={() => onQuery("")}
+                  aria-label="Clear search"
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         {menuOpen && (
           <div id="rtv-mobile-menu" className="rtv-menu-panel">
             {!searchable && (
@@ -153,31 +177,5 @@ export default function ReelsTvNav({ user, active = "", onSelect, query = "", on
 
       </div>
     </header>
-
-    {searchable && (
-      <div className="rtv-wrap rtv-searchbar-wrap">
-        <div className="rtv-searchbar" role="search">
-          <Search size={16} aria-hidden="true" />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => onQuery(event.target.value)}
-            placeholder="Search reels and creators"
-            aria-label="Search reels and creators"
-          />
-          {query && (
-            <button
-              type="button"
-              className="rtv-searchbar-clear"
-              onClick={() => onQuery("")}
-              aria-label="Clear search"
-            >
-              <X size={14} aria-hidden="true" />
-            </button>
-          )}
-        </div>
-      </div>
-    )}
-    </>
   );
 }

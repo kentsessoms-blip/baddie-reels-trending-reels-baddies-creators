@@ -145,7 +145,9 @@ export default function ReelsTvHome() {
         </>
       )}
 
-      <ReelsTvCategories active={category} onChange={onCategory} />
+      {/* The filter strip steps aside while a search is running, so the
+          matches sit directly under the search field. */}
+      {!trimmedQuery && <ReelsTvCategories active={category} onChange={onCategory} />}
 
       <main className="rtv-wrap rtv-main">
         {loading && (

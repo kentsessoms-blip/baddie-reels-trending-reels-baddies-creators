@@ -189,9 +189,12 @@
   .rtv-menu-btn { flex: none; width: 44px; height: 44px; }
 }
 
-/* Always-visible search: sits directly under the sticky header, so the field
-   is on screen the moment the page opens instead of behind a tap. */
-.rtv-searchbar-wrap { padding-top: 12px; }
+/* Always-visible search: a second row of the sticky header, so the field stays
+   at the top of the screen while the feed scrolls under it.
+   --rtv-header-h is the header's real height (64px row + 46px field + 10px
+   padding + 1px border) and keeps the filter strip stuck below it. */
+.rtv { --rtv-header-h: 121px; }
+.rtv-searchbar-wrap { padding-bottom: 10px; }
 .rtv-searchbar {
   display: flex;
   align-items: center;
@@ -312,7 +315,7 @@
 /* ---------- filter pills ---------- */
 .rtv-cats {
   position: sticky;
-  top: 64px;
+  top: var(--rtv-header-h, 121px);
   z-index: 30;
   background: rgba(9, 9, 9, 0.96);
   backdrop-filter: blur(16px);
