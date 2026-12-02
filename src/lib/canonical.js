@@ -16,7 +16,8 @@ const REELS_PATHS = new Set([
 
 export function isReelsPath(pathname) {
   const path = String(pathname || "/").toLowerCase().replace(/\/+$/, "") || "/";
-  return REELS_PATHS.has(path);
+  // Creator pages live under /reels-tv/creator/… and belong to the reels site.
+  return REELS_PATHS.has(path) || path.startsWith("/reels-tv/");
 }
 
 export function canonicalFor(pathname) {

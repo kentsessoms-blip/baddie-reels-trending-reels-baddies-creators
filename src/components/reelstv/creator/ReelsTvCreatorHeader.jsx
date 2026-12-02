@@ -1,0 +1,58 @@
+import React from "react";
+import { BadgeCheck } from "lucide-react";
+import { Image } from "@/components/ui/image";
+import FollowButton from "@/components/FollowButton";
+
+function initials(name, username) {
+  const source = String(name || username || "").trim();
+  if (!source) return "B";
+  return source
+    .split(/[\s._-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
+}
+
+// The identity block of a BaddieReels creator page: cover, portrait, name,
+// handle, craft and place, the real follow control, then the bio. Everything
+// shown here arrives from the public profile projection — nothing is invented.
+export default function ReelsTvCreatorHeader({ profile, viewer }) {
+  const name = profile.display_name || `@${profile.username}`;
+  const tint = profile.theme_color || "#ff1493";
+  const meta = [profile.occupation, profile.location].filter(Boolean).join(" · ");
+
+  return (
+    <section className="rtv-creator-head">
+      <div
+        className="rtv-creator-cover"
+        style={profile.cover_url ? undefined : { background: `radial-gradient(120% 100% at 18% 0%, ${tint}55, #121214 72%)` }}
+      >
+        {profile.cover_url && <Image src={profile.cover_url} alt="" fittingType="fill" focalPointY={0.4} />}
+      </div>
+
+      <div className="rtv-creator-identity">
+        <span className="rtv-creator-avatar" style={{ borderColor: tint }}>
+          {profile.photo_url ? (
+            <Image src={profile.photo_url} alt={name} fittingType="fill" focalPointY={0.35} />
+          ) : (
+            initials(profile.display_name, profile.username)
+          )}
+        </span>
+        <div className="rtv-creator-who">
+          <h1 className="rtv-creator-name">
+            {name}
+            {profile.verified && <BadgeCheck size={17} aria-label="Verified creator" />}
+          </h1>
+          <p className="rtv-creator-handle">@{profile.username}</p>
+          {meta && <p className="rtv-creator-meta">{meta}</p>}
+          <div className="rtv-creator-follow">
+            <FollowButton profile={profile} viewer={viewer} />
+          </div>
+        </div>
+      </div>
+
+      {profile.bio && <p className="rtv-creator-bio">{profile.bio}</p>}
+    </section>
+  );
+}

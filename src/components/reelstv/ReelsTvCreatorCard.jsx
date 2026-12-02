@@ -23,7 +23,7 @@ export default function ReelsTvCreatorCard({ creator, gold = false }) {
 
   return (
     <Link
-      to={`/${encodeURIComponent(creator.username)}`}
+      to={`/reels-tv/creator/${encodeURIComponent(creator.username)}`}
       className={gold ? "rtv-baddie rtv-baddie-gold" : "rtv-baddie"}
     >
       <div className="rtv-baddie-photo">

@@ -1,0 +1,185 @@
+import React, { useMemo, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, Film, Loader2, Play, SearchX } from "lucide-react";
+import { useAuth } from "@/lib/AuthContext";
+import { useSeoMeta } from "@/hooks/useSeoMeta";
+import { reelCall, reelDeviceType } from "@/lib/reels";
+import { canonicalFor } from "@/lib/canonical";
+import ReelsTvNav from "@/components/reelstv/ReelsTvNav";
+import ReelsTvBottomNav from "@/components/reelstv/ReelsTvBottomNav";
+import ReelsTvReelCard from "@/components/reelstv/ReelsTvReelCard";
+import ReelsTvPlayer from "@/components/reelstv/ReelsTvPlayer";
+import ReelsTvCreatorHeader from "@/components/reelstv/creator/ReelsTvCreatorHeader";
+import ReelsTvCreatorLinks from "@/components/reelstv/creator/ReelsTvCreatorLinks";
+import CreatorPortfolio from "@/components/portfolio/CreatorPortfolio";
+import "@/components/reelstv/reelstv.css";
+
+// A creator's BaddieReels page: who they are, their bio, their links, their
+// portfolio and the reels they published. Every field comes from the public
+// profile projection and the published-reel feed, so a visitor only ever sees
+// what the creator and the review queue actually released.
+export default function ReelsTvCreator() {
+  const { user } = useAuth();
+  const { username: rawUsername } = useParams();
+  const username = String(rawUsername || "").replace(/^@/, "").toLowerCase();
+  const [watching, setWatching] = useState(null);
+
+  const profileQuery = useQuery({
+    queryKey: ["reels-creator", username, user?.id || "guest"],
+    // A missing handle answers 404 with a JSON body; that body is the page's
+    // "no creator here" state rather than a failed load.
+    queryFn: async () => {
+      try {
+        return await reelCall("getPublicProfile", { username, source: "direct", device_type: reelDeviceType() });
+      } catch (error) {
+        const payload = error?.response?.data;
+        if (payload?.error) return payload;
+        throw error;
+      }
+    },
+    enabled: !!username,
+    staleTime: 30000,
+    retry: false,
+  });
+
+  const data = profileQuery.data;
+  const profile = data?.profile;
+  const restricted = !!data?.restricted;
+
+  const reelsQuery = useQuery({
+    queryKey: ["reels-creator-feed", username],
+    queryFn: () => reelCall("getReelsFeed", { search: username }),
+    enabled: !!username && !!profile && !restricted,
+    staleTime: 30000,
+    retry: false,
+  });
+
+  // The feed search matches usernames loosely; the page keeps only this
+  // creator's own published reels.
+  const reels = useMemo(
+    () => (reelsQuery.data?.items || []).filter((reel) => String(reel.creator?.username || "").toLowerCase() === username),
+    [reelsQuery.data, username]
+  );
+
+  const links = useMemo(
+    () => (data?.links || []).filter((link) => link.enabled !== false && !["reel", "promo"].includes(link.category)),
+    [data?.links]
+  );
+
+  useSeoMeta({
+    title: profile
+      ? `${profile.display_name || profile.username} (@${profile.username}) | BaddieReels.tv`
+      : "Creator | BaddieReels.tv",
+    description: profile?.bio?.slice(0, 160) || `Watch reels from @${username} on BaddieReels.tv.`,
+    image: profile?.photo_url,
+    siteName: "BaddieReels.tv",
+    canonicalUrl: canonicalFor(window.location.pathname),
+  });
+
+  const notFound = !!data?.error || (!profileQuery.isPending && !profileQuery.isError && !profile);
+
+  return (
+    <div className="rtv">
+      <ReelsTvNav user={user} active="" />
+
+      <main className="rtv-wrap rtv-creator-main">
+        <Link to="/reels-tv" className="rtv-creator-back">
+          <ArrowLeft size={15} aria-hidden="true" /> All reels
+        </Link>
+
+        {profileQuery.isPending && (
+          <div className="rtv-empty" role="status">
+            <p className="rtv-empty-title">
+              <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Loading creator
+            </p>
+          </div>
+        )}
+
+        {notFound && (
+          <div className="rtv-empty">
+            <p className="rtv-empty-title"><SearchX size={14} aria-hidden="true" /> No creator at that handle</p>
+            <p className="rtv-empty-body">The handle @{username || "unknown"} doesn't match a BaddieReels creator.</p>
+            <Link to="/reels-tv/places" className="rtv-empty-cta">Browse creators</Link>
+          </div>
+        )}
+
+        {profileQuery.isError && (
+          <div className="rtv-empty">
+            <p className="rtv-empty-title"><Film size={14} aria-hidden="true" /> This profile couldn't load</p>
+            <p className="rtv-empty-body">Nothing was lost. Try again in a moment.</p>
+            <button type="button" className="rtv-empty-cta" onClick={() => profileQuery.refetch()}>Try again</button>
+          </div>
+        )}
+
+        {restricted && profile && (
+          <div className="rtv-empty" style={{ marginTop: 14 }}>
+            <p className="rtv-empty-title"><Film size={14} aria-hidden="true" /> @{profile.username} isn't public right now</p>
+            <p className="rtv-empty-body">
+              {data.paused
+                ? "This creator has paused their profile."
+                : data.is_age_restricted
+                  ? "This profile is for adults only and opens after an age check."
+                  : "This profile is private and opens for approved viewers only."}
+            </p>
+            <Link to={`/${encodeURIComponent(profile.username)}`} className="rtv-empty-cta">Open the profile</Link>
+          </div>
+        )}
+
+        {profile && !restricted && (
+          <>
+            <ReelsTvCreatorHeader profile={profile} viewer={user} />
+
+            <ReelsTvCreatorLinks links={links} />
+
+            <CreatorPortfolio items={data.portfolio || []} theme="#ff1493" dark className="rtv-creator-portfolio" />
+
+            <section className="rtv-section" aria-labelledby="rtv-creator-reels">
+              <div className="rtv-section-head">
+                <div className="rtv-section-heading">
+                  <h2 id="rtv-creator-reels" className="rtv-section-title">
+                    <Play size={17} aria-hidden="true" /> Reels
+                  </h2>
+                  <p className="rtv-section-sub">
+                    {reels.length} published {reels.length === 1 ? "reel" : "reels"}
+                  </p>
+                </div>
+              </div>
+
+              {reels.length > 0 ? (
+                <div className="rtv-reel-row">
+                  {reels.map((reel) => (
+                    <ReelsTvReelCard
+                      key={reel.id}
+                      reel={reel}
+                      onOpen={(picked) => setWatching({ startId: picked.id, items: reels })}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="rtv-empty">
+                  <p className="rtv-empty-title"><Film size={14} aria-hidden="true" /> No published reels yet</p>
+                  <p className="rtv-empty-body">
+                    Reels appear here after they are approved for the feed. Nothing is shown until one of this
+                    creator's reels goes live.
+                  </p>
+                </div>
+              )}
+            </section>
+          </>
+        )}
+      </main>
+
+      <ReelsTvBottomNav active="profile" user={user} />
+
+      {watching && (
+        <ReelsTvPlayer
+          items={watching.items}
+          startId={watching.startId}
+          user={user}
+          onClose={() => setWatching(null)}
+        />
+      )}
+    </div>
+  );
+}

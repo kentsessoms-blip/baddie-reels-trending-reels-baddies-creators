@@ -26,6 +26,7 @@ const BaddieReelsLanding = React.lazy(() => import('@/pages/BaddieReelsLanding')
 const ReelsTvHome = React.lazy(() => import('@/pages/ReelsTvHome'));
 const ReelsTvPlans = React.lazy(() => import('@/pages/ReelsTvPlans'));
 const ReelsTvPlaces = React.lazy(() => import('@/pages/ReelsTvPlaces'));
+const ReelsTvCreator = React.lazy(() => import('@/pages/ReelsTvCreator'));
 const CommunityGuidelines = React.lazy(() => import('@/pages/CommunityGuidelines'));
 const VibesWelcome = React.lazy(() => import('@/pages/VibesWelcome'));
 const VibeShare = React.lazy(() => import('@/pages/VibeShare'));
@@ -122,6 +123,7 @@ const AuthenticatedApp = () => {
       <Route path="/reels-tv" element={<ReelsTvHome />} />
       <Route path="/reels-tv/plans" element={<ReelsTvPlans />} />
       <Route path="/reels-tv/places" element={<ReelsTvPlaces />} />
+      <Route path="/reels-tv/creator/:username" element={<ReelsTvCreator />} />
       <Route path="/community-guidelines" element={<CommunityGuidelines />} />
       <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
       <Route path="/" element={<ReelsTvHome />} />
