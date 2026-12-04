@@ -35,6 +35,9 @@ function creatorCard(profile: any, followerCount: number) {
     display_name: profile.display_name || null,
     photo_url: profile.photo_url || null,
     verified: !!profile.verified,
+    // Already part of the visitor-facing profile projection; the home cards
+    // need it to offer the real Follow and Message actions.
+    created_by_id: profile.created_by_id || null,
     ...loc,
     followers: Math.max(0, Number(followerCount || 0)),
   };

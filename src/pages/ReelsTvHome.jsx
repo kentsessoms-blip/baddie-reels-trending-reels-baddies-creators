@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Crown, Film, Loader2, SearchX } from "lucide-react";
@@ -13,9 +13,16 @@ import ReelsTvCategories from "@/components/reelstv/ReelsTvCategories";
 import ReelsTvSection from "@/components/reelstv/ReelsTvSection";
 import ReelsTvReelCard from "@/components/reelstv/ReelsTvReelCard";
 import ReelsTvFeaturedCarousel from "@/components/reelstv/ReelsTvFeaturedCarousel";
-import ReelsTvBottomNav from "@/components/reelstv/ReelsTvBottomNav";
 import ReelsTvPlayer from "@/components/reelstv/ReelsTvPlayer";
+import ReelsTvHomeTopBar from "@/components/reelstv/home/ReelsTvHomeTopBar";
+import ReelsTvHomeSearch from "@/components/reelstv/home/ReelsTvHomeSearch";
+import ReelsTvHomeChips, { chipLabel } from "@/components/reelstv/home/ReelsTvHomeChips";
+import ReelsTvFeaturedReel from "@/components/reelstv/home/ReelsTvFeaturedReel";
+import ReelsTvReelGrid from "@/components/reelstv/home/ReelsTvReelGrid";
+import ReelsTvCreatorStrip from "@/components/reelstv/home/ReelsTvCreatorStrip";
+import ReelsTvHomeBottomNav from "@/components/reelstv/home/ReelsTvHomeBottomNav";
 import "@/components/reelstv/reelstv.css";
+import "@/components/reelstv/home/reelstv-home.css";
 
 const TITLE = "BaddieReels.tv | Where All The Baddies At";
 const DESCRIPTION =
@@ -32,6 +39,8 @@ const FOCUS_TITLE = {
   verified: "Verified Reels",
 };
 
+const TEXT_CATEGORIES = ["beauty", "fashion", "lifestyle", "music"];
+
 function matchesText(reel, term) {
   return [reel.title, reel.caption, reel.theme, ...(reel.hashtags || [])]
     .filter(Boolean)
@@ -40,16 +49,32 @@ function matchesText(reel, term) {
     .includes(term);
 }
 
+function searchText(reel) {
+  return [reel.creator?.username, reel.creator?.display_name, reel.title, reel.caption, ...(reel.hashtags || [])]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+}
+
 export default function ReelsTvHome() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const searchRef = useRef(null);
+
+  // Desktop keeps its own filter state; the mobile discovery layer has its own
+  // so neither surface can disturb the other.
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
+  const [mChip, setMChip] = useState("for_you");
+  const [mQuery, setMQuery] = useState("");
   const [watching, setWatching] = useState(null);
 
-  const onReelsHost =
-    typeof window !== "undefined" &&
-    ["baddiereels.tv", "baddiereels.com"].includes(window.location.hostname.toLowerCase().replace(/^www\./, ""));
+  // The page supplies its own five-tab bar on phones, so the app-wide one steps
+  // aside while this page is mounted.
+  useEffect(() => {
+    document.body.classList.add("rtvh-page-open");
+    return () => document.body.classList.remove("rtvh-page-open");
+  }, []);
 
   useSeoMeta({
     title: TITLE,
@@ -76,6 +101,7 @@ export default function ReelsTvHome() {
   const featuredCreators = featured?.items || [];
   const rest = sections.filter((section) => section.key !== "trending" && section.key !== "featured");
 
+  // ── desktop filtering (unchanged) ─────────────────────────────────────────
   const trimmedQuery = query.trim().toLowerCase();
   const focused = !!trimmedQuery || (category !== "all" && category !== "trending");
   const focusTitle = trimmedQuery
@@ -89,22 +115,85 @@ export default function ReelsTvHome() {
     else if (category !== "all" && category !== "latest" && category !== "trending") {
       list = list.filter((reel) => matchesText(reel, category));
     }
-    if (trimmedQuery) {
-      list = list.filter((reel) =>
-        [reel.creator?.username, reel.creator?.display_name, reel.title, reel.caption]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase()
-          .includes(trimmedQuery)
-      );
-    }
+    if (trimmedQuery) list = list.filter((reel) => searchText(reel).includes(trimmedQuery));
     return list;
   }, [allReels, category, trimmedQuery]);
 
-  // Reel cards, and the hero's own watch button, open the full-screen player in
-  // place instead of sending the viewer to another page. The player gets the
-  // collection the viewer tapped, so swiping continues through that row in its
-  // own order rather than jumping into the whole feed.
+  // ── mobile discovery ──────────────────────────────────────────────────────
+  const creatorRoster = useMemo(() => {
+    const seen = new Set();
+    const roster = [];
+    for (const section of sections) {
+      if (section.kind !== "creators") continue;
+      for (const creator of section.items || []) {
+        if (!creator?.profile_id || seen.has(creator.profile_id)) continue;
+        seen.add(creator.profile_id);
+        roster.push(creator);
+      }
+    }
+    return roster;
+  }, [sections]);
+
+  const mTerm = mQuery.trim().toLowerCase();
+
+  const mobileReels = useMemo(() => {
+    if (mChip === "live") return [];
+    let list = mChip === "trending" ? trending?.items || [] : allReels;
+    if (TEXT_CATEGORIES.includes(mChip)) list = list.filter((reel) => matchesText(reel, mChip));
+    if (mChip === "new") {
+      list = [...list].sort((a, b) => String(b.created_date || "").localeCompare(String(a.created_date || "")));
+    }
+    if (mTerm) list = list.filter((reel) => searchText(reel).includes(mTerm));
+    return list;
+  }, [allReels, trending, mChip, mTerm]);
+
+  const matchedCreators = useMemo(() => {
+    if (!mTerm) return [];
+    return creatorRoster.filter((creator) =>
+      [creator.username, creator.display_name].filter(Boolean).join(" ").toLowerCase().includes(mTerm)
+    );
+  }, [creatorRoster, mTerm]);
+
+  const heroReel = !mTerm && mChip === "for_you"
+    ? allReels.find((reel) => reel.pinned) || allReels[0] || null
+    : null;
+
+  const emptyCopy = (() => {
+    if (mChip === "live") {
+      return {
+        title: "Nobody is live right now",
+        body: "Live rooms appear here the moment a creator goes live. Nothing is shown until then.",
+      };
+    }
+    if (mTerm) {
+      return {
+        title: "No matches for that search",
+        body: `Nothing published matches “${mQuery.trim()}” yet. Try a creator's handle, a hashtag or a category.`,
+      };
+    }
+    if (mChip === "trending") {
+      return {
+        title: "Nothing trending yet",
+        body: "Trending fills up from real plays. No published reel has enough plays in the last few days to rank here.",
+      };
+    }
+    if (mChip !== "for_you") {
+      return {
+        title: `No ${chipLabel(mChip)} reels yet`,
+        body: "This category fills up as creators publish. Nothing appears until a real reel is approved for the feed.",
+      };
+    }
+    return {
+      title: "No reels published yet",
+      body: "Every reel is reviewed before it goes live. Nothing is shown here until a real creator's reel has been approved.",
+    };
+  })();
+
+  const resetMobile = () => {
+    setMChip("for_you");
+    setMQuery("");
+  };
+
   const openPlayer = (reel, list) => setWatching({
     startId: reel.id,
     items: list && list.length ? list : allReels,
@@ -122,163 +211,255 @@ export default function ReelsTvHome() {
   const loading = home.isPending;
   const notLive = data && data.live === false;
 
-  return (
-    <div className="rtv">
-      <ReelsTvNav user={user} active={category} onSelect={onCategory} query={query} onQuery={setQuery} />
-
-      {/* While a search or a category is active the feed jumps straight to its
-          results, so the hero never stands between the viewer and what they
-          typed. */}
-      {!focused && (
-        <>
-          <ReelsTvHero signedIn={!!user} onWatch={openLatest} />
-
-          <div className="rtv-wrap">
-            <ReelsTvWomenBand />
-          </div>
-
-          {featuredCreators.length > 0 && (
-            <div className="rtv-wrap">
-              <ReelsTvFeaturedCarousel creators={featuredCreators} />
-            </div>
-          )}
-        </>
+  const mobileEmpty = (
+    <div className="rtvh-empty">
+      <p className="rtvh-empty-title"><SearchX size={14} aria-hidden="true" /> {emptyCopy.title}</p>
+      <p className="rtvh-empty-body">{emptyCopy.body}</p>
+      {(mTerm || mChip !== "for_you") && (
+        <button type="button" className="rtvh-cta" onClick={resetMobile}>Back to For You</button>
       )}
+    </div>
+  );
 
-      {/* The filter strip steps aside while a search is running, so the
-          matches sit directly under the search field. */}
-      {!trimmedQuery && <ReelsTvCategories active={category} onChange={onCategory} />}
+  return (
+    <div className="rtv rtv-home">
+      {/* ───────────── premium mobile discovery (below 1024px) ───────────── */}
+      <div className="rtvh">
+        <h1 className="rtvh-sr">BaddieReels.tv — watch reels from women creators of every background</h1>
 
-      <main className="rtv-wrap rtv-main">
+        <ReelsTvHomeTopBar
+          user={user}
+          onSearch={() => {
+            searchRef.current?.focus();
+            searchRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+          }}
+        />
+
+        <ReelsTvHomeSearch value={mQuery} onChange={setMQuery} inputRef={searchRef} />
+
+        {!mTerm && <ReelsTvHomeChips active={mChip} onChange={setMChip} />}
+
         {loading && (
-          <div className="rtv-empty" role="status">
-            <p className="rtv-empty-title">
-              <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Loading BaddieReels
-            </p>
+          <div aria-busy="true" aria-live="polite">
+            <div className="rtvh-skel-hero" />
+            <div className="rtvh-skel-grid" style={{ marginTop: 18 }}>
+              {Array.from({ length: 9 }).map((_, index) => <span key={index} />)}
+            </div>
           </div>
         )}
 
         {home.isError && (
-          <div className="rtv-empty">
-            <p className="rtv-empty-title"><Film size={14} aria-hidden="true" /> The feed couldn't load</p>
-            <p className="rtv-empty-body">Nothing was lost. Try again in a moment.</p>
-            <button type="button" className="rtv-empty-cta" onClick={() => home.refetch()}>Try again</button>
+          <div className="rtvh-notice" role="alert">
+            The feed couldn't load. Nothing was lost.
+            <button type="button" className="rtvh-cta" style={{ marginTop: 10 }} onClick={() => home.refetch()}>
+              Try again
+            </button>
           </div>
         )}
 
         {notLive && (
-          <p className="rtv-notice">
+          <p className="rtvh-notice">
             {data.reason === "reels_disabled"
               ? "BaddieReels isn't open to the public yet. Check back soon."
               : "BaddieReels is in limited testing right now. Public reels open once the team finishes review."}
           </p>
         )}
 
-        {data?.live && !allReels.length && (
-          <div className="rtv-empty" style={{ marginTop: 14 }}>
-            <p className="rtv-empty-title"><Film size={14} aria-hidden="true" /> No reels published yet</p>
-            <p className="rtv-empty-body">
-              Every reel on BaddieReels is reviewed before it goes live. Nothing is shown here until a real
-              creator's reel has been approved — no sample profiles, no placeholder videos.
-            </p>
-            <Link to={user ? "/dashboard" : "/register"} className="rtv-empty-cta">
-              {user ? "Publish your first reel" : "Become a Baddie"}
-            </Link>
-          </div>
-        )}
-
-        {data?.live && allReels.length > 0 && focused && (
-          <section className="rtv-section" aria-live="polite">
-            <div className="rtv-section-head">
-              <div className="rtv-section-heading">
-                <h2 className="rtv-section-title">{focusTitle}</h2>
-                <p className="rtv-section-sub">
-                  {filtered.length} {filtered.length === 1 ? "reel" : "reels"}
-                </p>
-              </div>
-            </div>
-            {filtered.length > 0 ? (
-              <div className="rtv-reel-row">
-                {filtered.map((reel) => (
-                  <ReelsTvReelCard
-                    key={reel.id}
-                    reel={reel}
-                    onOpen={(picked) => openPlayer(picked, filtered)}
-                    showCreator
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="rtv-empty">
-                <p className="rtv-empty-title"><SearchX size={14} aria-hidden="true" /> Nothing here yet</p>
-                <p className="rtv-empty-body">
-                  {trimmedQuery
-                    ? "No published reel matches that search yet."
-                    : `No published reels match ${focusTitle.toLowerCase()} yet.`}
-                </p>
-                <button
-                  type="button"
-                  className="rtv-empty-cta"
-                  onClick={() => { setCategory("all"); setQuery(""); }}
-                >
-                  Back to all reels
-                </button>
-              </div>
-            )}
-          </section>
-        )}
-
-        {data?.live && allReels.length > 0 && !focused && (
+        {data?.live && (
           <>
-            {trending ? (
-              <ReelsTvSection section={trending} onOpen={(reel) => openPlayer(reel, trending.items)} />
-            ) : (
-              <section className="rtv-section">
-                <div className="rtv-section-head">
-                  <div className="rtv-section-heading">
-                    <h2 className="rtv-section-title">Trending Reels</h2>
-                  </div>
-                </div>
-                <div className="rtv-empty">
-                  <p className="rtv-empty-title"><Film size={14} aria-hidden="true" /> Nothing trending yet</p>
-                  <p className="rtv-empty-body">
-                    Trending fills up from real plays. No published reel has enough plays in the last few days to
-                    rank here, so the row stays empty rather than showing numbers that aren't real.
-                  </p>
-                </div>
-              </section>
+            {!mTerm && mChip === "for_you" && (
+              <ReelsTvFeaturedReel reel={heroReel} onOpen={(reel) => openPlayer(reel, allReels)} />
             )}
 
-            {!featured && (
-              <section className="rtv-section">
-                <div className="rtv-section-head">
-                  <div className="rtv-section-heading">
-                    <h2 className="rtv-section-title">
-                      <Crown size={17} aria-hidden="true" /> Featured Baddies
-                    </h2>
-                  </div>
-                  <Link to={CREATOR_DIRECTORY} className="rtv-section-link">View All →</Link>
-                </div>
-                <div className="rtv-empty">
-                  <p className="rtv-empty-title"><Crown size={14} aria-hidden="true" /> No featured Baddies yet</p>
-                  <p className="rtv-empty-body">
-                    This row is hand-picked by the BaddieReels team from creators who chose to be discoverable.
-                    Until the first picks are made, no profile is shown here.
-                  </p>
-                </div>
-              </section>
+            {matchedCreators.length > 0 && (
+              <ReelsTvCreatorStrip creators={matchedCreators} viewer={user} title="Creators" showAll={false} />
             )}
 
-            {rest.map((section) => (
-              <ReelsTvSection
-                key={section.key}
-                section={section}
-                onOpen={(reel) => openPlayer(reel, section.items)}
-              />
-            ))}
+            <div className="rtvh-head">
+              <div>
+                <h2 className="rtvh-head-title">
+                  {mTerm ? `Results for “${mQuery.trim()}”` : chipLabel(mChip)}
+                </h2>
+                <p className="rtvh-head-sub" aria-live="polite">
+                  {mobileReels.length} {mobileReels.length === 1 ? "reel" : "reels"}
+                </p>
+              </div>
+              <Link to="/reels" className="rtvh-head-link">Open feed</Link>
+            </div>
+
+            <ReelsTvReelGrid
+              reels={mobileReels}
+              onOpen={(reel) => openPlayer(reel, mobileReels)}
+              empty={mobileEmpty}
+            />
+
+            {!mTerm && creatorRoster.length > 0 && (
+              <ReelsTvCreatorStrip creators={creatorRoster.slice(0, 8)} viewer={user} />
+            )}
           </>
         )}
-      </main>
+
+        <ReelsTvHomeBottomNav user={user} />
+      </div>
+
+      {/* ───────────── desktop layout (unchanged) ───────────── */}
+      <div className="rtvh-desk">
+        <ReelsTvNav user={user} active={category} onSelect={onCategory} query={query} onQuery={setQuery} />
+
+        {/* While a search or a category is active the feed jumps straight to its
+            results, so the hero never stands between the viewer and what they
+            typed. */}
+        {!focused && (
+          <>
+            <ReelsTvHero signedIn={!!user} onWatch={openLatest} />
+
+            <div className="rtv-wrap">
+              <ReelsTvWomenBand />
+            </div>
+
+            {featuredCreators.length > 0 && (
+              <div className="rtv-wrap">
+                <ReelsTvFeaturedCarousel creators={featuredCreators} />
+              </div>
+            )}
+          </>
+        )}
+
+        {/* The filter strip steps aside while a search is running, so the
+            matches sit directly under the search field. */}
+        {!trimmedQuery && <ReelsTvCategories active={category} onChange={onCategory} />}
+
+        <main className="rtv-wrap rtv-main">
+          {loading && (
+            <div className="rtv-empty" role="status">
+              <p className="rtv-empty-title">
+                <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Loading BaddieReels
+              </p>
+            </div>
+          )}
+
+          {home.isError && (
+            <div className="rtv-empty">
+              <p className="rtv-empty-title"><Film size={14} aria-hidden="true" /> The feed couldn't load</p>
+              <p className="rtv-empty-body">Nothing was lost. Try again in a moment.</p>
+              <button type="button" className="rtv-empty-cta" onClick={() => home.refetch()}>Try again</button>
+            </div>
+          )}
+
+          {notLive && (
+            <p className="rtv-notice">
+              {data.reason === "reels_disabled"
+                ? "BaddieReels isn't open to the public yet. Check back soon."
+                : "BaddieReels is in limited testing right now. Public reels open once the team finishes review."}
+            </p>
+          )}
+
+          {data?.live && !allReels.length && (
+            <div className="rtv-empty" style={{ marginTop: 14 }}>
+              <p className="rtv-empty-title"><Film size={14} aria-hidden="true" /> No reels published yet</p>
+              <p className="rtv-empty-body">
+                Every reel on BaddieReels is reviewed before it goes live. Nothing is shown here until a real
+                creator's reel has been approved — no sample profiles, no placeholder videos.
+              </p>
+              <Link to={user ? "/dashboard" : "/register"} className="rtv-empty-cta">
+                {user ? "Publish your first reel" : "Become a Baddie"}
+              </Link>
+            </div>
+          )}
+
+          {data?.live && allReels.length > 0 && focused && (
+            <section className="rtv-section" aria-live="polite">
+              <div className="rtv-section-head">
+                <div className="rtv-section-heading">
+                  <h2 className="rtv-section-title">{focusTitle}</h2>
+                  <p className="rtv-section-sub">
+                    {filtered.length} {filtered.length === 1 ? "reel" : "reels"}
+                  </p>
+                </div>
+              </div>
+              {filtered.length > 0 ? (
+                <div className="rtv-reel-row">
+                  {filtered.map((reel) => (
+                    <ReelsTvReelCard
+                      key={reel.id}
+                      reel={reel}
+                      onOpen={(picked) => openPlayer(picked, filtered)}
+                      showCreator
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="rtv-empty">
+                  <p className="rtv-empty-title"><SearchX size={14} aria-hidden="true" /> Nothing here yet</p>
+                  <p className="rtv-empty-body">
+                    {trimmedQuery
+                      ? "No published reel matches that search yet."
+                      : `No published reels match ${focusTitle.toLowerCase()} yet.`}
+                  </p>
+                  <button
+                    type="button"
+                    className="rtv-empty-cta"
+                    onClick={() => { setCategory("all"); setQuery(""); }}
+                  >
+                    Back to all reels
+                  </button>
+                </div>
+              )}
+            </section>
+          )}
+
+          {data?.live && allReels.length > 0 && !focused && (
+            <>
+              {trending ? (
+                <ReelsTvSection section={trending} onOpen={(reel) => openPlayer(reel, trending.items)} />
+              ) : (
+                <section className="rtv-section">
+                  <div className="rtv-section-head">
+                    <div className="rtv-section-heading">
+                      <h2 className="rtv-section-title">Trending Reels</h2>
+                    </div>
+                  </div>
+                  <div className="rtv-empty">
+                    <p className="rtv-empty-title"><Film size={14} aria-hidden="true" /> Nothing trending yet</p>
+                    <p className="rtv-empty-body">
+                      Trending fills up from real plays. No published reel has enough plays in the last few days to
+                      rank here, so the row stays empty rather than showing numbers that aren't real.
+                    </p>
+                  </div>
+                </section>
+              )}
+
+              {!featured && (
+                <section className="rtv-section">
+                  <div className="rtv-section-head">
+                    <div className="rtv-section-heading">
+                      <h2 className="rtv-section-title">
+                        <Crown size={17} aria-hidden="true" /> Featured Baddies
+                      </h2>
+                    </div>
+                    <Link to={CREATOR_DIRECTORY} className="rtv-section-link">View All →</Link>
+                  </div>
+                  <div className="rtv-empty">
+                    <p className="rtv-empty-title"><Crown size={14} aria-hidden="true" /> No featured Baddies yet</p>
+                    <p className="rtv-empty-body">
+                      This row is hand-picked by the BaddieReels team from creators who chose to be discoverable.
+                      Until the first picks are made, no profile is shown here.
+                    </p>
+                  </div>
+                </section>
+              )}
+
+              {rest.map((section) => (
+                <ReelsTvSection
+                  key={section.key}
+                  section={section}
+                  onOpen={(reel) => openPlayer(reel, section.items)}
+                />
+              ))}
+            </>
+          )}
+        </main>
+      </div>
 
       <footer className="rtv-foot">
         <div className="rtv-wrap rtv-foot-inner">
@@ -305,8 +486,6 @@ export default function ReelsTvHome() {
           </p>
         </div>
       </footer>
-
-      <ReelsTvBottomNav active={category} onSelect={onCategory} user={user} />
 
       {watching && (
         <ReelsTvPlayer

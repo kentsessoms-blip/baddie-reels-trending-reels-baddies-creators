@@ -28,13 +28,15 @@ export default function ReelsTvCreatorHeader({ profile, viewer }) {
         className="rtv-creator-cover"
         style={profile.cover_url ? undefined : { background: `radial-gradient(120% 100% at 18% 0%, ${tint}55, #121214 72%)` }}
       >
-        {profile.cover_url && <Image src={profile.cover_url} alt="" fittingType="fill" focalPointY={0.4} />}
+        {profile.cover_url && (
+          <Image src={profile.cover_url} alt="" className="rtv-creator-cover-img" fittingType="fill" focalPointY={0.4} />
+        )}
       </div>
 
       <div className="rtv-creator-identity">
         <span className="rtv-creator-avatar" style={{ borderColor: tint }}>
           {profile.photo_url ? (
-            <Image src={profile.photo_url} alt={name} fittingType="fill" focalPointY={0.35} />
+            <Image src={profile.photo_url} alt={name} className="rtv-creator-avatar-img" fittingType="fill" focalPointY={0.35} />
           ) : (
             initials(profile.display_name, profile.username)
           )}
