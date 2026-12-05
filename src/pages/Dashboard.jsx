@@ -32,6 +32,7 @@ import BaddieAiPanel from "@/components/dashboard/BaddieAiPanel";
 import BookingManager from "@/components/booking/BookingManager";
 import MyReelsManager from "@/components/dashboard/MyReelsManager";
 import CreatorSummaryDashboard from "@/components/dashboard/CreatorSummaryDashboard";
+import ShareProfileButton from "@/components/dashboard/ShareProfileButton";
 import VibeCreateActions from "@/components/dashboard/VibeCreateActions";
 import { trialDaysLabel } from "@/lib/premiumTrialCopy";
 import MobileNav from "@/components/nav/MobileNav";
@@ -134,6 +135,7 @@ export default function Dashboard() {
                 ? entitlement.source === "trial" ? `Trial · ${trialDaysLabel(entitlement.trial?.days_left)}` : entitlement.plan_label
                 : "Free plan"}
             </span>
+            <ShareProfileButton profile={profile} />
             <a href={`/${profile.username}`} target="_blank" rel="noreferrer">
               <Button variant="outline" size="sm" className="rounded-full bg-transparent border-white/15 text-white hover:bg-white/10">
                 <ExternalLink className="w-3.5 h-3.5 mr-1" /> View
