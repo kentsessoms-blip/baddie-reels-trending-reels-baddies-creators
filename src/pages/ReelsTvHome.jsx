@@ -9,8 +9,12 @@ import { canonicalFor } from "@/lib/canonical";
 import ReelsTvPlayer from "@/components/reelstv/ReelsTvPlayer";
 import ReelsTvHomeTopBar from "@/components/reelstv/home/ReelsTvHomeTopBar";
 import ReelsTvHomeHero from "@/components/reelstv/home/ReelsTvHomeHero";
-import ReelsTvHomeChips, { chipLabel } from "@/components/reelstv/home/ReelsTvHomeChips";
-import ReelsTvFeaturedReel from "@/components/reelstv/home/ReelsTvFeaturedReel";
+import ReelsTvHomeHeroVisual from "@/components/reelstv/home/ReelsTvHomeHeroVisual";
+import ReelsTvHomePillars from "@/components/reelstv/home/ReelsTvHomePillars";
+import ReelsTvHomeCreatorBrand from "@/components/reelstv/home/ReelsTvHomeCreatorBrand";
+import ReelsTvHomeDiscovery from "@/components/reelstv/home/ReelsTvHomeDiscovery";
+import ReelsTvHomeFooterCta from "@/components/reelstv/home/ReelsTvHomeFooterCta";
+import { chipLabel } from "@/components/reelstv/home/ReelsTvHomeChips";
 import ReelsTvReelGrid from "@/components/reelstv/home/ReelsTvReelGrid";
 import ReelsTvCreatorStrip from "@/components/reelstv/home/ReelsTvCreatorStrip";
 import ReelsTvAboutSection from "@/components/reelstv/home/ReelsTvAboutSection";
@@ -43,9 +47,10 @@ function searchText(reel) {
     .toLowerCase();
 }
 
-// The BaddieReels front door: one compact bar, a short intro, the categories, a
-// single featured reel, one creator row and a three-column grid. Every row is
-// backed by real records from getReelsHome and disappears when it is empty.
+// The BaddieReels front door: one persistent bar, a hero that leads with a real
+// featured reel, the four capabilities, the creator-brand steps, discovery, the
+// real creator and reel rows, and a closing call to action. Every row is backed
+// by real records and disappears when it is empty.
 export default function ReelsTvHome() {
   const { user } = useAuth();
   const searchRef = useRef(null);
@@ -157,7 +162,6 @@ export default function ReelsTvHome() {
 
   const loading = home.isPending;
   const notLive = data && data.live === false;
-  const showFeatured = !searching && chip === "for_you" && !!featuredReel;
 
   const emptyCopy = (() => {
     if (searching) {
@@ -197,11 +201,15 @@ export default function ReelsTvHome() {
         />
 
         <main className="rtvh-main">
-          {/* While a search is running the intro steps aside, so the matches sit
-              directly under the field the viewer is typing in. */}
-          {!searching && <ReelsTvHomeHero signedIn={!!user} />}
-
-          <ReelsTvHomeChips active={chip} onChange={setChip} />
+          <div className={searching ? "rtvh-hero-grid rtvh-hero-grid-solo" : "rtvh-hero-grid"}>
+            <ReelsTvHomeHero signedIn={!!user} />
+            {!searching && (
+              <ReelsTvHomeHeroVisual
+                reel={featuredReel}
+                onOpen={(reel) => openPlayer(reel, allReels)}
+              />
+            )}
+          </div>
 
           {loading && (
             <div aria-busy="true" aria-live="polite">
@@ -228,12 +236,13 @@ export default function ReelsTvHome() {
             </p>
           )}
 
+          <ReelsTvHomePillars signedIn={!!user} />
+          <ReelsTvHomeCreatorBrand />
+
+          <ReelsTvHomeDiscovery query={query} onQuery={setQuery} chip={chip} onChip={setChip} />
+
           {data?.live && (
             <>
-              {showFeatured && (
-                <ReelsTvFeaturedReel reel={featuredReel} onOpen={(reel) => openPlayer(reel, allReels)} />
-              )}
-
               {creators.length > 0 && (
                 <ReelsTvCreatorStrip
                   creators={creators}
@@ -276,6 +285,7 @@ export default function ReelsTvHome() {
           )}
 
           <ReelsTvAboutSection />
+          <ReelsTvHomeFooterCta signedIn={!!user} />
         </main>
 
         <footer className="rtvh-foot">
@@ -284,6 +294,7 @@ export default function ReelsTvHome() {
             <Link to="/reels">Watch Reels</Link>
             <Link to="/reels-tv/places">Baddies Worldwide</Link>
             <Link to="/reels-tv/plans">Memberships</Link>
+            <Link to="/help">Help</Link>
             <Link to="/privacy-policy">Privacy</Link>
             <Link to="/terms-of-use">Terms</Link>
           </nav>
