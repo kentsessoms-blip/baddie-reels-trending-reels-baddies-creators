@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import EarningsStatCard from "@/components/reelstv/earnings/EarningsStatCard";
 import EarningsRankPanel from "@/components/reelstv/earnings/EarningsRankPanel";
 import EarningsTipsPanel from "@/components/reelstv/earnings/EarningsTipsPanel";
+import PayoutSettingsPanel from "@/components/reelstv/earnings/PayoutSettingsPanel";
 import { money } from "@/components/reelstv/earnings/format";
 import "@/components/reelstv/earnings/creator-earnings.css";
 
@@ -93,6 +94,8 @@ export default function CreatorEarnings() {
             <EarningsRankPanel ranking={data.ranking} windowDays={windowDays} />
 
             <EarningsTipsPanel tips={tips} />
+
+            <PayoutSettingsPanel tips={tips} />
 
             <p className="ce-fine">
               Tips are collected through BaddieLink's Base44 Payments account and appear here only once the payment

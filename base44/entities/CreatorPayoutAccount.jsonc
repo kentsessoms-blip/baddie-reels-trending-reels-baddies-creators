@@ -1,0 +1,139 @@
+{
+  "name": "CreatorPayoutAccount",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "title": "Creator user ID"
+    },
+    "account_holder_name": {
+      "type": "string",
+      "title": "Name on the account",
+      "maxLength": 120
+    },
+    "method": {
+      "type": "string",
+      "title": "Payout method",
+      "enum": [
+        "bank_transfer",
+        "paypal"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "bank_transfer"
+    },
+    "country": {
+      "type": "string",
+      "title": "Country",
+      "maxLength": 80
+    },
+    "currency": {
+      "type": "string",
+      "title": "Payout currency",
+      "maxLength": 3,
+      "default": "USD"
+    },
+    "bank_name": {
+      "type": "string",
+      "title": "Bank name",
+      "maxLength": 120
+    },
+    "account_number": {
+      "type": "string",
+      "title": "Account number / IBAN",
+      "maxLength": 64
+    },
+    "routing_number": {
+      "type": "string",
+      "title": "Routing / SWIFT / sort code",
+      "maxLength": 32
+    },
+    "paypal_email": {
+      "type": "string",
+      "title": "PayPal email",
+      "format": "email"
+    },
+    "status": {
+      "type": "string",
+      "title": "Review status (team-managed)",
+      "description": "submitted when the creator saves their details; verified once the team has confirmed them; needs_update when something has to be corrected.",
+      "enum": [
+        "submitted",
+        "verified",
+        "needs_update"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "submitted"
+    },
+    "submitted_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Details submitted at"
+    },
+    "admin_note": {
+      "type": "string",
+      "title": "Team note shown to the creator",
+      "maxLength": 300
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "user_id",
+    "account_holder_name",
+    "method"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
