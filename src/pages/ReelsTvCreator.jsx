@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Check, Film, Link2, Loader2, Nfc, Pencil, Play, QrCode, SearchX, Share2, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Check, Film, LayoutGrid, Link2, Loader2, Nfc, Pencil, Play, QrCode, SearchX, Share2, ShoppingBag } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import { reelCall, reelDeviceType } from "@/lib/reels";
@@ -13,7 +13,7 @@ import ReelsTvReelCard from "@/components/reelstv/ReelsTvReelCard";
 import ReelsTvPlayer from "@/components/reelstv/ReelsTvPlayer";
 import ReelsTvCreatorHeader from "@/components/reelstv/creator/ReelsTvCreatorHeader";
 import ReelsTvCreatorLinks from "@/components/reelstv/creator/ReelsTvCreatorLinks";
-import CreatorPortfolio from "@/components/portfolio/CreatorPortfolio";
+import ReelsTvCreatorPortfolio from "@/components/reelstv/creator/ReelsTvCreatorPortfolio";
 import PublicProfileQr from "@/components/PublicProfileQr";
 import ProfileHubTabs from "@/components/profile/hub/ProfileHubTabs";
 import QuickProfileEdit from "@/components/reelstv/creator/QuickProfileEdit";
@@ -22,6 +22,7 @@ import "@/components/reelstv/creator/creator-hub.css";
 
 const TABS = [
   { key: "reels", label: "Reels", icon: Play },
+  { key: "portfolio", label: "Portfolio", icon: LayoutGrid },
   { key: "links", label: "BaddieLink", icon: Link2 },
   { key: "shop", label: "Shop", icon: ShoppingBag },
   { key: "tap", label: "BaddieTap", icon: Nfc },
@@ -266,10 +267,13 @@ export default function ReelsTvCreator() {
               </section>
             )}
 
+            {tab === "portfolio" && (
+              <ReelsTvCreatorPortfolio profile={profile} links={links} portfolio={data.portfolio || []} />
+            )}
+
             {tab === "links" && (
               <>
                 <ReelsTvCreatorLinks links={links} />
-                <CreatorPortfolio items={data.portfolio || []} theme="#ff1493" dark className="rtv-creator-portfolio" />
                 <p className="rtv-tips-link">
                   <Link to={`/link/${encodeURIComponent(profile.username)}`}>Open the full BaddieLink page</Link>
                 </p>
