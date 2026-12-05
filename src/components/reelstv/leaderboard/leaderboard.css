@@ -1,0 +1,130 @@
+/* Discovery leaderboard — ranked creators, scoped to the .rtv pages that use it. */
+
+.rtv-lb-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+/* The mobile discovery layer pads each block itself, so the board matches it. */
+.rtvh .rtv-leaderboard { padding: 18px 14px 4px; }
+
+.rtv-lb-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--rtv-line);
+  border-radius: 14px;
+  background: var(--rtv-panel);
+  color: var(--rtv-white);
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+.rtv-lb-row:hover,
+.rtv-lb-row:focus-visible {
+  border-color: rgba(255, 20, 147, 0.6);
+  background: var(--rtv-panel-2);
+  outline: none;
+}
+.rtv-lb-row:active { transform: scale(0.995); }
+
+.rtv-lb-rank {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 11.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.rtv-lb-rank-1 .rtv-lb-rank { background: rgba(232, 180, 74, 0.18); border: 1px solid rgba(232, 180, 74, 0.7); color: var(--rtv-gold); }
+.rtv-lb-rank-2 .rtv-lb-rank { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.4); color: #fff; }
+.rtv-lb-rank-3 .rtv-lb-rank { background: rgba(201, 128, 90, 0.16); border: 1px solid rgba(201, 128, 90, 0.6); color: #e0a683; }
+.rtv-lb-rank-1 { border-color: rgba(232, 180, 74, 0.4); }
+
+.rtv-lb-person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rtv-lb-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(150deg, #2a1220, #121014);
+  font-size: 14px;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.85);
+}
+.rtv-lb-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.rtv-lb-meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.rtv-lb-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rtv-lb-name svg { flex: none; color: var(--rtv-pink); }
+.rtv-lb-handle {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--rtv-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rtv-lb-stats { display: flex; align-items: center; gap: 6px; flex: none; }
+.rtv-lb-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rtv-lb-stat svg { flex: none; opacity: 0.8; }
+.rtv-lb-tips { color: #fff; background: rgba(255, 20, 147, 0.16); }
+.rtv-lb-tips svg { color: var(--rtv-pink); opacity: 1; }
+
+.rtv-lb-notice {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--rtv-muted);
+}
+
+.rtv-lb-skel { display: grid; gap: 8px; }
+.rtv-lb-skel span {
+  display: block;
+  height: 62px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+  background-size: 200% 100%;
+  animation: rtv-lb-shimmer 1.3s linear infinite;
+}
+@keyframes rtv-lb-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+@media (max-width: 520px) {
+  .rtv-lb-row { grid-template-columns: 24px minmax(0, 1fr); row-gap: 8px; padding: 10px; }
+  .rtv-lb-stats { grid-column: 2; }
+  .rtv-lb-avatar { width: 34px; height: 34px; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rtv-lb-row { transition: none; }
+  .rtv-lb-skel span { animation: none; }
+}

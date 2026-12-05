@@ -20,6 +20,7 @@ import ReelsTvHomeChips, { chipLabel } from "@/components/reelstv/home/ReelsTvHo
 import ReelsTvFeaturedReel from "@/components/reelstv/home/ReelsTvFeaturedReel";
 import ReelsTvReelGrid from "@/components/reelstv/home/ReelsTvReelGrid";
 import ReelsTvCreatorStrip from "@/components/reelstv/home/ReelsTvCreatorStrip";
+import ReelsTvTopCreators from "@/components/reelstv/leaderboard/ReelsTvTopCreators";
 import ReelsTvHomeBottomNav from "@/components/reelstv/home/ReelsTvHomeBottomNav";
 import "@/components/reelstv/reelstv.css";
 import "@/components/reelstv/home/reelstv-home.css";
@@ -271,6 +272,8 @@ export default function ReelsTvHome() {
               <ReelsTvFeaturedReel reel={heroReel} onOpen={(reel) => openPlayer(reel, allReels)} />
             )}
 
+            {!mTerm && mChip === "for_you" && <ReelsTvTopCreators />}
+
             {matchedCreators.length > 0 && (
               <ReelsTvCreatorStrip creators={matchedCreators} viewer={user} title="Creators" showAll={false} />
             )}
@@ -407,6 +410,8 @@ export default function ReelsTvHome() {
               )}
             </section>
           )}
+
+          {data?.live && !focused && <ReelsTvTopCreators />}
 
           {data?.live && allReels.length > 0 && !focused && (
             <>
