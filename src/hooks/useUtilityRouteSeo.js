@@ -17,6 +17,7 @@ const NOINDEX_PATHS = [
   "/shorts/create",
   "/billing/thank-you",
   "/billing-thank-you",
+  "/trucker/settings",
 ];
 
 const INDEX_ROBOTS = "index, follow, max-image-preview:large";

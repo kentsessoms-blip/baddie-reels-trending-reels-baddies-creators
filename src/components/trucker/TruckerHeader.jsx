@@ -1,12 +1,12 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { ArrowUpRight, Crown } from 'lucide-react';
 import { BaddieMenuTrigger } from '@/components/reelstv/shell/BaddieMenuContext';
+import { truckerNavItems } from '@/lib/truckerHost';
 
-// The BaddieTrucker header: its own wordmark and two in-page anchors on desktop,
-// and the one shared Baddie menu button at every width. The menu is the platform
-// navigation (Home, Reels, Profile, BaddieLink, BaddieTap, Messages, Settings,
-// Help), so this page never carries a second, different link list.
+// The BaddieTrucker header used by every trucker page: its own wordmark and
+// trucking navigation on desktop, and the one shared Baddie menu button at every
+// width (Home, Reels, Profile, BaddieLink, BaddieTap, Messages, Settings, Help).
 export default function TruckerHeader({ user, homePath, isPlural }) {
   return (
     <header className="btr-nav">
@@ -17,8 +17,16 @@ export default function TruckerHeader({ user, homePath, isPlural }) {
         </Link>
         <div className="btr-nav-actions">
           <nav className="btr-nav-links" aria-label="BaddieTrucker navigation">
-            <a href="#cards">Digital cards</a>
-            <a href="#community">Community</a>
+            {truckerNavItems().map(({ label, to }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === '/'}
+                className={({ isActive }) => (isActive ? 'is-active' : undefined)}
+              >
+                {label}
+              </NavLink>
+            ))}
             <Link className="btr-nav-account" to={user ? '/dashboard' : '/login'}>
               {user ? 'My account' : 'Log in'}<ArrowUpRight size={16} aria-hidden="true" />
             </Link>

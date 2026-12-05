@@ -19,6 +19,7 @@ import FeedPageChrome from '@/components/vibes/feed/FeedPageChrome';
 import CreatorProfileRedirect from '@/components/reelstv/CreatorProfileRedirect';
 import BaddieShell from '@/components/reelstv/shell/BaddieShell';
 import { BaddieMenuProvider, BaddieMenuFloatingTrigger } from '@/components/reelstv/shell/BaddieMenuContext';
+import { isTruckerHost } from '@/lib/truckerHost';
 
 const Home = React.lazy(() => import('@/pages/Home'));
 const Pricing = React.lazy(() => import('@/pages/Pricing'));
@@ -98,6 +99,10 @@ import MobileAppEnhancements from '@/components/mobile/MobileAppEnhancements';
 const BaddieTapIn = React.lazy(() => import('@/pages/BaddieTapIn'));
 const BaddiePages = React.lazy(() => import('@/pages/BaddiePages'));
 const BaddieTrucker = React.lazy(() => import('@/pages/BaddieTrucker'));
+const TruckerDiscover = React.lazy(() => import('@/pages/trucker/TruckerDiscover'));
+const TruckerJobs = React.lazy(() => import('@/pages/trucker/TruckerJobs'));
+const TruckerBaddieLink = React.lazy(() => import('@/pages/trucker/TruckerBaddieLink'));
+const TruckerSettings = React.lazy(() => import('@/pages/trucker/TruckerSettings'));
 const LinksPage = React.lazy(() => import('@/pages/LinksPage'));
 const TipThankYou = React.lazy(() => import('@/pages/TipThankYou'));
 // Add page imports here
@@ -132,13 +137,15 @@ const AuthenticatedApp = () => {
       <Route path="/reels-tv/creator/:username" element={<CreatorProfileRedirect />} />
       <Route path="/community-guidelines" element={<CommunityGuidelines />} />
       <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
-      <Route path="/" element={<ReelsTvHome />} />
+      {/* BaddieTrucker's own domain renders its own home at the root; every other
+          host keeps the BaddieReels front door. */}
+      <Route path="/" element={isTruckerHost() ? <BaddieTrucker /> : <ReelsTvHome />} />
       {/* /Home (any casing) is the real BaddieReels discovery page, never the
           username lookup it used to fall through to. */}
-      <Route path="/home" element={<ReelsTvHome />} />
+      <Route path="/home" element={isTruckerHost() ? <Navigate to="/" replace /> : <ReelsTvHome />} />
       {/* BaddieReels is the front door on every host; the BaddieLink homepage
           lives at /baddielink, ahead of the username fallback. */}
-      <Route path="/baddielink" element={<Home />} />
+      <Route path="/baddielink" element={isTruckerHost() ? <TruckerBaddieLink /> : <Home />} />
       {/* The Links directory is the network's main navigation hub. */}
       <Route path="/links" element={<LinksPage />} />
       <Route path="/destinations" element={<Navigate to="/links" replace />} />
@@ -146,6 +153,9 @@ const AuthenticatedApp = () => {
       <Route path="/baddie-id" element={<Navigate to="/" replace />} />
       <Route path="/tap-in" element={<BaddieTapIn />} />
       <Route path="/baddietrucker" element={<BaddieTrucker />} />
+      <Route path="/trucker/discover" element={<TruckerDiscover />} />
+      <Route path="/trucker/jobs" element={<TruckerJobs />} />
+      <Route path="/trucker/baddielink" element={<TruckerBaddieLink />} />
       {/* BaddiePages hub. /baddiepage stays a working alias of the same hub. */}
       <Route path="/baddiepages" element={<BaddiePages />} />
       <Route path="/baddiepage" element={<BaddiePages />} />
@@ -209,6 +219,7 @@ const AuthenticatedApp = () => {
         </Route>
         <Route path="/onboarding" element={<Onboarding />} />
         <Route path="/my-tap" element={<MyTap />} />
+        <Route path="/trucker/settings" element={<TruckerSettings />} />
         <Route path="/baddest-baddie/enter" element={<BBEnter />} />
         <Route path="/baddest-baddie/vote/:roundId" element={<BBVote />} />
         <Route path="/admin/baddest-baddie" element={<BBAdmin />} />

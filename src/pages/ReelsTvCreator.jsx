@@ -7,6 +7,7 @@ import { useSeoMeta } from "@/hooks/useSeoMeta";
 import { reelCall, reelDeviceType } from "@/lib/reels";
 import { canonicalFor } from "@/lib/canonical";
 import { profileUrl } from "@/lib/profileUrl";
+import { isTruckerHost, truckerBrandName } from "@/lib/truckerHost";
 import ReelsTvNav from "@/components/reelstv/ReelsTvNav";
 import ReelsTvBottomNav from "@/components/reelstv/ReelsTvBottomNav";
 import ReelsTvReelCard from "@/components/reelstv/ReelsTvReelCard";
@@ -99,13 +100,21 @@ export default function ReelsTvCreator() {
     [data?.links]
   );
 
+  // The same canonical creator profile, presented under the host's own brand:
+  // on BaddieTrucker's domain the title names BaddieTrucker, never BaddieReels.
+  const brandName = isTruckerHost() ? truckerBrandName() : "BaddieReels.tv";
+
   useSeoMeta({
     title: profile
-      ? `${profile.display_name || profile.username} (@${profile.username}) | BaddieReels.tv`
-      : "Creator | BaddieReels.tv",
-    description: profile?.bio?.slice(0, 160) || `Watch reels from @${username} on BaddieReels.tv.`,
+      ? `${profile.display_name || profile.username} (@${profile.username}) | ${brandName}`
+      : `Creator | ${brandName}`,
+    description:
+      profile?.bio?.slice(0, 160) ||
+      (isTruckerHost()
+        ? `View @${username}'s BaddieTrucker profile, links and digital card.`
+        : `Watch reels from @${username} on BaddieReels.tv.`),
     image: profile?.photo_url,
-    siteName: "BaddieReels.tv",
+    siteName: brandName,
     canonicalUrl: canonicalFor(window.location.pathname),
   });
 

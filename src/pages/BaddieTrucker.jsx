@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { Truck } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import { useSeoMeta } from '@/hooks/useSeoMeta';
@@ -7,31 +6,36 @@ import TruckerHeader from '@/components/trucker/TruckerHeader';
 import TruckerHero from '@/components/trucker/TruckerHero';
 import TruckerConnect from '@/components/trucker/TruckerConnect';
 import TruckerCards from '@/components/trucker/TruckerCards';
+import TruckerSupportBand from '@/components/trucker/TruckerSupportBand';
 import TruckerCommunity from '@/components/trucker/TruckerCommunity';
 import TruckerFinalCta from '@/components/trucker/TruckerFinalCta';
+import TruckerFooter from '@/components/trucker/TruckerFooter';
 import TruckerMobileBar from '@/components/trucker/TruckerMobileBar';
+import { isTruckerHost, truckerBrandName, truckerCanonical, truckerHomePath } from '@/lib/truckerHost';
 import '@/components/trucker/trucker.css';
 
-// The BaddieTrucker landing page inside the connected Baddie platform: one
-// shared menu in the header, every action on a real BaddieLink, BaddieReels,
-// BaddieTap or community route, and one account that carries across all of them.
+// The BaddieTrucker home. On baddietrucker.com this is the site root; everywhere
+// else it is the network landing route at /baddietrucker. It is never the
+// BaddieReels home: its own hero, trucking sections, real opt-in members, its own
+// navigation and footer, and the one shared Baddie menu on top.
 export default function BaddieTrucker() {
   const { user } = useAuth();
+  const brand = truckerBrandName();
+  const isPlural = brand === 'BaddieTruckers';
   const accountPath = user ? '/dashboard' : '/register';
-  const hostname = window.location.hostname.toLowerCase().replace(/^www\./, '');
-  const isPlural = hostname === 'baddietruckers.com';
-  const homePath = ['baddietrucker.com', 'baddietruckers.com'].includes(hostname) ? '/' : '/baddietrucker';
+  const homePath = truckerHomePath();
+  const onOwnDomain = isTruckerHost();
 
-  // This route is its own page. It declares its own title, description, social
-  // preview and canonical address, so it is never previewed as the generic
-  // BaddieLink homepage.
+  // This page declares its own title, description, social preview and canonical
+  // address. On its own domain the canonical is the domain itself, so the trucker
+  // site is never presented to search engines as a duplicate of BaddieReels.
   useSeoMeta({
-    title: 'BaddieTruckers | Women in Trucking & Female Truck Drivers',
-    description: 'BaddieTruckers connects women truck drivers and trucking professionals through digital profiles, community discovery, job and resource links, and creator AI profiles.',
-    canonicalUrl: `${['baddietrucker.com', 'baddietruckers.com'].includes(hostname) ? window.location.origin : 'https://baddie.id'}/baddietrucker`,
+    title: `${brand} | Women in Trucking & Female Truck Drivers`,
+    description: `${brand} connects women truck drivers and trucking professionals through digital profiles, community discovery, job and resource links, and creator AI profiles.`,
+    canonicalUrl: truckerCanonical(onOwnDomain ? '/' : '/baddietrucker'),
     image: 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/30df9ce74_generated_image.png',
-    imageAlt: 'BaddieTruckers: women in trucking',
-    siteName: 'BaddieTruckers',
+    imageAlt: `${brand}: women in trucking`,
+    siteName: brand,
   });
 
   // The fixed phone action bar sits above the app's bottom tabs; the floating
@@ -57,19 +61,12 @@ export default function BaddieTrucker() {
 
         <TruckerConnect user={user} />
         <TruckerCards user={user} accountPath={accountPath} />
+        <TruckerSupportBand />
         <TruckerCommunity user={user} />
         <TruckerFinalCta user={user} accountPath={accountPath} />
       </main>
 
-      <footer className="btr-container btr-footer">
-        <Link className="btr-brand" to={homePath}>Baddie<span>{isPlural ? 'Truckers' : 'Trucker'}</span></Link>
-        <p>Drive. Connect. Learn. Grow.</p>
-        <nav aria-label="Footer">
-          <Link to="/help">Help</Link>
-          <Link to="/privacy-policy">Privacy</Link>
-          <Link to="/terms-of-use">Terms</Link>
-        </nav>
-      </footer>
+      <TruckerFooter homePath={homePath} isPlural={isPlural} />
 
       <TruckerMobileBar user={user} />
     </div>
