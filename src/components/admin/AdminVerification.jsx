@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Loader2, Check, X } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
+import AdminDirectVerify from "@/components/admin/AdminDirectVerify";
 
 const TABS = ["pending", "approved", "denied"];
 
@@ -70,6 +71,7 @@ export default function AdminVerification() {
           ))}
         </div>
       )}
+      <AdminDirectVerify />
     </div>
   );
 }
