@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Outlet, Link, useLocation, Navigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { Loader2, LayoutDashboard, Users, ShieldCheck, Gift, ShoppingBag, Megaphone, Wrench } from "lucide-react";
+import { Loader2, LayoutDashboard, Users, ShieldCheck, Flag, Gift, ShoppingBag, Megaphone, Wrench } from "lucide-react";
 
 const NAV = [
   { to: "/admin", label: "Dashboard", Icon: LayoutDashboard },
   { to: "/admin/members", label: "Members", Icon: Users },
   { to: "/admin/moderation", label: "Moderation", Icon: ShieldCheck },
+  { to: "/admin/flags", label: "Flags", Icon: Flag },
   { to: "/admin/trials", label: "Trials", Icon: Gift },
   { to: "/admin/orders", label: "Store Orders", Icon: ShoppingBag },
   { to: "/admin/segments", label: "Segments", Icon: Megaphone },

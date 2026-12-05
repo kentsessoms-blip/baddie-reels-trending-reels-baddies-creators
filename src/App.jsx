@@ -45,6 +45,7 @@ const AdminTrialsPage = React.lazy(() => import('@/pages/admin/AdminTrialsPage')
 const AdminOrdersPage = React.lazy(() => import('@/pages/admin/AdminOrdersPage'));
 const AdminSegmentsPage = React.lazy(() => import('@/pages/admin/AdminSegmentsPage'));
 const AdminToolsPage = React.lazy(() => import('@/pages/admin/AdminToolsPage'));
+const AdminFlagsPage = React.lazy(() => import('@/pages/admin/AdminFlagsPage'));
 const CardRedirect = React.lazy(() => import('@/pages/CardRedirect'));
 const MemberRedirect = React.lazy(() => import('@/pages/MemberRedirect'));
 const Login = React.lazy(() => import('@/pages/Login'));
@@ -200,6 +201,7 @@ const AuthenticatedApp = () => {
           <Route path="/admin" element={<AdminDashboardPage />} />
           <Route path="/admin/members" element={<AdminMembersPage />} />
           <Route path="/admin/moderation" element={<AdminModerationPage />} />
+          <Route path="/admin/flags" element={<AdminFlagsPage />} />
           <Route path="/admin/trials" element={<AdminTrialsPage />} />
           <Route path="/admin/orders" element={<AdminOrdersPage />} />
           <Route path="/admin/segments" element={<AdminSegmentsPage />} />
