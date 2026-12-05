@@ -44,3 +44,49 @@
   font-size: 11px;
   word-break: break-all;
 }
+
+/* Owner-only quick editor on the canonical profile. */
+.rtv-owner-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+.rtv-quick-edit {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 18px 16px;
+  border: 1px solid rgba(255, 20, 147, 0.32);
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(255, 20, 147, 0.14), transparent 62%),
+    var(--rtv-panel);
+}
+.rtv-quick-edit-title { margin: 0; color: #fff; font-size: 15px; font-weight: 900; }
+.rtv-quick-edit-field { display: grid; gap: 6px; }
+.rtv-quick-edit-field > span {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.rtv-quick-edit-field input,
+.rtv-quick-edit-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.rtv-quick-edit-field textarea { min-height: 96px; resize: vertical; }
+.rtv-quick-edit-field input::placeholder,
+.rtv-quick-edit-field textarea::placeholder { color: rgba(255, 255, 255, 0.35); }
+.rtv-quick-edit-field input:focus,
+.rtv-quick-edit-field textarea:focus {
+  outline: 2px solid rgba(255, 20, 147, 0.6);
+  outline-offset: 1px;
+}
+.rtv-quick-edit-error { margin: 0; color: #ff9dbf; font-size: 12px; font-weight: 700; }
+.rtv-quick-edit-actions { display: flex; flex-wrap: wrap; gap: 8px; }

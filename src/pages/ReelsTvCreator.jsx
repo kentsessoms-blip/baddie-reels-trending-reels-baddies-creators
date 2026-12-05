@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Check, Film, Link2, Loader2, Nfc, Play, QrCode, SearchX, Share2, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Check, Film, Link2, Loader2, Nfc, Pencil, Play, QrCode, SearchX, Share2, ShoppingBag } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import { reelCall, reelDeviceType } from "@/lib/reels";
@@ -16,6 +16,7 @@ import ReelsTvCreatorLinks from "@/components/reelstv/creator/ReelsTvCreatorLink
 import CreatorPortfolio from "@/components/portfolio/CreatorPortfolio";
 import PublicProfileQr from "@/components/PublicProfileQr";
 import ProfileHubTabs from "@/components/profile/hub/ProfileHubTabs";
+import QuickProfileEdit from "@/components/reelstv/creator/QuickProfileEdit";
 import "@/components/reelstv/reelstv.css";
 import "@/components/reelstv/creator/creator-hub.css";
 
@@ -44,6 +45,7 @@ export default function ReelsTvCreator() {
   const username = String(rawUsername || "").replace(/^@/, "").toLowerCase();
   const [watching, setWatching] = useState(null);
   const [tab, setTab] = useState(readTab);
+  const [editOpen, setEditOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -68,6 +70,7 @@ export default function ReelsTvCreator() {
   const data = profileQuery.data;
   const profile = data?.profile;
   const restricted = !!data?.restricted;
+  const isOwner = !!user?.id && user.id === profile?.created_by_id;
 
   const reelsQuery = useQuery({
     queryKey: ["reels-creator-feed", username],
@@ -199,10 +202,31 @@ export default function ReelsTvCreator() {
 
             <ReelsTvCreatorHeader profile={profile} viewer={user} />
 
-            {user?.id === profile.created_by_id && (
-              <p className="rtv-tips-link">
-                <Link to="/creator/earnings">View your earnings and payouts</Link>
-              </p>
+            {isOwner && (
+              <div className="rtv-owner-actions">
+                <button
+                  type="button"
+                  className="rtv-btn rtv-btn-primary"
+                  onClick={() => setEditOpen((open) => !open)}
+                  aria-expanded={editOpen}
+                >
+                  <Pencil size={15} aria-hidden="true" /> {editOpen ? "Close editor" : "Edit profile"}
+                </button>
+                <Link to="/creator/earnings" className="rtv-btn rtv-btn-ghost">
+                  View earnings and payouts
+                </Link>
+              </div>
+            )}
+
+            {isOwner && editOpen && (
+              <QuickProfileEdit
+                profile={profile}
+                onSaved={() => {
+                  setEditOpen(false);
+                  profileQuery.refetch();
+                }}
+                onCancel={() => setEditOpen(false)}
+              />
             )}
 
             <ProfileHubTabs items={TABS} active={tab} onSelect={chooseTab} />
