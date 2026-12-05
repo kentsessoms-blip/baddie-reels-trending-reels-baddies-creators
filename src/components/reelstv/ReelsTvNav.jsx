@@ -13,8 +13,8 @@ const LINKS = [
 // One row: brand, centred sections, icon utilities and the pink join pill.
 // On the homepage the sections switch the feed in place; on the secondary pages
 // the same links navigate back, so no control is ever a dead click.
-// The menu button opens the BaddieReels app shell: the pinned Ask Jasmine entry,
-// New Chat, the member's own thread history, search and settings.
+// The menu button opens the BaddieReels app shell: Home, Reels, Pinned, More,
+// the New button and the fixed search and settings controls.
 export default function ReelsTvNav({ user, active = "", onSelect, query = "", onQuery }) {
   const interactive = typeof onSelect === "function";
   // A page that passes onQuery gets a search field that is always on screen,

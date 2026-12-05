@@ -1,46 +1,51 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   CircleHelp,
   Crown,
-  LayoutDashboard,
+  Home,
+  Link2,
   LogIn,
   LogOut,
+  Menu,
   MessagesSquare,
-  MessageSquarePlus,
+  Nfc,
   Pin,
-  PinOff,
+  Play,
+  Plus,
   Search,
+  Settings,
   Sparkles,
-  Wallet,
+  User,
   X,
 } from "lucide-react";
+import { Image } from "@/components/ui/image";
 import { useAuth } from "@/lib/AuthContext";
-import useShellThreads from "./useShellThreads";
+import { vibesCreateHref } from "@/lib/vibesCreateIntent";
+import usePinnedReels from "./usePinnedReels";
 import "./baddie-shell.css";
 
-function stamp(value) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const today = new Date();
-  const sameDay = date.toDateString() === today.toDateString();
-  return sameDay
-    ? date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
-    : date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-}
-
-// The BaddieReels app shell: one drawer with the assistant pinned at the top,
-// a new chat, the member's own thread history with pins and search, and the
-// account destinations. Everything in it is real: threads come from the
-// member's own conversations and the assistant opens the same Jasmine chat the
-// launcher does.
+// The BaddieLink-style app shell for BaddieReels: four tiles (Home, Reels,
+// Pinned, More), one blue-to-pink New button, and a search field plus settings
+// that stay put while the panel scrolls. Every destination is an existing route
+// and everything shown is real: Home always opens the discovery page, and Pinned
+// lists only the reels this member actually saved.
 export default function BaddieShell({ open, onClose }) {
   const { user, logout } = useAuth();
-  const { pinned, history, loading, error, togglePin } = useShellThreads(user, open);
-  const [query, setQuery] = useState("");
+  const navigate = useNavigate();
   const searchRef = useRef(null);
+  const [panel, setPanel] = useState("more");
+  const [newOpen, setNewOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const pinned = usePinnedReels(user, open);
+
+  useEffect(() => {
+    if (!open) return;
+    setPanel("more");
+    setNewOpen(false);
+    setQuery("");
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -50,48 +55,33 @@ export default function BaddieShell({ open, onClose }) {
       if (event.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
-    const focus = window.setTimeout(() => searchRef.current?.focus(), 60);
     return () => {
       document.body.style.overflow = previous;
       window.removeEventListener("keydown", onKey);
-      window.clearTimeout(focus);
     };
   }, [open, onClose]);
 
-  const term = query.trim().toLowerCase();
-  const matches = (thread) => !term || String(thread.title || "").toLowerCase().includes(term);
-  const shownPinned = useMemo(() => pinned.filter(matches), [pinned, term]);
-  const shownHistory = useMemo(() => history.filter(matches), [history, term]);
-
   if (!open) return null;
 
-  // The assistant is one chat surface: the shell only asks the launcher to open
-  // it, either fresh or on a thread the member picked.
-  const openChat = (detail) => {
+  const term = query.trim();
+  const settingsTo = user ? "/dashboard" : "/login";
+
+  const submitSearch = (event) => {
+    event.preventDefault();
+    if (!term) {
+      searchRef.current?.focus();
+      return;
+    }
     onClose();
-    window.dispatchEvent(new CustomEvent("open-josyln", { detail }));
+    navigate(`/?q=${encodeURIComponent(term)}`);
   };
 
-  const row = (thread, isPinned) => (
-    <li key={thread.id} className="bshell-thread">
-      <button type="button" className="bshell-thread-open" onClick={() => openChat({ conversationId: thread.id })}>
-        <span className="bshell-thread-title">{thread.title || "Conversation"}</span>
-        <span className="bshell-thread-meta">
-          {thread.message_count ? `${thread.message_count} ${thread.message_count === 1 ? "message" : "messages"}` : "Chat"}
-          {stamp(thread.last_message_at) ? ` · ${stamp(thread.last_message_at)}` : ""}
-        </span>
-      </button>
-      <button
-        type="button"
-        className={isPinned ? "bshell-pin is-on" : "bshell-pin"}
-        onClick={() => togglePin(thread.id)}
-        aria-label={isPinned ? `Unpin ${thread.title || "chat"}` : `Pin ${thread.title || "chat"}`}
-        aria-pressed={isPinned}
-      >
-        {isPinned ? <PinOff size={14} aria-hidden="true" /> : <Pin size={14} aria-hidden="true" />}
-      </button>
-    </li>
-  );
+  // The assistant is one chat surface: the shell only asks the launcher to open
+  // it, so the member lands in the same conversation the launcher shows.
+  const openAssistant = () => {
+    onClose();
+    window.dispatchEvent(new CustomEvent("open-joslyn", { detail: {} }));
+  };
 
   return createPortal(
     <div className="bshell-root" role="dialog" aria-modal="true" aria-label="BaddieReels menu">
@@ -103,84 +93,199 @@ export default function BaddieShell({ open, onClose }) {
             <span className="bshell-brand-mark"><Crown size={15} aria-hidden="true" /></span>
             BaddieReels<em>.tv</em>
           </span>
-          <button type="button" className="bshell-close" onClick={onClose} aria-label="Close menu">
-            <X size={16} aria-hidden="true" />
-          </button>
+          <span className="bshell-head-actions">
+            <Link to={settingsTo} className="bshell-iconbtn" onClick={onClose} aria-label="Settings">
+              <Settings size={17} aria-hidden="true" />
+            </Link>
+            <button type="button" className="bshell-iconbtn" onClick={onClose} aria-label="Close menu">
+              <X size={17} aria-hidden="true" />
+            </button>
+          </span>
         </header>
 
-        <button type="button" className="bshell-assistant" onClick={() => openChat({})}>
-          <span className="bshell-assistant-mark"><Sparkles size={16} aria-hidden="true" /></span>
-          <span className="bshell-assistant-copy">
-            <strong>Ask Jasmine</strong>
-            <small>{user ? "Your Baddie AI, on your account" : "Baddie AI assistant"}</small>
-          </span>
-        </button>
-
-        <div className="bshell-quick">
-          <button type="button" className="bshell-quick-btn" onClick={() => openChat({ reset: true })}>
-            <MessageSquarePlus size={15} aria-hidden="true" /> New chat
-          </button>
-          <Link to="/messages" className="bshell-quick-btn" onClick={onClose}>
-            <MessagesSquare size={15} aria-hidden="true" /> Messages
-          </Link>
-        </div>
-
-        <div className="bshell-search">
-          <Search size={14} aria-hidden="true" />
+        <form className="bshell-search" role="search" onSubmit={submitSearch}>
+          <Search size={15} aria-hidden="true" />
           <input
             ref={searchRef}
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search chats"
-            aria-label="Search chats"
+            placeholder="Search reels and creators"
+            aria-label="Search reels and creators"
           />
-          {query && (
+          {query ? (
             <button type="button" className="bshell-search-clear" onClick={() => setQuery("")} aria-label="Clear search">
               <X size={12} aria-hidden="true" />
             </button>
-          )}
-        </div>
+          ) : null}
+        </form>
+
+        <nav className="bshell-tiles" aria-label="BaddieReels sections">
+          <Link to="/" className="bshell-tile" onClick={onClose}>
+            <Home size={18} aria-hidden="true" />
+            Home
+          </Link>
+          <Link to="/reels" className="bshell-tile" onClick={onClose}>
+            <Play size={18} aria-hidden="true" />
+            Reels
+          </Link>
+          <button
+            type="button"
+            className={panel === "pinned" ? "bshell-tile is-on" : "bshell-tile"}
+            onClick={() => { setPanel("pinned"); setNewOpen(false); }}
+            aria-pressed={panel === "pinned"}
+          >
+            <Pin size={18} aria-hidden="true" />
+            Pinned
+          </button>
+          <button
+            type="button"
+            className={panel === "more" ? "bshell-tile is-on" : "bshell-tile"}
+            onClick={() => { setPanel("more"); setNewOpen(false); }}
+            aria-pressed={panel === "more"}
+          >
+            <Menu size={18} aria-hidden="true" />
+            More
+          </button>
+        </nav>
+
+        <button
+          type="button"
+          className="bshell-new"
+          onClick={() => setNewOpen((value) => !value)}
+          aria-expanded={newOpen}
+          aria-controls="bshell-new-panel"
+        >
+          <Plus size={17} aria-hidden="true" />
+          New
+        </button>
+
+        {newOpen && (
+          <div className="bshell-new-panel" id="bshell-new-panel">
+            <Link to={vibesCreateHref(!!user)} className="bshell-new-choice" onClick={onClose}>
+              <span className="bshell-row-mark"><Play size={14} aria-hidden="true" /></span>
+              <span className="bshell-row-copy">
+                <strong>Create a reel</strong>
+                <small>Upload, record or link a BaddieVibe</small>
+              </span>
+            </Link>
+            <Link to={user ? "/dashboard" : "/login"} className="bshell-new-choice" onClick={onClose}>
+              <span className="bshell-row-mark"><User size={14} aria-hidden="true" /></span>
+              <span className="bshell-row-copy">
+                <strong>Update your profile</strong>
+                <small>Photo, bio and links</small>
+              </span>
+            </Link>
+          </div>
+        )}
 
         <div className="bshell-scroll">
-          {!user && (
-            <p className="bshell-note">
-              <Link to="/login" onClick={onClose}>Sign in</Link> to keep your chats, pins and history.
-            </p>
-          )}
-          {user && loading && <p className="bshell-note">Loading your chats…</p>}
-          {user && !loading && error && <p className="bshell-note is-error">{error}</p>}
-          {user && !loading && !error && shownPinned.length === 0 && shownHistory.length === 0 && (
-            <p className="bshell-note">
-              {term ? "No chats match that search." : "No chats yet. Ask Jasmine anything to start one."}
-            </p>
+          {panel === "more" && (
+            <>
+              <p className="bshell-label">Explore</p>
+              <Link to="/baddielink" className="bshell-row" onClick={onClose}>
+                <span className="bshell-row-mark"><Link2 size={15} aria-hidden="true" /></span>
+                <span className="bshell-row-copy">
+                  <strong>BaddieLink</strong>
+                  <small>Your link-in-bio page</small>
+                </span>
+              </Link>
+              <Link to="/tap" className="bshell-row" onClick={onClose}>
+                <span className="bshell-row-mark"><Nfc size={15} aria-hidden="true" /></span>
+                <span className="bshell-row-copy">
+                  <strong>BaddieTap</strong>
+                  <small>Tap cards and NFC</small>
+                </span>
+              </Link>
+              <Link to="/messages" className="bshell-row" onClick={onClose}>
+                <span className="bshell-row-mark"><MessagesSquare size={15} aria-hidden="true" /></span>
+                <span className="bshell-row-copy">
+                  <strong>Messages</strong>
+                  <small>Your conversations</small>
+                </span>
+              </Link>
+
+              <p className="bshell-label">Account</p>
+              <Link to={settingsTo} className="bshell-row" onClick={onClose}>
+                <span className="bshell-row-mark"><Settings size={15} aria-hidden="true" /></span>
+                <span className="bshell-row-copy">
+                  <strong>Settings</strong>
+                  <small>{user ? "Profile, privacy and billing" : "Sign in to manage your account"}</small>
+                </span>
+              </Link>
+              <Link to="/help" className="bshell-row" onClick={onClose}>
+                <span className="bshell-row-mark"><CircleHelp size={15} aria-hidden="true" /></span>
+                <span className="bshell-row-copy">
+                  <strong>Help</strong>
+                  <small>Guides and support</small>
+                </span>
+              </Link>
+              <button type="button" className="bshell-row" onClick={openAssistant}>
+                <span className="bshell-row-mark"><Sparkles size={15} aria-hidden="true" /></span>
+                <span className="bshell-row-copy">
+                  <strong>Ask Jasmine</strong>
+                  <small>Your Baddie AI assistant</small>
+                </span>
+              </button>
+            </>
           )}
 
-          {shownPinned.length > 0 && (
-            <section className="bshell-group" aria-label="Pinned chats">
-              <p className="bshell-group-label">Pinned</p>
-              <ul className="bshell-thread-list">{shownPinned.map((thread) => row(thread, true))}</ul>
-            </section>
-          )}
+          {panel === "pinned" && (
+            <>
+              <p className="bshell-label">Pinned reels</p>
 
-          {shownHistory.length > 0 && (
-            <section className="bshell-group" aria-label="Chat history">
-              <p className="bshell-group-label">History</p>
-              <ul className="bshell-thread-list">{shownHistory.map((thread) => row(thread, false))}</ul>
-            </section>
+              {!user && (
+                <div className="bshell-empty">
+                  <p>Sign in to keep the reels you save.</p>
+                  <Link to="/login" className="bshell-empty-cta" onClick={onClose}>
+                    <LogIn size={14} aria-hidden="true" /> Log in
+                  </Link>
+                </div>
+              )}
+
+              {user && pinned.loading && <p className="bshell-note">Loading your saved reels…</p>}
+              {user && !pinned.loading && pinned.error && (
+                <p className="bshell-note is-error">Your saved reels couldn't load just now.</p>
+              )}
+
+              {user && !pinned.loading && !pinned.error && pinned.items.length === 0 && (
+                <div className="bshell-empty">
+                  <p>Nothing pinned yet. Tap Save on any reel and it shows up here.</p>
+                  <Link to="/reels" className="bshell-empty-cta" onClick={onClose}>
+                    <Play size={14} aria-hidden="true" /> Browse reels
+                  </Link>
+                </div>
+              )}
+
+              {user && pinned.items.map((item) => (
+                <Link key={item.vibe_id} to={`/vibe/${item.vibe_id}`} className="bshell-pin-item" onClick={onClose}>
+                  <span className="bshell-pin-thumb">
+                    {item.thumbnail ? (
+                      <Image src={item.thumbnail} alt="" fittingType="fill" className="bshell-pin-img" />
+                    ) : (
+                      <Play size={15} aria-hidden="true" />
+                    )}
+                  </span>
+                  <span className="bshell-row-copy">
+                    <strong>{item.title || "Saved reel"}</strong>
+                    <small>
+                      {item.creator_username ? `@${item.creator_username}` : "BaddieReels"}
+                      {item.available ? "" : " · not public"}
+                    </small>
+                  </span>
+                </Link>
+              ))}
+
+              {user && pinned.total > pinned.items.length && (
+                <p className="bshell-note">
+                  {pinned.total} saved in total. Open a reel's Save menu to manage collections.
+                </p>
+              )}
+            </>
           )}
         </div>
 
         <footer className="bshell-foot">
-          <Link to={user ? "/dashboard" : "/login"} className="bshell-foot-link" onClick={onClose}>
-            <LayoutDashboard size={15} aria-hidden="true" /> {user ? "Profile & settings" : "Log in"}
-          </Link>
-          <Link to="/creator/earnings" className="bshell-foot-link" onClick={onClose}>
-            <Wallet size={15} aria-hidden="true" /> Earnings
-          </Link>
-          <Link to="/help" className="bshell-foot-link" onClick={onClose}>
-            <CircleHelp size={15} aria-hidden="true" /> Help
-          </Link>
           {user ? (
             <button type="button" className="bshell-foot-link" onClick={() => logout()}>
               <LogOut size={15} aria-hidden="true" /> Sign out

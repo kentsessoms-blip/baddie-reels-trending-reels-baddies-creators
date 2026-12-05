@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Film, SearchX } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
@@ -50,8 +50,11 @@ export default function ReelsTvHome() {
   const { user } = useAuth();
   const searchRef = useRef(null);
 
+  const location = useLocation();
   const [chip, setChip] = useState("for_you");
-  const [query, setQuery] = useState("");
+  // The menu's fixed search field arrives as ?q=…, so the field and the results
+  // always describe the same search.
+  const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get("q") || "");
   const [searchOpen, setSearchOpen] = useState(false);
   const [watching, setWatching] = useState(null);
 
@@ -61,6 +64,12 @@ export default function ReelsTvHome() {
     document.body.classList.add("rtvh-page-open");
     return () => document.body.classList.remove("rtvh-page-open");
   }, []);
+
+  // A search submitted from the menu while this page is already open only
+  // changes the address, so the field follows it.
+  useEffect(() => {
+    setQuery(new URLSearchParams(location.search).get("q") || "");
+  }, [location.search]);
 
   useSeoMeta({
     title: TITLE,

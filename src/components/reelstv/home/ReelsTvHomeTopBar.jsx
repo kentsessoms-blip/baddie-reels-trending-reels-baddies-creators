@@ -13,8 +13,8 @@ function viewerInitial(user) {
 
 // One compact bar for every width: the mark, one search field, the account and
 // a menu. Signed-out visitors get Log in and Join; a member gets their bell and
-// avatar. The menu opens the BaddieReels app shell, where Ask Jasmine is pinned
-// at the top above New Chat, the member's own chat history and settings.
+// avatar. The menu opens the BaddieReels app shell: Home, Reels, Pinned, More,
+// a New button and the fixed search and settings controls.
 export default function ReelsTvHomeTopBar({ user, query, onQuery, searchOpen, onSearchOpen, inputRef }) {
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
