@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
-import MobileNav from "@/components/nav/MobileNav";
+import { BaddieMenuTrigger } from "@/components/reelstv/shell/BaddieMenuContext";
 import FeedPreferencesButton from "@/components/vibes/feed/FeedPreferencesButton";
 
 export default function VibesMasthead({ user, onCreate }) {
@@ -18,6 +18,6 @@ export default function VibesMasthead({ user, onCreate }) {
       <FeedPreferencesButton user={user} />
       {user ? <button type="button" className="vp-cta vp-masthead-cta" onClick={onCreate}><Plus />Create a vibe</button> : <Link to={account("/dashboard")} className="vp-cta vp-masthead-cta">Sign in</Link>}
     </div>
-    <MobileNav triggerClassName="vp-masthead-toggle" />
+    <BaddieMenuTrigger className="vp-masthead-toggle" />
   </header>;
 }

@@ -17,6 +17,8 @@ import { launchCountries } from '@/components/africa/countryData';
 import JosylnLauncher from '@/components/josyln/JosylnLauncher';
 import FeedPageChrome from '@/components/vibes/feed/FeedPageChrome';
 import CreatorProfileRedirect from '@/components/reelstv/CreatorProfileRedirect';
+import BaddieShell from '@/components/reelstv/shell/BaddieShell';
+import { BaddieMenuProvider, BaddieMenuFloatingTrigger } from '@/components/reelstv/shell/BaddieMenuContext';
 
 const Home = React.lazy(() => import('@/pages/Home'));
 const Pricing = React.lazy(() => import('@/pages/Pricing'));
@@ -233,9 +235,15 @@ function App() {
       <QueryClientProvider client={queryClientInstance}>
         <Router>
           <ScrollToTop />
-          <AuthenticatedApp />
-          <MobileAppEnhancements />
-          <FeedPageChrome><JosylnLauncher /></FeedPageChrome>
+          {/* One Baddie menu for every route: the drawer is mounted here once
+              and each header's own button opens this same one. */}
+          <BaddieMenuProvider>
+            <AuthenticatedApp />
+            <BaddieShell />
+            <BaddieMenuFloatingTrigger />
+            <MobileAppEnhancements />
+            <FeedPageChrome><JosylnLauncher /></FeedPageChrome>
+          </BaddieMenuProvider>
         </Router>
         <Toaster />
       </QueryClientProvider>

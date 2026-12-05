@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
-import { BadgeCheck, Crown, Flame, Globe, Link2, Menu, Play, Search, Sparkles, User, X } from "lucide-react";
-import BaddieShell from "@/components/reelstv/shell/BaddieShell";
+import { BadgeCheck, Crown, Flame, Globe, Link2, Play, Search, Sparkles, User, X } from "lucide-react";
+import { BaddieMenuTrigger } from "@/components/reelstv/shell/BaddieMenuContext";
 
 const LINKS = [
   { key: "all", label: "For You", icon: Sparkles },
@@ -20,7 +20,6 @@ export default function ReelsTvNav({ user, active = "", onSelect, query = "", on
   // A page that passes onQuery gets a search field that is always on screen,
   // the way Instagram and YouTube keep search visible instead of behind a tap.
   const searchable = typeof onQuery === "function";
-  const [shellOpen, setShellOpen] = useState(false);
 
   return (
     <header className="rtv-nav">
@@ -77,15 +76,7 @@ export default function ReelsTvNav({ user, active = "", onSelect, query = "", on
             <Link to={user ? "/dashboard" : "/register"} className="rtv-join">
               {user ? "My Dashboard" : "Join Now"}
             </Link>
-            <button
-              type="button"
-              className="rtv-menu-btn"
-              aria-label={shellOpen ? "Close menu" : "Open menu"}
-              aria-expanded={shellOpen}
-              onClick={() => setShellOpen((open) => !open)}
-            >
-              {shellOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
-            </button>
+            <BaddieMenuTrigger className="rtv-menu-btn" size={18} />
           </div>
         </div>
 
@@ -115,7 +106,6 @@ export default function ReelsTvNav({ user, active = "", onSelect, query = "", on
         )}
       </div>
 
-      <BaddieShell open={shellOpen} onClose={() => setShellOpen(false)} />
     </header>
   );
 }

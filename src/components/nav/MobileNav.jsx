@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { NAV_LINKS, getAccountLink } from "@/lib/navLinks";
+import { useBaddieMenu } from "@/components/reelstv/shell/BaddieMenuContext";
 import "@/components/nav/mobile-nav.css";
 
 // Reusable mobile hamburger menu. Renders a compact trigger (mobile only) plus
@@ -21,6 +22,10 @@ export default function MobileNav({
   showAccount = true,
 }) {
   const { isAuthenticated, logout } = useAuth();
+  // A header that already shows a menu button keeps the floating Baddie
+  // hamburger out of its corner.
+  const registerInlineTrigger = useBaddieMenu()?.registerInlineTrigger;
+  useEffect(() => (registerInlineTrigger ? registerInlineTrigger() : undefined), [registerInlineTrigger]);
   const [open, setOpen] = useState(false);
   const [accountLabel, accountTo] = getAccountLink(isAuthenticated);
   const close = () => setOpen(false);

@@ -5,6 +5,7 @@ export const NAV_LINKS = [
   ["Links", "/links"],
   ["Profile", "/dashboard"],
   ["Baddie Reels", "/reels"],
+  ["BaddieVibes", "/vibes/welcome"],
   ["BaddiePage", "/baddiepages"],
   ["Features", "/features"],
   ["Pricing", "/pricing"],

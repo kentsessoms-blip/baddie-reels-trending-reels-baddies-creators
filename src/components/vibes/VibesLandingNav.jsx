@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import MobileNav from "@/components/nav/MobileNav";
+import { BaddieMenuTrigger } from "@/components/reelstv/shell/BaddieMenuContext";
 
 export default function VibesLandingNav() {
   return (
@@ -9,7 +9,7 @@ export default function VibesLandingNav() {
         <Link to="/" className="font-vibes-display text-xl font-bold text-vibes-paper">BaddieLink</Link>
         <div className="flex items-center gap-3">
           <Link to="/vibes-trial" className="inline-flex min-h-11 items-center rounded-full bg-vibes-pink px-5 text-xs font-black text-vibes-surface">Post your vibe</Link>
-          <MobileNav />
+          <BaddieMenuTrigger className="mn-trigger" />
         </div>
       </nav>
     </header>

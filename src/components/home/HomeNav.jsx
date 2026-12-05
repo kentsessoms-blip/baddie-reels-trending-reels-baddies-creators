@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import BaddieLinkWordmark from "@/components/home/BaddieLinkWordmark";
-import MobileNav from "@/components/nav/MobileNav";
+import { BaddieMenuTrigger } from "@/components/reelstv/shell/BaddieMenuContext";
 import "@/components/home/bl-nav.css";
 
 // Section links on the homepage plus a real Shop destination (/tap, the
@@ -23,7 +23,7 @@ export default function HomeNav() {
         <div className="bl-nav-actions">
           <Link to={accountTo} className="bl-nav-login">{accountLabel}</Link>
           {!isAuthenticated && <Link to="/register" className="bl-cta">Start Free</Link>}
-          <MobileNav triggerClassName="bl-nav-menu-btn" />
+          <BaddieMenuTrigger className="bl-nav-menu-btn" />
         </div>
       </div>
     </header>

@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, LogIn, Menu, Search, Sparkles } from "lucide-react";
+import { Bell, LogIn, Search, Sparkles } from "lucide-react";
 import useVibeNotifications from "@/components/notifications/useVibeNotifications";
 import VibesNotificationsSheet from "@/components/vibes/feed/VibesNotificationsSheet";
-import BaddieShell from "@/components/reelstv/shell/BaddieShell";
+import { BaddieMenuTrigger } from "@/components/reelstv/shell/BaddieMenuContext";
 import ReelsTvHomeSearch from "./ReelsTvHomeSearch";
 
 function viewerInitial(user) {
@@ -17,7 +17,6 @@ function viewerInitial(user) {
 // a New button and the fixed search and settings controls.
 export default function ReelsTvHomeTopBar({ user, query, onQuery, searchOpen, onSearchOpen, inputRef }) {
   const navigate = useNavigate();
-  const [menu, setMenu] = useState(false);
   const [notices, setNotices] = useState(false);
   const bell = useVibeNotifications(user);
   const unread = Math.max(0, Number(bell.unread || 0));
@@ -72,21 +71,10 @@ export default function ReelsTvHomeTopBar({ user, query, onQuery, searchOpen, on
               <Link to="/register" className="rtvh-join">Join</Link>
             )}
 
-            <button
-              type="button"
-              className="rtvh-icon"
-              onClick={() => setMenu(true)}
-              aria-label="Open menu"
-              aria-haspopup="dialog"
-              aria-expanded={menu}
-            >
-              <Menu size={19} aria-hidden="true" />
-            </button>
+            <BaddieMenuTrigger className="rtvh-icon" />
           </div>
         </div>
       </header>
-
-      <BaddieShell open={menu} onClose={() => setMenu(false)} />
 
       {user && (
         <VibesNotificationsSheet

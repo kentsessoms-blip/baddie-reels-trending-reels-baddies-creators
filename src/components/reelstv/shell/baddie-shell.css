@@ -345,3 +345,33 @@
   .bshell-backdrop, .bshell { animation: none; }
   .bshell-tile, .bshell-iconbtn, .bshell-search { transition: none; }
 }
+
+/* ---------- persistent hamburger ---------- */
+/* Shown on every route whose header has no menu button of its own. It floats
+   over the page (and over a playing reel) without touching playback. */
+.bshell-fab {
+  position: fixed;
+  z-index: 120;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 14px;
+  background: rgba(8, 8, 12, 0.72);
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+}
+.bshell-fab:hover,
+.bshell-fab:focus-visible { border-color: #ff1493; color: #ff1493; outline: none; }
+
+/* ---------- current page ---------- */
+.bshell-row.is-on { background: rgba(255, 20, 147, 0.12); }
+.bshell-row.is-on .bshell-row-mark { color: #ff1493; }
+.bshell-row.is-on .bshell-row-copy strong { color: #fff; }
