@@ -12,7 +12,6 @@ import ReelsTvReelCard from "@/components/reelstv/ReelsTvReelCard";
 import ReelsTvPlayer from "@/components/reelstv/ReelsTvPlayer";
 import ReelsTvCreatorHeader from "@/components/reelstv/creator/ReelsTvCreatorHeader";
 import ReelsTvCreatorLinks from "@/components/reelstv/creator/ReelsTvCreatorLinks";
-import CreatorTipsPanel from "@/components/reelstv/creator/CreatorTipsPanel";
 import CreatorPortfolio from "@/components/portfolio/CreatorPortfolio";
 import "@/components/reelstv/reelstv.css";
 
@@ -146,7 +145,11 @@ export default function ReelsTvCreator() {
 
             <ReelsTvCreatorHeader profile={profile} viewer={user} />
 
-            <CreatorTipsPanel profile={profile} viewer={user} />
+            {user?.id === profile.created_by_id && (
+              <p className="rtv-tips-link">
+                <Link to="/creator/earnings">View your earnings and payouts</Link>
+              </p>
+            )}
 
             <ReelsTvCreatorLinks links={links} />
 

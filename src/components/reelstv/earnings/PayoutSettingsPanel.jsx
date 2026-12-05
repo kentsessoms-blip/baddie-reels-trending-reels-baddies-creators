@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { AlertCircle, Banknote, ExternalLink, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { money } from "@/lib/tipMoney";
-import "./tips.css";
+import "@/components/reelstv/tips/tips.css";
 
 // Stripe Connect Express supports these countries for connected accounts.
 const COUNTRIES = [
