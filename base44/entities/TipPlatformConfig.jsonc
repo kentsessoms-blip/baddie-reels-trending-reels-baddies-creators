@@ -1,0 +1,123 @@
+{
+  "name": "TipPlatformConfig",
+  "type": "object",
+  "properties": {
+    "config_key": {
+      "type": "string",
+      "title": "Config Key",
+      "default": "creator_tips"
+    },
+    "currency": {
+      "type": "string",
+      "title": "Tip Currency (ISO 4217, lowercase)",
+      "maxLength": 3,
+      "default": "usd"
+    },
+    "presets_cents": {
+      "type": "array",
+      "title": "Tip Presets (cents)",
+      "description": "Amounts offered as one-tap choices. The viewer can always enter a custom amount inside the min/max range.",
+      "items": {
+        "type": "number"
+      },
+      "default": [
+        300,
+        500,
+        1000,
+        2500
+      ]
+    },
+    "min_cents": {
+      "type": "number",
+      "title": "Minimum Tip (cents)",
+      "default": 100
+    },
+    "max_cents": {
+      "type": "number",
+      "title": "Maximum Tip (cents)",
+      "default": 50000
+    },
+    "platform_fee_bps": {
+      "type": "number",
+      "title": "Platform Fee (basis points of the gross tip)",
+      "description": "Admin-configured. 0 means the platform keeps nothing. For destination charges the Stripe processing fee is charged to the platform, so the fee should be sized to cover it.",
+      "default": 0
+    },
+    "fee_configured": {
+      "type": "boolean",
+      "title": "Fee explicitly configured by an admin",
+      "description": "Tips stay blocked until an admin saves a fee. A default of zero does not count as configured.",
+      "default": false
+    },
+    "terms_accepted": {
+      "type": "boolean",
+      "title": "Tip terms accepted by the owner",
+      "default": false
+    },
+    "terms_accepted_by": {
+      "type": "string",
+      "title": "Terms accepted by (admin user id)"
+    },
+    "terms_accepted_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Terms accepted at"
+    },
+    "terms_version": {
+      "type": "string",
+      "title": "Terms version in force",
+      "default": "tips-2026-12"
+    },
+    "test_mode": {
+      "type": "boolean",
+      "title": "Test Mode Allowed",
+      "description": "When the configured Stripe key is a test key, tips can be run end to end in test mode while live is off.",
+      "default": true
+    },
+    "live_enabled": {
+      "type": "boolean",
+      "title": "Live Money Enabled",
+      "description": "Off until the owner explicitly switches it on. A live Stripe key cannot take a tip while this is false.",
+      "default": false
+    },
+    "updated_by": {
+      "type": "string",
+      "title": "Last updated by (admin user id)"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last updated at"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "config_key"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

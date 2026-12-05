@@ -95,6 +95,7 @@ const BaddieTapIn = React.lazy(() => import('@/pages/BaddieTapIn'));
 const BaddiePages = React.lazy(() => import('@/pages/BaddiePages'));
 const BaddieTrucker = React.lazy(() => import('@/pages/BaddieTrucker'));
 const LinksPage = React.lazy(() => import('@/pages/LinksPage'));
+const TipThankYou = React.lazy(() => import('@/pages/TipThankYou'));
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -175,6 +176,7 @@ const AuthenticatedApp = () => {
       <Route path="/t/:code" element={<CardRedirect />} />
       <Route path="/m/:token" element={<MemberRedirect />} />
       <Route path="/short/:code" element={<ShortDetail />} />
+      <Route path="/tip/thank-you" element={<TipThankYou />} />
 
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />

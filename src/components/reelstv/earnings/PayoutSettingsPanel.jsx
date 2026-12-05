@@ -1,297 +1,229 @@
 import React, { useEffect, useState } from "react";
-import { Banknote, Loader2, Lock, Pencil, ShieldCheck } from "lucide-react";
+import { AlertCircle, Banknote, ExternalLink, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { useAuth } from "@/lib/AuthContext";
-import { money } from "@/components/reelstv/earnings/format";
+import { money } from "@/lib/tipMoney";
+import "./tips.css";
 
-const METHODS = [
-  { value: "bank_transfer", label: "Bank transfer" },
-  { value: "paypal", label: "PayPal" },
+// Stripe Connect Express supports these countries for connected accounts.
+const COUNTRIES = [
+  { code: "US", label: "United States" },
+  { code: "CA", label: "Canada" },
+  { code: "GB", label: "United Kingdom" },
+  { code: "IE", label: "Ireland" },
+  { code: "AU", label: "Australia" },
+  { code: "NZ", label: "New Zealand" },
+  { code: "FR", label: "France" },
+  { code: "DE", label: "Germany" },
+  { code: "ES", label: "Spain" },
+  { code: "IT", label: "Italy" },
+  { code: "NL", label: "Netherlands" },
+  { code: "BE", label: "Belgium" },
+  { code: "AT", label: "Austria" },
+  { code: "PT", label: "Portugal" },
+  { code: "DK", label: "Denmark" },
+  { code: "SE", label: "Sweden" },
+  { code: "NO", label: "Norway" },
+  { code: "FI", label: "Finland" },
+  { code: "CH", label: "Switzerland" },
+  { code: "SG", label: "Singapore" },
+  { code: "HK", label: "Hong Kong" },
+  { code: "JP", label: "Japan" },
+  { code: "MX", label: "Mexico" },
+  { code: "BR", label: "Brazil" },
+  { code: "AE", label: "United Arab Emirates" },
 ];
-const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "NGN", "ZAR", "GHS", "KES"];
 
 const STATUS = {
-  submitted: { label: "Submitted for review", tone: "is-review" },
-  verified: { label: "Verified", tone: "is-ok" },
-  needs_update: { label: "Needs updating", tone: "is-warn" },
+  not_started: { label: "Not started", tone: "is-review" },
+  pending: { label: "Pending verification", tone: "is-review" },
+  active: { label: "Active", tone: "is-ok" },
+  restricted: { label: "Restricted", tone: "is-warn" },
+  disabled: { label: "Disabled", tone: "is-warn" },
 };
 
-const BLANK = {
-  method: "bank_transfer",
-  account_holder_name: "",
-  country: "",
-  currency: "USD",
-  bank_name: "",
-  account_number: "",
-  routing_number: "",
-  paypal_email: "",
-};
-
-function toForm(record) {
-  return {
-    ...BLANK,
-    method: record.method || BLANK.method,
-    account_holder_name: record.account_holder_name || "",
-    country: record.country || "",
-    currency: record.currency || "USD",
-    bank_name: record.bank_name || "",
-    account_number: record.account_number || "",
-    routing_number: record.routing_number || "",
-    paypal_email: record.paypal_email || "",
-  };
-}
-
-function maskAccount(value) {
-  const digits = String(value || "").replace(/\s+/g, "");
-  if (!digits) return "—";
-  return digits.length > 4 ? `•••• ${digits.slice(-4)}` : `•••• ${digits}`;
-}
-
-// Where a creator tells the team how to pay them. Only the creator and the team
-// can read these records; they are never shown on a public page.
-export default function PayoutSettingsPanel({ tips }) {
-  const { user } = useAuth();
-  const [record, setRecord] = useState(null);
-  const [form, setForm] = useState(BLANK);
-  const [editing, setEditing] = useState(false);
+// Settings > Set up payouts. Identity, country and bank details are collected by
+// Stripe's hosted onboarding; this app only keeps the account id and the status
+// Stripe reports back.
+export default function PayoutSettingsPanel() {
+  const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const [country, setCountry] = useState("US");
 
-  useEffect(() => {
-    if (!user?.id) return;
-    let active = true;
-    base44.entities.CreatorPayoutAccount.filter({ user_id: user.id }, "-created_date", 1)
-      .then((page) => {
-        if (!active) return;
-        const existing = (page.items || [])[0] || null;
-        setRecord(existing);
-        if (existing) setForm(toForm(existing));
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [user?.id]);
-
-  const field = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
-
-  const save = async (event) => {
-    event.preventDefault();
-    const holder = form.account_holder_name.trim();
-    const isBank = form.method === "bank_transfer";
-    const account = form.account_number.trim();
-    const paypal = form.paypal_email.trim();
-
-    if (!holder) {
-      setError("Add the name on the account.");
-      return;
-    }
-    if (isBank && !account) {
-      setError("Add your account number or IBAN.");
-      return;
-    }
-    if (!isBank && !paypal) {
-      setError("Add the email on your PayPal account.");
-      return;
-    }
-
-    const payload = {
-      user_id: user.id,
-      method: form.method,
-      account_holder_name: holder,
-      country: form.country.trim(),
-      currency: form.currency,
-      // The other method's details are cleared, so a stale account number never
-      // stays on the record after switching.
-      bank_name: isBank ? form.bank_name.trim() : "",
-      account_number: isBank ? account : "",
-      routing_number: isBank ? form.routing_number.trim() : "",
-      status: "submitted",
-      submitted_at: new Date().toISOString(),
-    };
-    if (!isBank) payload.paypal_email = paypal;
-
-    setSaving(true);
+  const load = async (action = "status") => {
     setError("");
     try {
-      const saved = record
-        ? await base44.entities.CreatorPayoutAccount.update(record.id, payload)
-        : await base44.entities.CreatorPayoutAccount.create(payload);
-      setRecord(saved);
-      setForm(toForm(saved));
-      setEditing(false);
+      const response = await base44.functions.invoke("stripeConnectOnboarding", { action, country });
+      setData(response.data);
     } catch (err) {
-      setError(err?.response?.data?.error || err?.message || "Could not save your payout details.");
+      setError(err?.response?.data?.error || err?.message || "Unable to reach Stripe right now.");
     } finally {
-      setSaving(false);
+      setLoading(false);
     }
   };
 
-  const status = record ? STATUS[record.status] || STATUS.submitted : null;
-  const earned = tips?.all_time_cents || 0;
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const connect = params.get("connect");
+    load(connect === "done" || connect === "refresh" ? "refresh" : "status");
+  }, []);
+
+  const go = async (action) => {
+    setBusy(action);
+    setError("");
+    try {
+      const response = await base44.functions.invoke("stripeConnectOnboarding", { action, country });
+      const url = response?.data?.url;
+      if (url) {
+        window.location.href = url;
+        return;
+      }
+      setData(response.data);
+    } catch (err) {
+      setError(err?.response?.data?.error || err?.message || "Unable to reach Stripe right now.");
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const account = data?.account || { status: "not_started" };
+  const platform = data?.platform || {};
+  const status = STATUS[account.status] || STATUS.not_started;
+  const keyMissing = platform.key_mode === "missing";
 
   return (
     <section className="ce-card ce-payout" aria-labelledby="ce-payout-title">
       <div className="ce-payout-head">
         <div>
           <p className="ce-stat-label" id="ce-payout-title">
-            <Banknote size={13} aria-hidden="true" /> Payout settings
+            <Banknote size={13} aria-hidden="true" /> Set up payouts
           </p>
           <p className="ce-payout-lead">
-            Tell the team where to send your tips. {earned > 0 ? `You've received ${money(earned)} in tips so far.` : "Tips you receive appear in this dashboard."}
+            Tips are paid straight to your own Stripe account. Stripe verifies your identity, country and bank
+            details, and pays out on its own schedule.
           </p>
         </div>
-        {status && !editing && (
-          <span className={`ce-payout-status ${status.tone}`}>{status.label}</span>
-        )}
+        {!loading && <span className={`ce-payout-status ${status.tone}`}>{status.label}</span>}
       </div>
 
       {loading ? (
         <div className="ce-loading" role="status">
-          <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-          Loading your payout details
+          <Loader2 size={18} className="animate-spin" aria-hidden="true" /> Checking your Stripe account
         </div>
-      ) : record && !editing ? (
-        <>
-          <dl className="ce-payout-summary">
-            <div>
-              <dt>Method</dt>
-              <dd>{record.method === "paypal" ? "PayPal" : "Bank transfer"}</dd>
-            </div>
-            <div>
-              <dt>Name on account</dt>
-              <dd>{record.account_holder_name || "—"}</dd>
-            </div>
-            <div>
-              <dt>{record.method === "paypal" ? "PayPal email" : "Account"}</dt>
-              <dd>
-                {record.method === "paypal"
-                  ? record.paypal_email || "—"
-                  : maskAccount(record.account_number)}
-              </dd>
-            </div>
-            <div>
-              <dt>Currency</dt>
-              <dd>{record.currency || "USD"}</dd>
-            </div>
-          </dl>
-
-          {record.admin_note && <p className="ce-payout-note">{record.admin_note}</p>}
-
-          <button type="button" className="ce-payout-btn is-ghost" onClick={() => setEditing(true)}>
-            <Pencil size={14} aria-hidden="true" /> Update details
-          </button>
-        </>
       ) : (
-        <form className="ce-payout-form" onSubmit={save}>
-          <div className="ce-payout-grid">
-            <label className="ce-payout-field">
-              <span>Payout method</span>
-              <select value={form.method} onChange={field("method")}>
-                {METHODS.map((option) => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
-                ))}
-              </select>
-            </label>
+        <>
+          {keyMissing && (
+            <p className="tip-banner" role="alert">
+              Stripe isn't connected on this app yet, so payouts can't be set up. The owner needs to add the Stripe
+              key and the Connect webhook before creators can onboard.
+            </p>
+          )}
 
-            <label className="ce-payout-field">
-              <span>Name on the account</span>
-              <input
-                value={form.account_holder_name}
-                onChange={field("account_holder_name")}
-                autoComplete="name"
-                placeholder="As it appears at your bank"
-                maxLength={120}
-              />
-            </label>
-
-            <label className="ce-payout-field">
-              <span>Country</span>
-              <input value={form.country} onChange={field("country")} placeholder="United States" maxLength={80} />
-            </label>
-
-            <label className="ce-payout-field">
-              <span>Currency</span>
-              <select value={form.currency} onChange={field("currency")}>
-                {CURRENCIES.map((code) => (
-                  <option key={code} value={code}>{code}</option>
-                ))}
-              </select>
-            </label>
-
-            {form.method === "paypal" ? (
+          {!keyMissing && account.status === "not_started" && (
+            <div className="ce-payout-form">
               <label className="ce-payout-field ce-payout-wide">
-                <span>PayPal email</span>
-                <input
-                  type="email"
-                  value={form.paypal_email}
-                  onChange={field("paypal_email")}
-                  placeholder="you@example.com"
-                  maxLength={160}
-                />
+                <span>Country where you'll receive payouts</span>
+                <select value={country} onChange={(event) => setCountry(event.target.value)}>
+                  {COUNTRIES.map((option) => (
+                    <option key={option.code} value={option.code}>{option.label}</option>
+                  ))}
+                </select>
               </label>
-            ) : (
-              <>
-                <label className="ce-payout-field">
-                  <span>Bank name</span>
-                  <input value={form.bank_name} onChange={field("bank_name")} placeholder="Your bank" maxLength={120} />
-                </label>
+              <p className="tip-muted">
+                Stripe supports these countries for creator accounts. If yours isn't listed, Stripe can't pay you
+                out yet.
+              </p>
+              <div className="ce-payout-actions">
+                <button type="button" className="ce-payout-btn" onClick={() => go("start")} disabled={!!busy}>
+                  {busy === "start" ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <ShieldCheck size={14} aria-hidden="true" />}
+                  Set up payouts with Stripe
+                </button>
+              </div>
+            </div>
+          )}
 
-                <label className="ce-payout-field">
-                  <span>Routing / SWIFT / sort code</span>
-                  <input
-                    value={form.routing_number}
-                    onChange={field("routing_number")}
-                    placeholder="Optional outside the US"
-                    maxLength={32}
-                  />
-                </label>
+          {!keyMissing && account.status !== "not_started" && (
+            <>
+              <dl className="ce-payout-summary">
+                <div>
+                  <dt>Charges</dt>
+                  <dd>{account.charges_enabled ? "Enabled by Stripe" : "Not enabled yet"}</dd>
+                </div>
+                <div>
+                  <dt>Payouts</dt>
+                  <dd>{account.payouts_enabled ? "Enabled by Stripe" : "Not enabled yet"}</dd>
+                </div>
+                <div>
+                  <dt>Details submitted</dt>
+                  <dd>{account.details_submitted ? "Yes" : "Not yet"}</dd>
+                </div>
+                <div>
+                  <dt>Country</dt>
+                  <dd>{account.country || "—"}</dd>
+                </div>
+              </dl>
 
-                <label className="ce-payout-field ce-payout-wide">
-                  <span>Account number / IBAN</span>
-                  <input
-                    value={form.account_number}
-                    onChange={field("account_number")}
-                    autoComplete="off"
-                    placeholder="Your account number or IBAN"
-                    maxLength={64}
-                  />
-                </label>
-              </>
-            )}
-          </div>
+              {account.disabled_reason && (
+                <p className="ce-payout-note" role="alert">
+                  <AlertCircle size={13} aria-hidden="true" /> Stripe has limited this account:{" "}
+                  {account.disabled_reason.replace(/_/g, " ")}. Finish the steps in Stripe to restore payouts.
+                </p>
+              )}
+
+              {account.requirements_due?.length > 0 && (
+                <div className="ce-payout-note">
+                  <p style={{ margin: 0 }}>Stripe still needs:</p>
+                  <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+                    {account.requirements_due.slice(0, 8).map((item) => (
+                      <li key={item}>{item.replace(/[._]/g, " ")}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="ce-payout-actions">
+                {account.status !== "active" && (
+                  <button type="button" className="ce-payout-btn" onClick={() => go("start")} disabled={!!busy}>
+                    {busy === "start" ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <ShieldCheck size={14} aria-hidden="true" />}
+                    Continue verification
+                  </button>
+                )}
+                {account.dashboard_available && (
+                  <button type="button" className="ce-payout-btn is-ghost" onClick={() => go("dashboard")} disabled={!!busy}>
+                    <ExternalLink size={14} aria-hidden="true" /> Open Stripe dashboard
+                  </button>
+                )}
+                <button type="button" className="ce-payout-btn is-ghost" onClick={() => load("refresh")} disabled={!!busy}>
+                  {busy === "refresh" ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : null}
+                  Check status
+                </button>
+              </div>
+            </>
+          )}
 
           {error && <p className="ce-payout-error" role="alert">{error}</p>}
 
-          <div className="ce-payout-actions">
-            <button type="submit" className="ce-payout-btn" disabled={saving}>
-              {saving ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <ShieldCheck size={14} aria-hidden="true" />}
-              {saving ? "Saving" : "Save payout details"}
-            </button>
-            {record && (
-              <button
-                type="button"
-                className="ce-payout-btn is-ghost"
-                onClick={() => { setEditing(false); setError(""); setForm(toForm(record)); }}
-              >
-                Cancel
-              </button>
-            )}
-          </div>
-        </form>
+          {!keyMissing && (
+            <p className="ce-payout-fine">
+              {platform.key_mode === "test"
+                ? "Stripe is connected in test mode, so tips move no real money until the owner switches to live keys."
+                : platform.live_enabled
+                  ? "Live tips are on."
+                  : "Live tips are switched off until the owner enables them."}
+              {platform.fee_configured
+                ? ` The platform keeps ${(Number(platform.fee_bps || 0) / 100).toFixed(2)}% of each tip; Stripe's processing fee comes out of that platform fee, not out of your share.`
+                : " The platform fee hasn't been configured yet, so tips are paused."}
+              {" "}A {money(1000, platform.currency)} tip would pay you{" "}
+              {money(1000 - Math.round((1000 * Number(platform.fee_bps || 0)) / 10000), platform.currency)}.
+            </p>
+          )}
+        </>
       )}
 
       <p className="ce-payout-secure">
-        <Lock size={11} aria-hidden="true" /> Only you and the BaddieLink team can see these details. They never
-        appear on your public page, and you should never share them in a message or a chat.
-      </p>
-      <p className="ce-payout-fine">
-        Payouts are sent by the team once your details are verified. Subscription revenue shows here once fan
-        subscriptions to creators are sold.
+        <Lock size={11} aria-hidden="true" /> Your identity documents and bank details go to Stripe, never to this
+        app. Baddie Reels only stores your Stripe account id and whether Stripe has enabled charges and payouts.
       </p>
     </section>
   );

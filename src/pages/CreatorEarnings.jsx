@@ -1,38 +1,50 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Heart, Loader2, Repeat, TrendingUp, Wallet } from "lucide-react";
+import { ArrowLeft, Clock, Heart, Loader2, ShieldAlert, Wallet } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import EarningsStatCard from "@/components/reelstv/earnings/EarningsStatCard";
 import EarningsRankPanel from "@/components/reelstv/earnings/EarningsRankPanel";
-import EarningsTipsPanel from "@/components/reelstv/earnings/EarningsTipsPanel";
 import PayoutSettingsPanel from "@/components/reelstv/earnings/PayoutSettingsPanel";
-import { money } from "@/components/reelstv/earnings/format";
+import TipEarningsPanel from "@/components/reelstv/tips/TipEarningsPanel";
+import { money } from "@/lib/tipMoney";
 import "@/components/reelstv/earnings/creator-earnings.css";
 
-// A creator's own earnings view. All figures come from the getCreatorEarnings
-// function, which reads only payment-confirmed records.
+// A creator's own earnings view.
+//
+// Tip money comes from getCreatorTipEarnings, which reads the connected Stripe
+// account and the payment-confirmed tip records. Ranking still comes from
+// getCreatorEarnings and is shown only when it loads.
 export default function CreatorEarnings() {
   const [data, setData] = useState(null);
+  const [rank, setRank] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    let active = true;
+    let alive = true;
     (async () => {
       try {
-        const response = await base44.functions.invoke("getCreatorEarnings", {});
-        if (active) setData(response.data);
+        const response = await base44.functions.invoke("getCreatorTipEarnings", {});
+        if (alive) setData(response.data);
       } catch (err) {
-        if (active) setError(err?.response?.data?.error || "Unable to load your earnings right now.");
+        if (alive) setError(err?.response?.data?.error || "Unable to load your earnings right now.");
       }
     })();
+    base44.functions
+      .invoke("getCreatorEarnings", {})
+      .then((response) => {
+        if (alive) setRank(response.data);
+      })
+      .catch(() => {});
     return () => {
-      active = false;
+      alive = false;
     };
   }, []);
 
   const back = data?.creator?.username ? `/reels-tv/creator/${data.creator.username}` : "/dashboard";
-  const tips = data?.tips;
-  const windowDays = tips?.window_days || 30;
+  const totals = data?.totals || {};
+  const balance = data?.balance || {};
+  const currency = balance.currency || data?.platform?.currency || "usd";
+  const windowDays = rank?.tips?.window_days || 30;
 
   return (
     <div className="rtv ce-page">
@@ -43,9 +55,9 @@ export default function CreatorEarnings() {
 
         <h1 className="ce-title">Creator earnings</h1>
         <p className="ce-sub">
-          {data?.creator?.display_name
-            ? `What fans have paid @${data.creator.username}, and where you rank.`
-            : "What fans have paid you, and where you rank."}
+          {data?.creator?.username
+            ? `What fans have tipped @${data.creator.username}, and what Stripe is holding for you.`
+            : "What fans have tipped you, and what Stripe is holding for you."}
         </p>
 
         {!data && !error && (
@@ -66,41 +78,43 @@ export default function CreatorEarnings() {
             <div className="ce-stats">
               <EarningsStatCard
                 icon={Wallet}
-                label="Total tips"
-                value={money(tips.all_time_cents)}
-                sub={`${tips.all_time_count} paid ${tips.all_time_count === 1 ? "tip" : "tips"}`}
+                label="Available balance"
+                value={money(balance.available_cents, currency)}
+                sub="Cleared and ready for Stripe to pay out"
               />
               <EarningsStatCard
-                icon={TrendingUp}
-                label={`Last ${windowDays} days`}
-                value={money(tips.window_cents)}
-                sub={`${tips.window_count} ${tips.window_count === 1 ? "tip" : "tips"} in this period`}
+                icon={Clock}
+                label="Pending balance"
+                value={money(balance.pending_cents, currency)}
+                sub="Still clearing in Stripe"
               />
               <EarningsStatCard
                 icon={Heart}
-                label="Average tip"
-                value={money(tips.average_cents)}
-                sub="Across every paid tip"
+                label="Tips received"
+                value={money(totals.paid_gross_cents, currency)}
+                sub={`${totals.paid_count || 0} paid ${totals.paid_count === 1 ? "tip" : "tips"}${
+                  totals.pending_count ? ` · ${totals.pending_count} awaiting confirmation` : ""
+                }`}
               />
               <EarningsStatCard
-                icon={Repeat}
-                label="Subscription revenue"
-                value={money(data.subscription.revenue_cents)}
-                sub="Fan subscriptions aren't sold yet, so no subscription revenue is attributed to you."
+                icon={ShieldAlert}
+                label="Refunded & disputed"
+                value={money((totals.refunded_cents || 0) + (totals.disputed_cents || 0), currency)}
+                sub="Taken back by a refund or a card dispute"
                 accent
               />
             </div>
 
-            <EarningsRankPanel ranking={data.ranking} windowDays={windowDays} />
+            <PayoutSettingsPanel />
 
-            <EarningsTipsPanel tips={tips} />
+            <TipEarningsPanel data={data} />
 
-            <PayoutSettingsPanel tips={tips} />
+            {rank?.ranking && <EarningsRankPanel ranking={rank.ranking} windowDays={windowDays} />}
 
             <p className="ce-fine">
-              Tips are collected through BaddieLink's Base44 Payments account and appear here only once the payment
-              is confirmed. Payouts to creators are handled by the BaddieLink team. Subscription revenue will show
-              once fan subscriptions to creators are sold.
+              Tips are collected by Stripe on your connected account and appear here only after Stripe confirms the
+              payment. Stripe's processing fee is covered by the platform fee, so your net is the gross tip minus the
+              platform fee shown on each row. Tips support you directly and are not charitable donations.
             </p>
           </>
         )}

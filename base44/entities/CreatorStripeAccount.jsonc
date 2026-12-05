@@ -1,0 +1,122 @@
+{
+  "name": "CreatorStripeAccount",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "title": "Creator user ID"
+    },
+    "profile_id": {
+      "type": "string",
+      "title": "BaddieProfile ID"
+    },
+    "stripe_account_id": {
+      "type": "string",
+      "title": "Stripe connected account ID (Express)"
+    },
+    "country": {
+      "type": "string",
+      "title": "Country the creator onboarded in (ISO 3166-1 alpha-2)"
+    },
+    "default_currency": {
+      "type": "string",
+      "title": "Connected account default currency"
+    },
+    "status": {
+      "type": "string",
+      "title": "Payout status",
+      "description": "not_started = no account yet; pending = onboarding not finished; active = charges and payouts enabled by Stripe; restricted = more information required; disabled = Stripe has disabled the account.",
+      "enum": [
+        "not_started",
+        "pending",
+        "active",
+        "restricted",
+        "disabled"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green",
+        "yellow",
+        "red"
+      ],
+      "default": "not_started"
+    },
+    "charges_enabled": {
+      "type": "boolean",
+      "title": "Stripe can take charges on this account",
+      "default": false
+    },
+    "payouts_enabled": {
+      "type": "boolean",
+      "title": "Stripe can pay this account out",
+      "default": false
+    },
+    "details_submitted": {
+      "type": "boolean",
+      "title": "Identity and bank details submitted",
+      "default": false
+    },
+    "requirements_due": {
+      "type": "array",
+      "title": "Information Stripe still needs",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "disabled_reason": {
+      "type": "string",
+      "title": "Stripe disabled reason",
+      "maxLength": 300
+    },
+    "onboarding_started_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Onboarding started at"
+    },
+    "last_synced_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last synced from Stripe at"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "user_id",
+    "stripe_account_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -28,6 +28,7 @@ import AdminTapOrders from "@/components/admin/AdminTapOrders";
 import AdminShowcase from "@/components/admin/AdminShowcase";
 import AdminWalletTest from "@/components/admin/AdminWalletTest";
 import AdminGoogleWalletTest from "@/components/admin/AdminGoogleWalletTest";
+import AdminStripeTips from "@/components/admin/AdminStripeTips";
 import { getTemplate } from "@/lib/cardCatalog";
 
 const STATUSES = [
@@ -45,6 +46,7 @@ const TABS = [
   "users", "verification", "showcase", "support", "moderation", "nfc", "provision", "nfc-bulk",
   "tap-orders", "orders", "fulfillment", "digital-tap", "memberships", "profiles", "baddielinks",
   "wallet-test", "google-wallet", "analytics", "audit", "baddie-ai", "shorts", "vibes-trial",
+  "stripe-tips",
 ];
 const TAB_LABELS = {
   users: "Users", verification: "Verification", showcase: "Discovery", support: "Support",
@@ -52,7 +54,7 @@ const TAB_LABELS = {
   "tap-orders": "Tap Orders", orders: "All Card Orders", fulfillment: "Fulfillment", "digital-tap": "Digital Tap",
   memberships: "Memberships", profiles: "Profiles", baddielinks: "BaddieLinks", "wallet-test": "Wallet Test",
   "google-wallet": "Google Wallet", analytics: "Analytics", audit: "Audit Log", "baddie-ai": "Baddie AI",
-  shorts: "Baddie Reels", "vibes-trial": "Vibes Trial",
+  shorts: "Baddie Reels", "vibes-trial": "Vibes Trial", "stripe-tips": "Creator Tips",
 };
 
 export default function AdminToolsPage() {
@@ -100,6 +102,7 @@ export default function AdminToolsPage() {
       {view === "audit" && <AdminAuditLog />}
       {view === "shorts" && <AdminShorts />}
       {view === "vibes-trial" && <AdminVibesTrial />}
+      {view === "stripe-tips" && <AdminStripeTips />}
       {view === "baddie-ai" && <AdminBaddieAi />}
       {view === "fulfillment" && <FulfillmentQueue orders={orders} onReload={reload} />}
       {view === "digital-tap" && <DigitalTapAdmin />}

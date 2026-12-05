@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import ReelsFeedItem from "@/components/reels/branded/ReelsFeedItem";
 import VibesActionSheet from "@/components/vibes/feed/VibesActionSheet";
 import ReelsMoreSheet from "@/components/reels/branded/ReelsMoreSheet";
+import TipButton from "@/components/reelstv/tips/TipButton";
 import useReelSwipe from "@/components/reelstv/useReelSwipe";
 // The reel card's frame, playback and action rail styles travel with the
 // player, so a viewer who never opened /reels still gets the same card.
@@ -102,6 +103,9 @@ export default function ReelsTvPlayer({ items, startId, user, onClose }) {
     setAction({ type, vibe });
   };
 
+  // The reel filling the screen: its creator is who a tip is for.
+  const activeReel = ordered[active] || null;
+
   return createPortal(
     <div className="rtv-player" role="dialog" aria-modal="true" aria-label="Baddie Reels player">
       <div className="br-shell">
@@ -134,6 +138,15 @@ export default function ReelsTvPlayer({ items, startId, user, onClose }) {
         <p className="rtv-player-count" aria-live="polite">
           {active + 1} / {ordered.length}
         </p>
+        {activeReel?.creator?.username && (
+          <TipButton
+            username={activeReel.creator.username}
+            displayName={activeReel.creator.display_name}
+            viewer={user}
+            reelId={activeReel.id}
+            compact
+          />
+        )}
       </div>
 
       {ordered.length > 1 && !moved && (

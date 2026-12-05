@@ -80,9 +80,9 @@ export default function ReelsTvCreator() {
 
   const notFound = !!data?.error || (!profileQuery.isPending && !profileQuery.isError && !profile);
 
-  // Base44 Payments sends the buyer back here after a tip. The banner never
-  // claims a payment succeeded: the webhook confirms it.
-  const [tipReturned] = useState(() => new URLSearchParams(window.location.search).get("tip") === "received");
+  // Stripe sends the supporter to the receipt page after a tip. This page only
+  // ever reports a cancellation; confirmation comes from the Stripe webhook.
+  const [tipReturn] = useState(() => new URLSearchParams(window.location.search).get("tip"));
 
   return (
     <div className="rtv">
@@ -133,10 +133,14 @@ export default function ReelsTvCreator() {
 
         {profile && !restricted && (
           <>
-            {tipReturned && (
+            {tipReturn === "received" && (
               <p className="rtv-notice rtv-tip-notice" role="status">
-                Thanks for supporting @{profile.username}. Your tip is confirmed here once Base44 Payments settles the
-                payment.
+                Thanks for supporting @{profile.username}. Your tip is confirmed on the Stripe receipt page.
+              </p>
+            )}
+            {tipReturn === "canceled" && (
+              <p className="rtv-notice rtv-tip-notice" role="status">
+                That tip was not completed, so nothing was charged.
               </p>
             )}
 
