@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Heart } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 
@@ -71,6 +72,10 @@ export default function CreatorTipsPanel({ profile, viewer }) {
           ))}
         </ul>
       )}
+
+      <Link to="/creator/earnings" className="rtv-tips-link">
+        Open your earnings dashboard →
+      </Link>
 
       <p className="rtv-tips-fine">
         {hasMore ? "Showing your latest 100 tips. " : ""}

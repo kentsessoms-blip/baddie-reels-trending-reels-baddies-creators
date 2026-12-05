@@ -32,6 +32,7 @@ const VibesWelcome = React.lazy(() => import('@/pages/VibesWelcome'));
 const VibeShare = React.lazy(() => import('@/pages/VibeShare'));
 const VibesTrial = React.lazy(() => import('@/pages/VibesTrial'));
 const Dashboard = React.lazy(() => import('@/pages/Dashboard'));
+const CreatorEarnings = React.lazy(() => import('@/pages/CreatorEarnings'));
 const CardStudio = React.lazy(() => import('@/pages/CardStudio'));
 const OrderSuccess = React.lazy(() => import('@/pages/OrderSuccess'));
 const AdminDashboardPage = React.lazy(() => import('@/pages/admin/AdminDashboardPage'));
@@ -181,6 +182,7 @@ const AuthenticatedApp = () => {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/creator/earnings" element={<CreatorEarnings />} />
         <Route path="/messages" element={<VibesInbox />} />
         <Route path="/page-designer" element={<PageDesigner />} />
         <Route path="/nfc-pairing" element={<NfcPairingAssistant />} />

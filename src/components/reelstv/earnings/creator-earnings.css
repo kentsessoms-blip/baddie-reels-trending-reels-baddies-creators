@@ -1,0 +1,126 @@
+/* Creator earnings dashboard — scoped under .ce, inside the .rtv shell so it
+   inherits the BaddieReels tokens. */
+
+.ce-page { padding-bottom: 40px; }
+.ce-wrap { width: 100%; max-width: 1080px; margin-inline: auto; padding: 18px 16px 0; }
+
+.ce-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ce-back:hover { color: var(--rtv-pink-soft); }
+
+.ce-title { margin: 10px 0 0; font-size: clamp(26px, 4vw, 34px); font-weight: 900; letter-spacing: -0.02em; }
+.ce-sub { margin: 6px 0 0; color: var(--rtv-muted); font-size: 13px; line-height: 1.55; }
+
+.ce-stats { display: grid; gap: 12px; margin-top: 20px; grid-template-columns: 1fr; }
+@media (min-width: 560px) { .ce-stats { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1000px) { .ce-stats { grid-template-columns: repeat(4, 1fr); } }
+
+.ce-card {
+  padding: 16px;
+  border: 1px solid var(--rtv-line);
+  border-radius: 16px;
+  background: var(--rtv-panel);
+}
+.ce-card-accent {
+  border-color: rgba(255, 20, 147, 0.34);
+  background:
+    radial-gradient(120% 100% at 100% 0%, rgba(255, 20, 147, 0.16), transparent 62%),
+    var(--rtv-panel);
+}
+
+.ce-stat-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.ce-stat-label svg { color: var(--rtv-pink); }
+.ce-stat-value { margin: 10px 0 0; font-size: 30px; font-weight: 900; letter-spacing: -0.02em; }
+.ce-stat-sub { margin: 7px 0 0; color: rgba(255, 255, 255, 0.45); font-size: 11.5px; line-height: 1.5; }
+
+/* Ranking */
+.ce-rank { display: grid; gap: 18px; margin-top: 12px; }
+.ce-rank-head { display: grid; }
+.ce-rank-big { margin: 10px 0 0; font-size: 34px; font-weight: 900; line-height: 1; }
+.ce-rank-big span { font-size: 14px; font-weight: 700; color: rgba(255, 255, 255, 0.5); }
+.ce-rank-none { font-size: 20px; color: rgba(255, 255, 255, 0.7); }
+.ce-rank-lines { display: grid; gap: 8px; align-content: start; }
+.ce-rank-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--rtv-line);
+  border-radius: 12px;
+  background: var(--rtv-panel-2);
+}
+.ce-rank-line-label { color: rgba(255, 255, 255, 0.55); font-size: 11.5px; font-weight: 700; }
+.ce-rank-line-value { font-size: 13px; font-weight: 800; }
+.ce-rank-note { margin: 2px 0 0; color: rgba(255, 255, 255, 0.35); font-size: 11px; line-height: 1.5; }
+@media (min-width: 720px) {
+  .ce-rank { grid-template-columns: 1fr 1fr; align-items: center; }
+}
+
+/* Tips */
+.ce-tips { margin-top: 12px; }
+.ce-empty { margin: 12px 0 0; color: rgba(255, 255, 255, 0.6); font-size: 12.5px; line-height: 1.6; }
+.ce-tip-list { display: grid; gap: 0; margin: 12px 0 0; padding: 0; list-style: none; }
+.ce-tip-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.ce-tip-row:last-child { border-bottom: 0; }
+.ce-tip-amount { font-size: 14px; font-weight: 900; color: var(--rtv-pink-soft); }
+.ce-tip-note {
+  min-width: 0;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ce-tip-date { color: rgba(255, 255, 255, 0.4); font-size: 11px; }
+
+.ce-supporters-title { margin-top: 20px; }
+.ce-supporter-list { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.ce-supporter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--rtv-panel-2);
+}
+.ce-supporter-name { font-size: 12.5px; font-weight: 700; }
+.ce-supporter-meta { color: rgba(255, 255, 255, 0.5); font-size: 11.5px; }
+
+.ce-fine { margin: 18px 0 0; color: rgba(255, 255, 255, 0.35); font-size: 11px; line-height: 1.6; }
+
+.ce-loading { display: grid; place-items: center; gap: 10px; padding: 70px 0; color: rgba(255, 255, 255, 0.5); font-size: 12.5px; }
+.ce-error {
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid rgba(255, 77, 109, 0.35);
+  border-radius: 14px;
+  background: rgba(255, 77, 109, 0.1);
+  color: #ffb3c1;
+  font-size: 12.5px;
+}

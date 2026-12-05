@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { CreditCard, Heart, DollarSign, ShoppingCart, Loader2 } from "lucide-react";
 
@@ -49,11 +50,19 @@ export default function CreatorSummaryDashboard({ user, profile }) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-white">Creator Summary</h2>
-        <p className="text-sm text-white/50 mt-1">
-          Your performance at a glance{profile?.username ? ` · @${profile.username}` : ""}.
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-white">Creator Summary</h2>
+          <p className="text-sm text-white/50 mt-1">
+            Your performance at a glance{profile?.username ? ` · @${profile.username}` : ""}.
+          </p>
+        </div>
+        <Link
+          to="/creator/earnings"
+          className="shrink-0 rounded-full border border-fuchsia-500/30 px-4 py-2 text-xs font-bold text-fuchsia-200 hover:border-fuchsia-400 hover:text-white"
+        >
+          Earnings →
+        </Link>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-white/10 bg-white/5 p-5">

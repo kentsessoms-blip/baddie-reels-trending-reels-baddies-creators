@@ -1214,6 +1214,16 @@
 }
 .rtv-tip-date { flex: none; font-size: 11px; color: rgba(255, 255, 255, 0.45); }
 .rtv-tips-fine { margin: 12px 0 0; font-size: 11px; line-height: 1.55; color: rgba(255, 255, 255, 0.38); }
+.rtv-tips-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin-top: 12px;
+  color: var(--rtv-pink-soft);
+  font-size: 12px;
+  font-weight: 800;
+}
+.rtv-tips-link:hover { color: var(--rtv-white); }
 
 @media (min-width: 640px) {
   .rtv-tip-backdrop { align-items: center; }
