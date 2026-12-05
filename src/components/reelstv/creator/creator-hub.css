@@ -1,0 +1,46 @@
+/* Creator hub panels — Shop and BaddieTap inside the canonical profile. */
+
+.rtv-hub-stack { display: grid; gap: 10px; }
+
+.rtv-hub-offer {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding: 16px;
+  border: 1px solid var(--rtv-line);
+  border-radius: 16px;
+  background: var(--rtv-panel);
+  color: #fff;
+  text-decoration: none;
+}
+.rtv-hub-offer:hover { border-color: rgba(255, 20, 147, 0.5); }
+.rtv-hub-offer-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.rtv-hub-offer-title svg { color: var(--rtv-pink); }
+.rtv-hub-offer-line { margin: 0; color: var(--rtv-muted); font-size: 12.5px; line-height: 1.55; }
+.rtv-hub-offer .rtv-btn { margin-top: 4px; }
+
+.rtv-hub-tap {
+  padding: 18px 16px;
+  border: 1px solid rgba(255, 20, 147, 0.32);
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(255, 20, 147, 0.16), transparent 62%),
+    var(--rtv-panel);
+}
+.rtv-hub-tap-lead { margin: 0; color: rgba(255, 255, 255, 0.78); font-size: 13px; line-height: 1.6; }
+.rtv-hub-tap-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.rtv-hub-tap-url {
+  margin: 12px 0 0;
+  color: rgba(255, 255, 255, 0.4);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  word-break: break-all;
+}

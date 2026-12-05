@@ -16,6 +16,7 @@ import { floridaCities } from '@/components/florida/floridaCities';
 import { launchCountries } from '@/components/africa/countryData';
 import JosylnLauncher from '@/components/josyln/JosylnLauncher';
 import FeedPageChrome from '@/components/vibes/feed/FeedPageChrome';
+import CreatorProfileRedirect from '@/components/reelstv/CreatorProfileRedirect';
 
 const Home = React.lazy(() => import('@/pages/Home'));
 const Pricing = React.lazy(() => import('@/pages/Pricing'));
@@ -125,10 +126,13 @@ const AuthenticatedApp = () => {
       <Route path="/reels-tv" element={<ReelsTvHome />} />
       <Route path="/reels-tv/plans" element={<ReelsTvPlans />} />
       <Route path="/reels-tv/places" element={<ReelsTvPlaces />} />
-      <Route path="/reels-tv/creator/:username" element={<ReelsTvCreator />} />
+      <Route path="/reels-tv/creator/:username" element={<CreatorProfileRedirect />} />
       <Route path="/community-guidelines" element={<CommunityGuidelines />} />
       <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
       <Route path="/" element={<ReelsTvHome />} />
+      {/* /Home (any casing) is the real BaddieReels discovery page, never the
+          username lookup it used to fall through to. */}
+      <Route path="/home" element={<ReelsTvHome />} />
       {/* BaddieReels is the front door on every host; the BaddieLink homepage
           lives at /baddielink, ahead of the username fallback. */}
       <Route path="/baddielink" element={<Home />} />
@@ -206,6 +210,9 @@ const AuthenticatedApp = () => {
         <Route path="/admin/baddest-baddie" element={<BBAdmin />} />
         <Route path="/shorts/create" element={<CreateShort />} />
       </Route>
+      {/* One canonical creator profile. /:username below stays as the legacy
+          short-link alias so cards and QR codes already in the world keep working. */}
+      <Route path="/profile/:username" element={<ReelsTvCreator />} />
       <Route path="/baddiepages/:username" element={<BaddieProfile expanded />} />
       <Route path="/page/:username" element={<BaddieProfile expanded />} />
       <Route path="/link/:username" element={<BaddieProfile />} />

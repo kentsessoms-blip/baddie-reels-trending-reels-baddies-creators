@@ -10,12 +10,13 @@ const RESERVED_USERNAMES = new Set([
   "cards", "analytics", "help", "support", "about", "terms", "privacy",
   "contact", "blog", "search", "oauthconsent",
   // Real routes that must win over a username of the same name.
-  "links", "reels", "vibes", "tap", "features", "how-it-works",
+  "home", "profile", "links", "reels", "vibes", "tap", "features", "how-it-works",
   // Region hubs that were never built: a real 404, not a fake profile.
   "europe", "africa", "asia", "south-america",
 ]);
 import { base44 } from "@/api/base44Client";
-import { Lock, MapPin, Briefcase, Globe, ArrowUpRight, ExternalLink, Share2, QrCode, Check, Download, UserPlus, Pencil, ShieldAlert } from "lucide-react";
+import { Lock, MapPin, Briefcase, Globe, ArrowUpRight, ExternalLink, Share2, QrCode, Check, Download, UserPlus, Pencil, ShieldAlert, Play, Link2, ShoppingBag, Nfc } from "lucide-react";
+import ProfileHubTabs from "@/components/profile/hub/ProfileHubTabs";
 import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/baddieServices";
 import { getFontFamily, getBackgroundStyle, getButtonStyle, getAnimationClass, hasGoodContrast } from "@/lib/profileTheme";
 import { ServiceBadge } from "@/lib/serviceIcons.jsx";
@@ -400,6 +401,21 @@ export default function BaddieProfile({ expanded = false }) {
           )}
 
           <ProfileSocialShareBar profile={profile} url={profileUrl} />
+
+          {/* BaddieLink is one tab of the creator's canonical profile. The other
+              three open that same profile, so a visitor never loses the creator. */}
+          <div className="mt-4 w-full">
+            <ProfileHubTabs
+              tone={dark ? "dark" : "light"}
+              active="links"
+              items={[
+                { key: "reels", label: "Reels", icon: Play, to: `/profile/${encodeURIComponent(profile.username)}?tab=reels` },
+                { key: "links", label: "BaddieLink", icon: Link2 },
+                { key: "shop", label: "Shop", icon: ShoppingBag, to: `/profile/${encodeURIComponent(profile.username)}?tab=shop` },
+                { key: "tap", label: "BaddieTap", icon: Nfc, to: `/profile/${encodeURIComponent(profile.username)}?tab=tap` },
+              ]}
+            />
+          </div>
           <ProfileReelsStrip profile={profile} links={links} dark={dark} isOwner={isOwner} theme={theme} />
           <ProfileShortsSection profile={profile} dark={dark} theme={theme} />
           <ProfileLatestVideo profile={profile} dark={dark} />

@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { BadgeCheck, Crown, Flame, Globe, Link2, Menu, Play, Search, Sparkles, User, X } from "lucide-react";
+import BaddieShell from "@/components/reelstv/shell/BaddieShell";
 
 const LINKS = [
   { key: "all", label: "For You", icon: Sparkles },
@@ -12,21 +13,14 @@ const LINKS = [
 // One row: brand, centred sections, icon utilities and the pink join pill.
 // On the homepage the sections switch the feed in place; on the secondary pages
 // the same links navigate back, so no control is ever a dead click.
+// The menu button opens the BaddieReels app shell: the pinned Ask Jasmine entry,
+// New Chat, the member's own thread history, search and settings.
 export default function ReelsTvNav({ user, active = "", onSelect, query = "", onQuery }) {
   const interactive = typeof onSelect === "function";
   // A page that passes onQuery gets a search field that is always on screen,
   // the way Instagram and YouTube keep search visible instead of behind a tap.
   const searchable = typeof onQuery === "function";
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (event) => {
-      if (event.key === "Escape") setMenuOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
+  const [shellOpen, setShellOpen] = useState(false);
 
   return (
     <header className="rtv-nav">
@@ -86,12 +80,11 @@ export default function ReelsTvNav({ user, active = "", onSelect, query = "", on
             <button
               type="button"
               className="rtv-menu-btn"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={menuOpen}
-              aria-controls="rtv-mobile-menu"
-              onClick={() => setMenuOpen((open) => !open)}
+              aria-label={shellOpen ? "Close menu" : "Open menu"}
+              aria-expanded={shellOpen}
+              onClick={() => setShellOpen((open) => !open)}
             >
-              {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+              {shellOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
             </button>
           </div>
         </div>
@@ -120,62 +113,9 @@ export default function ReelsTvNav({ user, active = "", onSelect, query = "", on
             </div>
           </div>
         )}
-
-        {menuOpen && (
-          <div id="rtv-mobile-menu" className="rtv-menu-panel">
-            {!searchable && (
-              <Link to="/reels-tv" className="rtv-menu-item" onClick={() => setMenuOpen(false)}>
-                <Search size={16} aria-hidden="true" />
-                Search
-              </Link>
-            )}
-            <Link
-              to={user ? "/dashboard" : "/login"}
-              className="rtv-menu-item"
-              onClick={() => setMenuOpen(false)}
-            >
-              <User size={16} aria-hidden="true" />
-              {user ? "Dashboard" : "Log in"}
-            </Link>
-            <Link to="/links" className="rtv-menu-item" onClick={() => setMenuOpen(false)}>
-              <Link2 size={16} aria-hidden="true" />
-              Links
-            </Link>
-            {LINKS.map((link) =>
-              interactive ? (
-                <button
-                  key={link.key}
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onSelect(link.key);
-                  }}
-                  className={active === link.key ? "rtv-menu-item rtv-on" : "rtv-menu-item"}
-                  aria-current={active === link.key ? "page" : undefined}
-                >
-                  <link.icon size={16} aria-hidden="true" />
-                  {link.label}
-                </button>
-              ) : (
-                <Link
-                  key={link.key}
-                  to="/reels-tv"
-                  className="rtv-menu-item"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <link.icon size={16} aria-hidden="true" />
-                  {link.label}
-                </Link>
-              )
-            )}
-            <Link to="/reels-tv/places" className="rtv-menu-item" onClick={() => setMenuOpen(false)}>
-              <Globe size={16} aria-hidden="true" />
-              Worldwide
-            </Link>
-          </div>
-        )}
-
       </div>
+
+      <BaddieShell open={shellOpen} onClose={() => setShellOpen(false)} />
     </header>
   );
 }

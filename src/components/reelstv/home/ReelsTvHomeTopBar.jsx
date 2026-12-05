@@ -1,19 +1,10 @@
-import React, { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, LogIn, Menu, Search, Sparkles, X } from "lucide-react";
+import { Bell, LogIn, Menu, Search, Sparkles } from "lucide-react";
 import useVibeNotifications from "@/components/notifications/useVibeNotifications";
 import VibesNotificationsSheet from "@/components/vibes/feed/VibesNotificationsSheet";
+import BaddieShell from "@/components/reelstv/shell/BaddieShell";
 import ReelsTvHomeSearch from "./ReelsTvHomeSearch";
-
-const MENU_LINKS = [
-  { label: "Watch Reels", to: "/reels" },
-  { label: "Baddies Worldwide", to: "/reels-tv/places" },
-  { label: "Memberships", to: "/reels-tv/plans" },
-  { label: "Messages", to: "/messages", auth: true },
-  { label: "Community Guidelines", to: "/community-guidelines" },
-  { label: "Help", to: "/help" },
-];
 
 function viewerInitial(user) {
   const source = String(user?.full_name || user?.email || "").trim();
@@ -22,27 +13,14 @@ function viewerInitial(user) {
 
 // One compact bar for every width: the mark, one search field, the account and
 // a menu. Signed-out visitors get Log in and Join; a member gets their bell and
-// avatar. Nothing here is decorative — every control goes somewhere real.
+// avatar. The menu opens the BaddieReels app shell, where Ask Jasmine is pinned
+// at the top above New Chat, the member's own chat history and settings.
 export default function ReelsTvHomeTopBar({ user, query, onQuery, searchOpen, onSearchOpen, inputRef }) {
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
   const [notices, setNotices] = useState(false);
   const bell = useVibeNotifications(user);
   const unread = Math.max(0, Number(bell.unread || 0));
-
-  useEffect(() => {
-    if (!menu) return undefined;
-    const onKey = (event) => {
-      if (event.key === "Escape") setMenu(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [menu]);
-
-  const menuLinks = MENU_LINKS.map((item) => ({
-    ...item,
-    to: item.auth && !user ? "/login" : item.to,
-  }));
 
   return (
     <>
@@ -108,37 +86,7 @@ export default function ReelsTvHomeTopBar({ user, query, onQuery, searchOpen, on
         </div>
       </header>
 
-      {menu &&
-        createPortal(
-          <div className="rtvh-menu-backdrop" onClick={() => setMenu(false)} role="presentation">
-            <nav
-              className="rtvh-menu"
-              aria-label="BaddieReels menu"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <div className="rtvh-menu-head">
-                <span className="rtvh-menu-title">BaddieReels.tv</span>
-                <button type="button" className="rtvh-icon" onClick={() => setMenu(false)} aria-label="Close menu">
-                  <X size={18} aria-hidden="true" />
-                </button>
-              </div>
-              {menuLinks.map((item) => (
-                <Link key={item.label} to={item.to} className="rtvh-menu-link" onClick={() => setMenu(false)}>
-                  {item.label}
-                </Link>
-              ))}
-              <a href="#about" className="rtvh-menu-link" onClick={() => setMenu(false)}>
-                About BaddieReels
-              </a>
-              {!user && (
-                <Link to="/register" className="rtvh-menu-cta" onClick={() => setMenu(false)}>
-                  Create your free profile
-                </Link>
-              )}
-            </nav>
-          </div>,
-          document.body,
-        )}
+      <BaddieShell open={menu} onClose={() => setMenu(false)} />
 
       {user && (
         <VibesNotificationsSheet
@@ -151,7 +99,7 @@ export default function ReelsTvHomeTopBar({ user, query, onQuery, searchOpen, on
           }}
           onOpenProfile={(username) => {
             setNotices(false);
-            navigate(`/reels-tv/creator/${encodeURIComponent(username)}`);
+            navigate(`/profile/${encodeURIComponent(username)}`);
           }}
         />
       )}

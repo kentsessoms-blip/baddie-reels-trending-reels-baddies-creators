@@ -40,7 +40,7 @@ export default function CreatorEarnings() {
     };
   }, []);
 
-  const back = data?.creator?.username ? `/reels-tv/creator/${data.creator.username}` : "/dashboard";
+  const back = data?.creator?.username ? `/profile/${data.creator.username}` : "/dashboard";
   const totals = data?.totals || {};
   const balance = data?.balance || {};
   const currency = balance.currency || data?.platform?.currency || "usd";

@@ -24,7 +24,7 @@ const CREATOR_DIRECTORY = "/reels-tv/places";
 function BaddieOfWeek({ creator }) {
   const name = creator.display_name || `@${creator.username}`;
   return (
-    <Link to={`/reels-tv/creator/${encodeURIComponent(creator.username)}`} className="rtv-feature">
+    <Link to={`/profile/${encodeURIComponent(creator.username)}`} className="rtv-feature">
       <span className="rtv-feature-avatar">
         {creator.photo_url
           ? <Image src={creator.photo_url} alt="" fittingType="fill" />

@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Film, Loader2, Play, SearchX } from "lucide-react";
+import { ArrowLeft, Check, Film, Link2, Loader2, Nfc, Play, QrCode, SearchX, Share2, ShoppingBag } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import { reelCall, reelDeviceType } from "@/lib/reels";
 import { canonicalFor } from "@/lib/canonical";
+import { profileUrl } from "@/lib/profileUrl";
 import ReelsTvNav from "@/components/reelstv/ReelsTvNav";
 import ReelsTvBottomNav from "@/components/reelstv/ReelsTvBottomNav";
 import ReelsTvReelCard from "@/components/reelstv/ReelsTvReelCard";
@@ -13,17 +14,38 @@ import ReelsTvPlayer from "@/components/reelstv/ReelsTvPlayer";
 import ReelsTvCreatorHeader from "@/components/reelstv/creator/ReelsTvCreatorHeader";
 import ReelsTvCreatorLinks from "@/components/reelstv/creator/ReelsTvCreatorLinks";
 import CreatorPortfolio from "@/components/portfolio/CreatorPortfolio";
+import PublicProfileQr from "@/components/PublicProfileQr";
+import ProfileHubTabs from "@/components/profile/hub/ProfileHubTabs";
 import "@/components/reelstv/reelstv.css";
+import "@/components/reelstv/creator/creator-hub.css";
 
-// A creator's BaddieReels page: who they are, their bio, their links, their
-// portfolio and the reels they published. Every field comes from the public
-// profile projection and the published-reel feed, so a visitor only ever sees
-// what the creator and the review queue actually released.
+const TABS = [
+  { key: "reels", label: "Reels", icon: Play },
+  { key: "links", label: "BaddieLink", icon: Link2 },
+  { key: "shop", label: "Shop", icon: ShoppingBag },
+  { key: "tap", label: "BaddieTap", icon: Nfc },
+];
+
+function readTab() {
+  const requested = new URLSearchParams(window.location.search).get("tab");
+  return TABS.some((tab) => tab.key === requested) ? requested : "reels";
+}
+
+// One canonical creator profile for the whole Baddie ecosystem.
+//
+// Reels discovery, a BaddieLink link-in-bio and a BaddieTap card all open this
+// page, and its tabs cover the four surfaces: the reels the creator published,
+// their BaddieLink, their shop and their BaddieTap. Every field comes from the
+// public profile projection and the published-reel feed, so a visitor only ever
+// sees what the creator released and the privacy rules allow.
 export default function ReelsTvCreator() {
   const { user } = useAuth();
   const { username: rawUsername } = useParams();
   const username = String(rawUsername || "").replace(/^@/, "").toLowerCase();
   const [watching, setWatching] = useState(null);
+  const [tab, setTab] = useState(readTab);
+  const [qrOpen, setQrOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const profileQuery = useQuery({
     queryKey: ["reels-creator", username, user?.id || "guest"],
@@ -67,6 +89,12 @@ export default function ReelsTvCreator() {
     [data?.links]
   );
 
+  // Promo cards are the creator's own shop offers — real records, never invented.
+  const promos = useMemo(
+    () => (data?.links || []).filter((link) => link.enabled !== false && link.category === "promo"),
+    [data?.links]
+  );
+
   useSeoMeta({
     title: profile
       ? `${profile.display_name || profile.username} (@${profile.username}) | BaddieReels.tv`
@@ -82,6 +110,32 @@ export default function ReelsTvCreator() {
   // Stripe sends the supporter to the receipt page after a tip. This page only
   // ever reports a cancellation; confirmation comes from the Stripe webhook.
   const [tipReturn] = useState(() => new URLSearchParams(window.location.search).get("tip"));
+
+  const shareUrl = profile ? profileUrl(profile.username) : "";
+
+  // Tabs live in the URL, so a shared link or a refresh lands on the same tab
+  // and Back still returns to the page the visitor came from.
+  const chooseTab = (key) => {
+    setTab(key);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", key);
+    window.history.replaceState(null, "", url);
+  };
+
+  const shareProfile = async () => {
+    if (!shareUrl) return;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: profile?.display_name || `@${username}`, url: shareUrl });
+        return;
+      }
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch (error) {
+      // A dismissed share sheet is not an error worth surfacing.
+    }
+  };
 
   return (
     <div className="rtv">
@@ -126,7 +180,7 @@ export default function ReelsTvCreator() {
                   ? "This profile is for adults only and opens after an age check."
                   : "This profile is private and opens for approved viewers only."}
             </p>
-            <Link to={`/${encodeURIComponent(profile.username)}`} className="rtv-empty-cta">Open the profile</Link>
+            <Link to={`/profile/${encodeURIComponent(profile.username)}`} className="rtv-empty-cta">Open the profile</Link>
           </div>
         )}
 
@@ -151,42 +205,128 @@ export default function ReelsTvCreator() {
               </p>
             )}
 
-            <ReelsTvCreatorLinks links={links} />
+            <ProfileHubTabs items={TABS} active={tab} onSelect={chooseTab} />
 
-            <CreatorPortfolio items={data.portfolio || []} theme="#ff1493" dark className="rtv-creator-portfolio" />
+            {tab === "reels" && (
+              <section className="rtv-section" aria-labelledby="rtv-creator-reels">
+                <div className="rtv-section-head">
+                  <div className="rtv-section-heading">
+                    <h2 id="rtv-creator-reels" className="rtv-section-title">
+                      <Play size={17} aria-hidden="true" /> Reels
+                    </h2>
+                    <p className="rtv-section-sub">
+                      {reels.length} published {reels.length === 1 ? "reel" : "reels"}
+                    </p>
+                  </div>
+                </div>
 
-            <section className="rtv-section" aria-labelledby="rtv-creator-reels">
-              <div className="rtv-section-head">
-                <div className="rtv-section-heading">
-                  <h2 id="rtv-creator-reels" className="rtv-section-title">
-                    <Play size={17} aria-hidden="true" /> Reels
-                  </h2>
-                  <p className="rtv-section-sub">
-                    {reels.length} published {reels.length === 1 ? "reel" : "reels"}
+                {reels.length > 0 ? (
+                  <div className="rtv-reel-row">
+                    {reels.map((reel) => (
+                      <ReelsTvReelCard
+                        key={reel.id}
+                        reel={reel}
+                        onOpen={(picked) => setWatching({ startId: picked.id, items: reels })}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rtv-empty">
+                    <p className="rtv-empty-title"><Film size={14} aria-hidden="true" /> No published reels yet</p>
+                    <p className="rtv-empty-body">
+                      Reels appear here after they are approved for the feed. Nothing is shown until one of this
+                      creator's reels goes live.
+                    </p>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {tab === "links" && (
+              <>
+                <ReelsTvCreatorLinks links={links} />
+                <CreatorPortfolio items={data.portfolio || []} theme="#ff1493" dark className="rtv-creator-portfolio" />
+                <p className="rtv-tips-link">
+                  <Link to={`/link/${encodeURIComponent(profile.username)}`}>Open the full BaddieLink page</Link>
+                </p>
+              </>
+            )}
+
+            {tab === "shop" && (
+              <section className="rtv-section" aria-labelledby="rtv-creator-shop">
+                <div className="rtv-section-head">
+                  <div className="rtv-section-heading">
+                    <h2 id="rtv-creator-shop" className="rtv-section-title">
+                      <ShoppingBag size={17} aria-hidden="true" /> Shop
+                    </h2>
+                    <p className="rtv-section-sub">What @{profile.username} is selling</p>
+                  </div>
+                </div>
+
+                {profile.store_url || promos.length > 0 ? (
+                  <div className="rtv-hub-stack">
+                    {profile.store_url && (
+                      <a className="rtv-hub-offer" href={profile.store_url} target="_blank" rel="noreferrer">
+                        <span className="rtv-hub-offer-title">
+                          <ShoppingBag size={16} aria-hidden="true" /> Open the store
+                        </span>
+                        <span className="rtv-hub-offer-line">Shop everything @{profile.username} sells</span>
+                      </a>
+                    )}
+                    {promos.map((promo) => (
+                      <div key={promo.id} className="rtv-hub-offer">
+                        <p className="rtv-hub-offer-title">{promo.promo_headline || promo.label}</p>
+                        {promo.promo_supporting_line && (
+                          <p className="rtv-hub-offer-line">{promo.promo_supporting_line}</p>
+                        )}
+                        {promo.promo_button_url && (
+                          <a className="rtv-btn rtv-btn-primary" href={promo.promo_button_url} target="_blank" rel="noreferrer">
+                            {promo.promo_button_label || "Learn more"}
+                          </a>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rtv-empty">
+                    <p className="rtv-empty-title"><ShoppingBag size={14} aria-hidden="true" /> No shop yet</p>
+                    <p className="rtv-empty-body">
+                      @{profile.username} hasn't added a store or an offer. Nothing is listed here until they do.
+                    </p>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {tab === "tap" && (
+              <section className="rtv-section" aria-labelledby="rtv-creator-tap">
+                <div className="rtv-section-head">
+                  <div className="rtv-section-heading">
+                    <h2 id="rtv-creator-tap" className="rtv-section-title">
+                      <Nfc size={17} aria-hidden="true" /> BaddieTap
+                    </h2>
+                    <p className="rtv-section-sub">The card that opens this profile</p>
+                  </div>
+                </div>
+
+                <div className="rtv-hub-tap">
+                  <p className="rtv-hub-tap-lead">
+                    Tap @{profile.username}'s BaddieTap card on a phone, or scan its code, and it opens this same
+                    profile.
                   </p>
+                  <div className="rtv-hub-tap-actions">
+                    <button type="button" className="rtv-btn rtv-btn-primary" onClick={shareProfile}>
+                      {copied ? <Check size={15} aria-hidden="true" /> : <Share2 size={15} aria-hidden="true" />}
+                      {copied ? "Link copied" : "Share profile"}
+                    </button>
+                    <button type="button" className="rtv-btn rtv-btn-ghost" onClick={() => setQrOpen(true)}>
+                      <QrCode size={15} aria-hidden="true" /> Show QR
+                    </button>
+                  </div>
+                  <p className="rtv-hub-tap-url">{shareUrl}</p>
                 </div>
-              </div>
-
-              {reels.length > 0 ? (
-                <div className="rtv-reel-row">
-                  {reels.map((reel) => (
-                    <ReelsTvReelCard
-                      key={reel.id}
-                      reel={reel}
-                      onOpen={(picked) => setWatching({ startId: picked.id, items: reels })}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="rtv-empty">
-                  <p className="rtv-empty-title"><Film size={14} aria-hidden="true" /> No published reels yet</p>
-                  <p className="rtv-empty-body">
-                    Reels appear here after they are approved for the feed. Nothing is shown until one of this
-                    creator's reels goes live.
-                  </p>
-                </div>
-              )}
-            </section>
+              </section>
+            )}
           </>
         )}
       </main>
@@ -201,6 +341,13 @@ export default function ReelsTvCreator() {
           onClose={() => setWatching(null)}
         />
       )}
+
+      <PublicProfileQr
+        open={qrOpen}
+        onClose={() => setQrOpen(false)}
+        url={shareUrl}
+        displayName={profile?.display_name || username}
+      />
     </div>
   );
 }

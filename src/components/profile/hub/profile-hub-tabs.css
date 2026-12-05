@@ -1,0 +1,52 @@
+/* The shared creator-profile tab row (Reels · BaddieLink · Shop · BaddieTap). */
+
+.phub-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 16px 0 4px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.phub-tabs::-webkit-scrollbar { display: none; }
+
+.phub-tab {
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.62);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.phub-tab:hover { color: #fff; }
+.phub-tab.is-on { background: #ff1493; color: #fff; }
+.phub-tab:focus-visible { outline: 2px solid #ff1493; outline-offset: 2px; }
+
+.phub-tabs.is-light {
+  border-color: rgba(0, 0, 0, 0.08);
+  background: rgba(0, 0, 0, 0.03);
+}
+.phub-tabs.is-light .phub-tab { color: rgba(0, 0, 0, 0.6); }
+.phub-tabs.is-light .phub-tab:hover { color: #111; }
+.phub-tabs.is-light .phub-tab.is-on { background: #ff1493; color: #fff; }
+
+@media (min-width: 640px) {
+  .phub-tab { flex: 0 1 auto; font-size: 12.5px; padding: 0 18px; }
+}

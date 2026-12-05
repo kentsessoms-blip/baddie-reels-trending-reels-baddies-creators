@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { MessageCircle } from 'lucide-react';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
@@ -13,8 +13,22 @@ export default function JosylnLauncher() {
   const [open, setOpen] = useState(false);
   const [pendingMessage, setPendingMessage] = useState('');
   const chat = useJosyln(pathname);
+  // The app shell asks this same chat to open: fresh for New Chat, or on a
+  // thread the member picked from their history.
+  const chatRef = useRef(chat);
+  chatRef.current = chat;
   useEffect(() => { chat.reset(); setOpen(false); }, [user?.id]);
-  useEffect(() => { const show = (e) => { setOpen(true); if (e?.detail?.message) setPendingMessage(e.detail.message); }; window.addEventListener('open-josyln', show); return () => window.removeEventListener('open-josyln', show); }, []);
+  useEffect(() => {
+    const show = (e) => {
+      setOpen(true);
+      const detail = e?.detail || {};
+      if (detail.reset) { chatRef.current.reset(); setPendingMessage(''); return; }
+      if (detail.conversationId) { chatRef.current.loadConversation(detail.conversationId); setPendingMessage(''); return; }
+      if (detail.message) setPendingMessage(detail.message);
+    };
+    window.addEventListener('open-josyln', show);
+    return () => window.removeEventListener('open-josyln', show);
+  }, []);
   if (isLoadingAuth) return null;
   const shortPage = /^\/shorts?(\/|$)/.test(pathname);
   return <Sheet open={open} onOpenChange={setOpen}>

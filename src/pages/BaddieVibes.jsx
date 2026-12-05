@@ -130,7 +130,7 @@ export default function BaddieVibes() {
     <VibesFooterLine />
     <VibesCreateSheet open={creating} user={user} initialAction={createAction} onClose={() => { setCreating(false); setCreateAction(null); }} />
     <VibesActionSheet action={action} user={user} onClose={() => setAction(null)} onAction={(type, vibe) => setAction({ type, vibe })} />
-    <VibesNotificationsSheet open={notificationsOpen} user={user} onClose={() => { setNotificationsOpen(false); loadUnreadActivity(); }} onOpenConversation={(conversationId) => { setNotificationsOpen(false); loadUnreadActivity(); openMessages({ conversationId }); }} onOpenProfile={(username) => { setNotificationsOpen(false); loadUnreadActivity(); navigate(`/${encodeURIComponent(username)}`); }} />
+    <VibesNotificationsSheet open={notificationsOpen} user={user} onClose={() => { setNotificationsOpen(false); loadUnreadActivity(); }} onOpenConversation={(conversationId) => { setNotificationsOpen(false); loadUnreadActivity(); openMessages({ conversationId }); }} onOpenProfile={(username) => { setNotificationsOpen(false); loadUnreadActivity(); navigate(`/profile/${encodeURIComponent(username)}`); }} />
     <VibesMessagesSheet open={messagesOpen} user={user} initialConversationId={messageConversationId} target={messageTarget} onClose={closeMessages} />
   </main>;
 }

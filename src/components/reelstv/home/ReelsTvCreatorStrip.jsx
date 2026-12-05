@@ -31,7 +31,7 @@ export default function ReelsTvCreatorStrip({ creators, viewer, title = "Creator
             photo_url: creator.photo_url,
             verified: creator.verified,
           };
-          const href = `/reels-tv/creator/${encodeURIComponent(creator.username || "")}`;
+          const href = `/profile/${encodeURIComponent(creator.username || "")}`;
           const name = creator.display_name || `@${creator.username || "creator"}`;
 
           return (

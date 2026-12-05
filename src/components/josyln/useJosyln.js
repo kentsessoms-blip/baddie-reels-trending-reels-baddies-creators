@@ -20,6 +20,20 @@ export default function useJosyln(path) {
     } catch (e) { setError(e.response?.data?.error || e.message || 'Unable to send. Please try again.'); return false; }
     finally { setBusy(false); }
   };
+  // Reopen one of the member's own threads from the shell. The server only ever
+  // returns threads belonging to the signed-in member.
+  const loadConversation = async (id) => {
+    if (!id) return false;
+    setBusy(true); setError('');
+    try {
+      const { data } = await base44.functions.invoke('manageJosylnConversation', { action: 'open', conversation_id: id });
+      if (data?.error) throw new Error(data.error);
+      setConversation(id);
+      setMessages((data.messages || []).map((m) => ({ role: m.role, content: m.content, draft: m.draft_content || null, id: m.id })));
+      return true;
+    } catch (e) { setError(e.response?.data?.error || e.message || 'That chat could not be opened.'); return false; }
+    finally { setBusy(false); }
+  };
   const reset = () => { setMessages([]); setConversation(null); setError(''); };
-  return { messages, conversation, busy, error, allowance, send, reset };
+  return { messages, conversation, busy, error, allowance, send, loadConversation, reset };
 }

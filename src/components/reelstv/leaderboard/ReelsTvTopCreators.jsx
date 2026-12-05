@@ -90,7 +90,7 @@ export default function ReelsTvTopCreators() {
           {items.map((creator) => (
             <li key={creator.user_id} className={`rtv-lb-rank-${creator.rank}`}>
               <Link
-                to={`/reels-tv/creator/${encodeURIComponent(creator.username)}`}
+                to={`/profile/${encodeURIComponent(creator.username)}`}
                 className="rtv-lb-row"
                 aria-label={`Number ${creator.rank}, ${creator.display_name}, ${money(creator.tips_cents)} in tips`}
               >

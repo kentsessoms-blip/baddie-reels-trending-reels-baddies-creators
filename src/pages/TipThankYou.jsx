@@ -98,7 +98,7 @@ export default function TipThankYou() {
 
         {receipt?.creator_username && (
           <p style={{ marginTop: 18 }}>
-            <Link to={`/reels-tv/creator/${receipt.creator_username}`} style={{ color: "#ff1493", fontWeight: 700, fontSize: 14, textDecoration: "none" }}>
+            <Link to={`/profile/${receipt.creator_username}`} style={{ color: "#ff1493", fontWeight: 700, fontSize: 14, textDecoration: "none" }}>
               Back to @{receipt.creator_username}
             </Link>
           </p>
