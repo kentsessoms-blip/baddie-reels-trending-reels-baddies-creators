@@ -41,6 +41,9 @@ export const TRUCKER_PATHS = new Set([
   "/baddietrucker",
   "/trucker/discover",
   "/trucker/jobs",
+  "/trucker/resources",
+  "/trucker/about",
+  "/trucker/contact",
   "/trucker/baddielink",
   "/trucker/settings",
 ]);
@@ -48,10 +51,12 @@ export const TRUCKER_PATHS = new Set([
 export function truckerNavItems() {
   return [
     { label: "Home", to: truckerHomePath() },
+    { label: "About", to: "/trucker/about" },
     { label: "Discover", to: "/trucker/discover" },
     { label: "Jobs & Resources", to: "/trucker/jobs" },
+    { label: "Resources", to: "/trucker/resources" },
     { label: "BaddieLink", to: "/trucker/baddielink" },
-    { label: "Digital Cards", to: "/tap" },
+    { label: "Contact", to: "/trucker/contact" },
   ];
 }
 
@@ -61,8 +66,10 @@ export function truckerFooterGroups() {
       title: "Explore",
       links: [
         { label: "Home", to: truckerHomePath() },
+        { label: "About", to: "/trucker/about" },
         { label: "Discover", to: "/trucker/discover" },
         { label: "Jobs & Resources", to: "/trucker/jobs" },
+        { label: "Resources", to: "/trucker/resources" },
       ],
     },
     {
@@ -80,6 +87,7 @@ export function truckerFooterGroups() {
         { label: "Ask Jasmine", to: "/jasmine" },
         { label: "Messages", to: "/messages" },
         { label: "Help", to: "/help" },
+        { label: "Contact us", to: "/trucker/contact" },
       ],
     },
     {

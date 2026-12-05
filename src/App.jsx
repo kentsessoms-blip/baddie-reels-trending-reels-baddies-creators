@@ -103,6 +103,9 @@ const TruckerDiscover = React.lazy(() => import('@/pages/trucker/TruckerDiscover
 const TruckerJobs = React.lazy(() => import('@/pages/trucker/TruckerJobs'));
 const TruckerBaddieLink = React.lazy(() => import('@/pages/trucker/TruckerBaddieLink'));
 const TruckerSettings = React.lazy(() => import('@/pages/trucker/TruckerSettings'));
+const TruckerAbout = React.lazy(() => import('@/pages/trucker/TruckerAbout'));
+const TruckerResources = React.lazy(() => import('@/pages/trucker/TruckerResources'));
+const TruckerContact = React.lazy(() => import('@/pages/trucker/TruckerContact'));
 const LinksPage = React.lazy(() => import('@/pages/LinksPage'));
 const TipThankYou = React.lazy(() => import('@/pages/TipThankYou'));
 // Add page imports here
@@ -155,6 +158,9 @@ const AuthenticatedApp = () => {
       <Route path="/baddietrucker" element={<BaddieTrucker />} />
       <Route path="/trucker/discover" element={<TruckerDiscover />} />
       <Route path="/trucker/jobs" element={<TruckerJobs />} />
+      <Route path="/trucker/resources" element={<TruckerResources />} />
+      <Route path="/trucker/about" element={<TruckerAbout />} />
+      <Route path="/trucker/contact" element={<TruckerContact />} />
       <Route path="/trucker/baddielink" element={<TruckerBaddieLink />} />
       {/* BaddiePages hub. /baddiepage stays a working alias of the same hub. */}
       <Route path="/baddiepages" element={<BaddiePages />} />
