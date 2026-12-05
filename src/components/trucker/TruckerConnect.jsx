@@ -30,7 +30,6 @@ const PILLARS = [
 
 export default function TruckerConnect({ user }) {
   const registerPath = user ? '/dashboard' : '/register';
-  const profilePath = user ? '/onboarding' : '/register';
   return <section className="btr-section" aria-labelledby="btr-connect-heading"><div className="btr-container">
     <div className="btr-section-heading">
       <p className="btr-kicker">ONE LINK. THE WHOLE CREW.</p>
@@ -45,8 +44,8 @@ export default function TruckerConnect({ user }) {
       </article>)}
     </div>
     <div className="btr-connect-ctas">
-      <Link className="btr-button btr-button-pink" to={registerPath}>Register free <ArrowUpRight size={18} /></Link>
-      <Link className="btr-button" to={profilePath}>Create your BaddieLink <ArrowUpRight size={18} /></Link>
+      <Link className="btr-button btr-button-pink" to={registerPath}>{user ? 'Open my dashboard' : 'Register free'} <ArrowUpRight size={18} /></Link>
+      <Link className="btr-button" to="/baddielink">Explore BaddieLink <ArrowUpRight size={18} /></Link>
       <Link className="btr-button" to="/reels">Explore Baddie Reels <ArrowUpRight size={18} /></Link>
     </div>
   </div></section>;
