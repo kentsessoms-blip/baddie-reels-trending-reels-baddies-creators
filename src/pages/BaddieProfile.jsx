@@ -34,6 +34,7 @@ import BaddiePageMedia from '@/components/BaddiePageMedia';
 import CreatorPortfolio from '@/components/portfolio/CreatorPortfolio';
 import ProfileShortsSection from "@/components/shorts/ProfileShortsSection";
 import ProfileReelsStrip from "@/components/reels/ProfileReelsStrip";
+import ProfileLatestVideo from "@/components/profile/ProfileLatestVideo";
 import { Image } from '@/components/ui/image';
 import VerifiedBaddieIdentity from '@/components/VerifiedBaddieIdentity';
 import LinkBackgroundPhoto from '@/components/LinkBackgroundPhoto';
@@ -401,6 +402,7 @@ export default function BaddieProfile({ expanded = false }) {
           <ProfileSocialShareBar profile={profile} url={profileUrl} />
           <ProfileReelsStrip profile={profile} links={links} dark={dark} isOwner={isOwner} theme={theme} />
           <ProfileShortsSection profile={profile} dark={dark} theme={theme} />
+          <ProfileLatestVideo profile={profile} dark={dark} />
 
           {/* Primary actions */}
           <div className={`hp-actions mt-5 w-full space-y-2.5 ${verifiedTheme ? "vb-actions" : ""}`}>

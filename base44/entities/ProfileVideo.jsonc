@@ -1,0 +1,103 @@
+{
+  "name": "ProfileVideo",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "title": "BaddieProfile ID"
+    },
+    "owner_id": {
+      "type": "string",
+      "title": "Creator user ID"
+    },
+    "provider": {
+      "type": "string",
+      "title": "Network",
+      "enum": [
+        "youtube"
+      ],
+      "default": "youtube"
+    },
+    "channel_input": {
+      "type": "string",
+      "title": "Channel link or handle the creator connected",
+      "maxLength": 200
+    },
+    "channel_id": {
+      "type": "string",
+      "title": "Resolved channel ID"
+    },
+    "channel_name": {
+      "type": "string",
+      "title": "Channel name",
+      "maxLength": 160
+    },
+    "video_id": {
+      "type": "string",
+      "title": "Video ID"
+    },
+    "video_url": {
+      "type": "string",
+      "title": "Video URL",
+      "format": "uri"
+    },
+    "title": {
+      "type": "string",
+      "title": "Video title",
+      "maxLength": 300
+    },
+    "thumbnail_url": {
+      "type": "string",
+      "title": "Thumbnail URL",
+      "format": "uri"
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Video published at"
+    },
+    "fetched_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last pulled at"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "description": "linked = the latest video is cached and shown; error = the last pull failed and the reason is stored.",
+      "enum": [
+        "linked",
+        "error"
+      ],
+      "default": "linked"
+    },
+    "last_error": {
+      "type": "string",
+      "title": "Last pull error",
+      "maxLength": 300
+    }
+  },
+  "required": [
+    "profile_id",
+    "owner_id",
+    "provider"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

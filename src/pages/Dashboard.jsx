@@ -33,10 +33,11 @@ import BookingManager from "@/components/booking/BookingManager";
 import MyReelsManager from "@/components/dashboard/MyReelsManager";
 import CreatorSummaryDashboard from "@/components/dashboard/CreatorSummaryDashboard";
 import ShareProfileButton from "@/components/dashboard/ShareProfileButton";
+import LatestVideoPanel from "@/components/dashboard/LatestVideoPanel";
 import VibeCreateActions from "@/components/dashboard/VibeCreateActions";
 import { trialDaysLabel } from "@/lib/premiumTrialCopy";
 import MobileNav from "@/components/nav/MobileNav";
-import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact, Heart, Sparkles, Brain, Hash, Smartphone, Film, TrendingUp, LayoutTemplate, CalendarDays, Import as ImportIcon } from "lucide-react";
+import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact, Heart, Sparkles, Brain, Hash, Smartphone, Film, Youtube, TrendingUp, LayoutTemplate, CalendarDays, Import as ImportIcon } from "lucide-react";
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
@@ -45,7 +46,7 @@ export default function Dashboard() {
   const [loadError, setLoadError] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
-  const tab = ['summary', 'profile', 'identity', 'mytap', 'featured', 'links', 'import', 'reels', 'analytics', 'growth', 'contacts', 'followers', 'bookings', 'tools', 'ai', 'templates', 'theme', 'card', 'mycards', 'orders', 'pro'].includes(requestedTab) ? requestedTab : 'summary';
+  const tab = ['summary', 'profile', 'identity', 'mytap', 'featured', 'links', 'import', 'reels', 'video', 'analytics', 'growth', 'contacts', 'followers', 'bookings', 'tools', 'ai', 'templates', 'theme', 'card', 'mycards', 'orders', 'pro'].includes(requestedTab) ? requestedTab : 'summary';
   const [dirty, setDirty] = useState(false);
   const [profileDirty, setProfileDirty] = useState(false);
   const confirmLeave = useUnsavedNavigation(dirty || profileDirty);
@@ -165,6 +166,7 @@ export default function Dashboard() {
             { id: "links", label: "Links", icon: Link2 },
             { id: "import", label: "Import Links", icon: ImportIcon },
             { id: "reels", label: "My Baddie Reels", icon: Film },
+            { id: "video", label: "Latest Video", icon: Youtube },
             { id: "analytics", label: "Analytics", icon: BarChart3 },
             { id: "growth", label: "Video Growth", icon: TrendingUp },
             { id: "contacts", label: "Contacts", icon: Contact },
@@ -224,6 +226,7 @@ export default function Dashboard() {
           {tab === "links" && <LinkManager profileId={profile.id} profile={editorProfile} entitlement={entitlement} />}
           {tab === "import" && <LinkImportPanel profile={profile} onOpenTab={setTab} />}
           {tab === "reels" && <MyReelsManager profile={profile} entitlement={entitlement} />}
+          {tab === "video" && <LatestVideoPanel profile={profile} />}
           {tab === "analytics" && <AnalyticsDashboard profile={profile} />}
           {tab === "growth" && <ChartSuspense><LazyVibesGrowthTab /></ChartSuspense>}
           {tab === "contacts" && <ContactLeadsPanel profile={profile} />}
