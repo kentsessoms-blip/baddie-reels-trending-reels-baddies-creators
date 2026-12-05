@@ -12,6 +12,7 @@ import ReelsTvReelCard from "@/components/reelstv/ReelsTvReelCard";
 import ReelsTvPlayer from "@/components/reelstv/ReelsTvPlayer";
 import ReelsTvCreatorHeader from "@/components/reelstv/creator/ReelsTvCreatorHeader";
 import ReelsTvCreatorLinks from "@/components/reelstv/creator/ReelsTvCreatorLinks";
+import CreatorTipsPanel from "@/components/reelstv/creator/CreatorTipsPanel";
 import CreatorPortfolio from "@/components/portfolio/CreatorPortfolio";
 import "@/components/reelstv/reelstv.css";
 
@@ -79,6 +80,10 @@ export default function ReelsTvCreator() {
 
   const notFound = !!data?.error || (!profileQuery.isPending && !profileQuery.isError && !profile);
 
+  // Base44 Payments sends the buyer back here after a tip. The banner never
+  // claims a payment succeeded: the webhook confirms it.
+  const [tipReturned] = useState(() => new URLSearchParams(window.location.search).get("tip") === "received");
+
   return (
     <div className="rtv">
       <ReelsTvNav user={user} active="" />
@@ -128,7 +133,16 @@ export default function ReelsTvCreator() {
 
         {profile && !restricted && (
           <>
+            {tipReturned && (
+              <p className="rtv-notice rtv-tip-notice" role="status">
+                Thanks for supporting @{profile.username}. Your tip is confirmed here once Base44 Payments settles the
+                payment.
+              </p>
+            )}
+
             <ReelsTvCreatorHeader profile={profile} viewer={user} />
+
+            <CreatorTipsPanel profile={profile} viewer={user} />
 
             <ReelsTvCreatorLinks links={links} />
 

@@ -1,6 +1,7 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 import jwt from "npm:jsonwebtoken@9.0.2";
 import { secrets } from "base44:runtime";
+import { tipPaymentMatches } from "../../shared/tips.ts";
 
 const ORDER_APPROVED = "wix.ecom.v1.order_approved";
 const CANCELED = "wix.ecom.subscription_contracts.v1.subscription_contract_canceled";
@@ -25,6 +26,33 @@ export default async function(req: Request): Promise<Response> {
       const order = event.body?.order;
       const checkoutId = String(order?.checkoutId || "");
       if (!checkoutId) return Response.json({ error: "Missing checkout ID" }, { status: 400 });
+
+      // A one-time creator tip is settled by the same approved order event. It is
+      // confirmed only when the paid total matches, to the cent, the amount this
+      // app recorded when it created the checkout.
+      const tips = await base44.asServiceRole.entities.CreatorTip.filter({ checkout_session_id: checkoutId }, "-created_date", 1);
+      const tip = tips[0];
+      if (tip) {
+        if (tip.status === "paid") return Response.json({ received: true, duplicate: true });
+        if (!tipPaymentMatches(order, tip)) {
+          console.error("Creator tip order did not match the recorded amount", {
+            checkoutId,
+            orderId: order?.id,
+            expectedCents: tip.amount_cents,
+            paidAmount: order?.priceSummary?.total?.amount,
+            paidCurrency: order?.currency,
+          });
+          return Response.json({ received: true, pending: true });
+        }
+        await base44.asServiceRole.entities.CreatorTip.update(tip.id, {
+          status: "paid",
+          order_id: String(order?.id || ""),
+          tipper_email: tip.tipper_email || String(order?.buyerInfo?.email || ""),
+          paid_at: new Date().toISOString(),
+        });
+        return Response.json({ received: true, tip: true });
+      }
+
       const purchases = await base44.asServiceRole.entities.Base44Purchase.filter({ checkoutSessionId: checkoutId }, "-created_date", 1);
       const purchase = purchases[0];
       if (!purchase) return Response.json({ received: true });
