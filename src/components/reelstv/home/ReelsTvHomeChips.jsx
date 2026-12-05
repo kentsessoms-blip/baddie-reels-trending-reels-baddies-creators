@@ -1,14 +1,15 @@
 import React from "react";
 
+// Only the filters that lead somewhere useful on this feed. The row scrolls
+// sideways on phones instead of wrapping into a wall of pills.
 export const HOME_CHIPS = [
   { key: "for_you", label: "For You" },
   { key: "trending", label: "Trending" },
+  { key: "new", label: "New" },
   { key: "beauty", label: "Beauty" },
   { key: "fashion", label: "Fashion" },
   { key: "lifestyle", label: "Lifestyle" },
   { key: "music", label: "Music" },
-  { key: "live", label: "Live" },
-  { key: "new", label: "New" },
 ];
 
 export function chipLabel(key) {

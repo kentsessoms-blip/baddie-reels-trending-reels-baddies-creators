@@ -1,5 +1,5 @@
 import React from "react";
-import { BadgeCheck, Film, Play } from "lucide-react";
+import { BadgeCheck, Play } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { reelPlaceholderStyle, reelPlatformLabel, reelThumbnailUrl, reelViewLabel } from "@/lib/reels";
 
@@ -13,19 +13,9 @@ function durationLabel(seconds) {
 // carries: the real creator, a badge only when verification was granted, the
 // duration when the reel reports one (otherwise its platform) and real views.
 export default function ReelsTvFeaturedReel({ reel, onOpen }) {
-  if (!reel) {
-    return (
-      <section className="rtvh-hero" aria-live="polite">
-        <div className="rtvh-empty">
-          <p className="rtvh-empty-title"><Film size={14} aria-hidden="true" /> No reel to feature yet</p>
-          <p className="rtvh-empty-body">
-            Every reel is reviewed before it goes live, so this space stays empty until a creator's reel is
-            approved. No samples, no placeholder videos.
-          </p>
-        </div>
-      </section>
-    );
-  }
+  // An empty featured slot is not rendered at all: the page hides the section
+  // rather than showing a large dead card.
+  if (!reel) return null;
 
   const creator = reel.creator || {};
   const poster = reelThumbnailUrl(reel);
