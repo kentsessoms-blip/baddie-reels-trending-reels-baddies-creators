@@ -120,7 +120,7 @@ export default async function (req: Request): Promise<Response> {
       balance,
       payouts,
       totals: { ...totals, truncated: all.length >= 500 },
-      tips: all.slice(0, 60).map(safeTip),
+      tips: all.map(safeTip),
       platform: {
         allowed: state.allowed,
         reason: state.reason,

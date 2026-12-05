@@ -253,3 +253,104 @@
 }
 .ce-payout-secure svg { flex: none; margin-top: 3px; }
 .ce-payout-fine { margin: 6px 0 0; color: rgba(255, 255, 255, 0.32); font-size: 11px; line-height: 1.55; }
+
+/* Transaction history */
+.ce-tx { margin-top: 14px; }
+
+.ce-tx-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 20, 147, 0.26);
+  border-radius: 12px;
+  background: rgba(255, 20, 147, 0.07);
+}
+.ce-tx-total { margin: 0; font-size: 22px; font-weight: 900; letter-spacing: -0.02em; }
+.ce-tx-count { margin: 0; color: rgba(255, 255, 255, 0.55); font-size: 12px; font-weight: 600; }
+
+.ce-tx-list { display: grid; margin: 8px 0 0; padding: 0; list-style: none; }
+.ce-tx-row { border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.ce-tx-row:last-child { border-bottom: 0; }
+
+.ce-tx-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  grid-template-areas:
+    "date amount chev"
+    "who status chev";
+  align-items: center;
+  gap: 2px 10px;
+  padding: 11px 0;
+  list-style: none;
+  cursor: pointer;
+}
+.ce-tx-main::-webkit-details-marker { display: none; }
+.ce-tx-main:focus-visible { outline: 2px solid var(--rtv-pink); outline-offset: 2px; border-radius: 8px; }
+
+.ce-tx-date { grid-area: date; color: rgba(255, 255, 255, 0.55); font-size: 11px; font-weight: 700; }
+.ce-tx-who {
+  grid-area: who;
+  min-width: 0;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ce-tx-who em { margin-left: 6px; color: rgba(255, 255, 255, 0.42); font-style: normal; }
+.ce-tx-amount { grid-area: amount; justify-self: end; color: var(--rtv-pink-soft); font-size: 14px; font-weight: 900; }
+
+.ce-tx-status {
+  grid-area: status;
+  justify-self: end;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ce-tx-status.is-paid { background: rgba(34, 197, 94, 0.18); color: #6ee7a8; }
+.ce-tx-status.is-pending { background: rgba(234, 179, 8, 0.18); color: #f5d06a; }
+.ce-tx-status.is-partially_refunded { background: rgba(234, 179, 8, 0.18); color: #f5d06a; }
+.ce-tx-status.is-refunded,
+.ce-tx-status.is-canceled,
+.ce-tx-status.is-failed { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+.ce-tx-status.is-disputed { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+
+.ce-tx-chev { grid-area: chev; color: rgba(255, 255, 255, 0.35); transition: transform 0.18s ease; }
+.ce-tx-row details[open] .ce-tx-chev { transform: rotate(180deg); }
+
+.ce-tx-detail {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--rtv-panel-2);
+  grid-template-columns: 1fr;
+}
+.ce-tx-detail > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ce-tx-detail dt { color: rgba(255, 255, 255, 0.45); font-size: 11px; font-weight: 700; }
+.ce-tx-detail dd { margin: 0; font-size: 12px; font-weight: 800; }
+.ce-tx-mode { text-transform: uppercase; letter-spacing: 0.08em; font-size: 10.5px !important; }
+
+.ce-tx-receipt { display: inline-flex; margin: 0 0 12px; color: var(--rtv-pink-soft); font-size: 11.5px; font-weight: 800; }
+.ce-tx-receipt:hover { color: #fff; }
+.ce-tx-fine { margin: 10px 0 0; color: rgba(255, 255, 255, 0.35); font-size: 11px; }
+
+@media (min-width: 640px) {
+  .ce-tx-main {
+    grid-template-columns: 110px minmax(0, 1fr) auto 104px 16px;
+    grid-template-areas: "date who amount status chev";
+    gap: 12px;
+    padding: 12px 0;
+  }
+  .ce-tx-date { font-size: 11.5px; }
+  .ce-tx-detail { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 900px) {
+  .ce-tx-detail { grid-template-columns: repeat(3, 1fr); }
+}
