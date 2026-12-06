@@ -27,6 +27,13 @@ const ROW_REELS = 10;
 const ROW_CREATORS = 6;
 const RISING_FOLLOWER_CEILING = 100;
 
+// A row only exists when enough real content sits behind it. One card, or a
+// ranking built on a handful of plays, reads as a thin directory, so the row is
+// left out entirely instead of shown weakly.
+const MIN_ROW_ITEMS = 3;
+const MIN_WEEK_PLAYS = 10;
+const MIN_TOP_FOLLOWERS = 10;
+
 function creatorCard(profile: any, followerCount: number) {
   const loc = publicMemberLocation(profile);
   return {
@@ -83,6 +90,14 @@ export default async function (req: Request): Promise<Response> {
 
     const viewCounts = await reelViewCounts(base44, eligible.map((l: any) => l.id));
     const reels = eligible.map((link: any) => toFeedReel(link, profileById.get(link.profile_id), viewCounts.get(link.id) || 0));
+
+    // One deterministic order for the whole page: a creator-pinned reel first,
+    // then newest. Every module slices this single list, so the same reel can
+    // never appear in two places at once.
+    reels.sort((a: any, b: any) => {
+      const pinned = Number(!!b.pinned) - Number(!!a.pinned);
+      return pinned || new Date(b.created_date).getTime() - new Date(a.created_date).getTime();
+    });
 
     // ── real signals: plays in the rolling window, real follower counts ─────
     const windowStart = new Date(Date.now() - REEL_TRENDING_WINDOW_HOURS * 3600 * 1000).toISOString();
@@ -206,9 +221,15 @@ export default async function (req: Request): Promise<Response> {
       .sort((a, b) => b.view_count - a.view_count || b.followers - a.followers)
       .slice(0, ROW_CREATORS);
 
-    const baddieOfWeek = creators
+    // "Of the week" needs a real field of creators and a meaningful number of
+    // plays behind the winner, never one play from one person.
+    const weekLeaders = creators
       .filter((c) => c.week_plays > 0)
-      .sort((a, b) => b.week_plays - a.week_plays || b.view_count - a.view_count)[0] || null;
+      .sort((a, b) => b.week_plays - a.week_plays || b.view_count - a.view_count);
+    const baddieOfWeek =
+      weekLeaders.length >= MIN_ROW_ITEMS && (weekLeaders[0]?.week_plays || 0) >= MIN_WEEK_PLAYS
+        ? weekLeaders[0]
+        : null;
 
     const worldwide = creators
       .filter((c) => c.country_code)
@@ -243,9 +264,8 @@ export default async function (req: Request): Promise<Response> {
       : [];
 
     const sections: any[] = [];
-    const push = (section: any) => {
-      if (section.kind === 'reels' && !section.items.length) return;
-      if ((section.kind === 'creators' || section.kind === 'feature') && !section.items.length) return;
+    const push = (section: any, minItems = MIN_ROW_ITEMS) => {
+      if (!section.items || section.items.length < minItems) return;
       sections.push(section);
     };
 
@@ -281,7 +301,23 @@ export default async function (req: Request): Promise<Response> {
     });
     push({ key: 'worldwide', title: 'Baddies Worldwide', kind: 'creators', items: worldwide });
     push({ key: 'rising', title: 'Rising Stars', subtitle: 'Real views, still growing.', kind: 'creators', items: rising });
-    push({ key: 'most_followed', title: 'Most Followed Baddies', kind: 'creators', items: mostFollowed });
+    // "Most followed" only means something once real follow counts exist.
+    if ((mostFollowed[0]?.followers || 0) >= MIN_TOP_FOLLOWERS) {
+      push({ key: 'most_followed', title: 'Most Followed Baddies', kind: 'creators', items: mostFollowed });
+    }
+
+    // The homepage's single creator row: people with something real to show —
+    // a published reel or a real follower count — deduplicated and ordered by
+    // real activity.
+    const discoveryCreators = creators
+      .filter((c) => c.reel_count > 0 || c.followers > 0)
+      .sort(
+        (a, b) =>
+          b.view_count - a.view_count ||
+          b.followers - a.followers ||
+          String(a.username).localeCompare(String(b.username))
+      )
+      .slice(0, 12);
 
     // ── places: only locations that actually hold creators ─────────────────
     const placeMap = new Map<string, any>();
@@ -322,6 +358,7 @@ export default async function (req: Request): Promise<Response> {
         country_code: viewerLoc.country_code || '',
       },
       sections,
+      creators: discoveryCreators,
       all_reels: reels,
       places,
     });

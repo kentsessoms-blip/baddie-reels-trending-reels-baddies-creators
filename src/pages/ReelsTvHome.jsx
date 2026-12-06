@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Film, SearchX } from "lucide-react";
+import { Film, SearchX, UserPlus } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import { reelCall } from "@/lib/reels";
@@ -11,7 +11,6 @@ import ReelsTvHomeTopBar from "@/components/reelstv/home/ReelsTvHomeTopBar";
 import ReelsTvHomeHero from "@/components/reelstv/home/ReelsTvHomeHero";
 import ReelsTvHomeHeroVisual from "@/components/reelstv/home/ReelsTvHomeHeroVisual";
 import ReelsTvHomePillars from "@/components/reelstv/home/ReelsTvHomePillars";
-import ReelsTvHomeCreatorBrand from "@/components/reelstv/home/ReelsTvHomeCreatorBrand";
 import ReelsTvHomeDiscovery from "@/components/reelstv/home/ReelsTvHomeDiscovery";
 import ReelsTvHomeFooterCta from "@/components/reelstv/home/ReelsTvHomeFooterCta";
 import { chipLabel } from "@/components/reelstv/home/ReelsTvHomeChips";
@@ -48,9 +47,12 @@ function searchText(reel) {
 }
 
 // The BaddieReels front door: one persistent bar, a hero that leads with a real
-// featured reel, the four capabilities, the creator-brand steps, discovery, the
-// real creator and reel rows, and a closing call to action. Every row is backed
-// by real records and disappears when it is empty.
+// featured reel, the real reel feed, real creator discovery, the creator value
+// proposition and a closing call to action.
+//
+// Every reel and creator here comes from one deterministic server list, so a
+// reel is shown once and only once, and a row that does not have enough real
+// content behind it is left out rather than shown weakly.
 export default function ReelsTvHome() {
   const { user } = useAuth();
   const searchRef = useRef(null);
@@ -93,59 +95,45 @@ export default function ReelsTvHome() {
   });
 
   const data = home.data;
-  const allReels = data?.all_reels || [];
-  const sections = data?.sections || [];
-
-  const trending = sections.find((section) => section.key === "trending");
-  const featuredSection = sections.find((section) => section.key === "featured");
-  const featuredCreators = featuredSection?.items || [];
+  const allReels = useMemo(() => data?.all_reels || [], [data]);
+  const roster = useMemo(() => data?.creators || [], [data]);
 
   const term = query.trim().toLowerCase();
   const searching = !!term;
+  const defaultView = !searching && chip === "for_you";
+
+  // The reel the page leads with: the first of the server's one ordered list
+  // (creator-pinned, then newest). It is taken out of the grid below, so the
+  // same reel never appears twice on the page.
+  const featuredReel = allReels[0] || null;
 
   const reels = useMemo(() => {
-    let list = chip === "trending" ? trending?.items || [] : allReels;
-    if (TEXT_CATEGORIES.includes(chip)) list = list.filter((reel) => matchesText(reel, chip));
+    let list = defaultView ? allReels.filter((reel) => reel.id !== featuredReel?.id) : allReels;
+    if (chip === "trending") {
+      list = [...list]
+        .filter((reel) => Number(reel.view_count || 0) > 0)
+        .sort((a, b) => Number(b.view_count || 0) - Number(a.view_count || 0));
+    }
     if (chip === "new") {
       list = [...list].sort((a, b) => String(b.created_date || "").localeCompare(String(a.created_date || "")));
     }
+    if (TEXT_CATEGORIES.includes(chip)) list = list.filter((reel) => matchesText(reel, chip));
     if (term) list = list.filter((reel) => searchText(reel).includes(term));
     return list;
-  }, [allReels, trending, chip, term]);
-
-  // The reel the page leads with: the creator-pinned one, else the top trending
-  // reel, else the newest published reel.
-  const featuredReel = useMemo(() => {
-    const pinned = allReels.find((reel) => reel.pinned);
-    return pinned || trending?.items?.[0] || allReels[0] || null;
-  }, [allReels, trending]);
-
-  // Admin-picked featured creators first, then real creators carried by the
-  // creator sections. Deduplicated, never padded.
-  const creatorRoster = useMemo(() => {
-    const seen = new Set();
-    const list = [];
-    const add = (creator) => {
-      if (!creator?.profile_id || seen.has(creator.profile_id)) return;
-      seen.add(creator.profile_id);
-      list.push(creator);
-    };
-    featuredCreators.forEach(add);
-    for (const section of sections) {
-      if (section.kind !== "creators") continue;
-      (section.items || []).forEach(add);
-    }
-    return list;
-  }, [featuredCreators, sections]);
+  }, [allReels, featuredReel, chip, term, defaultView]);
 
   const creators = useMemo(() => {
     const list = term
-      ? creatorRoster.filter((creator) =>
+      ? roster.filter((creator) =>
           [creator.username, creator.display_name].filter(Boolean).join(" ").toLowerCase().includes(term)
         )
-      : creatorRoster;
+      : roster;
     return list.slice(0, 8);
-  }, [creatorRoster, term]);
+  }, [roster, term]);
+
+  // A creator row needs a real row's worth of people behind it. A single card is
+  // not a discovery section, so it is hidden unless it is an exact search hit.
+  const showCreators = creators.length >= 3 || (searching && creators.length > 0);
 
   const openPlayer = (reel, list) =>
     setWatching({ startId: reel.id, items: list && list.length ? list : allReels });
@@ -184,7 +172,7 @@ export default function ReelsTvHome() {
     }
     return {
       title: "No reels published yet",
-      body: "Every reel is reviewed before it goes live. Nothing is shown here until a real creator's reel has been approved.",
+      body: "Every reel is reviewed before it goes live. Nothing is shown here until a real creator's reel has been approved — yours could be the first.",
     };
   })();
 
@@ -201,9 +189,9 @@ export default function ReelsTvHome() {
         />
 
         <main className="rtvh-main">
-          <div className={searching ? "rtvh-hero-grid rtvh-hero-grid-solo" : "rtvh-hero-grid"}>
+          <div className={defaultView ? "rtvh-hero-grid" : "rtvh-hero-grid rtvh-hero-grid-solo"}>
             <ReelsTvHomeHero signedIn={!!user} />
-            {!searching && (
+            {defaultView && (
               <ReelsTvHomeHeroVisual
                 reel={featuredReel}
                 onOpen={(reel) => openPlayer(reel, allReels)}
@@ -224,7 +212,9 @@ export default function ReelsTvHome() {
             <div className="rtvh-empty" role="alert">
               <p className="rtvh-empty-title"><Film size={14} aria-hidden="true" /> The feed couldn't load</p>
               <p className="rtvh-empty-body">Nothing was lost. Try again in a moment.</p>
-              <button type="button" className="rtvh-cta" onClick={() => home.refetch()}>Try again</button>
+              <div className="rtvh-empty-actions">
+                <button type="button" className="rtvh-cta" onClick={() => home.refetch()}>Try again</button>
+              </div>
             </div>
           )}
 
@@ -236,22 +226,10 @@ export default function ReelsTvHome() {
             </p>
           )}
 
-          <ReelsTvHomePillars signedIn={!!user} />
-          <ReelsTvHomeCreatorBrand />
-
           <ReelsTvHomeDiscovery query={query} onQuery={setQuery} chip={chip} onChip={setChip} />
 
           {data?.live && (
             <>
-              {creators.length > 0 && (
-                <ReelsTvCreatorStrip
-                  creators={creators}
-                  viewer={user}
-                  title={searching ? "Creators" : "Featured Baddies"}
-                  showAll={!searching}
-                />
-              )}
-
               {reels.length > 0 && (
                 <section aria-labelledby="rtvh-reels-title">
                   <div className="rtvh-head">
@@ -276,14 +254,30 @@ export default function ReelsTvHome() {
                 <div className="rtvh-empty">
                   <p className="rtvh-empty-title"><SearchX size={14} aria-hidden="true" /> {emptyCopy.title}</p>
                   <p className="rtvh-empty-body">{emptyCopy.body}</p>
-                  {(searching || chip !== "for_you") && (
-                    <button type="button" className="rtvh-cta" onClick={resetFilters}>Back to For You</button>
-                  )}
+                  <div className="rtvh-empty-actions">
+                    {searching || chip !== "for_you" ? (
+                      <button type="button" className="rtvh-cta" onClick={resetFilters}>Back to For You</button>
+                    ) : (
+                      <Link to={user ? "/dashboard" : "/register"} className="rtvh-btn rtvh-btn-primary">
+                        <UserPlus size={15} aria-hidden="true" /> Publish your first reel
+                      </Link>
+                    )}
+                  </div>
                 </div>
+              )}
+
+              {showCreators && (
+                <ReelsTvCreatorStrip
+                  creators={creators}
+                  viewer={user}
+                  title={searching ? "Creators" : "Creators to follow"}
+                  showAll={!searching}
+                />
               )}
             </>
           )}
 
+          <ReelsTvHomePillars signedIn={!!user} />
           <ReelsTvAboutSection />
           <ReelsTvHomeFooterCta signedIn={!!user} />
         </main>

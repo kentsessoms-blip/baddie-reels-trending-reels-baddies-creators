@@ -793,7 +793,10 @@
   gap: var(--s5);
   padding: var(--s5) 0 var(--s2);
 }
-.rtvh-hero-copy { align-self: center; }
+/* The hero's own text column. It is deliberately NOT .rtvh-hero-copy: that class
+   is the absolutely positioned caption inside the featured reel card, and reusing
+   it here detached the headline from the page. */
+.rtvh-hero-text { align-self: center; min-width: 0; }
 .rtvh-h1-sub {
   margin: var(--s3) 0 0;
   color: rgba(255, 255, 255, 0.84);
@@ -851,6 +854,12 @@
   }
   .rtvh-hero-grid .rtvh-h1 { font-size: clamp(44px, 4.6vw, 62px); }
   .rtvh-hero-grid .rtvh-lead { font-size: 15.5px; }
+  /* The visual stays phone-shaped and modest in its column, so the first
+     viewport is the headline and the two ways in, never a card pushing them
+     off screen. */
+  .rtvh-hero-visual { width: 100%; max-width: 360px; justify-self: end; }
+  .rtvh-hero-visual .rtvh-hero-card { aspect-ratio: 4 / 5; max-height: none; }
+  .rtvh-hero-visual .rtvh-hero-title { font-size: 20px; }
 }
 
 /* While a search is running the visual steps aside, so the copy keeps the full
@@ -912,8 +921,11 @@
   .rtvh-pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) {
-  .rtvh-pillars { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rtvh-pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* A CTA inside an empty or error state, whatever the state's own display is. */
+.rtvh-empty-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
 
 /* ---------- numbered creator steps ---------- */
 .rtvh-steps { display: grid; gap: var(--s3); margin-top: var(--s5); }

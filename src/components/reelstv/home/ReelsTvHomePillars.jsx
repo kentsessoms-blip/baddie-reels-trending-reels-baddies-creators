@@ -1,46 +1,78 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Link2, Sparkles, Store, Users } from "lucide-react";
+import {
+  BarChart3,
+  CalendarCheck,
+  CreditCard,
+  Film,
+  HandCoins,
+  Handshake,
+  Link2,
+  Store,
+  UserCircle,
+} from "lucide-react";
 
+// What a creator actually gets, one card per capability. Everything named here
+// is a feature that exists in the product; nothing promises a placement, a
+// number or a plan benefit that has not been switched on.
 const PILLARS = [
   {
-    icon: Link2,
-    title: "A BaddieLink profile",
-    body:
-      "Your name, bio, socials and contact options on one page you can update any time. One link, one scan, one tap.",
+    icon: UserCircle,
+    title: "Your BaddieLink profile",
+    body: "Name, bio, socials and contact options on one page you can update any time. One link, one scan, one tap.",
   },
   {
-    icon: Users,
-    title: "Opt-in discovery",
-    body:
-      "Creators can opt in to be found by category, country and city. Private by default, and listed only after your own consent and an approval.",
+    icon: Film,
+    title: "Reels you publish",
+    body: "Post short vertical reels straight from your profile. Every reel is reviewed before it reaches the public feed.",
+  },
+  {
+    icon: Link2,
+    title: "Links that work",
+    body: "Point your profile at the store, booking page and socials you already use, and track the clicks that come back.",
   },
   {
     icon: Store,
-    title: "Links, shop and tips",
-    body:
-      "Point your profile at the store, booking page and links you already use, and let supporters tip you from the reel they just watched.",
+    title: "Your shop",
+    body: "List what you sell beside your reels, so a viewer can go from watching to buying without leaving your profile.",
   },
   {
-    icon: Sparkles,
-    title: "A creator AI assistant",
-    body:
-      "Ask Jasmine answers the questions you get asked most, on your profile and in your dashboard, tied to your own Baddie account.",
+    icon: HandCoins,
+    title: "Tips from supporters",
+    body: "Let a supporter tip you from the reel they just watched, with the note they wrote attached to it.",
+  },
+  {
+    icon: CalendarCheck,
+    title: "Bookings",
+    body: "Open session slots on your profile and take booking requests without sending anyone to a third-party scheduler.",
+  },
+  {
+    icon: BarChart3,
+    title: "Real analytics",
+    body: "Profile visits, reel plays and link clicks, counted from real activity. Nothing is estimated or padded.",
+  },
+  {
+    icon: Handshake,
+    title: "Sponsorship inquiries",
+    body: "Brand and collaboration messages land in one inbox, tied to the same account that holds your reels.",
+  },
+  {
+    icon: CreditCard,
+    title: "BaddieTap",
+    body: "A tap card opens that same profile from one tap or scan, so the link you post and the card in your hand match.",
   },
 ];
 
-// Four cards, one per capability. Everything named here is a page that exists.
 export default function ReelsTvHomePillars({ signedIn }) {
   return (
-    <section className="rtvh-sec" id="how" aria-labelledby="rtvh-pillars-title">
-      <p className="rtvh-kicker">One link. The whole you.</p>
+    <section className="rtvh-sec" id="creators" aria-labelledby="rtvh-pillars-title">
+      <p className="rtvh-kicker">For creators</p>
       <h2 id="rtvh-pillars-title" className="rtvh-sec-title">
-        How BaddieReels <em>connects you.</em>
+        Everything you need, <em>in one profile.</em>
       </h2>
       <p className="rtvh-sec-lead">
-        BaddieReels is the women-creator home inside the Baddie network. It brings reels, a
-        BaddieLink profile, community discovery, your shop and your creator AI together in one
-        account. You decide what is public, and you can change it at any time.
+        BaddieReels is the women-creator home inside the Baddie network. Watching is free, and creating
+        your profile is free. You decide what is public, and you can change it at any time.
       </p>
 
       <div className="rtvh-pillars">
@@ -57,10 +89,10 @@ export default function ReelsTvHomePillars({ signedIn }) {
 
       <div className="rtvh-sec-ctas">
         <Link to={signedIn ? "/dashboard" : "/register"} className="rtvh-btn rtvh-btn-primary">
-          Create your profile
+          Create your free profile
         </Link>
-        <Link to="/reels" className="rtvh-btn rtvh-btn-ghost">
-          Explore BaddieReels
+        <Link to="/reels-tv/plans" className="rtvh-btn rtvh-btn-ghost">
+          See memberships
         </Link>
       </div>
     </section>

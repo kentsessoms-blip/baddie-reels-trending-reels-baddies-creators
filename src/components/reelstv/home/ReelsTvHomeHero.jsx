@@ -6,7 +6,7 @@ import { Play, UserPlus } from "lucide-react";
 // beside it is the real featured reel (or brand artwork when the feed is empty).
 export default function ReelsTvHomeHero({ signedIn }) {
   return (
-    <div className="rtvh-hero-copy">
+    <div className="rtvh-hero-text">
       <p className="rtvh-eyebrow">The home for women creators</p>
       <h1 className="rtvh-h1">
         Where all the <span>baddies</span> at?
