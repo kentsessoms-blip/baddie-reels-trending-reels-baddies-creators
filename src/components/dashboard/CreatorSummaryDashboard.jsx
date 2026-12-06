@@ -1,18 +1,23 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { CreditCard, Heart, DollarSign, ShoppingCart, Loader2 } from "lucide-react";
+import { CreditCard, Heart, DollarSign, ShoppingCart, Loader2, Eye, MousePointerClick } from "lucide-react";
 
 export default function CreatorSummaryDashboard({ user, profile }) {
   const [loading, setLoading] = useState(true);
-  const [stats, setStats] = useState({ taps: 0, followers: 0, earnings: 0, grossSales: 0 });
+  const [stats, setStats] = useState({ taps: 0, followers: 0, earnings: 0, grossSales: 0, visits: 0, visitsWeek: 0, clicks: 0, clicksWeek: 0 });
 
   useEffect(() => {
     if (!user?.id) return;
     let cancelled = false;
     (async () => {
       try {
-        const [tapCount, followerCount, storeAgg] = await Promise.all([
+        // Profile views and link clicks are counted by the server, never by
+        // loading every row, and the last week is the same count on a date filter.
+        const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+        const byProfile = (entity, query) =>
+          profile?.id ? base44.entities[entity].count({ profile_id: profile.id, ...query }).catch(() => 0) : 0;
+        const [tapCount, followerCount, storeAgg, visits, visitsWeek, clicks, clicksWeek] = await Promise.all([
           base44.entities.CardTap.count({ owner_id: user.id }).catch(() => 0),
           base44.entities.Follow.count({ target_user_id: user.id }).catch(() => 0),
           base44.entities.StoreOrder.aggregate({
@@ -20,6 +25,10 @@ export default function CreatorSummaryDashboard({ user, profile }) {
             groupBy: "payment_status",
             sum: ["amount", "net_earnings"],
           }).catch(() => ({ rows: [] })),
+          byProfile("ProfileVisit", {}),
+          byProfile("ProfileVisit", { created_date: { $gte: since } }),
+          byProfile("LinkClick", {}),
+          byProfile("LinkClick", { created_date: { $gte: since } }),
         ]);
         if (cancelled) return;
 
@@ -31,7 +40,7 @@ export default function CreatorSummaryDashboard({ user, profile }) {
           if (row.payment_status === "paid") earnings += row.sum_net_earnings || row.sum_amount || 0;
         });
 
-        setStats({ taps: tapCount, followers: followerCount, earnings, grossSales });
+        setStats({ taps: tapCount, followers: followerCount, earnings, grossSales, visits, visitsWeek, clicks, clicksWeek });
       } catch {
         // silent — dashboard still renders zeros
       } finally {
@@ -39,7 +48,7 @@ export default function CreatorSummaryDashboard({ user, profile }) {
       }
     })();
     return () => { cancelled = true; };
-  }, [user?.id]);
+  }, [user?.id, profile?.id]);
 
   const fmt = (n) => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n || 0);
   const usd = (n) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n || 0);
@@ -92,6 +101,29 @@ export default function CreatorSummaryDashboard({ user, profile }) {
             <span>Gross sales: {usd(stats.grossSales)}</span>
           </div>
           <p className="mt-1 text-xs text-white/30">Completed payouts · 0% platform fee</p>
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+          <div className="flex items-center gap-2 text-white/50">
+            <Eye className="w-4 h-4" />
+            <span className="text-xs font-semibold uppercase tracking-wider">Profile Visits</span>
+          </div>
+          <p className="mt-3 text-3xl font-bold text-white">{fmt(stats.visits)}</p>
+          <p className="mt-1 text-xs text-white/40">
+            {fmt(stats.visitsWeek)} in the last 7 days · people opening your profile
+          </p>
+        </div>
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+          <div className="flex items-center gap-2 text-white/50">
+            <MousePointerClick className="w-4 h-4" />
+            <span className="text-xs font-semibold uppercase tracking-wider">Link Clicks</span>
+          </div>
+          <p className="mt-3 text-3xl font-bold text-white">{fmt(stats.clicks)}</p>
+          <p className="mt-1 text-xs text-white/40">
+            {fmt(stats.clicksWeek)} in the last 7 days · taps on your links
+          </p>
         </div>
       </div>
     </div>
