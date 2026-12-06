@@ -6,7 +6,7 @@ import "@/components/mobile/mobile-header.css";
 
 // Full-bleed screens (feeds, players, tap and QR redirects) own their whole
 // viewport and already carry their own top bar, so the shared header stays out.
-const HIDDEN_PREFIXES = ["/vibes", "/vibe/", "/reels", "/short/", "/t/", "/m/", "/trucker/"];
+const HIDDEN_PREFIXES = ["/vibes", "/vibe/", "/reels", "/short/", "/t/", "/m/", "/trucker/", "/baddielink"];
 
 const TITLES = {
   "/reels-tv/plans": "Memberships",

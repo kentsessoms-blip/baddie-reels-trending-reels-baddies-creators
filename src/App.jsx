@@ -20,6 +20,8 @@ import CreatorProfileRedirect from '@/components/reelstv/CreatorProfileRedirect'
 import BaddieShell from '@/components/reelstv/shell/BaddieShell';
 import { BaddieMenuProvider, BaddieMenuFloatingTrigger } from '@/components/reelstv/shell/BaddieMenuContext';
 import { isTruckerHost } from '@/lib/truckerHost';
+import { isBaddieLinkHost } from '@/lib/baddielinkHost';
+import ReservedHandleGuard from '@/components/reelstv/ReservedHandleGuard';
 
 const Home = React.lazy(() => import('@/pages/Home'));
 const Pricing = React.lazy(() => import('@/pages/Pricing'));
@@ -140,12 +142,12 @@ const AuthenticatedApp = () => {
       <Route path="/reels-tv/creator/:username" element={<CreatorProfileRedirect />} />
       <Route path="/community-guidelines" element={<CommunityGuidelines />} />
       <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
-      {/* BaddieTrucker's own domain renders its own home at the root; every other
-          host keeps the BaddieReels front door. */}
-      <Route path="/" element={isTruckerHost() ? <BaddieTrucker /> : <ReelsTvHome />} />
-      {/* /Home (any casing) is the real BaddieReels discovery page, never the
-          username lookup it used to fall through to. */}
-      <Route path="/home" element={isTruckerHost() ? <Navigate to="/" replace /> : <ReelsTvHome />} />
+      {/* baddielink.me is BaddieLink's own front door, so its root is the
+          link-in-bio homepage. BaddieTrucker's domain keeps its own home, and
+          every other host keeps the BaddieReels front door. */}
+      <Route path="/" element={isBaddieLinkHost() ? <Home /> : isTruckerHost() ? <BaddieTrucker /> : <ReelsTvHome />} />
+      {/* /Home (any casing) opens that same homepage, never a creator named @Home. */}
+      <Route path="/home" element={isBaddieLinkHost() ? <Home /> : isTruckerHost() ? <Navigate to="/" replace /> : <ReelsTvHome />} />
       {/* BaddieReels is the front door on every host; the BaddieLink homepage
           lives at /baddielink, ahead of the username fallback. */}
       <Route path="/baddielink" element={isTruckerHost() ? <TruckerBaddieLink /> : <Home />} />
@@ -237,7 +239,7 @@ const AuthenticatedApp = () => {
       <Route path="/baddiepages/:username" element={<BaddieProfile expanded />} />
       <Route path="/page/:username" element={<BaddieProfile expanded />} />
       <Route path="/link/:username" element={<BaddieProfile />} />
-      <Route path="/:username" element={<BaddieProfile expanded={["baddiepage.com", "baddiepage.base44.app"].includes(window.location.hostname.toLowerCase().replace(/^www\./, ""))} />} />
+      <Route path="/:username" element={<ReservedHandleGuard expanded={["baddiepage.com", "baddiepage.base44.app"].includes(window.location.hostname.toLowerCase().replace(/^www\./, ""))} />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
       </MobileRouteTransition>

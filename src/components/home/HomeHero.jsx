@@ -1,32 +1,43 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "@/lib/AuthContext";
-import HomeUsernameBar from "@/components/home/HomeUsernameBar";
-import HomePlanNote from "@/components/home/HomePlanNote";
-import HomeHeroStage from "@/components/home/HomeHeroStage";
-import "@/components/home/bl-hero.css";
+import { ArrowRight, Check, Layers, QrCode } from "lucide-react";
+import BaddieLinkPhoneMock from "@/components/home/BaddieLinkPhoneMock";
 
-// Approved headline. The supporting headline positions BaddieLink as a digital
-// identity, not just a link list. Primary CTA drives signup; secondary drives
-// Premium exploration. The username bar stays as the interactive quick-start.
+// Above the fold: the headline and both CTAs own the left column, the profile
+// mockup owns the right one. Neither can overlap the other.
 export default function HomeHero() {
-  const { isAuthenticated } = useAuth();
   return (
-    <section className="bl-hero" id="top" aria-labelledby="bl-hero-title">
-      <div className="bl-hero-inner">
-        <div className="bl-hero-copy">
-          <p className="bl-eyebrow">BaddieLink · Free Link in Bio</p>
-          <h1 id="bl-hero-title" className="bl-h1">Your Link.<br />Your Look.<br />Your <em>World.</em></h1>
-          <p className="bl-lede">More Than a Link in Bio. Your Own Digital Identity.</p>
-          <div className="bl-hero-ctas">
-            <Link to="/register" className="bl-cta-primary">Create Your Free Profile</Link>
-            <Link to="/pricing" className="bl-cta-secondary">Explore Premium</Link>
+    <section className="blh-hero" id="top" aria-labelledby="blh-hero-title">
+      <div className="blh-shell blh-hero-grid">
+        <div className="blh-hero-copy">
+          <p className="blh-eyebrow">BaddieLink · Link in bio</p>
+          <h1 id="blh-hero-title" className="blh-h1">
+            One link.<br />Your whole <em>world.</em>
+          </h1>
+          <p className="blh-lede">
+            Your socials, reels, shop, bookings, tips and BaddieTap behind one profile you control.
+            Free to start, ready in minutes.
+          </p>
+          <div className="blh-hero-ctas">
+            <Link to="/register" className="blh-btn blh-btn-primary">
+              Create your BaddieLink <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+            <a href="#creators" className="blh-btn blh-btn-ghost">See an example</a>
           </div>
-          <HomeUsernameBar />
-          <HomePlanNote />
-          {!isAuthenticated && <p className="bl-hero-login">Already have a BaddieLink? <Link to="/login">Log in</Link></p>}
+          <ul className="blh-hero-meta">
+            <li><Check size={14} aria-hidden="true" />Free to start</li>
+            <li><Check size={14} aria-hidden="true" />No app needed</li>
+            <li><Check size={14} aria-hidden="true" />One Baddie login</li>
+          </ul>
         </div>
-        <HomeHeroStage />
+
+        <div className="blh-hero-media">
+          <BaddieLinkPhoneMock />
+          <div className="blh-hero-chips">
+            <span className="blh-hero-chip"><Layers size={15} aria-hidden="true" />One profile</span>
+            <span className="blh-hero-chip"><QrCode size={15} aria-hidden="true" />Share by link or card</span>
+          </div>
+        </div>
       </div>
     </section>
   );

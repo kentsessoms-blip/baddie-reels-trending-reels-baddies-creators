@@ -2,27 +2,26 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import BaddieLinkWordmark from "@/components/home/BaddieLinkWordmark";
+import BaddieLinkSearch from "@/components/home/BaddieLinkSearch";
 import { BaddieMenuTrigger } from "@/components/reelstv/shell/BaddieMenuContext";
 import "@/components/home/bl-nav.css";
+import "@/components/home/blhome.css";
 
-// Section links on the homepage plus a real Shop destination (/tap, the
-// separate BaddieTap hardware page). One primary Start Free CTA.
-const LINKS = [["Features", "/features"], ["Pricing", "/pricing"], ["How it works", "/how-it-works"], ["Shop", "/tap"]];
-
+// The single BaddieLink header: wordmark, search, log in, join and the one
+// shared Baddie menu. It is the only header the homepage renders.
 export default function HomeNav() {
   const { isAuthenticated } = useAuth();
-  const [accountLabel, accountTo] = isAuthenticated ? ["My account", "/dashboard"] : ["Log in", "/login"];
 
   return (
-    <header className="bl-nav">
-      <div className="bl-nav-inner">
+    <header className="bl-nav blh-nav">
+      <div className="bl-nav-inner blh-nav-inner">
         <BaddieLinkWordmark />
-        <nav className="bl-nav-links" aria-label="Main">
-          {LINKS.map(([label, to]) => <Link key={label} to={to}>{label}</Link>)}
-        </nav>
-        <div className="bl-nav-actions">
-          <Link to={accountTo} className="bl-nav-login">{accountLabel}</Link>
-          {!isAuthenticated && <Link to="/register" className="bl-cta">Start Free</Link>}
+        <BaddieLinkSearch />
+        <div className="bl-nav-actions blh-nav-actions">
+          {!isAuthenticated && <Link to="/login" className="bl-nav-login">Log in</Link>}
+          <Link to={isAuthenticated ? "/dashboard" : "/register"} className="bl-cta">
+            {isAuthenticated ? "My BaddieLink" : "Join"}
+          </Link>
           <BaddieMenuTrigger className="bl-nav-menu-btn" />
         </div>
       </div>
