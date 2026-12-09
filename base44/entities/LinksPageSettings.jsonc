@@ -1,0 +1,166 @@
+{
+  "name": "LinksPageSettings",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "title": "BaddieProfile ID"
+    },
+    "language": {
+      "type": "string",
+      "title": "Page language",
+      "enum": [
+        "en",
+        "es",
+        "fr",
+        "ht",
+        "nl"
+      ],
+      "default": "en"
+    },
+    "palette": {
+      "type": "string",
+      "title": "Colour palette",
+      "enum": [
+        "noir",
+        "cream",
+        "sage",
+        "ocean",
+        "sunset",
+        "lilac",
+        "slate",
+        "rose"
+      ],
+      "default": "noir"
+    },
+    "font_pair": {
+      "type": "string",
+      "title": "Font pair",
+      "enum": [
+        "modern",
+        "editorial",
+        "classic",
+        "bold"
+      ],
+      "default": "modern"
+    },
+    "button_shape": {
+      "type": "string",
+      "title": "Button shape",
+      "enum": [
+        "rounded",
+        "pill",
+        "square",
+        "soft"
+      ],
+      "default": "rounded"
+    },
+    "layout": {
+      "type": "string",
+      "title": "Link layout",
+      "enum": [
+        "stack",
+        "grid",
+        "card",
+        "hero"
+      ],
+      "default": "stack"
+    },
+    "accent": {
+      "type": "string",
+      "title": "Custom accent colour",
+      "maxLength": 9,
+      "default": ""
+    },
+    "background_type": {
+      "type": "string",
+      "title": "Background",
+      "enum": [
+        "solid",
+        "gradient",
+        "photo"
+      ],
+      "default": "gradient"
+    },
+    "background_color": {
+      "type": "string",
+      "title": "Solid background colour",
+      "maxLength": 9,
+      "default": "#08080a"
+    },
+    "background_gradient": {
+      "type": "string",
+      "title": "Background gradient (CSS)",
+      "default": "linear-gradient(165deg,#1b0b16,#08080a)"
+    },
+    "background_url": {
+      "type": "string",
+      "title": "Background photo",
+      "format": "uri"
+    },
+    "hero_url": {
+      "type": "string",
+      "title": "Hero image or video",
+      "format": "uri"
+    },
+    "hero_type": {
+      "type": "string",
+      "title": "Hero media type",
+      "enum": [
+        "image",
+        "video"
+      ],
+      "default": "image"
+    },
+    "chip_text": {
+      "type": "string",
+      "title": "Heritage or location chip",
+      "maxLength": 60,
+      "default": ""
+    },
+    "capture_enabled": {
+      "type": "boolean",
+      "title": "Show email and phone capture block",
+      "description": "Stays hidden until the owner turns it on and the delivery list is configured.",
+      "default": false
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "profile_id"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

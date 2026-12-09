@@ -109,6 +109,8 @@ const TruckerAbout = React.lazy(() => import('@/pages/trucker/TruckerAbout'));
 const TruckerResources = React.lazy(() => import('@/pages/trucker/TruckerResources'));
 const TruckerContact = React.lazy(() => import('@/pages/trucker/TruckerContact'));
 const LinksPage = React.lazy(() => import('@/pages/LinksPage'));
+const LinksPageStudio = React.lazy(() => import('@/pages/LinksPageStudio'));
+const LinksHostRoute = React.lazy(() => import('@/components/linkspage/LinksHostRoute'));
 const TipThankYou = React.lazy(() => import('@/pages/TipThankYou'));
 // Add page imports here
 
@@ -212,6 +214,7 @@ const AuthenticatedApp = () => {
         <Route path="/creator/earnings" element={<CreatorEarnings />} />
         <Route path="/messages" element={<VibesInbox />} />
         <Route path="/page-designer" element={<PageDesigner />} />
+        <Route path="/links-studio" element={<LinksPageStudio />} />
         <Route path="/nfc-pairing" element={<NfcPairingAssistant />} />
         <Route path="/order" element={<CardStudio />} />
         <Route path="/order/success" element={<OrderSuccess />} />
@@ -239,7 +242,7 @@ const AuthenticatedApp = () => {
       <Route path="/baddiepages/:username" element={<BaddieProfile expanded />} />
       <Route path="/page/:username" element={<BaddieProfile expanded />} />
       <Route path="/link/:username" element={<BaddieProfile />} />
-      <Route path="/:username" element={<ReservedHandleGuard expanded={["baddiepage.com", "baddiepage.base44.app"].includes(window.location.hostname.toLowerCase().replace(/^www\./, ""))} />} />
+      <Route path="/:username" element={<LinksHostRoute expanded={["baddiepage.com", "baddiepage.base44.app"].includes(window.location.hostname.toLowerCase().replace(/^www\./, ""))} />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
       </MobileRouteTransition>
