@@ -19,7 +19,7 @@ const PILLARS = [
   {
     icon: UserCircle,
     title: "Your BaddieLink profile",
-    body: "Name, bio, socials and contact options on one page you can update any time. One link, one scan, one tap.",
+    body: "Name, bio, socials and contact options on one page you can update any time. One shareable link.",
   },
   {
     icon: Film,
@@ -66,13 +66,12 @@ const PILLARS = [
 export default function ReelsTvHomePillars({ signedIn }) {
   return (
     <section className="rtvh-sec" id="creators" aria-labelledby="rtvh-pillars-title">
-      <p className="rtvh-kicker">For creators</p>
+      <p className="rtvh-kicker">Creator tools</p>
       <h2 id="rtvh-pillars-title" className="rtvh-sec-title">
-        Everything you need, <em>in one profile.</em>
+        Build a brand that’s <em>all yours.</em>
       </h2>
       <p className="rtvh-sec-lead">
-        BaddieReels is the women-creator home inside the Baddie network. Watching is free, and creating
-        your profile is free. You decide what is public, and you can change it at any time.
+        Your free Baddie profile connects your content, audience and business in one place.
       </p>
 
       <div className="rtvh-pillars">
@@ -89,7 +88,7 @@ export default function ReelsTvHomePillars({ signedIn }) {
 
       <div className="rtvh-sec-ctas">
         <Link to={signedIn ? "/dashboard" : "/register"} className="rtvh-btn rtvh-btn-primary">
-          Create your free profile
+          {signedIn ? "Open creator dashboard" : "Create your free profile"}
         </Link>
         <Link to="/reels-tv/plans" className="rtvh-btn rtvh-btn-ghost">
           See memberships

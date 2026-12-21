@@ -20,9 +20,8 @@ export default function ReelsTvHomeHeroVisual({ reel, onOpen }) {
   return (
     <div className="rtvh-hero-visual">
       <div className="rtvh-hero-art">
-        <Image src={HERO_ART} alt="BaddieReels artwork" fittingType="fill" className="rtvh-hero-art-img" />
+        <Image src={HERO_ART} alt="BaddieReels brand artwork" loading="eager" fittingType="fill" className="rtvh-hero-art-img" />
         <span className="rtvh-hero-art-shade" aria-hidden="true" />
-        <p className="rtvh-hero-art-label">BaddieReels.tv</p>
       </div>
     </div>
   );

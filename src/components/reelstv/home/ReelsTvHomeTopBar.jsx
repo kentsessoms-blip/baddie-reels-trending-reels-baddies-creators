@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, LogIn, Search, Sparkles } from "lucide-react";
+import { Bell, Clapperboard, LogIn, Search } from "lucide-react";
 import useVibeNotifications from "@/components/notifications/useVibeNotifications";
 import VibesNotificationsSheet from "@/components/vibes/feed/VibesNotificationsSheet";
 import { BaddieMenuTrigger } from "@/components/reelstv/shell/BaddieMenuContext";
@@ -26,9 +26,15 @@ export default function ReelsTvHomeTopBar({ user, query, onQuery, searchOpen, on
       <header className="rtvh-top">
         <div className="rtvh-top-row">
           <Link to="/" className="rtvh-brand" aria-label="BaddieReels home">
-            <span className="rtvh-brand-mark" aria-hidden="true"><Sparkles size={15} /></span>
-            <span className="rtvh-brand-word">Baddie<em>Reels</em></span>
+            <span className="rtvh-brand-mark" aria-hidden="true"><Clapperboard size={18} /></span>
+            <span className="rtvh-brand-word">Baddie<em>Reels</em><small>.tv</small></span>
           </Link>
+
+          <nav className="rtvh-desktop-nav" aria-label="Explore BaddieReels">
+            <Link to="/reels">Watch</Link>
+            <Link to="/reels-tv/places">Worldwide</Link>
+            <Link to="/reels-tv/plans">Memberships</Link>
+          </nav>
 
           <div className={`rtvh-search-slot${searchOpen ? " is-open" : ""}`}>
             <ReelsTvHomeSearch value={query} onChange={onQuery} inputRef={inputRef} />
@@ -68,7 +74,7 @@ export default function ReelsTvHomeTopBar({ user, query, onQuery, searchOpen, on
                 {viewerInitial(user)}
               </Link>
             ) : (
-              <Link to="/register" className="rtvh-join">Join</Link>
+              <Link to="/register" className="rtvh-join">Join free</Link>
             )}
 
             <BaddieMenuTrigger className="rtvh-icon" />

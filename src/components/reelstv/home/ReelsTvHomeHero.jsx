@@ -1,30 +1,29 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Play, UserPlus } from "lucide-react";
+import { ArrowUpRight, Play } from "lucide-react";
 
-// The first screen's copy: what this is, the two ways in. The visual that sits
-// beside it is the real featured reel (or brand artwork when the feed is empty).
 export default function ReelsTvHomeHero({ signedIn }) {
   return (
     <div className="rtvh-hero-text">
       <p className="rtvh-eyebrow">The home for women creators</p>
       <h1 className="rtvh-h1">
-        Where all the <span>baddies</span> at?
+        <span className="rtvh-h1-line">Where all the</span>
+        <span className="rtvh-h1-line rtvh-h1-accent">baddies at?</span>
       </h1>
-      <p className="rtvh-h1-sub">Reels. Profiles. One tap.</p>
+      <p className="rtvh-h1-sub">Watch. Create. Get discovered.</p>
       <p className="rtvh-lead">
-        BaddieReels connects women creators of every background through one BaddieLink profile: real
-        reels, your links, your shop and your tap card, all behind one link, one scan, one tap.
+        Discover beauty, fashion, lifestyle and culture from women creators worldwide.
+        Build your brand with reels, your own profile, links and shop.
       </p>
       <div className="rtvh-ctas">
         <Link to="/reels" className="rtvh-btn rtvh-btn-primary">
-          <Play size={15} className="fill-current" aria-hidden="true" /> Watch Reels
+          <Play size={17} className="fill-current" aria-hidden="true" /> Watch reels
         </Link>
         <Link to={signedIn ? "/dashboard" : "/register"} className="rtvh-btn rtvh-btn-ghost">
-          <UserPlus size={15} aria-hidden="true" /> Create profile
+          {signedIn ? "Creator dashboard" : "Become a creator"} <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       </div>
-      <p className="rtvh-hero-note">Free to watch, no account needed.</p>
+      <p className="rtvh-hero-note">Free to watch. No account needed.</p>
     </div>
   );
 }

@@ -16,7 +16,6 @@ export default function ReelsTvCreatorStrip({ creators, viewer, title = "Creator
       <div className="rtvh-head">
         <div>
           <h2 id={headingId} className="rtvh-head-title">{title}</h2>
-          <p className="rtvh-head-sub">Real creators, real follow counts</p>
         </div>
         {showAll && <Link to="/reels-tv/places" className="rtvh-head-link">View all</Link>}
       </div>
@@ -38,7 +37,7 @@ export default function ReelsTvCreatorStrip({ creators, viewer, title = "Creator
             <article key={creator.profile_id} className="rtvh-creator">
               <Link to={href} className="rtvh-creator-photo" aria-label={`Open ${name}'s profile`}>
                 {creator.photo_url ? (
-                  <Image src={creator.photo_url} alt={name} className="rtvh-creator-img" fittingType="fill" />
+                  <Image src={creator.photo_url} alt={name} className="rtvh-creator-img" fittingType="fill" loading="lazy" />
                 ) : (
                   <span className="rtvh-creator-initial" aria-hidden="true">{name.replace("@", "")[0]?.toUpperCase() || "B"}</span>
                 )}

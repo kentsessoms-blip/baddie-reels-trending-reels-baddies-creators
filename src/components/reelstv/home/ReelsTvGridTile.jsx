@@ -16,13 +16,15 @@ export default function ReelsTvGridTile({ reel, onOpen, eager = false }) {
   const poster = reelThumbnailUrl(reel);
   const views = compactViews(reel.view_count);
   const duration = Math.floor(Number(reel.duration_seconds || 0));
+  const title = reel.title || reel.caption || "Watch reel";
+  const name = creator.display_name || (creator.username ? `@${creator.username}` : "");
 
   return (
     <button
       type="button"
       className="rtvh-tile"
       onClick={() => onOpen(reel)}
-      aria-label={`Watch a reel by ${creator.username || "this creator"}`}
+      aria-label={`Watch ${String(title).slice(0, 80)}${name ? ` by ${name}` : ""}`}
     >
       <span className="rtvh-tile-media" style={poster ? undefined : reelPlaceholderStyle(creator.theme_color, reel.platform)}>
         {poster && (
@@ -36,9 +38,14 @@ export default function ReelsTvGridTile({ reel, onOpen, eager = false }) {
         )}
         <span className="rtvh-tile-shade" aria-hidden="true" />
         <span className="rtvh-tile-play" aria-hidden="true"><Play size={11} className="fill-current" /></span>
-        <span className="rtvh-tile-views">
-          <Play size={9} className="fill-current" aria-hidden="true" />
-          {views || ""}
+        {views && (
+          <span className="rtvh-tile-views">
+            <Play size={10} className="fill-current" aria-hidden="true" /> {views} views
+          </span>
+        )}
+        <span className="rtvh-tile-caption">
+          <strong>{title}</strong>
+          {name && <small>{name}</small>}
         </span>
         {duration > 0 && (
           <span className="rtvh-tile-time">
