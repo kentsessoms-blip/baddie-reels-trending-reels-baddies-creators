@@ -6,7 +6,9 @@ import useVibesFeed from "@/components/vibes/feed/useVibesFeed";
 import VibesActionSheet from "@/components/vibes/feed/VibesActionSheet";
 import VibesCreateSheet from "@/components/vibes/feed/VibesCreateSheet";
 import ReelsBrandHeader from "@/components/reels/branded/ReelsBrandHeader";
-import ReelsHero from "@/components/reels/branded/ReelsHero";
+import { Link } from "react-router-dom";
+import { REEL_CATEGORIES } from "@/components/reels/branded/reelsCategories";
+import { useSeoMeta } from "@/hooks/useSeoMeta";
 import ReelsSnapFeed from "@/components/reels/branded/ReelsSnapFeed";
 import ReelsBottomNav from "@/components/reels/branded/ReelsBottomNav";
 import ReelsDiscoverSheet from "@/components/reels/branded/ReelsDiscoverSheet";
@@ -39,6 +41,7 @@ const scrollToTop = () =>
 // /vibes/welcome as the separate BaddieVibes welcome page.
 export default function BaddieReels() {
   const { user } = useAuth();
+  useSeoMeta({ title: "Baddie Reels | Watch, Discover & Connect", description: "Discover public Reels from Baddie creators and explore their links and profiles.", path: "/reels", siteName: "BaddieReels" });
   const [tab, setTab] = useState("for_you");
   const [theme, setTheme] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -56,7 +59,6 @@ export default function BaddieReels() {
   const query = debouncedSearch.trim();
   const hasFeed = !restricted && !failed && !feed.isPending && items.length > 0;
 
-  const accountPath = user ? "/onboarding" : "/register";
 
   // A homepage card opens this feed at its own reel (?v=<reel id>).
   const deepLinkReel = new URLSearchParams(window.location.search).get("v");
@@ -99,18 +101,6 @@ export default function BaddieReels() {
     setAction({ type, vibe });
   };
 
-  // The hero's backdrop is the newest real reel of the current feed. With no
-  // reels it falls back to the branded gradient and claims nothing.
-  const hero = (
-    <ReelsHero
-      featured={items[0] || null}
-      theme={theme}
-      onTheme={chooseTheme}
-      onWatch={scrollToFeed}
-      accountPath={accountPath}
-    />
-  );
-
   const state = restricted ? (
     <ReelsEmpty kind="restricted" reason={feed.data?.reason} />
   ) : feed.isPending ? (
@@ -135,7 +125,7 @@ export default function BaddieReels() {
     <main className="br-shell">
       <ReelsBrandHeader
         tab={tab}
-        onTab={setTab}
+        onTab={(value) => { setTab(value); scrollToTop(); }}
         searchOpen={searchOpen}
         search={search}
         onSearch={setSearch}
@@ -148,10 +138,12 @@ export default function BaddieReels() {
 
       {query && <p className="br-searchnote" role="status">Results for <strong>{query}</strong></p>}
 
+      <div className="br-category-bar" aria-label="Reel categories">
+        {REEL_CATEGORIES.map(category => <button key={category.id || "all"} type="button" aria-pressed={theme === category.id} onClick={() => chooseTheme(category.id)} className={theme === category.id ? "br-cat br-cat-on" : "br-cat"}>{category.label}</button>)}
+      </div>
       <div className="br-stage">
         {hasFeed ? (
           <ReelsSnapFeed
-            hero={hero}
             items={items}
             user={user}
             onAction={onAction}
@@ -162,11 +154,17 @@ export default function BaddieReels() {
           />
         ) : (
           <div className="br-scroll">
-            {hero}
             <div id="br-feed-start" className="br-feed-anchor" aria-hidden="true" />
             <div className="br-state-block">{state}</div>
           </div>
         )}
+        <aside className="br-desktop-discovery" aria-label="Explore Baddie Reels">
+          <h2>Explore</h2>
+          <p>Discover creators and the links behind their content.</p>
+          <button type="button" className="br-cta br-cta-primary" onClick={() => setDiscover(true)}>Browse creators & topics</button>
+          <Link to="/link-in-bio" className="br-context-link">Create a BaddieLink</Link>
+          <Link to="/pricing" className="br-context-link">Creator plans</Link>
+        </aside>
       </div>
 
       <ReelsBottomNav

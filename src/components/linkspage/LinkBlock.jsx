@@ -1,4 +1,5 @@
 import React from "react";
+import { ServiceBadge } from "@/lib/serviceIcons.jsx";
 import { ArrowUpRight } from "lucide-react";
 import { Image } from "@/components/ui/image";
 
@@ -26,7 +27,7 @@ export default function LinkBlock({ link, theme, layout, onOpen }) {
         <Image src={thumb} alt="" className="lp-link-thumb" fittingType="fill" />
       ) : (
         <span className="lp-link-thumb" style={{ background: `${theme.accent}22` }} aria-hidden="true">
-          {link.icon || "🔗"}
+          <ServiceBadge link={link} size={36} />
         </span>
       )}
       <span className="lp-link-text">

@@ -18,7 +18,8 @@ export default function ReelsFeedItem({ vibe, index, active, user, onAction, onS
   const mediaState = reelMediaState(vibe);
   const poster = reelThumbnailUrl(vibe) || creator.photo_url;
   const viewLabel = reelViewLabel(vibe.view_count);
-  const profilePath = creator.username ? `/${encodeURIComponent(creator.username)}` : null;
+  const profilePath = creator.username ? `/profile/${encodeURIComponent(creator.username)}?tab=reels` : null;
+  const linksPath = creator.username ? `/profile/${encodeURIComponent(creator.username)}?tab=links` : null;
   const caption = vibe.caption || vibe.title || "";
 
   const recordTap = () => {
@@ -116,7 +117,7 @@ export default function ReelsFeedItem({ vibe, index, active, user, onAction, onS
 
         {profilePath && (
           <div className="br-links">
-            <Link to={profilePath} className="br-link">BaddiePage + AI</Link>
+            <Link to={linksPath} className="br-link">Visit creator links</Link>
             <button type="button" className="br-link" onClick={() => onAction("more", vibe)}>Creator &amp; reel options</button>
           </div>
         )}

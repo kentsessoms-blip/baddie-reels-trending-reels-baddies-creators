@@ -1,4 +1,6 @@
 import React, { useEffect } from "react";
+import { useSeoMeta } from "@/hooks/useSeoMeta";
+import { isBaddieLinkHost } from "@/lib/baddielinkHost";
 import { base44 } from "@/api/base44Client";
 import PremiumNav from "@/components/home/premium/PremiumNav";
 import PremiumHero from "@/components/home/premium/PremiumHero";
@@ -13,6 +15,13 @@ import "@/components/home/premium/premium-home.css";
 // call to action. Every control leads to a feature that already exists; no
 // account, profile, Reel, subscription or payment data is touched here.
 export default function Home() {
+  useSeoMeta({
+    title: "BaddieLink | Link in Bio, Reels & Creator Profiles",
+    description: "All your links, all your Reels, one BaddieLink. Build your creator profile, connect your socials and discover new creators.",
+    path: "/",
+    canonicalUrl: isBaddieLinkHost() ? "https://baddielink.me/" : undefined,
+    siteName: "BaddieLink",
+  });
   useEffect(() => { base44.analytics.track({ eventName: "homepage_viewed" }); }, []);
 
   return (
@@ -22,9 +31,9 @@ export default function Home() {
         <PremiumHero />
         <div className="pr-strip">
           <div className="pr-wrap">
-            <span><b>∞</b> All your links</span>
+            <span><b>↗</b> Social &amp; business links</span>
             <span><b>▶</b> Your Reels</span>
-            <span><b>◈</b> Your own style</span>
+            <span><b>◈</b> QR & NFC ready</span>
             <span><b>◎</b> Creator discovery</span>
           </div>
         </div>

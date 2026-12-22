@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Plus, Search, X } from "lucide-react";
+import { BaddieMenuTrigger } from "@/components/reelstv/shell/BaddieMenuContext";
 
 // The Baddie Reels wordmark, feed tabs and search. On desktop the five
 // destinations live here; on mobile they move to the bottom navigation.
@@ -50,6 +51,7 @@ export default function ReelsBrandHeader({
           <button type="button" className="br-create" onClick={onCreate}>
             <Plus size={15} aria-hidden="true" /> Create
           </button>
+          <BaddieMenuTrigger className="br-icon-btn" />
         </div>
       </div>
 
