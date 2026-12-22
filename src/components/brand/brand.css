@@ -29,9 +29,50 @@
 .baddie-brand-word sup { margin-left: 3px; font-size: 9px; vertical-align: super; }
 .baddie-brand:focus-visible { outline: 2px solid hsl(var(--bl-pink)); outline-offset: 4px; border-radius: 8px; }
 
+/* Size variants: one lockup, three scale steps, so a compact sidebar and a
+   full marketing header still read as the same logo. */
+.baddie-brand--sm { font-size: 16px; gap: 7px; }
+.baddie-brand--sm .baddie-brand-mark { width: 23px; height: 23px; border-radius: 7px; }
+.baddie-brand--sm .baddie-brand-mark svg { width: 12px; height: 12px; }
+.baddie-brand--lg { font-size: 24px; gap: 11px; }
+.baddie-brand--lg .baddie-brand-mark { width: 34px; height: 34px; border-radius: 11px; }
+.baddie-brand--lg .baddie-brand-mark svg { width: 17px; height: 17px; }
+
+/* On a light surface the wordmark flips to ink; the mark and the pink accent
+   stay exactly the same. */
+.baddie-brand--light { color: #111014; }
+.baddie-brand--light:hover .baddie-brand-mark { background: #111014; color: hsl(var(--bl-ivory)); }
+
+/* One shared bar treatment. A header that opts in looks like every other
+   header: same height, same near-black surface, same hairline and blur. */
+.baddie-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  background: #060507f2;
+  border-bottom: 1px solid #ffffff1a;
+  backdrop-filter: blur(14px);
+}
+.baddie-topbar-inner {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: 10px 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
 @media (max-width: 640px) {
   .baddie-brand { font-size: 18px; gap: 7px; }
   .baddie-brand-mark { width: 25px; height: 25px; border-radius: 8px; }
+  .baddie-brand--lg { font-size: 20px; gap: 9px; }
+  .baddie-brand--lg .baddie-brand-mark { width: 28px; height: 28px; border-radius: 9px; }
+  .baddie-topbar { min-height: 56px; }
+  .baddie-topbar-inner { padding: 8px 16px; gap: 12px; }
 }
 @media (max-width: 380px) {
   .baddie-brand { font-size: 16px; gap: 6px; }

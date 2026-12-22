@@ -11,12 +11,16 @@ export default function BaddieBrand({
   name = "Baddie",
   suffix = "Link",
   trademark = false,
+  size = "md",
+  tone = "dark",
   className = "",
+  onClick,
 }) {
   return (
     <Link
       to={to}
-      className={`baddie-brand ${className}`.trim()}
+      onClick={onClick}
+      className={`baddie-brand baddie-brand--${size} baddie-brand--${tone} ${className}`.trim()}
       aria-label={`${name}${suffix} home`}
     >
       <span className="baddie-brand-mark" aria-hidden="true">

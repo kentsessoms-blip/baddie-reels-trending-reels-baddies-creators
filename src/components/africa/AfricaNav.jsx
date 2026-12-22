@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { Globe, ChevronDown, Crown } from "lucide-react";
 import { launchCountries } from "@/components/africa/countryData";
 import MobileNav from "@/components/nav/MobileNav";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 
 export default function AfricaNav() {
   const { isAuthenticated } = useAuth();
@@ -15,16 +16,12 @@ export default function AfricaNav() {
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
         
         {/* Brand Logo */}
-        <Link to="/africa" className="flex flex-col group leading-none">
-          <div className="flex items-center gap-1">
-            <span className="font-serif text-2xl md:text-3xl font-extrabold text-white tracking-tight">
-              Baddie<span className="italic font-serif text-[#ff27ad]">Link</span>
-            </span>
-          </div>
-          <span className="text-[9px] md:text-[10px] font-bold tracking-[0.35em] text-[#e8e4e8] uppercase mt-0.5 ml-0.5">
+        <div className="flex flex-col gap-1 leading-none">
+          <BaddieBrand to="/africa" suffix="Link" />
+          <span className="text-[9px] md:text-[10px] font-bold tracking-[0.35em] text-[#e8e4e8] uppercase ml-0.5">
             A F R I C A
           </span>
-        </Link>
+        </div>
 
         {/* Navigation Menu */}
         <nav className="hidden lg:flex items-center gap-6 text-[13px] font-medium text-[#e2dbe0]">

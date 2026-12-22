@@ -3,12 +3,13 @@ import { Link } from "react-router-dom";
 import { Search, Home, Sparkles, Compass, TrendingUp, Plus, UserRound, X, Bell, MessageCircle } from "lucide-react";
 import VibesContentTabs from "@/components/vibes/feed/VibesContentTabs";
 import { base44 } from "@/api/base44Client";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 
 export default function VibesDesktopSidebar({ tab, onTab, contentTab, onContentTab, theme, onTheme, search, onSearch, user, onCreate, onNotifications, unreadCount = 0, activityOpen = false, unreadMessages = 0 }) {
   const account = (path) => user ? path : `/login?returnTo=${encodeURIComponent(path)}`;
   const chips = [["all", "All"], ["lifestyle", "Lifestyle"], ["business", "Business"], ["beauty", "Beauty"]];
   return <aside className="vp-sidebar">
-    <Link to="/vibes" className="vp-sidebar-logo">Baddie<span className="vp-sidebar-logo-accent">Vibes</span></Link>
+    <BaddieBrand to="/vibes" suffix="Vibes" size="sm" />
     {/* The content tabs have to be reachable on desktop too, where the mobile
         control strip is hidden: this single bar is the same component and the
         same state, so both layouts switch the same dataset. */}

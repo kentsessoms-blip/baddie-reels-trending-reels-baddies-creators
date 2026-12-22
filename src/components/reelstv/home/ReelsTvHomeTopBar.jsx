@@ -5,6 +5,7 @@ import useVibeNotifications from "@/components/notifications/useVibeNotification
 import VibesNotificationsSheet from "@/components/vibes/feed/VibesNotificationsSheet";
 import { BaddieMenuTrigger } from "@/components/reelstv/shell/BaddieMenuContext";
 import ReelsTvHomeSearch from "./ReelsTvHomeSearch";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 
 function viewerInitial(user) {
   const source = String(user?.full_name || user?.email || "").trim();
@@ -25,10 +26,7 @@ export default function ReelsTvHomeTopBar({ user, query, onQuery, searchOpen, on
     <>
       <header className="rtvh-top">
         <div className="rtvh-top-row">
-          <Link to="/" className="rtvh-brand" aria-label="BaddieReels home">
-            <span className="rtvh-brand-mark" aria-hidden="true"><Sparkles size={15} /></span>
-            <span className="rtvh-brand-word">Baddie<em>Reels</em></span>
-          </Link>
+          <BaddieBrand to="/" suffix="Reels.tv" size="sm" />
 
           <div className={`rtvh-search-slot${searchOpen ? " is-open" : ""}`}>
             <ReelsTvHomeSearch value={query} onChange={onQuery} inputRef={inputRef} />

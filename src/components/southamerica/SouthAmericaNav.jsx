@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/AuthContext";
 import LandingSignupButton from '@/components/LandingSignupButton';
 import { Globe, ChevronDown } from "lucide-react";
 import MobileNav from "@/components/nav/MobileNav";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 
 export default function SouthAmericaNav() {
   const { isAuthenticated } = useAuth();
@@ -23,16 +24,12 @@ export default function SouthAmericaNav() {
     <header className="sticky top-0 z-50 w-full bg-[#0a070c]/95 backdrop-blur-md border-b border-white/10 px-4 md:px-8 py-3 transition-all">
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
 
-        <Link to="/south-america" className="flex flex-col group leading-none">
-          <div className="flex items-center gap-1">
-            <span className="font-serif text-2xl md:text-3xl font-extrabold text-white tracking-tight">
-              Baddie<span className="italic font-serif text-[#ff27ad]">Link</span>
-            </span>
-          </div>
-          <span className="text-[9px] md:text-[10px] font-bold tracking-[0.3em] text-[#e8e4e8] uppercase mt-0.5 ml-0.5">
+        <div className="flex flex-col gap-1 leading-none">
+          <BaddieBrand to="/south-america" suffix="Link" />
+          <span className="text-[9px] md:text-[10px] font-bold tracking-[0.3em] text-[#e8e4e8] uppercase ml-0.5">
             SOUTH AMERICA
           </span>
-        </Link>
+        </div>
 
         <nav className="hidden lg:flex items-center gap-6 text-[13px] font-medium text-[#e2dbe0]">
           <Link to="/south-america" className="text-[#ff27ad] font-semibold border-b-2 border-[#ff27ad] pb-0.5">

@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Crown, Plus, Search, X } from "lucide-react";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 import "@/components/brand/brand.css";
 
 // The Baddie Reels wordmark, feed tabs and search. On desktop the five
@@ -26,10 +27,7 @@ export default function ReelsBrandHeader({
   return (
     <header className="br-head">
       <div className="br-head-row">
-        <Link to="/" className="br-brand" aria-label="Baddie Reels — back to BaddieLink">
-          <span className="baddie-brand-mark" aria-hidden="true"><Crown size={14} strokeWidth={2.4} aria-hidden="true" /></span>
-          <span className="br-word">Baddie<em>Reels</em></span>
-        </Link>
+        <BaddieBrand to="/" suffix="Reels" />
 
         <div className="br-desktop-nav">
           <Link to="/" className="br-desktop-link">Home</Link>

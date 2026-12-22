@@ -4,6 +4,7 @@ import { BadgeCheck, Menu, MoreHorizontal, ShoppingBag } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import FollowButton from "@/components/FollowButton";
 import VibesMessageButton from "@/components/vibes/feed/VibesMessageButton";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 
 // Public BaddiePage chrome. Every destination keeps the current creator in
 // context: the compact link-in-bio and the page itself are the same member
@@ -12,7 +13,7 @@ export default function PersonalPageHeader({ profile, viewer, isOwner }) {
   const bioPath = `/${encodeURIComponent(profile.username)}`;
   return <>
     <header className="personal-page-nav">
-      <Link to="/baddiepages" className="personal-page-brand">Baddie<span>Page</span></Link>
+      <BaddieBrand to="/baddiepages" suffix="Page" size="sm" />
       <nav aria-label="BaddiePage navigation">
         <Link to="/tap" aria-label="Shop BaddieTap" className="personal-page-shop"><ShoppingBag size={22} /></Link>
         <Link to={viewer ? "/dashboard" : "/register"} className="personal-page-join-button">{viewer ? "My Account" : <>Join<br />Free</>}</Link>

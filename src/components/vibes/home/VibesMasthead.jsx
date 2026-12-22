@@ -3,11 +3,12 @@ import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { BaddieMenuTrigger } from "@/components/reelstv/shell/BaddieMenuContext";
 import FeedPreferencesButton from "@/components/vibes/feed/FeedPreferencesButton";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 
 export default function VibesMasthead({ user, onCreate }) {
   const account = (path) => user ? path : `/login?returnTo=${encodeURIComponent(path)}`;
   return <header className="vp-masthead">
-    <Link to="/vibes" className="vp-masthead-logo" aria-label="Baddie Reels home">Baddie<span className="vp-masthead-accent">Vibes</span><span className="vp-masthead-tv">.tv</span></Link>
+    <BaddieBrand to="/vibes" suffix="Vibes.tv" size="sm" />
     <nav className="vp-masthead-nav" aria-label="Baddie Reels navigation">
       <Link to="/vibes" className="vp-masthead-link vp-masthead-active">Vibes</Link>
       <Link to="/vibes/welcome" className="vp-masthead-link">Welcome</Link>

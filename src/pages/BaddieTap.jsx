@@ -6,6 +6,7 @@ import CreatorPhotoBand from "@/components/baddietap/CreatorPhotoBand";
 import { Crown, User, QrCode, Nfc, TrendingUp, Link2, BarChart3, Palette, Pencil, CreditCard, Smartphone, ArrowRight, ArrowDown, Gem } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import MobileNav from "@/components/nav/MobileNav";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 import "@/pages/baddietap-redesign.css";
 
 const heroImage = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/339f936a6_generated_image.png";
@@ -68,7 +69,7 @@ export default function BaddieTap() {
     <div className="bt3-page">
       {/* Nav */}
       <header className="bt3-nav">
-        <Link to="/" className="bt3-logo">BADDIE <span className="bt3-logo-tap"><Crown size={14} />TAP</span></Link>
+        <BaddieBrand to="/" suffix="Tap" />
         <nav className="bt3-nl" aria-label="Main">
           {NAV_LINKS.map(([label, to]) => <Link key={label} to={to}>{label}</Link>)}
         </nav>
@@ -176,7 +177,7 @@ export default function BaddieTap() {
       {/* Footer */}
       <footer className="bt3-ft">
         <div>
-          <Link to="/" className="bt3-logo">BADDIE <span className="bt3-logo-tap"><Crown size={14} />TAP</span></Link>
+          <BaddieBrand to="/" suffix="Tap" />
           <p>Your Link. Your Look. Your World. One profile for everything you do.</p>
         </div>
         <div className="bt3-fgrid">

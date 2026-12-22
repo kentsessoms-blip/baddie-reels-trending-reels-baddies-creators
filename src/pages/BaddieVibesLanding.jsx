@@ -4,6 +4,7 @@ import { Play, Heart, MessageCircle, Share2, TrendingUp, Plus, Compass, UserRoun
 import { Image } from "@/components/ui/image";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import MarketingFeedPhone from "@/components/vibes/MarketingFeedPhone";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 import "@/pages/baddievibes-landing.css";
 
 const TRENDING = [
@@ -40,7 +41,7 @@ export default function BaddieVibesLanding() {
   return <div className="bv-landing">
     {/* NAV */}
     <nav className="bv-nav">
-      <Link to="/baddievibes" className="bv-logo">BADDIE<span className="bv-logo-accent">VIBES</span><span className="bv-logo-tv">.TV</span></Link>
+      <BaddieBrand to="/baddievibes" suffix="Vibes.tv" />
       <div className="bv-nav-links">
         <a href="#trending">TRENDING</a>
         <a href="#create">CREATE</a>
@@ -166,7 +167,7 @@ export default function BaddieVibesLanding() {
     {/* FOOTER */}
     <footer className="bv-footer">
       <div className="bv-footer-brand">
-        <p className="bv-logo">BADDIE<span className="bv-logo-accent">VIBES</span><span className="bv-logo-tv">.TV</span></p>
+        <BaddieBrand to="/baddievibes" suffix="Vibes.tv" />
         <p className="bv-footer-tag">Short videos. Reels. Creators. Part of the BaddieLink ecosystem.</p>
       </div>
       <nav className="bv-footer-links">

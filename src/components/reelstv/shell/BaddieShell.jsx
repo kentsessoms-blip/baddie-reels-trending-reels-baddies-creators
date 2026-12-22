@@ -26,6 +26,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { vibesCreateHref } from "@/lib/vibesCreateIntent";
 import { useBaddieMenu } from "./BaddieMenuContext";
 import usePinnedReels from "./usePinnedReels";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 import "./baddie-shell.css";
 
 // The one Baddie menu, mounted once for the whole app: Home, Reels, Profile,
@@ -136,10 +137,7 @@ export default function BaddieShell() {
 
       <aside className="bshell">
         <header className="bshell-head">
-          <span className="bshell-brand">
-            <span className="bshell-brand-mark"><Crown size={15} aria-hidden="true" /></span>
-            BaddieReels<em>.tv</em>
-          </span>
+          <BaddieBrand to="/" suffix="Reels.tv" size="sm" onClick={closeMenu} />
           <span className="bshell-head-actions">
             <Link to={settingsTo} className="bshell-iconbtn" onClick={closeMenu} aria-label="Settings">
               <Settings size={17} aria-hidden="true" />

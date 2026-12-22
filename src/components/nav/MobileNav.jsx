@@ -7,6 +7,7 @@ import { NAV_LINKS, getAccountLink } from "@/lib/navLinks";
 import { useBaddieMenu } from "@/components/reelstv/shell/BaddieMenuContext";
 import "@/components/nav/mobile-nav.css";
 import "@/components/brand/brand.css";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 
 // Reusable mobile hamburger menu. Renders a compact trigger (mobile only) plus
 // a fixed full-screen sheet holding the canonical link list (Home first) and
@@ -53,10 +54,14 @@ export default function MobileNav({
       {open && createPortal(
         <div className="mn-sheet" id="mn-sheet" role="dialog" aria-modal="true" aria-label="Navigation menu">
           <div className="mn-topbar">
-            <Link to="/" onClick={close} className="mn-brand">
-              <span className="baddie-brand-mark" aria-hidden="true"><Crown size={14} strokeWidth={2.4} aria-hidden="true" /></span>
-              {brand || <>Baddie<em>Link</em></>}
-            </Link>
+            {brand ? (
+              <Link to="/" onClick={close} className="mn-brand">
+                <span className="baddie-brand-mark" aria-hidden="true"><Crown size={14} strokeWidth={2.4} aria-hidden="true" /></span>
+                {brand}
+              </Link>
+            ) : (
+              <BaddieBrand to="/" size="sm" onClick={close} />
+            )}
             <button type="button" className="mn-close" aria-label="Close menu" onClick={close}><X size={20} /></button>
           </div>
           <nav className="mn-list" aria-label="Mobile navigation">

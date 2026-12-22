@@ -1,14 +1,12 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Play } from "lucide-react";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 
 export default function ReelsLandingNav() {
   return (
     <nav className="brl-nav" aria-label="Baddie Reels">
-      <Link to="/" className="brl-brand">
-        <span className="brl-mark" aria-hidden="true" />
-        <span className="brl-word">Baddie <em>Reels</em></span>
-      </Link>
+      <BaddieBrand to="/" suffix="Reels" />
       <div className="brl-nav-links">
         <Link to="/reels" className="brl-nav-link">Watch</Link>
         <Link to="/dashboard" className="brl-nav-link">Post</Link>

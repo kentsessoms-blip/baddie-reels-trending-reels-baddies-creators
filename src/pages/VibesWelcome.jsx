@@ -10,6 +10,7 @@ import VibesInterestPicker from "@/components/vibes/welcome/VibesInterestPicker"
 import VibesWelcomeFinalCta from "@/components/vibes/welcome/VibesWelcomeFinalCta";
 import VibesBrandVideo from "@/components/vibes/welcome/VibesBrandVideo";
 import MobileNav from "@/components/nav/MobileNav";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 import VibesCreateLink from "@/components/vibes/welcome/VibesCreateLink";
 import "@/components/vibes/welcome/vibes-welcome.css";
 
@@ -27,7 +28,7 @@ export default function VibesWelcome() {
   return (
     <main className="vw-page">
       <nav className="vw-nav">
-        <Link to="/vibes/welcome" className="vw-wordmark">Baddie<i>Vibes</i></Link>
+        <BaddieBrand to="/vibes/welcome" suffix="Vibes" size="sm" />
         <div className="vw-nav-actions">
           <Link to="/vibes" className="vw-nav-link">Watch</Link>
           <VibesCreateLink className="vw-nav-cta" label="Create" />
@@ -52,7 +53,7 @@ export default function VibesWelcome() {
       <VibesWelcomeSteps />
       <VibesWelcomeFinalCta />
       <footer className="vw-footer">
-        <Link to="/vibes/welcome" className="vw-wordmark">Baddie<i>Vibes</i></Link>
+        <BaddieBrand to="/vibes/welcome" suffix="Vibes" size="sm" />
         <div className="vw-footer-links">
           <Link to="/terms-of-use">Terms of Use</Link>
           <Link to="/privacy-policy">Privacy Policy</Link>
