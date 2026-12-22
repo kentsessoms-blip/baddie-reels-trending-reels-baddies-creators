@@ -80,7 +80,7 @@ export default function TipThankYou() {
             )}
             {receipt.receipt_url && (
               <p style={{ margin: "16px 0 0" }}>
-                <a href={receipt.receipt_url} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#ff1493", fontWeight: 700, fontSize: 13, textDecoration: "none" }}>
+                <a href={receipt.receipt_url} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#fa2d9b", fontWeight: 700, fontSize: 13, textDecoration: "none" }}>
                   <ReceiptText size={14} aria-hidden="true" /> Open the Stripe receipt
                 </a>
               </p>
@@ -98,7 +98,7 @@ export default function TipThankYou() {
 
         {receipt?.creator_username && (
           <p style={{ marginTop: 18 }}>
-            <Link to={`/profile/${receipt.creator_username}`} style={{ color: "#ff1493", fontWeight: 700, fontSize: 14, textDecoration: "none" }}>
+            <Link to={`/profile/${receipt.creator_username}`} style={{ color: "#fa2d9b", fontWeight: 700, fontSize: 14, textDecoration: "none" }}>
               Back to @{receipt.creator_username}
             </Link>
           </p>

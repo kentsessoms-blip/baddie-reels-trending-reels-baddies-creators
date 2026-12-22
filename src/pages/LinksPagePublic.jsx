@@ -87,7 +87,7 @@ export default function LinksPagePublic() {
   if (state.loading) {
     return (
       <div style={{ background: "#08080a", minHeight: "100vh", display: "grid", placeItems: "center" }}>
-        <div style={{ width: 32, height: 32, border: "2px solid #ff149355", borderTopColor: "#ff1493", borderRadius: "999px", animation: "spin 0.8s linear infinite" }} />
+        <div style={{ width: 32, height: 32, border: "2px solid #fa2d9b55", borderTopColor: "#fa2d9b", borderRadius: "999px", animation: "spin 0.8s linear infinite" }} />
       </div>
     );
   }

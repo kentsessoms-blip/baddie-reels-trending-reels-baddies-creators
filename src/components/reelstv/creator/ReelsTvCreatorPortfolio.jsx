@@ -60,7 +60,7 @@ export default function ReelsTvCreatorPortfolio({ profile, links = [], portfolio
 
       <ReelsTvCreatorLinks links={links} />
 
-      <CreatorPortfolio items={portfolio} theme="#ff1493" dark className="rtv-pf-work" />
+      <CreatorPortfolio items={portfolio} theme="#fa2d9b" dark className="rtv-pf-work" />
 
       {portfolio.length === 0 && (
         <div className="rtv-pf-empty">

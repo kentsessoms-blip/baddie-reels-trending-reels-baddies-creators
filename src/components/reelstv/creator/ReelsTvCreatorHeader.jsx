@@ -20,7 +20,7 @@ function initials(name, username) {
 // shown here arrives from the public profile projection — nothing is invented.
 export default function ReelsTvCreatorHeader({ profile, viewer }) {
   const name = profile.display_name || `@${profile.username}`;
-  const tint = profile.theme_color || "#ff1493";
+  const tint = profile.theme_color || "#fa2d9b";
   const meta = [profile.occupation, profile.location].filter(Boolean).join(" · ");
   return (
     <section className="rtv-creator-head">
