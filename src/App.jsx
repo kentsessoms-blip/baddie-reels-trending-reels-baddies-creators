@@ -20,7 +20,7 @@ import CreatorProfileRedirect from '@/components/reelstv/CreatorProfileRedirect'
 import BaddieShell from '@/components/reelstv/shell/BaddieShell';
 import { BaddieMenuProvider, BaddieMenuFloatingTrigger } from '@/components/reelstv/shell/BaddieMenuContext';
 import { isTruckerHost } from '@/lib/truckerHost';
-import { isBaddieLinkHost } from '@/lib/baddielinkHost';
+import { isBaddieHomeHost } from '@/lib/baddielinkHost';
 import ReservedHandleGuard from '@/components/reelstv/ReservedHandleGuard';
 
 const Home = React.lazy(() => import('@/pages/Home'));
@@ -144,12 +144,12 @@ const AuthenticatedApp = () => {
       <Route path="/reels-tv/creator/:username" element={<CreatorProfileRedirect />} />
       <Route path="/community-guidelines" element={<CommunityGuidelines />} />
       <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
-      {/* baddielink.me is BaddieLink's own front door, so its root is the
-          link-in-bio homepage. BaddieTrucker's domain keeps its own home, and
-          every other host keeps the BaddieReels front door. */}
-      <Route path="/" element={isBaddieLinkHost() ? <Home /> : isTruckerHost() ? <BaddieTrucker /> : <ReelsTvHome />} />
+      {/* baddielink.me and baddie.id are BaddieLink's own front doors, so their
+          root is the link-in-bio homepage. BaddieTrucker's domain keeps its own
+          home, and every other host keeps the BaddieReels front door. */}
+      <Route path="/" element={isBaddieHomeHost() ? <Home /> : isTruckerHost() ? <BaddieTrucker /> : <ReelsTvHome />} />
       {/* /Home (any casing) opens that same homepage, never a creator named @Home. */}
-      <Route path="/home" element={isBaddieLinkHost() ? <Home /> : isTruckerHost() ? <Navigate to="/" replace /> : <ReelsTvHome />} />
+      <Route path="/home" element={isBaddieHomeHost() ? <Home /> : isTruckerHost() ? <Navigate to="/" replace /> : <ReelsTvHome />} />
       {/* BaddieReels is the front door on every host; the BaddieLink homepage
           lives at /baddielink, ahead of the username fallback. */}
       <Route path="/baddielink" element={isTruckerHost() ? <TruckerBaddieLink /> : <Home />} />
