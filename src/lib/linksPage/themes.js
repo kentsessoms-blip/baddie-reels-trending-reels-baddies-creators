@@ -68,6 +68,17 @@ export const DEFAULT_SETTINGS = {
   capture_enabled: false,
 };
 
+// The design fields a saved template carries — everything in the design panel,
+// never the profile it was saved from.
+export const DESIGN_KEYS = Object.keys(DEFAULT_SETTINGS);
+
+export function pickDesign(source) {
+  return DESIGN_KEYS.reduce((out, key) => {
+    out[key] = source?.[key] ?? DEFAULT_SETTINGS[key];
+    return out;
+  }, {});
+}
+
 // A profile that has never opened the studio still gets a sensible page:
 // its saved profile colour becomes the accent.
 export function resolveTheme(settings, profile) {

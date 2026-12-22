@@ -5,9 +5,10 @@ import { Check, ExternalLink } from "lucide-react";
 import DesignControls from "@/components/linkspage/studio/DesignControls";
 import LinkOrderList from "@/components/linkspage/studio/LinkOrderList";
 import LinksPageAnalytics from "@/components/linkspage/studio/LinksPageAnalytics";
+import LinksTemplatePanel from "@/components/linkspage/studio/LinksTemplatePanel";
 import { toast } from "@/components/ui/use-toast";
 import LinksPageView from "@/components/linkspage/LinksPageView";
-import { DEFAULT_SETTINGS } from "@/lib/linksPage/themes";
+import { DEFAULT_SETTINGS, pickDesign } from "@/lib/linksPage/themes";
 import { linkPageUrl } from "@/lib/linksPage/url";
 
 export default function LinksPageStudio() {
@@ -18,6 +19,9 @@ export default function LinksPageStudio() {
   const [settingsId, setSettingsId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [templates, setTemplates] = useState([]);
+  const [templateName, setTemplateName] = useState("");
+  const [savingTemplate, setSavingTemplate] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -36,9 +40,15 @@ export default function LinksPageStudio() {
           const rows = settingsRes?.items || settingsRes || [];
           existing = Array.isArray(rows) && rows.length ? rows[0] : null;
         } catch { existing = null; }
+        let savedTemplates = [];
+        try {
+          const templateRes = await base44.entities.LinksPageTemplate.list("-created_date", 50);
+          savedTemplates = templateRes?.items || templateRes || [];
+        } catch { savedTemplates = []; }
         if (cancelled) return;
         setProfile(own);
         setLinks(ownLinks);
+        setTemplates(savedTemplates);
         if (existing) {
           setSettingsId(existing.id);
           setSettings({ ...DEFAULT_SETTINGS, ...existing });
@@ -115,6 +125,37 @@ export default function LinksPageStudio() {
     }
   };
 
+  const saveTemplate = async () => {
+    const name = templateName.trim();
+    if (!name || !profile) return;
+    setSavingTemplate(true);
+    try {
+      const created = await base44.entities.LinksPageTemplate.create({ name, ...pickDesign(settings) });
+      setTemplates((prev) => [created, ...prev]);
+      setTemplateName("");
+      toast({ title: "Template saved", description: `“${name}” is ready for any of your profiles.` });
+    } catch {
+      toast({ title: "That template didn't save", variant: "destructive" });
+    } finally {
+      setSavingTemplate(false);
+    }
+  };
+
+  const applyTemplate = (template) => {
+    setSettings((prev) => ({ ...prev, ...pickDesign(template) }));
+    toast({ title: `“${template.name}” applied`, description: "Save the page to publish this look." });
+  };
+
+  const deleteTemplate = async (template) => {
+    if (!window.confirm(`Delete the template “${template.name}”?`)) return;
+    try {
+      await base44.entities.LinksPageTemplate.delete(template.id);
+      setTemplates((prev) => prev.filter((row) => row.id !== template.id));
+    } catch {
+      toast({ title: "That template didn't delete", variant: "destructive" });
+    }
+  };
+
   if (loading) {
     return <div className="grid min-h-screen place-items-center bg-[#07070b] text-white/50">Loading studio…</div>;
   }
@@ -151,6 +192,15 @@ export default function LinksPageStudio() {
               <h2 className="mb-3 text-sm font-bold">Design</h2>
               <DesignControls settings={settings} onChange={setSettings} />
             </div>
+            <LinksTemplatePanel
+              templates={templates}
+              name={templateName}
+              onNameChange={setTemplateName}
+              onSave={saveTemplate}
+              onApply={applyTemplate}
+              onDelete={deleteTemplate}
+              saving={savingTemplate}
+            />
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
               <h2 className="mb-3 text-sm font-bold">Link blocks</h2>
               <p className="mb-3 text-xs text-white/40">Drag the handle to reorder how they appear on your page. Tap a block's image to upload its own thumbnail.</p>
