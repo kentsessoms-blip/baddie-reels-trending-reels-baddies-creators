@@ -44,20 +44,9 @@
     border-bottom: 1px solid rgba(255, 58, 163, .16);
   }
   .vm-menu.mn-trigger { display: inline-flex; width: 44px; height: 44px; border: 0; }
-  .vm-brand {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: #fff;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -.3px;
-    text-decoration: none;
-  }
-  .vm-brand span { color: #fa2d9b; }
+  /* The shared Baddie logo lockup supplies the type and colour; this only
+     handles how it sits in the compact top bar. */
+  .vm-brand { flex: 1; min-width: 0; }
   .vm-filters {
     position: relative;
     display: grid;

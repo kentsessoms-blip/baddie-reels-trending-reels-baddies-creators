@@ -25,7 +25,7 @@
   transition: background-color .2s ease;
 }
 .baddie-brand:hover .baddie-brand-mark { background: hsl(var(--bl-ivory)); }
-.baddie-brand-word em { font-style: normal; color: hsl(var(--bl-pink)); }
+.baddie-brand .baddie-brand-word em { font-style: normal; color: hsl(var(--bl-pink)); }
 .baddie-brand-word sup { margin-left: 3px; font-size: 9px; vertical-align: super; }
 .baddie-brand:focus-visible { outline: 2px solid hsl(var(--bl-pink)); outline-offset: 4px; border-radius: 8px; }
 
