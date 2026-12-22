@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Link2, Nfc, Play, ArrowRight } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 import "@/components/domains/baddie-id.css";
 
 const destinations = [
@@ -14,7 +15,7 @@ export default function BaddieId() {
   const { isAuthenticated } = useAuth();
   return <div className="bid-page">
     <header className="bid-header">
-      <Link to="/" className="bid-brand" aria-label="Baddie ID home">baddie<span>.id</span></Link>
+      <BaddieBrand to="/" suffix=".id" />
       <Link className="bid-account" to={isAuthenticated ? "/dashboard" : "/login"}>{isAuthenticated ? "My account" : "Log in"}<ArrowUpRight size={16} /></Link>
     </header>
     <main className="bid-main">

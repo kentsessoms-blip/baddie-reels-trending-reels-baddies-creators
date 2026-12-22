@@ -3,6 +3,7 @@ import LandingSignupButton from '@/components/LandingSignupButton';
 import { Link } from 'react-router-dom';
 import { Image } from '@/components/ui/image';
 import AfricaCountrySEO from '@/components/africa/AfricaCountrySEO';
+import BaddieBrand from '@/components/brand/BaddieBrand';
 import AfricaReferenceNav from '@/components/africa/AfricaReferenceNav';
 import AfricaRegions from '@/components/africa/AfricaRegions';
 import AfricaReferenceConnect from '@/components/africa/AfricaReferenceConnect';
@@ -30,9 +31,9 @@ export default function AfricaCountry({ country }) {
   </div>;
   return <div className="min-h-screen bg-[#070508] text-white font-sans">
     <AfricaCountrySEO country={country} />
-    <header className="border-b border-white/10 bg-[#0a070c] px-4 sm:px-8 py-4">
-      <nav aria-label="Country navigation" className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-        <Link to="/" className="font-serif text-2xl font-bold">Baddie<span className="italic text-[#ff27ad]">Link</span> <span className="text-sm font-sans font-medium">🌍</span></Link>
+    <header className="baddie-topbar">
+      <nav aria-label="Country navigation" className="baddie-topbar-inner flex-wrap justify-between">
+        <BaddieBrand to="/" suffix="Link" />
         <div className="flex flex-wrap items-center gap-4 text-sm"><Link to="/africa#regions" className="hover:text-[#ff80cc]">All countries</Link><Link to="/pricing" className="hover:text-[#ff80cc]">View pricing</Link><LandingSignupButton /><MobileNav /></div>
       </nav>
     </header>

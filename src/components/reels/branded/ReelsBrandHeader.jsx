@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Crown, Plus, Search, X } from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
 import BaddieBrand from "@/components/brand/BaddieBrand";
 import "@/components/brand/brand.css";
 

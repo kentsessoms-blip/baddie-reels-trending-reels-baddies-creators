@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { GraduationCap } from 'lucide-react';
 import LandingSignupButton from '@/components/LandingSignupButton';
 import MobileNav from '@/components/nav/MobileNav';
 import BaddieBrand from '@/components/brand/BaddieBrand';

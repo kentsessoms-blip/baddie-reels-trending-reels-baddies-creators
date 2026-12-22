@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import TapInHero from "@/components/tapin/TapInHero";
 import TapInSteps from "@/components/tapin/TapInSteps";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 import "@/components/tapin/tap-in.css";
 
 export default function BaddieTapIn() {
@@ -14,7 +15,7 @@ export default function BaddieTapIn() {
   useSeoMeta({ title: "BaddieTap In | Make Every Connection Count", description: "Turn a real-life introduction into a lasting connection. Create your free profile and share your links by QR code or an optional NFC tap product.", path: "/tap-in", canonicalUrl: hostname === "baddiestapin.com" ? "https://baddiestapin.com/" : undefined, image: "https://media.base44.com/images/public/6ab041b4a106539f0880807e/339f936a6_generated_image.png", imageAlt: "Creator holding a BaddieTap NFC card" });
   return <div className="ti-page">
     <header className="ti-header">
-      <Link to={hostname === "baddiestapin.com" ? "/" : "/tap-in"} className="ti-brand" aria-label="BaddieTap In home">BaddieTap<span>in.</span></Link>
+      <BaddieBrand to={hostname === "baddiestapin.com" ? "/" : "/tap-in"} suffix="Tap" />
       <nav aria-label="Tap In navigation"><a href="#how-it-works">How it works</a><Link to={isAuthenticated ? "/dashboard" : "/login"}>{isAuthenticated ? "My account" : "Log in"}<ArrowUpRight size={15} /></Link></nav>
     </header>
     <main>
@@ -28,6 +29,6 @@ export default function BaddieTapIn() {
         <Link className="ti-text-link" to="/tap">Explore BaddieTap products <ArrowUpRight size={16} /></Link>
       </section>
     </main>
-    <footer className="ti-footer"><div><span className="ti-brand">BaddieTap<span>in.</span></span><p>A BaddieTap experience. Your world, one connection closer.</p></div><nav aria-label="Legal and support"><Link to="/help">Help</Link><Link to="/privacy-policy">Privacy</Link><Link to="/terms-of-use">Terms</Link></nav><small>© {new Date().getFullYear()} BaddieTap</small></footer>
+    <footer className="ti-footer"><div><BaddieBrand to="/tap-in" suffix="Tap" size="sm" /><p>A BaddieTap experience. Your world, one connection closer.</p></div><nav aria-label="Legal and support"><Link to="/help">Help</Link><Link to="/privacy-policy">Privacy</Link><Link to="/terms-of-use">Terms</Link></nav><small>© {new Date().getFullYear()} BaddieTap</small></footer>
   </div>;
 }

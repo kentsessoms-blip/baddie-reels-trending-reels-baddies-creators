@@ -4,7 +4,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   CircleHelp,
-  Crown,
   Film,
   Home,
   Link2,

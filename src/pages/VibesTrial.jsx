@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
 import { Loader2, Film, CheckCircle2, Clock, Lock, Sparkles } from "lucide-react";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 import { VIBES_PAGE_META } from "@/lib/vibesRoutes";
 import useVibesCounter from "@/hooks/useVibesCounter";
 import MobileNav from "@/components/nav/MobileNav";
@@ -72,9 +73,9 @@ export default function VibesTrial() {
 
   return (
     <div className="min-h-screen bg-[#050505] text-white">
-      <header className="border-b border-white/10">
-        <div className="max-w-3xl mx-auto px-5 py-4 flex items-center justify-between">
-          <Link to="/" className="font-serif text-lg font-semibold">BaddieLink<sup className="ml-0.5 text-[8px] text-fuchsia-400">™</sup></Link>
+      <header className="baddie-topbar">
+        <div className="baddie-topbar-inner justify-between">
+          <BaddieBrand to="/" suffix="Link" trademark />
           <div className="flex items-center gap-2">
             <Link to="/dashboard" className="text-sm text-white/60 hover:text-white">Dashboard</Link>
             <MobileNav />

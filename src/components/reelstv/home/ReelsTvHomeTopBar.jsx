@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, LogIn, Search, Sparkles } from "lucide-react";
+import { Bell, LogIn, Search } from "lucide-react";
 import useVibeNotifications from "@/components/notifications/useVibeNotifications";
 import VibesNotificationsSheet from "@/components/vibes/feed/VibesNotificationsSheet";
 import { BaddieMenuTrigger } from "@/components/reelstv/shell/BaddieMenuContext";

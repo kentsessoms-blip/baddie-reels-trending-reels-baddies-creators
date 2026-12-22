@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 
 // Top bar of the premium homepage. Every link goes to a page that already
 // exists: the directory, the Reels feed, the account dashboard and sign-up.
@@ -11,9 +12,7 @@ export default function PremiumNav() {
   return (
     <header className="pr-nav">
       <div className="pr-wrap">
-        <Link to="/" className="pr-logo" aria-label="BaddieLink home">
-          <span className="pr-symbol">B</span>BADDIE<em>LINK</em>
-        </Link>
+        <BaddieBrand to="/" suffix="Link" />
         <nav className={`pr-navlinks${open ? " pr-open" : ""}`} id="pr-navigation">
           <Link to="/" onClick={() => setOpen(false)}>Home</Link>
           <Link to="/links" onClick={() => setOpen(false)}>Explore</Link>
