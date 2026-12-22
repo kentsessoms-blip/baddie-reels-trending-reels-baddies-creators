@@ -36,8 +36,8 @@
   transition: background 0.16s ease, color 0.16s ease;
 }
 .phub-tab:hover { color: #fff; }
-.phub-tab.is-on { background: #ff1493; color: #fff; }
-.phub-tab:focus-visible { outline: 2px solid #ff1493; outline-offset: 2px; }
+.phub-tab.is-on { background: #fa2d9b; color: #fff; }
+.phub-tab:focus-visible { outline: 2px solid #fa2d9b; outline-offset: 2px; }
 
 .phub-tabs.is-light {
   border-color: rgba(0, 0, 0, 0.08);
@@ -45,7 +45,7 @@
 }
 .phub-tabs.is-light .phub-tab { color: rgba(0, 0, 0, 0.6); }
 .phub-tabs.is-light .phub-tab:hover { color: #111; }
-.phub-tabs.is-light .phub-tab.is-on { background: #ff1493; color: #fff; }
+.phub-tabs.is-light .phub-tab.is-on { background: #fa2d9b; color: #fff; }
 
 @media (min-width: 640px) {
   .phub-tab { flex: 0 1 auto; font-size: 12.5px; padding: 0 18px; }

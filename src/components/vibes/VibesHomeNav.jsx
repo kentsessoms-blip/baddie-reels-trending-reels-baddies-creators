@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 
 const links = [
   ["Home", "/vibes"], ["Explore", "#explore"], ["Following", "/login?returnTo=%2Fvibes"],
@@ -10,7 +11,7 @@ export default function VibesHomeNav() {
   return (
     <header className="sticky top-0 z-30 border-b border-vibes-paper/10 bg-vibes-surface/95 backdrop-blur">
       <nav className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6" aria-label="Baddie Reels">
-        <Link to="/vibes" className="shrink-0 font-vibes-display text-xl font-bold text-vibes-paper">Baddie<span className="text-vibes-pink">Vibes</span></Link>
+        <BaddieBrand to="/vibes" suffix="Vibes" className="shrink-0" />
         <div className="flex min-w-0 flex-1 items-center gap-4 overflow-x-auto whitespace-nowrap text-xs font-bold text-vibes-muted sm:justify-center sm:gap-6">
           {links.map(([label, target]) => target.startsWith("/") ? <Link key={label} to={target} className="hover:text-vibes-paper">{label}</Link> : <a key={label} href={target} className="hover:text-vibes-paper">{label}</a>)}
         </div>

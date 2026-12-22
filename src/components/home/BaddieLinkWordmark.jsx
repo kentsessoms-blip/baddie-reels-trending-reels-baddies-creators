@@ -1,12 +1,8 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 import "@/components/home/bl-nav.css";
 
-// Compact original BaddieLink wordmark: pink "b" mark + Baddie/Link type.
+// The homepage uses the same network logo lockup as every other header.
 export default function BaddieLinkWordmark() {
-  return (
-    <Link to="/" className="bl-wordmark" aria-label="BaddieLink home">
-      <span>Baddie<em>Link</em></span>
-    </Link>
-  );
+  return <BaddieBrand to="/" suffix="Link" />;
 }

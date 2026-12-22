@@ -7,7 +7,7 @@
   --bs-panel: #101014;
   --bs-panel-2: #17171c;
   --bs-line: rgba(255, 255, 255, 0.09);
-  --bs-pink: #ff1493;
+  --bs-pink: #fa2d9b;
   --bs-pink-soft: #ff5cb4;
   --bs-blue: #3b6bff;
   --bs-gold: #e8b44a;
@@ -369,9 +369,9 @@
   cursor: pointer;
 }
 .bshell-fab:hover,
-.bshell-fab:focus-visible { border-color: #ff1493; color: #ff1493; outline: none; }
+.bshell-fab:focus-visible { border-color: #fa2d9b; color: #fa2d9b; outline: none; }
 
 /* ---------- current page ---------- */
 .bshell-row.is-on { background: rgba(255, 20, 147, 0.12); }
-.bshell-row.is-on .bshell-row-mark { color: #ff1493; }
+.bshell-row.is-on .bshell-row-mark { color: #fa2d9b; }
 .bshell-row.is-on .bshell-row-copy strong { color: #fff; }

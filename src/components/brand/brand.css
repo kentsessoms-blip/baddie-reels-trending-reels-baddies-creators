@@ -1,0 +1,42 @@
+/* One Baddie logo lockup, shared by every header on every page. */
+.baddie-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+  color: hsl(var(--bl-ivory));
+  font-family: 'Poppins', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1;
+  text-decoration: none;
+}
+.baddie-brand-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: hsl(var(--bl-pink));
+  color: hsl(var(--bl-ink));
+  box-shadow: 0 0 20px hsl(var(--bl-pink) / .45);
+  transition: background-color .2s ease;
+}
+.baddie-brand:hover .baddie-brand-mark { background: hsl(var(--bl-ivory)); }
+.baddie-brand-word em { font-style: normal; color: hsl(var(--bl-pink)); }
+.baddie-brand-word sup { margin-left: 3px; font-size: 9px; vertical-align: super; }
+.baddie-brand:focus-visible { outline: 2px solid hsl(var(--bl-pink)); outline-offset: 4px; border-radius: 8px; }
+
+@media (max-width: 640px) {
+  .baddie-brand { font-size: 18px; gap: 7px; }
+  .baddie-brand-mark { width: 25px; height: 25px; border-radius: 8px; }
+}
+@media (max-width: 380px) {
+  .baddie-brand { font-size: 16px; gap: 6px; }
+  .baddie-brand-mark { width: 23px; height: 23px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .baddie-brand-mark { transition: none; }
+}

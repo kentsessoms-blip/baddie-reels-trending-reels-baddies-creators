@@ -51,8 +51,8 @@
 }
 
 .tip-setup:hover {
-  border-color: #ff1493;
-  color: #ff1493;
+  border-color: #fa2d9b;
+  color: #fa2d9b;
 }
 
 .rtv-player-bar .tip-btn {
@@ -101,7 +101,7 @@
 }
 
 .tip-sheet-title svg {
-  color: #ff1493;
+  color: #fa2d9b;
 }
 
 .tip-sheet-close {
@@ -151,7 +151,7 @@
 }
 
 .tip-preset.is-on {
-  border-color: #ff1493;
+  border-color: #fa2d9b;
   background: rgba(255, 20, 147, 0.2);
 }
 
@@ -212,7 +212,7 @@
   margin-top: 16px;
   border: 0;
   border-radius: 14px;
-  background: #ff1493;
+  background: #fa2d9b;
   color: #12040c;
   font-size: 15px;
   font-weight: 800;

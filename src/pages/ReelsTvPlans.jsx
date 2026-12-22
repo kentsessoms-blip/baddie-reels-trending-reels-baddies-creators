@@ -166,7 +166,7 @@ export default function ReelsTvPlans() {
 
         <p className="rtv-page-lead" style={{ marginTop: 22 }}>
           Already have a creator profile? Verification requests are reviewed in your dashboard.
-          {" "}<Link to="/dashboard" style={{ color: "#ff1493", fontWeight: 800 }}>Open your dashboard</Link>.
+          {" "}<Link to="/dashboard" style={{ color: "#fa2d9b", fontWeight: 800 }}>Open your dashboard</Link>.
         </p>
       </main>
     </div>

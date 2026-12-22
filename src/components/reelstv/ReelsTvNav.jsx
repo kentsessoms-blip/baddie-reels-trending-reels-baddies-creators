@@ -1,7 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { BadgeCheck, Crown, Flame, Globe, Link2, Play, Search, Sparkles, User, X } from "lucide-react";
+import { BadgeCheck, Flame, Globe, Link2, Play, Search, Sparkles, User, X } from "lucide-react";
 import { BaddieMenuTrigger } from "@/components/reelstv/shell/BaddieMenuContext";
+import BaddieBrand from "@/components/brand/BaddieBrand";
 
 const LINKS = [
   { key: "all", label: "For You", icon: Sparkles },
@@ -25,10 +26,7 @@ export default function ReelsTvNav({ user, active = "", onSelect, query = "", on
     <header className="rtv-nav">
       <div className="rtv-wrap">
         <div className="rtv-nav-row">
-          <Link to="/" className="rtv-brand" aria-label="BaddieReels.tv home">
-            <span className="rtv-brand-mark"><Crown size={20} aria-hidden="true" /></span>
-            <span className="rtv-brand-word">BaddieReels<em>.tv</em></span>
-          </Link>
+          <BaddieBrand to="/" suffix="Reels.tv" />
 
           <nav className="rtv-nav-links" aria-label="BaddieReels sections">
             <Link to="/links" className="rtv-nav-link">

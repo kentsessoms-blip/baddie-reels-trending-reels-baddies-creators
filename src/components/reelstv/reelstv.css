@@ -3,13 +3,13 @@
    BaddieTap, the /reels feed) keeps exactly the styles it has today. */
 
 .rtv {
-  --rtv-ink: #090909;
-  --rtv-panel: #121214;
-  --rtv-panel-2: #17171a;
+  --rtv-ink: #050505;
+  --rtv-panel: #0c0c0e;
+  --rtv-panel-2: #141416;
   --rtv-line: rgba(255, 255, 255, 0.1);
-  --rtv-pink: #ff1493;
-  --rtv-pink-soft: #ff5cb4;
-  --rtv-gold: #e8b44a;
+  --rtv-pink: #fa2d9b;
+  --rtv-pink-soft: #ff6bb8;
+  --rtv-gold: #c990a6;
   --rtv-white: #ffffff;
   --rtv-muted: rgba(255, 255, 255, 0.62);
   min-height: 100vh;

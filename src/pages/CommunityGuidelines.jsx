@@ -65,9 +65,9 @@ export default function CommunityGuidelines() {
           </section>
         ))}
         <p style={{ marginTop: 26 }}>
-          <Link to="/terms-of-use" style={{ color: "#ff1493", fontWeight: 800 }}>Terms of Use</Link>
+          <Link to="/terms-of-use" style={{ color: "#fa2d9b", fontWeight: 800 }}>Terms of Use</Link>
           {" · "}
-          <Link to="/privacy-policy" style={{ color: "#ff1493", fontWeight: 800 }}>Privacy Policy</Link>
+          <Link to="/privacy-policy" style={{ color: "#fa2d9b", fontWeight: 800 }}>Privacy Policy</Link>
         </p>
       </main>
     </div>

@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Plus, Search, X } from "lucide-react";
+import { Crown, Plus, Search, X } from "lucide-react";
+import "@/components/brand/brand.css";
 
 // The Baddie Reels wordmark, feed tabs and search. On desktop the five
 // destinations live here; on mobile they move to the bottom navigation.
@@ -26,7 +27,7 @@ export default function ReelsBrandHeader({
     <header className="br-head">
       <div className="br-head-row">
         <Link to="/" className="br-brand" aria-label="Baddie Reels — back to BaddieLink">
-          <span className="br-mark" aria-hidden="true" />
+          <span className="baddie-brand-mark" aria-hidden="true"><Crown size={14} strokeWidth={2.4} aria-hidden="true" /></span>
           <span className="br-word">Baddie<em>Reels</em></span>
         </Link>
 

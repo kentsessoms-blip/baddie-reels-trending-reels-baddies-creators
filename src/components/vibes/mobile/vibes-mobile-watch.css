@@ -57,7 +57,7 @@
     letter-spacing: -.3px;
     text-decoration: none;
   }
-  .vm-brand span { color: #FF3AA3; }
+  .vm-brand span { color: #fa2d9b; }
   .vm-filters {
     position: relative;
     display: grid;
@@ -72,7 +72,7 @@
     cursor: pointer;
   }
   .vm-filters svg { width: 19px; height: 19px; }
-  .vm-filters-dot { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: #FF3AA3; }
+  .vm-filters-dot { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: #fa2d9b; }
   .vm-filters:focus-visible, .vm-menu.mn-trigger:focus-visible { outline: 2px solid #F7D7EB; outline-offset: 2px; }
 
   /* --- one compact feed selector --- */
@@ -92,7 +92,7 @@
     letter-spacing: .3px;
     cursor: pointer;
   }
-  .vm-sort-on { background: #FF3AA3; color: #09070D; }
+  .vm-sort-on { background: #fa2d9b; color: #09070D; }
   .vm-sort:focus-visible { outline: 2px solid #F7D7EB; outline-offset: 2px; }
 
   /* The four browsing modes stay available in the grid (secondary) view only, so
@@ -177,7 +177,7 @@
     height: 15px;
     padding: 0 4px;
     border-radius: 999px;
-    background: #FF3AA3;
+    background: #fa2d9b;
     color: #09070D;
     font-size: 9px;
     font-weight: 800;
@@ -190,7 +190,7 @@
     height: 34px;
     border: 0;
     border-radius: 10px;
-    background: #FF3AA3;
+    background: #fa2d9b;
     color: #09070D;
     cursor: pointer;
   }
@@ -244,7 +244,7 @@
     cursor: pointer;
   }
   .vm-mode svg { width: 17px; height: 17px; flex: none; }
-  .vm-mode-on { border-color: #FF3AA3; background: #FF3AA3; color: #09070D; }
+  .vm-mode-on { border-color: #fa2d9b; background: #fa2d9b; color: #09070D; }
   .vm-mode:focus-visible, .vm-pill:focus-visible { outline: 2px solid #F7D7EB; outline-offset: 2px; }
   .vm-pills { display: flex; flex-wrap: wrap; gap: 8px; }
   .vm-pill {
@@ -259,7 +259,7 @@
     font-weight: 700;
     cursor: pointer;
   }
-  .vm-pill-on { border-color: #FF3AA3; background: #FF3AA3; color: #09070D; }
+  .vm-pill-on { border-color: #fa2d9b; background: #fa2d9b; color: #09070D; }
   .vm-sheet-search { position: relative; display: flex; align-items: center; }
   .vm-sheet-search input {
     width: 100%;
@@ -272,7 +272,7 @@
     font-family: inherit;
     font-size: 14px;
   }
-  .vm-sheet-search input:focus { border-color: #FF3AA3; outline: none; }
+  .vm-sheet-search input:focus { border-color: #fa2d9b; outline: none; }
   .vm-search-icon { position: absolute; left: 12px; width: 16px; height: 16px; color: rgba(247, 215, 235, .45); pointer-events: none; }
   .vm-sheet-clear { position: absolute; right: 6px; display: grid; place-items: center; width: 32px; height: 32px; border: 0; background: transparent; color: rgba(247, 215, 235, .7); cursor: pointer; }
 }
