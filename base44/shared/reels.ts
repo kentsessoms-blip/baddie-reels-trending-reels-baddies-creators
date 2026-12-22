@@ -235,6 +235,23 @@ export function isPubliclyShareableReel(link: any, profile: any): boolean {
   return profileAllowsIndexing(profile);
 }
 
+/**
+ * The viewer gate for one reel: whether someone who opens the reel's own link
+ * may see and play it. The link rules are the same; the profile rule is the
+ * feed's, because a reel already in the public feed must open for the people it
+ * is shared with. Crawler indexing consent governs search engines only and is
+ * never a condition for a member to share their own public reel; the share page
+ * itself stays noindex.
+ */
+export function isShareableReel(link: any, profile: any): boolean {
+  if (!link) return false;
+  if (link.category !== REEL_CATEGORY) return false;
+  if (link.reel_status !== REEL_STATUS_PUBLISHED) return false;
+  if (link.enabled === false) return false;
+  if (link.access_level !== "public" || link.is_18_plus === true || link.is_example === true) return false;
+  return profileIsFeedEligible(profile);
+}
+
 // ── What can actually play ──────────────────────────────────────────────────
 //
 // One rule, shared by the feed, the member's own panel and the viewer, so none
