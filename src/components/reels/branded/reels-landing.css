@@ -3,12 +3,14 @@
    the rest of the app keep their own styles. */
 
 .brl-page {
-  --brl-ink: #050409;
-  --brl-pink: #ff2d9c;
-  --brl-purple: #a855f7;
-  --brl-blue: #22d3ff;
-  --brl-cream: #f8f3f8;
-  --brl-muted: rgba(248, 243, 248, 0.66);
+  --brl-ink: #050505;
+  --brl-pink: #fa2d9b;
+  --brl-rose: #c990a6;
+  /* The old neon accents now resolve to the site's metallic rose tones. */
+  --brl-purple: #c990a6;
+  --brl-blue: #e9c6d6;
+  --brl-cream: #f7f5f3;
+  --brl-muted: rgba(247, 245, 243, 0.64);
   --brl-glass: rgba(255, 255, 255, 0.06);
   --brl-line: rgba(255, 255, 255, 0.14);
   position: relative;
@@ -43,14 +45,15 @@
   box-shadow: 0 0 14px rgba(255, 45, 156, 0.5);
 }
 .brl-mark::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--brl-ink); }
-.brl-word { font-size: 11px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; }
-.brl-word em {
-  font-style: normal;
-  background: linear-gradient(94deg, var(--brl-pink), var(--brl-purple) 60%, var(--brl-blue));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.brl-word {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  white-space: nowrap;
 }
+.brl-word em { font-style: italic; color: var(--brl-pink); }
 .brl-nav-links { display: none; align-items: center; gap: 4px; }
 .brl-nav-link {
   display: inline-flex;
@@ -117,18 +120,13 @@
 }
 .brl-h1 {
   margin: 14px 0 0;
-  font-size: clamp(38px, 11vw, 68px);
-  font-weight: 800;
-  line-height: 0.94;
-  letter-spacing: -0.045em;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(36px, 10vw, 64px);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
 }
-.brl-h1 em {
-  font-style: normal;
-  background: linear-gradient(94deg, var(--brl-pink), var(--brl-purple) 58%, var(--brl-blue));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+.brl-h1 em { font-style: italic; color: var(--brl-rose); }
 .brl-sub { margin: 14px 0 0; max-width: 46ch; font-size: 14px; line-height: 1.65; color: var(--brl-muted); }
 .brl-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
 .brl-btn {
@@ -157,7 +155,7 @@
 /* ---------- sections ---------- */
 .brl-section { padding: 54px 18px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
 .brl-kicker { margin: 0; font-size: 10px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--brl-pink); }
-.brl-h2 { margin: 10px 0 0; font-size: clamp(26px, 7.4vw, 40px); font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; }
+.brl-h2 { margin: 10px 0 0; font-family: "Playfair Display", Georgia, serif; font-size: clamp(25px, 7vw, 38px); font-weight: 600; line-height: 1.06; letter-spacing: -0.02em; }
 .brl-lead { margin: 12px 0 0; max-width: 52ch; font-size: 14px; line-height: 1.65; color: var(--brl-muted); }
 
 .brl-cards { display: grid; gap: 12px; margin-top: 24px; }

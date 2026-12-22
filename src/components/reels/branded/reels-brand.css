@@ -5,12 +5,14 @@
    exactly as it was. */
 
 .br-shell {
-  --br-ink: #050409;
-  --br-pink: #ff2d9c;
-  --br-purple: #a855f7;
-  --br-blue: #22d3ff;
-  --br-cream: #f8f3f8;
-  --br-muted: rgba(248, 243, 248, 0.64);
+  --br-ink: #050505;
+  --br-pink: #fa2d9b;
+  --br-rose: #c990a6;
+  /* The old neon accents now resolve to the site's metallic rose tones. */
+  --br-purple: #c990a6;
+  --br-blue: #e9c6d6;
+  --br-cream: #f7f5f3;
+  --br-muted: rgba(247, 245, 243, 0.62);
   --br-glass: rgba(255, 255, 255, 0.07);
   --br-glass-line: rgba(255, 255, 255, 0.16);
   position: relative;
@@ -34,9 +36,9 @@
   pointer-events: none;
   filter: blur(22px);
   background:
-    radial-gradient(46% 62% at 18% 18%, rgba(255, 45, 156, 0.3), transparent 70%),
-    radial-gradient(42% 56% at 80% 6%, rgba(168, 85, 247, 0.28), transparent 70%),
-    radial-gradient(36% 50% at 54% 0%, rgba(34, 211, 255, 0.18), transparent 70%);
+    radial-gradient(46% 62% at 18% 18%, rgba(250, 45, 155, 0.26), transparent 70%),
+    radial-gradient(42% 56% at 80% 6%, rgba(201, 144, 166, 0.22), transparent 70%),
+    radial-gradient(36% 50% at 54% 0%, rgba(247, 245, 243, 0.1), transparent 70%);
 }
 .br-shell > * { position: relative; z-index: 1; }
 /* Form controls do not inherit type by default. */
@@ -65,14 +67,15 @@
   box-shadow: 0 0 16px rgba(255, 45, 156, 0.5);
 }
 .br-mark::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--br-ink); }
-.br-word { font-size: 12px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap; }
-.br-word em {
-  font-style: normal;
-  background: linear-gradient(94deg, var(--br-pink), var(--br-purple) 60%, var(--br-blue));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.br-word {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  white-space: nowrap;
 }
+.br-word em { font-style: italic; color: var(--br-pink); }
 .br-head-actions { display: flex; align-items: center; gap: 8px; }
 .br-icon-btn {
   display: grid;
@@ -211,18 +214,13 @@
 }
 .br-hero h1 {
   margin: 16px 0 0;
-  font-size: clamp(40px, 11.4vw, 58px);
-  font-weight: 800;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(38px, 11vw, 56px);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
 }
-.br-hero h1 em {
-  font-style: normal;
-  background: linear-gradient(94deg, var(--br-pink), var(--br-purple) 58%, var(--br-blue));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+.br-hero h1 em { font-style: italic; color: var(--br-rose); }
 .br-hero-sub { margin: 14px 0 0; max-width: 34ch; font-size: 14px; line-height: 1.6; color: var(--br-muted); }
 .br-hero-ctas { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
 .br-hero-featured { margin: 14px 0 0; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(248, 243, 248, 0.5); }

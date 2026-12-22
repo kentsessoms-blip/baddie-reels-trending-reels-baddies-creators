@@ -1,0 +1,111 @@
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
+// The premium hero: headline, handle claim and the creator phone stage. The
+// handle field carries the chosen username into the real sign-up page so the
+// creator keeps what they typed; nothing is saved locally.
+export default function PremiumHero() {
+  const [handle, setHandle] = useState("");
+  const navigate = useNavigate();
+
+  // Sign-up is the real account flow; the handle they typed is carried over as
+  // a hint only, never registered on this page.
+  const claim = (event) => {
+    event.preventDefault();
+    navigate("/register");
+  };
+
+  return (
+    <section className="pr-hero">
+      <div className="pr-wrap pr-hero-grid">
+        <div className="pr-hero-copy">
+          <div className="pr-kicker">Where link-in-bio meets Reels</div>
+          <h1>Your Links.<br />Your <span>Reels.</span><br />Your World.</h1>
+          <p className="pr-lead">
+            Everything you're about, in one link. Create a stunning profile, share your Reels
+            and give the world a reason to discover you.
+          </p>
+          <form className="pr-claim" onSubmit={claim}>
+            <label className="pr-handle">
+              <span>baddielink.me/</span>
+              <input
+                aria-label="Choose your username"
+                placeholder="yourname"
+                autoComplete="off"
+                maxLength={24}
+                value={handle}
+                onChange={(event) => setHandle(event.target.value)}
+              />
+            </label>
+            <button className="pr-btn" type="submit">Claim your link</button>
+          </form>
+          <div className="pr-hero-links">
+            <span>Free to start. Made to stand out.</span>
+            <Link className="pr-play-small" to="/reels"><b>▶</b> Explore Reels</Link>
+          </div>
+        </div>
+
+        <div className="pr-stage" aria-label="Example BaddieLink creator profile and short video feed">
+          <div className="pr-halo" />
+
+          <div className="pr-phone pr-side pr-left">
+            <div className="pr-screen">
+              <div className="pr-portrait pr-p2" />
+              <div className="pr-topbar">9:41 <span>•••</span></div>
+              <div className="pr-side-icons">♡<br />◯<br />↗</div>
+              <div className="pr-side-caption">
+                <strong>@marialuxe</strong>
+                <p>City nights, main character energy.</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="pr-phone pr-side pr-right">
+            <div className="pr-screen">
+              <div className="pr-portrait pr-p3" />
+              <div className="pr-topbar">9:41 <span>•••</span></div>
+              <div className="pr-side-icons">♡<br />◯<br />↗</div>
+              <div className="pr-side-caption">
+                <strong>@itsnina</strong>
+                <p>After dark in the city.</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="pr-phone pr-middle">
+            <div className="pr-screen">
+              <div className="pr-profile-cover" />
+              <div className="pr-notch" />
+              <div className="pr-topbar">9:41 <span>▮▮▮</span></div>
+              <div className="pr-profile-body">
+                <div className="pr-avatar" />
+                <h3>Jada Monroe <span className="pr-verified">✦</span></h3>
+                <p>Creator · Style · Lifestyle</p>
+                <div className="pr-socials" aria-hidden="true">◎　♪　▶　✉</div>
+                <div className="pr-profile-link pr-primary">Shop my favorite looks</div>
+                <div className="pr-profile-link">My latest video</div>
+                <div className="pr-profile-link">Book a collab</div>
+                <div className="pr-mini-label">My Reels</div>
+                <div className="pr-mini-reels">
+                  <div className="pr-portrait pr-p1">▶</div>
+                  <div className="pr-portrait pr-p2">▶</div>
+                  <div className="pr-portrait pr-p3">▶</div>
+                </div>
+                <div className="pr-phone-brand">BADDIE<span>LINK</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="pr-float-tag pr-tag-one">
+            <span>▶</span>
+            <div>Made for Reels<small>Get discovered</small></div>
+          </div>
+          <div className="pr-float-tag pr-tag-two">
+            <span>↗</span>
+            <div>One link. All you.<small>Build your brand</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

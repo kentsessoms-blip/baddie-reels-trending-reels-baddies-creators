@@ -1,32 +1,38 @@
 import React, { useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import HomeNav from "@/components/home/HomeNav";
-import HomeHero from "@/components/home/HomeHero";
-import HomeValue from "@/components/home/HomeValue";
-import HomeProducts from "@/components/home/HomeProducts";
-import HomeCreators from "@/components/home/HomeCreators";
-import HomeCreatorCta from "@/components/home/HomeCreatorCta";
-import HomeFooter from "@/components/home/HomeFooter";
-import "@/components/home/blhome.css";
+import PremiumNav from "@/components/home/premium/PremiumNav";
+import PremiumHero from "@/components/home/premium/PremiumHero";
+import PremiumExplore from "@/components/home/premium/PremiumExplore";
+import PremiumFeatures from "@/components/home/premium/PremiumFeatures";
+import PremiumCta from "@/components/home/premium/PremiumCta";
+import PremiumFooter from "@/components/home/premium/PremiumFooter";
+import "@/components/home/premium/premium-home.css";
 
-// The BaddieLink homepage: one header, one hero, the three-step value, the
-// connected products, real member profiles and a single creator CTA. BaddieReels,
-// BaddieTap, shop, tips and Jasmine are presented as products inside the same
-// Baddie account, never as replacements for this page.
+// The BaddieLink homepage: the premium layout — hero with the creator phone
+// stage, the value strip, real opted-in creators, the six pillars, one closing
+// call to action. Every control leads to a feature that already exists; no
+// account, profile, Reel, subscription or payment data is touched here.
 export default function Home() {
   useEffect(() => { base44.analytics.track({ eventName: "homepage_viewed" }); }, []);
 
   return (
-    <div className="bl-home blh-page">
-      <HomeNav />
-      <main>
-        <HomeHero />
-        <HomeValue />
-        <HomeProducts />
-        <HomeCreators />
-        <HomeCreatorCta />
+    <div className="pr-home">
+      <PremiumNav />
+      <main id="pr-home">
+        <PremiumHero />
+        <div className="pr-strip">
+          <div className="pr-wrap">
+            <span><b>∞</b> All your links</span>
+            <span><b>▶</b> Your Reels</span>
+            <span><b>◈</b> Your own style</span>
+            <span><b>◎</b> Creator discovery</span>
+          </div>
+        </div>
+        <PremiumExplore />
+        <PremiumFeatures />
+        <PremiumCta />
       </main>
-      <HomeFooter />
+      <PremiumFooter />
     </div>
   );
 }
