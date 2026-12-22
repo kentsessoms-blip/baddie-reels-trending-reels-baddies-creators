@@ -295,3 +295,23 @@
 @media (prefers-reduced-motion: reduce) {
   .lp *, .lp *::before, .lp *::after { animation: none !important; transition: none !important; }
 }
+/* Link-in-bio is the primary surface; public Reels extend it. */
+.lp-profile-tabs { display:flex; gap:8px; margin:24px 0 0; }
+.lp-profile-tabs a { flex:1; border:1px solid currentColor; border-radius:12px; min-height:44px; display:flex; align-items:center; justify-content:center; gap:6px; font-weight:700; font-size:14px; color:inherit; text-decoration:none; }
+.lp-profile-tabs a span { opacity:.65; font-size:12px; }
+.lp-protected-link { padding:16px; min-height:54px; border-radius:12px; border:1px solid; display:flex; align-items:center; justify-content:space-between; }
+.lp-reel-section { margin-top:28px; scroll-margin-top:20px; }
+.lp-reel-header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+.lp-reel-header h2 { font-size:19px; font-weight:800; margin:0; }
+.lp-reel-header a { display:flex; align-items:center; gap:4px; font-size:12px; font-weight:700; text-decoration:none; }
+.lp-reel-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.lp-reel-tile { position:relative; aspect-ratio:9/14; display:block; overflow:hidden; border-radius:12px; background:linear-gradient(135deg,#40203e,#110d16); color:#fff; }
+.lp-reel-tile img { position:absolute; inset:0; height:100%;width:100%;object-fit:cover; }
+.lp-reel-tile::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent 40%,#000c); }
+.lp-reel-play { position:absolute; top:8px; right:8px; z-index:1; border-radius:50%; padding:7px; background:#0008; }
+.lp-reel-caption { position:absolute; z-index:1; bottom:8px; left:8px; right:8px; font-size:11px; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.lp :focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+.lp-links { gap:12px; }
+.lp-link { min-height:68px; }
+.lp-link-title { white-space:normal; overflow-wrap:anywhere; }
+@media(max-width:360px) { .lp-reel-grid { gap:5px; } .lp-reel-play { padding:4px; } }

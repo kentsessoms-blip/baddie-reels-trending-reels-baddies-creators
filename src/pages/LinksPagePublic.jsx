@@ -1,4 +1,8 @@
 import React, { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/lib/AuthContext";
+import { selectPublicReels } from "@/lib/premiumDiscovery";
+import { reelCall } from "@/lib/reels";
 import { useParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import PageNotFound from "@/lib/PageNotFound";
@@ -11,17 +15,31 @@ import { detectPlatform, detectDevice } from "@/lib/platforms";
 export default function LinksPagePublic() {
   const { username: raw } = useParams();
   const username = (raw || "").replace(/^@/, "").toLowerCase();
+  const { user } = useAuth();
   const [state, setState] = useState({ loading: true, profile: null, links: [], settings: null });
 
+  const publicProfileReady = !state.loading && state.profile?.username?.toLowerCase() === username;
+  const reelsQuery = useQuery({
+    queryKey: ["public-link-page-reels", username, user?.id || "guest"],
+    queryFn: () => reelCall("getReelsFeed", { search: username }),
+    enabled: !!publicProfileReady,
+    staleTime: 30000, retry: false,
+  });
+  const publicReels = selectPublicReels(reelsQuery.data, username);
+
   useSeoMeta({
-    title: state.profile ? `${state.profile.display_name} | BaddieLink` : "BaddieLink",
-    description: state.profile?.bio || "A BaddieLink page.",
+    title: publicProfileReady ? `${state.profile.display_name || state.profile.username} | BaddieLink` : "BaddieLink",
+    description: (publicProfileReady && state.profile?.bio) || "A BaddieLink page.",
     siteName: "BaddieLink",
+    image: undefined,
     path: `/${username}`,
+    canonicalUrl: `https://baddielink.me/${encodeURIComponent(username)}`,
+    robots: publicProfileReady ? undefined : "noindex, nofollow",
   });
 
   useEffect(() => {
     let cancelled = false;
+    setState({ loading: true, profile: null, links: [], settings: null });
     (async () => {
       try {
         const res = await base44.functions.invoke("getPublicProfile", {
@@ -48,7 +66,7 @@ export default function LinksPagePublic() {
       }
     })();
     return () => { cancelled = true; };
-  }, [username]);
+  }, [username, user?.id]);
 
   useEffect(() => {
     if (state.loading || !state.profile) return;
@@ -84,7 +102,7 @@ export default function LinksPagePublic() {
     }).catch(() => {});
   };
 
-  if (state.loading) {
+  if (state.loading || (state.profile && !publicProfileReady)) {
     return (
       <div style={{ background: "#08080a", minHeight: "100vh", display: "grid", placeItems: "center" }}>
         <div style={{ width: 32, height: 32, border: "2px solid #ff149355", borderTopColor: "#ff1493", borderRadius: "999px", animation: "spin 0.8s linear infinite" }} />
@@ -98,6 +116,7 @@ export default function LinksPagePublic() {
     <LinksPageView
       profile={state.profile}
       links={state.links}
+      publicReels={publicReels}
       settings={state.settings}
       onOpen={trackTap}
       onContactSave={trackSave}

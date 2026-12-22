@@ -66,26 +66,23 @@
             window.setTimeout(assert, ms);
           });
         };
-        // BaddieReels is the front door on every domain this app serves, so "/"
-        // carries the reels identity and canonical no matter which host asked.
+        // Match the actual router: BaddieLink owns its own homepage, while
+        // dedicated Reels, Vibes and Trucker hosts retain their own identity.
         var frontPath = window.location.pathname.replace(/\/+$/, '') || '/';
-        if (frontPath === '/') {
-          var frontTitle = 'BaddieReels.tv | Where All The Baddies At';
-          var frontDescription = 'Watch short vertical reels from Baddie creators on BaddieReels.tv. Discover, watch, follow and get discovered.';
-          var frontImage = 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/e48b9bdc8dc275e98a809e8421c9bc0b_generated_image.png';
-          document.title = frontTitle;
-          setContent('meta[name="description"]', frontDescription);
-          setContent('meta[property="og:title"]', frontTitle);
-          setContent('meta[property="og:description"]', frontDescription);
-          setContent('meta[property="og:url"]', 'https://baddiereels.tv/');
-          setContent('meta[property="og:site_name"]', 'BaddieReels.tv');
-          setContent('meta[property="og:image"]', frontImage);
-          setContent('meta[name="application-name"]', 'BaddieReels.tv');
-          setContent('meta[name="twitter:title"]', frontTitle);
-          setContent('meta[name="twitter:description"]', frontDescription);
-          setContent('meta[name="twitter:image"]', frontImage);
-          var frontCanonical = document.querySelector('link[rel="canonical"]');
-          if (frontCanonical) frontCanonical.setAttribute('href', 'https://baddiereels.tv/');
+        if (['baddielink.me', 'baddielink.base44.app'].includes(host) && ['/', '/home', '/baddielink'].includes(frontPath)) {
+          var linkTitle = 'BaddieLink | Link in Bio, Reels & Creator Profiles';
+          var linkDescription = 'All your links, all your Reels, one BaddieLink. Build your creator profile, connect your socials and discover new creators.';
+          document.title = linkTitle;
+          setContent('meta[name="description"]', linkDescription);
+          setContent('meta[property="og:title"]', linkTitle);
+          setContent('meta[property="og:description"]', linkDescription);
+          setContent('meta[property="og:site_name"]', 'BaddieLink');
+          setContent('meta[property="og:url"]', 'https://baddielink.me/');
+          setContent('meta[name="twitter:title"]', linkTitle);
+          setContent('meta[name="twitter:description"]', linkDescription);
+          setContent('meta[name="application-name"]', 'BaddieLink');
+          var linkCanonical = document.querySelector('link[rel="canonical"]');
+          if (linkCanonical) linkCanonical.setAttribute('href', 'https://baddielink.me/');
           return;
         }
         if (host === 'baddiereels.com' || host === 'baddiereels.tv') {
