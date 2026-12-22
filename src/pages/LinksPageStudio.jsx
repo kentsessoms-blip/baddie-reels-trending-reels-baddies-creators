@@ -82,6 +82,16 @@ export default function LinksPageStudio() {
     await Promise.all(reordered.map((link) => base44.entities.BaddieLink.update(link.id, { order: link.order }).catch(() => {})));
   };
 
+  // Drag and drop: move the block to its new slot and write the whole order.
+  const reorder = async (from, to) => {
+    const next = [...sortedLinks];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    const reordered = next.map((link, i) => ({ ...link, order: i }));
+    setLinks(reordered);
+    await Promise.all(reordered.map((link) => base44.entities.BaddieLink.update(link.id, { order: link.order }).catch(() => {})));
+  };
+
   const edit = async (link, patch) => {
     setLinks((prev) => prev.map((row) => (row.id === link.id ? { ...row, ...patch } : row)));
     await base44.entities.BaddieLink.update(link.id, patch).catch(() => {});
@@ -127,7 +137,8 @@ export default function LinksPageStudio() {
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
               <h2 className="mb-3 text-sm font-bold">Link blocks</h2>
-              <LinkOrderList links={sortedLinks} onMove={move} onEdit={edit} onToggle={toggle} />
+              <p className="mb-3 text-xs text-white/40">Drag the handle to reorder how they appear on your page.</p>
+              <LinkOrderList links={sortedLinks} onReorder={reorder} onMove={move} onEdit={edit} onToggle={toggle} />
             </div>
             <LinksPageAnalytics />
           </section>
