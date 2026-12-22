@@ -30,8 +30,8 @@ export default function BaddieTrucker() {
   // address. On its own domain the canonical is the domain itself, so the trucker
   // site is never presented to search engines as a duplicate of BaddieReels.
   useSeoMeta({
-    title: `${brand} | Women in Trucking & Female Truck Drivers`,
-    description: `${brand} connects women truck drivers and trucking professionals through digital profiles, community discovery, job and resource links, and creator AI profiles.`,
+    title: "BaddieTrucker | Link in Bio & Reels for Women in Trucking",
+    description: "Create your link-in-bio page, share trucking reels, grow your following and connect with women in trucking. One link. All your content. Your trucking lifestyle.",
     canonicalUrl: truckerCanonical(onOwnDomain ? '/' : '/baddietrucker'),
     image: 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/30df9ce74_generated_image.png',
     imageAlt: `${brand}: women in trucking`,
