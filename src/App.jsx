@@ -144,12 +144,12 @@ const AuthenticatedApp = () => {
       <Route path="/reels-tv/creator/:username" element={<CreatorProfileRedirect />} />
       <Route path="/community-guidelines" element={<CommunityGuidelines />} />
       <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
-      {/* baddielink.me and baddie.id are BaddieLink's own front doors, so their
-          root is the link-in-bio homepage. BaddieTrucker's domain keeps its own
-          home, and every other host keeps the BaddieReels front door. */}
-      <Route path="/" element={isBaddieHomeHost() ? <Home /> : isTruckerHost() ? <BaddieTrucker /> : <ReelsTvHome />} />
+      {/* The BaddieLink homepage is the root everywhere — baddie.id, baddielink.me,
+          the builder preview and any other attached host. BaddieTrucker's domain
+          keeps its own home; the Reels brand domains keep the Reels front door. */}
+      <Route path="/" element={isTruckerHost() ? <BaddieTrucker /> : isBaddieHomeHost() ? <Home /> : <ReelsTvHome />} />
       {/* /Home (any casing) opens that same homepage, never a creator named @Home. */}
-      <Route path="/home" element={isBaddieHomeHost() ? <Home /> : isTruckerHost() ? <Navigate to="/" replace /> : <ReelsTvHome />} />
+      <Route path="/home" element={isTruckerHost() ? <Navigate to="/" replace /> : isBaddieHomeHost() ? <Home /> : <ReelsTvHome />} />
       {/* BaddieReels is the front door on every host; the BaddieLink homepage
           lives at /baddielink, ahead of the username fallback. */}
       <Route path="/baddielink" element={isTruckerHost() ? <TruckerBaddieLink /> : <Home />} />
