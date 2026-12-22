@@ -31,6 +31,7 @@ export default function LinksPagePublic() {
     title: publicProfileReady ? `${state.profile.display_name || state.profile.username} | BaddieLink` : "BaddieLink",
     description: (publicProfileReady && state.profile?.bio) || "A BaddieLink page.",
     siteName: "BaddieLink",
+    image: undefined,
     path: `/${username}`,
     canonicalUrl: `https://baddielink.me/${encodeURIComponent(username)}`,
     robots: publicProfileReady ? undefined : "noindex, nofollow",

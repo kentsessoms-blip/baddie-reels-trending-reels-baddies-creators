@@ -14,12 +14,12 @@ export default function PremiumFeatures() {
   const [style, setStyle] = useState(0);
   const selected = STYLES[style];
   const features = [
-    [Link2, "Social & custom links", "Social profiles, websites, music, affiliate links and more.", "/link-in-bio"],
-    [Film, "Reels & discovery", "Show your content and connect it to your creator profile.", "/reels"],
-    [ShoppingBag, "Shop & monetize", "Feature products, services and payment links.", "/pricing"],
-    [CalendarDays, "Bookings", "Give visitors a clear way to book your services.", "/features"],
-    [BarChart3, "Creator analytics", "Understand how people interact with your profile and links.", "/pricing"],
-    [QrCode, "QR & BaddieTap", "Connect your physical NFC card with your digital profile.", "/tap"],
+    { Icon: Link2, title: "Social & custom links", description: "Social profiles, websites, music, affiliate links and more.", to: "/link-in-bio" },
+    { Icon: Film, title: "Reels & discovery", description: "Show your content and connect it to your creator profile.", to: "/reels" },
+    { Icon: ShoppingBag, title: "Shop & monetize", description: "Feature products, services and payment links.", to: "/pricing" },
+    { Icon: CalendarDays, title: "Bookings", description: "Give visitors a clear way to book your services.", to: "/features" },
+    { Icon: BarChart3, title: "Creator analytics", description: "Understand how people interact with your profile and links.", to: "/pricing" },
+    { Icon: QrCode, title: "QR & BaddieTap", description: "Connect your physical NFC card with your digital profile.", to: "/tap" },
   ];
   return (
     <>
@@ -32,17 +32,17 @@ export default function PremiumFeatures() {
             <Link className="pr-btn" to={user ? "/page-designer" : "/register"}><Palette size={17} /> Customize your page</Link>
             <Link className="pr-template-more" to="/pricing">See premium features <ArrowUpRight size={15} /></Link>
           </div>
-          <div className="pr-template-preview" style={{background: selected.bg, color: selected.text, "--sample-accent": selected.accent}} aria-label={selected.name + " example style"}>
+          <div className="pr-template-preview" style={/** @type {import("react").CSSProperties} */ ({background: selected.bg, color: selected.text, "--sample-accent": selected.accent})} aria-label={selected.name + " example style"}>
             <div className="pr-template-avatar" style={{backgroundPosition: selected.image + " 25%"}} />
             <h3>Your name</h3><p>@yourname · Example preview</p>
-            {[[Link2, "My socials"], [ShoppingBag, "Shop my favorites"], [Film, "My latest Reel"], [CalendarDays,"Book me"]].map(([Icon,label]) => <div className="pr-sample-link" key={label}><Icon size={17}/>{label}<ArrowUpRight size={15}/></div>)}
+            {[{Icon: Link2, label: "My socials"}, {Icon: ShoppingBag, label: "Shop my favorites"}, {Icon: Film, label: "My latest Reel"}, {Icon: CalendarDays, label: "Book me"}].map(({Icon,label}) => <div className="pr-sample-link" key={label}><Icon size={17}/>{label}<ArrowUpRight size={15}/></div>)}
           </div>
         </div>
       </section>
       <section className="pr-section" id="pr-features">
         <div className="pr-wrap">
           <h2>More than a link in bio.</h2><p className="pr-section-desc">Everything you need to grow your brand, in one place.</p>
-          <div className="pr-features">{features.map(([Icon,title,description,to]) => <Link className="pr-feature" key={title} to={to}><div className="pr-glyph"><Icon size={21} aria-hidden="true" /></div><h3>{title}</h3><p>{description}</p><ArrowUpRight size={17} className="pr-feature-arrow" aria-hidden="true" /></Link>)}</div>
+          <div className="pr-features">{features.map(({Icon,title,description,to}) => <Link className="pr-feature" key={title} to={to}><div className="pr-glyph"><Icon size={21} aria-hidden="true" /></div><h3>{title}</h3><p>{description}</p><ArrowUpRight size={17} className="pr-feature-arrow" aria-hidden="true" /></Link>)}</div>
         </div>
       </section>
     </>

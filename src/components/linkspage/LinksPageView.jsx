@@ -16,7 +16,7 @@ import "@/components/linkspage/linkspage.css";
 
 // The public Links Page. One data pass, no app chrome, no invented content:
 // every element comes from the creator's own record.
-export default function LinksPageView({ profile, links = [], settings, onOpen, onContactSave, publicReels = [], preview = false }) {
+export default function LinksPageView({ profile, links = [], settings, onOpen = undefined, onContactSave = undefined, publicReels = [], preview = false }) {
   const theme = resolveTheme(settings, profile);
   const language = settings?.language || "en";
   const layout = settings?.layout || "stack";
@@ -155,7 +155,7 @@ export default function LinksPageView({ profile, links = [], settings, onOpen, o
               {publicReels.slice(0, 6).map(reel => {
                 const poster = reelThumbnailUrl(reel);
                 return <Link className="lp-reel-tile" key={reel.id} to={`/vibe/${encodeURIComponent(reel.id)}`} aria-label={reel.title || "Watch Reel"}>
-                  {poster && <Image src={poster} alt="" fittingType="fill" />}
+                  {poster && <img src={poster} alt="" loading="lazy" />}
                   <span className="lp-reel-play"><Play fill="currentColor" size={18}/></span>
                   <span className="lp-reel-caption">{reel.title || reel.caption || "Watch Reel"}</span>
                 </Link>;

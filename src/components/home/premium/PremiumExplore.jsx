@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Film, Play, Search } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { Image } from "@/components/ui/image";
 import { reelCall, reelThumbnailUrl } from "@/lib/reels";
 import { selectPublicReels } from "@/lib/premiumDiscovery";
 import { useAuth } from "@/lib/AuthContext";
@@ -47,7 +46,7 @@ export default function PremiumExplore() {
             {reels.map(reel => {
               const poster = reelThumbnailUrl(reel);
               return <Link key={reel.id} to={`/vibe/${encodeURIComponent(reel.id)}`} className="pr-creator">
-                {poster ? <Image src={poster} alt="" fittingType="fill" loading="lazy" /> : <Film size={38} className="pr-fallback-icon" aria-hidden="true" />}
+                {poster ? <img src={poster} alt="" loading="lazy" /> : <Film size={38} className="pr-fallback-icon" aria-hidden="true" />}
                 <span className="pr-reel-play"><Play size={18} fill="currentColor" aria-hidden="true" /></span>
                 <div className="pr-creator-info"><strong>@{reel.creator.username}</strong><span>{reel.caption || reel.title || "Watch Reel"}</span></div>
               </Link>;
@@ -59,7 +58,7 @@ export default function PremiumExplore() {
         {!!creators.length && <div className="pr-real-creators">
           <div className="pr-section-top"><h3>Meet the community</h3><Link to="/reels-tv/places">More creators <ArrowUpRight size={15} /></Link></div>
           <div className="pr-profile-grid">{creators.map(creator => <Link key={creator.id || creator.username} className="pr-profile-tile" to={`/profile/${encodeURIComponent(creator.username)}?tab=links`}>
-            {creator.photo_url ? <Image src={creator.photo_url} alt="" fittingType="fill" /> : <span className="pr-profile-initial">{creator.username[0].toUpperCase()}</span>}
+            {creator.photo_url ? <img src={creator.photo_url} alt="" loading="lazy" /> : <span className="pr-profile-initial">{creator.username[0].toUpperCase()}</span>}
             <div><strong>{creator.display_name || creator.username}</strong><span>@{creator.username}</span></div><ArrowUpRight size={16} />
           </Link>)}</div>
         </div>}

@@ -311,3 +311,6 @@
   .pr-navlinks { display:flex; grid-column:1/-1; grid-row:2; overflow-x:auto; scrollbar-width:none; gap:18px; padding:8px 0 13px; white-space:nowrap; font-size:13px; }
   .pr-navlinks a { flex:none; }
 }
+
+.pr-home a.pr-btn { color:#180615; }
+.pr-home a.pr-btn.pr-outline { color:#fff; }

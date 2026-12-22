@@ -19,6 +19,8 @@ export default function Home() {
     title: "BaddieLink | Link in Bio, Reels & Creator Profiles",
     description: "All your links, all your Reels, one BaddieLink. Build your creator profile, connect your socials and discover new creators.",
     path: "/",
+    image: undefined,
+    robots: undefined,
     canonicalUrl: isBaddieLinkHost() ? "https://baddielink.me/" : undefined,
     siteName: "BaddieLink",
   });

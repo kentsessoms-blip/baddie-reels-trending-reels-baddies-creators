@@ -41,7 +41,7 @@ const scrollToTop = () =>
 // /vibes/welcome as the separate BaddieVibes welcome page.
 export default function BaddieReels() {
   const { user } = useAuth();
-  useSeoMeta({ title: "Baddie Reels | Watch, Discover & Connect", description: "Discover public Reels from Baddie creators and explore their links and profiles.", path: "/reels", siteName: "BaddieReels" });
+  useSeoMeta({ title: "Baddie Reels | Watch, Discover & Connect", description: "Discover public Reels from Baddie creators and explore their links and profiles.", path: "/reels", siteName: "BaddieReels", image: undefined, robots: undefined, canonicalUrl: undefined });
   const [tab, setTab] = useState("for_you");
   const [theme, setTheme] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
