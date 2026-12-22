@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Film, SearchX, UserPlus } from "lucide-react";
+import { ArrowUpRight, Film, SearchX, Plus } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import { reelCall } from "@/lib/reels";
 import { canonicalFor } from "@/lib/canonical";
+import { vibesCreateHref } from "@/lib/vibesCreateIntent";
 import ReelsTvPlayer from "@/components/reelstv/ReelsTvPlayer";
 import ReelsTvHomeTopBar from "@/components/reelstv/home/ReelsTvHomeTopBar";
 import ReelsTvHomeHero from "@/components/reelstv/home/ReelsTvHomeHero";
@@ -51,18 +52,24 @@ function searchText(reel) {
 // proposition and a closing call to action.
 //
 // Every reel and creator here comes from one deterministic server list, so a
-// reel is shown once and only once, and a row that does not have enough real
-// content behind it is left out rather than shown weakly.
+// reel is shown once and only once; discovery never invents content.
 export default function ReelsTvHome() {
   const { user } = useAuth();
   const searchRef = useRef(null);
 
-  const location = useLocation();
   const [chip, setChip] = useState("for_you");
   // The menu's fixed search field arrives as ?q=…, so the field and the results
   // always describe the same search.
-  const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get("q") || "");
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") || "";
+  const setQuery = (value) => {
+    if (value === query) return;
+    const next = new URLSearchParams(params);
+    if (value) next.set("q", value);
+    else next.delete("q");
+    setParams(next, { replace: true });
+  };
+  const [searchOpen, setSearchOpen] = useState(!!query);
   const [watching, setWatching] = useState(null);
 
   // This page carries its own five-tab bar on phones, so the app-wide one steps
@@ -75,8 +82,8 @@ export default function ReelsTvHome() {
   // A search submitted from the menu while this page is already open only
   // changes the address, so the field follows it.
   useEffect(() => {
-    setQuery(new URLSearchParams(location.search).get("q") || "");
-  }, [location.search]);
+    if (query) setSearchOpen(true);
+  }, [query]);
 
   useSeoMeta({
     title: TITLE,
@@ -105,7 +112,7 @@ export default function ReelsTvHome() {
   // The reel the page leads with: the first of the server's one ordered list
   // (creator-pinned, then newest). It is taken out of the grid below, so the
   // same reel never appears twice on the page.
-  const featuredReel = allReels[0] || null;
+  const featuredReel = data?.live ? allReels[0] || null : null;
 
   const reels = useMemo(() => {
     let list = defaultView ? allReels.filter((reel) => reel.id !== featuredReel?.id) : allReels;
@@ -131,9 +138,8 @@ export default function ReelsTvHome() {
     return list.slice(0, 8);
   }, [roster, term]);
 
-  // A creator row needs a real row's worth of people behind it. A single card is
-  // not a discovery section, so it is hidden unless it is an exact search hit.
-  const showCreators = creators.length >= 3 || (searching && creators.length > 0);
+  // Even a single opted-in creator should be discoverable.
+  const showCreators = creators.length > 0;
 
   const openPlayer = (reel, list) =>
     setWatching({ startId: reel.id, items: list && list.length ? list : allReels });
@@ -154,14 +160,14 @@ export default function ReelsTvHome() {
   const emptyCopy = (() => {
     if (searching) {
       return {
-        title: "No matches for that search",
+        title: "No reels match that search",
         body: `Nothing published matches “${query.trim()}” yet. Try a creator's handle, a hashtag or a category.`,
       };
     }
     if (chip === "trending") {
       return {
         title: "Nothing trending yet",
-        body: "Trending fills up from real plays. No published reel has enough plays in the last few days to rank here.",
+        body: "Trending fills up as published reels receive views.",
       };
     }
     if (chip !== "for_you") {
@@ -189,21 +195,22 @@ export default function ReelsTvHome() {
         />
 
         <main className="rtvh-main">
-          <div className={defaultView ? "rtvh-hero-grid" : "rtvh-hero-grid rtvh-hero-grid-solo"}>
-            <ReelsTvHomeHero signedIn={!!user} />
-            {defaultView && (
+          {defaultView && (
+            <div className="rtvh-hero-grid">
+              <ReelsTvHomeHero signedIn={!!user} />
               <ReelsTvHomeHeroVisual
                 reel={featuredReel}
                 onOpen={(reel) => openPlayer(reel, allReels)}
               />
-            )}
-          </div>
+            </div>
+          )}
+
+          <ReelsTvHomeDiscovery chip={chip} onChip={setChip} />
 
           {loading && (
             <div aria-busy="true" aria-live="polite">
-              <div className="rtvh-skel-hero" />
               <div className="rtvh-skel-grid">
-                {Array.from({ length: 9 }).map((_, index) => <span key={index} />)}
+                {Array.from({ length: 6 }).map((_, index) => <span key={index} />)}
               </div>
             </div>
           )}
@@ -226,8 +233,6 @@ export default function ReelsTvHome() {
             </p>
           )}
 
-          <ReelsTvHomeDiscovery query={query} onQuery={setQuery} chip={chip} onChip={setChip} />
-
           {data?.live && (
             <>
               {reels.length > 0 && (
@@ -235,13 +240,13 @@ export default function ReelsTvHome() {
                   <div className="rtvh-head">
                     <div>
                       <h2 id="rtvh-reels-title" className="rtvh-head-title">
-                        {searching ? `Results for “${query.trim()}”` : chipLabel(chip)}
+                        {searching ? `Results for “${query.trim()}”` : defaultView ? "Fresh reels" : chipLabel(chip)}
                       </h2>
                       <p className="rtvh-head-sub" aria-live="polite">
                         {reels.length} {reels.length === 1 ? "reel" : "reels"}
                       </p>
                     </div>
-                    <Link to="/reels" className="rtvh-head-link">Open feed</Link>
+                    <Link to="/reels" className="rtvh-head-link">Open feed <ArrowUpRight size={15} aria-hidden="true" /></Link>
                   </div>
                   <ReelsTvReelGrid
                     reels={reels.slice(0, GRID_LIMIT)}
@@ -250,7 +255,7 @@ export default function ReelsTvHome() {
                 </section>
               )}
 
-              {reels.length === 0 && (
+              {reels.length === 0 && !(defaultView && featuredReel) && (
                 <div className="rtvh-empty">
                   <p className="rtvh-empty-title"><SearchX size={14} aria-hidden="true" /> {emptyCopy.title}</p>
                   <p className="rtvh-empty-body">{emptyCopy.body}</p>
@@ -258,8 +263,8 @@ export default function ReelsTvHome() {
                     {searching || chip !== "for_you" ? (
                       <button type="button" className="rtvh-cta" onClick={resetFilters}>Back to For You</button>
                     ) : (
-                      <Link to={user ? "/dashboard" : "/register"} className="rtvh-btn rtvh-btn-primary">
-                        <UserPlus size={15} aria-hidden="true" /> Publish your first reel
+                      <Link to={vibesCreateHref(!!user)} className="rtvh-btn rtvh-btn-primary">
+                        <Plus size={15} aria-hidden="true" /> Create your first reel
                       </Link>
                     )}
                   </div>
@@ -277,9 +282,13 @@ export default function ReelsTvHome() {
             </>
           )}
 
-          <ReelsTvHomePillars signedIn={!!user} />
-          <ReelsTvAboutSection />
-          <ReelsTvHomeFooterCta signedIn={!!user} />
+          {defaultView && (
+            <>
+              <ReelsTvHomePillars signedIn={!!user} />
+              <ReelsTvHomeFooterCta signedIn={!!user} />
+              <ReelsTvAboutSection />
+            </>
+          )}
         </main>
 
         <footer className="rtvh-foot">
@@ -293,8 +302,7 @@ export default function ReelsTvHome() {
             <Link to="/terms-of-use">Terms</Link>
           </nav>
           <p className="rtvh-foot-fine">
-            Reels are published by their creators after review. Play counts are real plays, and no profile,
-            follower count or verification badge is ever invented.
+            Reels are published after review. Creator discovery is opt-in; precise locations are not published.
           </p>
         </footer>
 
