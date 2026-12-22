@@ -5,6 +5,7 @@ import { Check, ExternalLink } from "lucide-react";
 import DesignControls from "@/components/linkspage/studio/DesignControls";
 import LinkOrderList from "@/components/linkspage/studio/LinkOrderList";
 import LinksPageAnalytics from "@/components/linkspage/studio/LinksPageAnalytics";
+import { toast } from "@/components/ui/use-toast";
 import LinksPageView from "@/components/linkspage/LinksPageView";
 import { DEFAULT_SETTINGS } from "@/lib/linksPage/themes";
 import { linkPageUrl } from "@/lib/linksPage/url";
@@ -99,6 +100,21 @@ export default function LinksPageStudio() {
 
   const toggle = (link) => edit(link, { enabled: link.enabled === false });
 
+  // A link block's own thumbnail. Passing no file removes it, falling back to
+  // the service icon the link already has.
+  const setThumbnail = async (link, file) => {
+    try {
+      if (!file) {
+        await edit(link, { custom_image: "" });
+        return;
+      }
+      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
+      await edit(link, { custom_image: file_url });
+    } catch {
+      toast({ title: "That image didn't upload", description: "Try a JPG or PNG under 5 MB.", variant: "destructive" });
+    }
+  };
+
   if (loading) {
     return <div className="grid min-h-screen place-items-center bg-[#07070b] text-white/50">Loading studio…</div>;
   }
@@ -137,8 +153,8 @@ export default function LinksPageStudio() {
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
               <h2 className="mb-3 text-sm font-bold">Link blocks</h2>
-              <p className="mb-3 text-xs text-white/40">Drag the handle to reorder how they appear on your page.</p>
-              <LinkOrderList links={sortedLinks} onReorder={reorder} onMove={move} onEdit={edit} onToggle={toggle} />
+              <p className="mb-3 text-xs text-white/40">Drag the handle to reorder how they appear on your page. Tap a block's image to upload its own thumbnail.</p>
+              <LinkOrderList links={sortedLinks} onReorder={reorder} onMove={move} onEdit={edit} onToggle={toggle} onThumbnail={setThumbnail} />
             </div>
             <LinksPageAnalytics />
           </section>

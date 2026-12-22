@@ -1,12 +1,22 @@
-import React from "react";
+import React, { useState } from "react";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
-import { ArrowUp, ArrowDown, Eye, EyeOff, GripVertical } from "lucide-react";
+import { ArrowUp, ArrowDown, Eye, EyeOff, GripVertical, Loader2, X } from "lucide-react";
 import { Image } from "@/components/ui/image";
 
 // Reorder and quick-edit the creator's own link blocks. Drag the grip to move a
-// block (the arrows stay for keyboard and precise moves), and order is the only
-// thing this list writes on a move; the text fields save on blur.
-export default function LinkOrderList({ links, onReorder, onMove, onEdit, onToggle }) {
+// block (the arrows stay for keyboard and precise moves), tap a block's image to
+// upload its own thumbnail, and the text fields save on blur.
+export default function LinkOrderList({ links, onReorder, onMove, onEdit, onToggle, onThumbnail }) {
+  const [uploadingId, setUploadingId] = useState(null);
+
+  const sendThumbnail = async (link, file) => {
+    setUploadingId(link.id);
+    try {
+      await onThumbnail(link, file);
+    } finally {
+      setUploadingId(null);
+    }
+  };
   if (!links.length) {
     return <p className="text-sm text-white/40">No link blocks yet. Add them from your dashboard link manager.</p>;
   }
@@ -37,11 +47,36 @@ export default function LinkOrderList({ links, onReorder, onMove, onEdit, onTogg
                       >
                         <GripVertical size={16} />
                       </span>
-                      <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-white/10 text-base">
-                        {link.custom_image ? (
-                          <Image src={link.custom_image} alt="" className="h-full w-full object-cover" fittingType="fill" />
-                        ) : (
-                          link.icon || "🔗"
+                      <span className="relative h-9 w-9 shrink-0">
+                        <label className="grid h-9 w-9 cursor-pointer place-items-center overflow-hidden rounded-lg bg-white/10 text-base ring-fuchsia-400/60 hover:ring-1">
+                          {uploadingId === link.id ? (
+                            <Loader2 className="h-4 w-4 animate-spin text-white/60" aria-hidden="true" />
+                          ) : link.custom_image ? (
+                            <Image src={link.custom_image} alt="" className="h-full w-full object-cover" fittingType="fill" />
+                          ) : (
+                            link.icon || "🔗"
+                          )}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            aria-label={`Upload a thumbnail for ${link.label || "this link"}`}
+                            onChange={(event) => {
+                              const file = event.target.files?.[0];
+                              event.target.value = "";
+                              if (file) sendThumbnail(link, file);
+                            }}
+                          />
+                        </label>
+                        {link.custom_image && uploadingId !== link.id && (
+                          <button
+                            type="button"
+                            onClick={() => sendThumbnail(link, null)}
+                            aria-label={`Remove the thumbnail for ${link.label || "this link"}`}
+                            className="absolute -right-1.5 -top-1.5 grid h-4 w-4 place-items-center rounded-full bg-black text-white/70 ring-1 ring-white/25 hover:text-white"
+                          >
+                            <X size={10} />
+                          </button>
                         )}
                       </span>
                       <input
