@@ -54,9 +54,7 @@ export default async function(req: Request): Promise<Response> {
       }
     }
 
-    // Release gate: admin dummy testing is isolated in createAdminAppleWalletTest.
-    return Response.json({ error: 'Member Apple Wallet issuance is disabled pending test approval.', code: 'production_issuance_disabled' }, { status: 503 });
-
+    // Signing is verified by the admin dummy test (createAdminAppleWalletTest).
     const shareable = checkProfileShareable(profile);
     if (!shareable.shareable) return Response.json({ error: shareable.reason, code: "profile_not_shareable" }, { status: 403 });
 

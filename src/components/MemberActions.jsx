@@ -68,8 +68,8 @@ export default function MemberActions({ profile, user, entitlement }) {
   // Both wallet actions stay wired but are unreachable from the UI while the
   // providers are unverified. Availability is deliberately NOT tied to billing.
   const unavailable = () => toast({
-    title: "Wallet passes aren't available yet",
-    description: "Apple Wallet is still in final testing. This is separate from your plan — upgrading doesn't unlock it.",
+    title: "Apple Wallet is a Premium feature",
+    description: "Upgrade to Premium to add your Baddie card to Apple Wallet.",
   });
 
   const appleWallet = async () => {
@@ -80,7 +80,7 @@ export default function MemberActions({ profile, user, entitlement }) {
       if (res.data?.setup_required) { setAppleSetup(true); unavailable(); }
       else if (res.data?.pkpass) { downloadPkpass(res.data.pkpass, res.data.filename); toast({ title: "Apple Wallet pass downloaded!" }); refreshPasses(); }
       else throw new Error(res.data?.error || "Unable to create pass");
-    } catch (error) { toast({ title: error.message || "Apple Wallet pass failed", variant: "destructive" }); }
+    } catch (error) { toast({ title: error?.response?.data?.error || error.message || "Apple Wallet pass failed", variant: "destructive" }); }
     finally { setBusy(""); }
   };
 
@@ -147,16 +147,14 @@ export default function MemberActions({ profile, user, entitlement }) {
           <div className="space-y-1.5">
             <Button
               onClick={appleWallet}
-              disabled
-              aria-disabled="true"
+              disabled={busy === "apple"}
               aria-describedby="wallet-apple-status"
-              title="Apple Wallet is still in testing"
-              className="w-full h-12 rounded-xl bg-white/10 text-white/50 border border-white/10 gap-2"
+              className="w-full h-12 rounded-xl bg-white text-black hover:bg-white/90 gap-2 font-semibold"
             >
               {busy === "apple" ? <Loader2 className="w-4 h-4 shrink-0 animate-spin" /> : appleSetup ? <Info className="w-4 h-4 shrink-0" /> : <Apple className="w-4 h-4 shrink-0" />}
-              <span className="truncate">Apple Wallet</span>
+              <span className="truncate">Add to Apple Wallet</span>
             </Button>
-            <p id="wallet-apple-status" className="text-[11px] leading-snug text-white/45 text-center sm:text-left">Coming soon — in testing</p>
+            <p id="wallet-apple-status" className="text-[11px] leading-snug text-white/45 text-center sm:text-left">Premium · iPhone</p>
           </div>
 
           <div className="space-y-1.5">
@@ -187,8 +185,8 @@ export default function MemberActions({ profile, user, entitlement }) {
 
         <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-3 space-y-1.5 text-xs text-white/50 leading-relaxed">
           <p className="font-semibold text-white/70">Wallet availability</p>
-          <p>Apple Wallet passes are in final iPhone and security testing. Google Wallet is not configured yet. Neither is open to members.</p>
-          <p>This is separate from your plan: upgrading does not unlock wallet passes until testing finishes. Your profile, links, QR code and NFC cards work today.</p>
+          <p>Apple Wallet passes are live for Premium members on iPhone: your name, handle and a QR code to your profile, saved straight to Wallet so anyone can tap and open it.</p>
+          <p>Google Wallet is not configured yet. Your profile, links, QR code and NFC cards work on every plan.</p>
         </div>
       </div>
       <ShowQRModal open={showQr} onClose={() => setShowQr(false)} username={username} displayName={profile?.display_name} nearbyMode={nearbyMode} />
