@@ -1,3 +1,5 @@
+import { isBlockedBetween } from './userBlocks.ts';
+
 // Shared rules for BaddieVibes direct messages.
 //
 // Messaging is followers-only and two-party: a member may message a creator they
@@ -93,8 +95,8 @@ export function otherParticipant(conversation: any, userId: string) {
 }
 
 /**
- * Either member follows the other. That is the whole rule: a fan can open a
- * conversation with a creator they follow, and the creator can reply to it.
+ * Either member follows the other, and neither has blocked the other: a fan can
+ * open a conversation with a creator they follow, and the creator can reply.
  */
 export async function canMessage(base44: any, a: string, b: string): Promise<boolean> {
   if (!a || !b || a === b) return false;
@@ -103,6 +105,8 @@ export async function canMessage(base44: any, a: string, b: string): Promise<boo
   if (!accounts[0] || !accounts[1]) return false;
   // Only a server-verified admin can initiate a member conversation without a follow.
   if (accounts[0].role === 'admin') return true;
+  // A block closes the conversation for both members, whoever follows whom.
+  if (await isBlockedBetween(base44, a, b)) return false;
   // A member can reply after this admin has actually contacted them, not simply
   // by supplying an admin's ID or by creating an empty conversation.
   if (accounts[1].role === 'admin') {

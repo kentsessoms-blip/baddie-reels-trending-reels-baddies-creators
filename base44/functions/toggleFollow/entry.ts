@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { waitUntil } from 'base44:runtime';
 import { createFollowerAlert, emailFollowerAlert } from '../../shared/followAlerts.ts';
 import { findProfileByUsername } from '../../shared/profileLookup.ts';
+import { isBlockedBetween } from '../../shared/userBlocks.ts';
 
 // Follow / unfollow a profile. Requires a signed-in user. The follow record is
 // created/deleted with the user-scoped client so RLS enforces ownership, and
@@ -36,6 +37,9 @@ export default async function(req: Request): Promise<Response> {
       await base44.entities.Follow.delete(existing[0].id);
       following = false;
     } else {
+      if (await isBlockedBetween(base44, user.id, profile.created_by_id)) {
+        return Response.json({ error: 'follow_unavailable' }, { status: 403 });
+      }
       await base44.entities.Follow.create({
         follower_user_id: user.id,
         target_user_id: profile.created_by_id,

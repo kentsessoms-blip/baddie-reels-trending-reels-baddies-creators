@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
+import { blockedUserIds } from '../../shared/userBlocks.ts';
 import { loadShortsConfig } from '../../shared/shortsConfig.ts';
 import {
   publicReelFilter,
@@ -110,11 +111,13 @@ export default async function (req: Request): Promise<Response> {
       audienceRows.map((row: any) => [row.vibe_id, row.audience || AUDIENCE_PUBLIC])
     );
 
+    const blockedIds = await blockedUserIds(base44, user?.id);
     const items: any[] = [];
     for (const link of candidates) {
       if (items.length >= LEADERBOARD_SIZE) break;
       if ((audienceByVibe.get(link.id) || AUDIENCE_PUBLIC) !== AUDIENCE_PUBLIC) continue;
-      if (!profileIsFeedEligible(profileById.get(link.profile_id))) continue;
+      const owner = profileById.get(link.profile_id);
+      if (!profileIsFeedEligible(owner) || blockedIds.has(String(owner.created_by_id))) continue;
       items.push({
         ...toFeedReel(link, profileById.get(link.profile_id)),
         views_today: watchers.get(link.id) || 0,

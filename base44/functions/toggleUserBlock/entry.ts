@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { loadShortsConfig, SHORTS_ORG_ID } from '../../shared/shortsConfig.ts';
+import { removeFollowsBetween } from '../../shared/userBlocks.ts';
 
 // Block / unblock another account.
 // Blocked users are excluded from feeds, recommendations and interaction in the
@@ -31,13 +32,17 @@ export default async function (req: Request): Promise<Response> {
         '-created_date',
         1
       );
-      if (existing.length) return Response.json({ blocked: true, duplicate: true });
+      if (existing.length) {
+        await removeFollowsBetween(base44, user.id, targetId);
+        return Response.json({ blocked: true, duplicate: true });
+      }
       await base44.asServiceRole.entities.UserBlock.create({
         organization_id: SHORTS_ORG_ID,
         blocker_user_id: user.id,
         blocked_user_id: targetId,
-        reason: String(body?.reason || '').slice(0, 300) || null,
+        reason: String(body?.reason || '').slice(0, 300) || undefined,
       });
+      await removeFollowsBetween(base44, user.id, targetId);
       return Response.json({ blocked: true });
     }
 
@@ -45,7 +50,7 @@ export default async function (req: Request): Promise<Response> {
       const existing = await base44.asServiceRole.entities.UserBlock.filter(
         { blocker_user_id: user.id, blocked_user_id: targetId },
         '-created_date',
-        1
+        50
       );
       for (const row of existing) {
         await base44.asServiceRole.entities.UserBlock.delete(row.id);

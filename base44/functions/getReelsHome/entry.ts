@@ -12,6 +12,7 @@ import {
   REEL_TRENDING_WINDOW_HOURS,
 } from '../../shared/reels.ts';
 import { ensureReelThumbnails } from '../../shared/reelThumbnail.ts';
+import { blockedUserIds } from '../../shared/userBlocks.ts';
 import { publicMemberLocation } from '../../shared/memberLocation.ts';
 
 // BaddieReels.tv homepage data.
@@ -85,7 +86,11 @@ export default async function (req: Request): Promise<Response> {
       : [];
     const profileById = new Map<string, any>((profiles || []).map((p: any) => [p.id, p]));
 
-    const eligible = published.filter((link: any) => profileIsFeedEligible(profileById.get(link.profile_id)));
+    const blockedIds = await blockedUserIds(base44, user?.id);
+    const eligible = published.filter((link: any) => {
+      const profile = profileById.get(link.profile_id);
+      return profileIsFeedEligible(profile) && !blockedIds.has(String(profile.created_by_id));
+    });
     await ensureReelThumbnails(base44, eligible);
 
     const viewCounts = await reelViewCounts(base44, eligible.map((l: any) => l.id));
@@ -136,7 +141,7 @@ export default async function (req: Request): Promise<Response> {
     //    profiles whose verification an admin actually granted ──────────────
     const roster = new Map<string, any>();
     const addCreator = (profile: any) => {
-      if (!profile?.id) return null;
+      if (!profile?.id || blockedIds.has(String(profile.created_by_id))) return null;
       if (!roster.has(profile.id)) {
         roster.set(profile.id, {
           ...creatorCard(profile, followerCounts.get(profile.id) || 0),
@@ -199,7 +204,7 @@ export default async function (req: Request): Promise<Response> {
         40
       );
       featured = (rows || [])
-        .filter((row: any) => row.featured === true || row.pinned === true)
+        .filter((row: any) => (row.featured === true || row.pinned === true) && !blockedIds.has(String(row.user_id)))
         .slice(0, ROW_CREATORS)
         .map((row: any) => ({
           profile_id: row.profile_id,

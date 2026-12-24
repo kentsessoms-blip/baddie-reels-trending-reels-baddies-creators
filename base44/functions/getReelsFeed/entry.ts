@@ -19,6 +19,7 @@ import {
   REEL_STATUS_PUBLISHED,
 } from '../../shared/reels.ts';
 import { ensureReelThumbnails } from '../../shared/reelThumbnail.ts';
+import { blockedUserIds } from '../../shared/userBlocks.ts';
 
 // Public Baddie Reels feed (Phase 1 — embed-first).
 //
@@ -112,7 +113,11 @@ export default async function (req: Request): Promise<Response> {
     const profileById = new Map<string, any>((profiles || []).map((p: any) => [p.id, p]));
 
     // A reel only reaches the public feed from a genuinely public profile.
-    const eligible = candidates.filter((link: any) => profileIsFeedEligible(profileById.get(link.profile_id)));
+    const blockedIds = await blockedUserIds(base44, user?.id);
+    const eligible = candidates.filter((link: any) => {
+      const profile = profileById.get(link.profile_id);
+      return profileIsFeedEligible(profile) && !blockedIds.has(String(profile.created_by_id));
+    });
     const audienceRows = eligible.length
       ? await base44.asServiceRole.entities.VibeAudience.filter({ vibe_id: { $in: eligible.map((link: any) => link.id) } }, '-created_date', 100)
       : [];

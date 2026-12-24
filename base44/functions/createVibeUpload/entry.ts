@@ -4,6 +4,7 @@ import { loadShortsConfig } from '../../shared/shortsConfig.ts';
 import { entitlementFor } from '../../shared/premiumTrial.ts';
 import { muxAccess, createVibeUpload as muxCreateUpload } from '../../shared/muxVibe.ts';
 import { REEL_CATEGORY, REEL_SOURCE_UPLOAD } from '../../shared/reels.ts';
+import { createOwnedReel } from '../../shared/reelRecord.ts';
 
 // Phase 2: a Premium member uploads a native video to Mux. Creates the Mux
 // direct upload (public playback, no mp4, max 180s) and a reel record in
@@ -67,20 +68,21 @@ export default async function (req: Request): Promise<Response> {
       maxDurationSec,
     });
 
-    const created = await base44.entities.BaddieLink.create({
+    const created = await createOwnedReel(base44, {
       profile_id: ownProfile.id,
       ...locationTags(ownProfile),
       profile_visibility: ownProfile.visibility || (ownProfile.is_private ? 'private' : 'public'),
       profile_is_age_restricted: !!ownProfile.is_age_restricted,
       category: REEL_CATEGORY,
       label: fileName.replace(/\.[^.]+$/, '') || 'Uploaded vibe',
+      reel_thumbnail: '',
+      enabled: true,
+      order: Number(body?.order || 0) || 0,
+    }, {
       reel_source: REEL_SOURCE_UPLOAD,
       mux_upload_id: String(upload?.id || ''),
       mux_asset_state: 'uploading',
       reel_status: 'draft',
-      reel_thumbnail: '',
-      enabled: true,
-      order: Number(body?.order || 0) || 0,
     });
 
     return Response.json({

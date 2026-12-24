@@ -71,7 +71,24 @@
         "promo",
         "reel"
       ],
-      "default": "social"
+      "default": "social",
+      "rls": {
+        "create": true,
+        "update": {
+          "$or": [
+            {
+              "data.category": {
+                "$ne": "reel"
+              }
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "label": {
       "type": "string",
@@ -85,7 +102,24 @@
     "url": {
       "type": "string",
       "title": "URL / Value",
-      "format": "uri"
+      "format": "uri",
+      "rls": {
+        "create": true,
+        "update": {
+          "$or": [
+            {
+              "data.category": {
+                "$ne": "reel"
+              }
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "icon": {
       "type": "string",
@@ -199,19 +233,46 @@
         "embed",
         "upload"
       ],
-      "default": "embed"
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "mux_upload_id": {
       "type": "string",
-      "title": "Mux Upload ID"
+      "title": "Mux Upload ID",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "mux_asset_id": {
       "type": "string",
-      "title": "Mux Asset ID"
+      "title": "Mux Asset ID",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "mux_playback_id": {
       "type": "string",
-      "title": "Mux Public Playback ID"
+      "title": "Mux Public Playback ID",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "mux_asset_state": {
       "type": "string",
@@ -221,7 +282,14 @@
         "processing",
         "ready",
         "error"
-      ]
+      ],
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "reel_platform": {
       "type": "string",
@@ -231,15 +299,36 @@
         "tiktok",
         "instagram",
         "youtube"
-      ]
+      ],
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "reel_video_id": {
       "type": "string",
-      "title": "Reel Video ID"
+      "title": "Reel Video ID",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "reel_embed_url": {
       "type": "string",
-      "title": "Reel Embed URL"
+      "title": "Reel Embed URL",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "reel_thumbnail": {
       "type": "string",
@@ -256,26 +345,60 @@
         "published",
         "rejected"
       ],
-      "default": "draft"
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "reel_submitted_at": {
       "type": "string",
       "format": "date-time",
-      "title": "Reel Submitted To Feed At"
+      "title": "Reel Submitted To Feed At",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "reel_reviewed_by": {
       "type": "string",
-      "title": "Reel Reviewed By (Admin User ID)"
+      "title": "Reel Reviewed By (Admin User ID)",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "reel_reviewed_at": {
       "type": "string",
       "format": "date-time",
-      "title": "Reel Reviewed At"
+      "title": "Reel Reviewed At",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "reel_review_note": {
       "type": "string",
       "title": "Reel Review Note",
-      "maxLength": 300
+      "maxLength": 300,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "reel_ai_verdict": {
       "type": "string",
@@ -287,13 +410,26 @@
         "review",
         "unavailable"
       ],
-      "default": ""
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "reel_ai_reason": {
       "type": "string",
       "title": "Automated Review Note",
       "description": "Short, human-readable reason for the automated verdict. Reason only \u2014 never a frame or an excerpt of the video.",
-      "maxLength": 300
+      "maxLength": 300,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "reel_ai_categories": {
       "type": "array",
@@ -302,45 +438,96 @@
       "items": {
         "type": "string"
       },
-      "default": []
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "reel_ai_confidence": {
       "type": "number",
       "title": "Automated Review Confidence (0-1)",
-      "default": 0
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "reel_ai_checked_at": {
       "type": "string",
       "format": "date-time",
-      "title": "Automated Review Checked At"
+      "title": "Automated Review Checked At",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "reel_ai_model": {
       "type": "string",
       "title": "Automated Review Model",
-      "maxLength": 60
+      "maxLength": 60,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "reel_pinned": {
       "type": "boolean",
       "title": "Reel Pinned To Top (Premium)",
       "description": "Server verifies entitlement.",
-      "default": false
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "reel_pinned_at": {
       "type": "string",
       "format": "date-time",
-      "title": "Reel Pinned At"
+      "title": "Reel Pinned At",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "reel_tap_count": {
       "type": "number",
       "title": "Reel Tap Count",
       "description": "Server-managed count.",
-      "default": 0
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "reel_share_count": {
       "type": "number",
       "title": "Reel Share Count",
       "description": "Server-managed count of in-app shares; one per viewer session.",
-      "default": 0
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "order": {
       "type": "number",

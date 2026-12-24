@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
+import { isBlockedBetween } from '../../shared/userBlocks.ts';
 
 export default async function(req: Request): Promise<Response> {
   try {
@@ -15,6 +16,9 @@ export default async function(req: Request): Promise<Response> {
 
     const vibe = (await base44.asServiceRole.entities.BaddieLink.filter({ id: vibeId, category: 'reel', reel_status: 'published', enabled: { $ne: false } }, '-created_date', 1))[0];
     if (!vibe) return Response.json({ error: 'vibe_not_found' }, { status: 404 });
+    if (action !== 'get' && await isBlockedBetween(base44, user.id, vibe.created_by_id)) {
+      return Response.json({ error: 'vibe_unavailable' }, { status: 403 });
+    }
 
     const [likes, comments, saves, mineLike, mineSave] = await Promise.all([
       base44.asServiceRole.entities.VibeEngagement.filter({ vibe_id: vibeId, type: 'like', status: 'active' }, '-created_date', 1000),

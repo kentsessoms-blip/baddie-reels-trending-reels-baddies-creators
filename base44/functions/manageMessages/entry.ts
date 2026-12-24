@@ -11,6 +11,7 @@ import {
   findConversationForPair,
   pairKeyFor,
 } from '../../shared/directMessages.ts';
+import { hasBlocked } from '../../shared/userBlocks.ts';
 
 // Reads the caller's own inbox and threads, and marks what they have opened as
 // read. Every conversation here is scoped to the signed-in member: the inbox is
@@ -88,6 +89,8 @@ export default async function (req: Request): Promise<Response> {
         messages,
         other: otherParticipant(conversation, user.id),
         can_reply: await canMessage(base44, user.id, otherId),
+        // Only the caller's own block is reported, never that they were blocked.
+        blocked_by_me: await hasBlocked(base44, user.id, otherId),
         next_cursor: page.next_cursor,
       });
     }

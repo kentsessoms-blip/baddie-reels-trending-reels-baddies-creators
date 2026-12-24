@@ -22,6 +22,7 @@ import {
 } from '../../shared/vibeModeration.ts';
 import { notifyAdminsOfPendingVibe } from '../../shared/vibeReviewNotify.ts';
 import { publishReelToFeed } from '../../shared/reelPublish.ts';
+import { createOwnedReel } from '../../shared/reelRecord.ts';
 
 // A member's own Reels: create, edit, reorder, remove, submit to the public
 // feed, and pin (Premium).
@@ -95,7 +96,7 @@ export default async function (req: Request): Promise<Response> {
       const thumbnail = String(body?.thumbnail || '').trim().slice(0, 500);
       const caption = String(body?.caption || '').replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 1000);
 
-      const created = await base44.entities.BaddieLink.create({
+      const created = await createOwnedReel(base44, {
         profile_id: profile.id,
         ...locationTags(profile),
         profile_visibility: profile.visibility || (profile.is_private ? 'private' : 'public'),
@@ -104,14 +105,15 @@ export default async function (req: Request): Promise<Response> {
         label: title || REEL_PLATFORM_LABELS[detected.platform] || 'BaddieVibe',
         subtitle: theme,
         url: detected.url,
+        reel_thumbnail: thumbnail || detected.thumbnail_url || '',
+        description: caption,
+        enabled: true,
+        order: Number(body?.order || 0) || 0,
+      }, {
         reel_platform: detected.platform,
         reel_video_id: detected.video_id,
         reel_embed_url: detected.embed_url,
-        reel_thumbnail: thumbnail || detected.thumbnail_url || '',
-        description: caption,
         reel_status: REEL_STATUS_DRAFT,
-        enabled: true,
-        order: Number(body?.order || 0) || 0,
       });
       return Response.json({ reel: created, needs_review: false });
     }
@@ -156,7 +158,7 @@ export default async function (req: Request): Promise<Response> {
         }
       }
 
-      const updated = await base44.entities.BaddieLink.update(reel.id, changes);
+      const updated = await base44.asServiceRole.entities.BaddieLink.update(reel.id, changes);
       if (requeued) await notifyAdminsOfPendingVibe(base44, updated, 'The video link changed, so this vibe needs a fresh review.');
       return Response.json({ reel: updated, requeued });
     }
@@ -187,7 +189,7 @@ export default async function (req: Request): Promise<Response> {
       if (!reel) return Response.json({ error: 'not_found' }, { status: 404 });
 
       if (action === 'unsubmit') {
-        const updated = await base44.entities.BaddieLink.update(reel.id, {
+        const updated = await base44.asServiceRole.entities.BaddieLink.update(reel.id, {
           reel_status: REEL_STATUS_DRAFT,
           reel_submitted_at: '',
           reel_review_note: '',
@@ -276,7 +278,7 @@ export default async function (req: Request): Promise<Response> {
       if (!(await hasPremium(profile))) return Response.json({ error: 'premium_required' }, { status: 403 });
 
       const pin = action === 'pin';
-      const updated = await base44.entities.BaddieLink.update(reel.id, {
+      const updated = await base44.asServiceRole.entities.BaddieLink.update(reel.id, {
         reel_pinned: pin,
         reel_pinned_at: pin ? new Date().toISOString() : '',
       });

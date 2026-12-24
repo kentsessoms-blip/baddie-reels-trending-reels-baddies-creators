@@ -8,6 +8,7 @@ import { base44 } from "@/api/base44Client";
 
 const ERROR_COPY = {
   not_following: "Messages are followers only. Follow this creator, then send again.",
+  messaging_closed: "Messages are closed between you and this member.",
   cannot_message_self: "You can't message yourself.",
   not_a_participant: "This conversation isn't yours.",
   conversation_not_found: "That conversation is no longer available.",
@@ -32,6 +33,7 @@ export default function useVibesMessages(user, open) {
   const [sending, setSending] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadingEarlier, setLoadingEarlier] = useState(false);
+  const [blocking, setBlocking] = useState(false);
   const [error, setError] = useState("");
 
   const loadInbox = useCallback(async () => {
@@ -93,7 +95,7 @@ export default function useVibesMessages(user, open) {
       const res = await base44.functions.invoke("manageMessages", { action: "thread", conversation_id: conversationId });
       const data = res?.data ?? res;
       if (data?.error) throw new Error(data.error);
-      setState({ conversation: data.conversation, other: data.other, messages: data.messages || [], canReply: !!data.can_reply, target: null, earlier_cursor: data?.next_cursor || "" });
+      setState({ conversation: data.conversation, other: data.other, messages: data.messages || [], canReply: !!data.can_reply, blockedByMe: !!data.blocked_by_me, target: null, earlier_cursor: data?.next_cursor || "" });
     } catch (e) {
       setError(messageErrorCopy(e?.response?.data?.error || e?.message));
       setState(null);
@@ -215,7 +217,28 @@ export default function useVibesMessages(user, open) {
     }
   }, [state?.conversation?.id, state?.target?.profile_id, state?.target?.target_user_id, sending, loadInbox]);
 
+  // Block or unblock the other member of the open conversation. The server closes
+  // messaging and removes the follows; the thread is re-read for the result.
+  const setBlocked = useCallback(async (blocked) => {
+    const conversationId = state?.conversation?.id;
+    const otherId = state?.other?.user_id;
+    if (!conversationId || !otherId || blocking) return;
+    setBlocking(true);
+    setError("");
+    try {
+      const res = await base44.functions.invoke("toggleUserBlock", { action: blocked ? "block" : "unblock", user_id: otherId });
+      const data = res?.data ?? res;
+      if (data?.error) throw new Error(data.error);
+      await openThread(conversationId);
+    } catch {
+      setError(blocked ? "That member wasn't blocked. Please try again." : "That member wasn't unblocked. Please try again.");
+    } finally {
+      setBlocking(false);
+    }
+  }, [state?.conversation?.id, state?.other?.user_id, blocking, openThread]);
+
   return {
+    blocking, setBlocked,
     inbox, state, loading, sending, error, loadInbox, openThread, openTarget, openAdminTarget, followTarget, send, closeThread,
     // History on demand: what is still unloaded, and how to ask for it.
     hasMoreInbox: !!inbox?.cursor, loadingMore, loadMoreInbox,

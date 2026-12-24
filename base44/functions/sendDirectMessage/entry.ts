@@ -12,6 +12,7 @@ import {
   rows,
   emailMessageAlert,
 } from '../../shared/directMessages.ts';
+import { isBlockedBetween } from '../../shared/userBlocks.ts';
 
 // Sends one BaddieVibes direct message.
 //
@@ -70,7 +71,8 @@ export default async function (req: Request): Promise<Response> {
     // One rule for an existing thread and for a brand new one, checked before
     // anything is written: a refused send leaves no empty conversation behind.
     if (!(await canMessage(base44, user.id, otherId))) {
-      return Response.json({ error: 'not_following', other_user_id: otherId }, { status: 403 });
+      const closed = await isBlockedBetween(base44, user.id, otherId);
+      return Response.json({ error: closed ? 'messaging_closed' : 'not_following', other_user_id: otherId }, { status: 403 });
     }
 
     if (!conversation) {

@@ -44,7 +44,14 @@
       ]
     },
     "create": {
-      "created_by_id": "{{user.id}}"
+      "$and": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.blocker_user_id": "{{user.id}}"
+        }
+      ]
     },
     "update": {
       "user_condition": {
