@@ -52,21 +52,6 @@ export default function MemberActions({ profile, user, entitlement }) {
     })();
   }, [profile, user]);
 
-  const downloadPkpass = (base64, filename) => {
-    const binary = atob(base64);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    const blob = new Blob([bytes], { type: "application/vnd.apple.pkpass" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  // Both wallet actions stay wired but are unreachable from the UI while the
-  // providers are unverified. Availability is deliberately NOT tied to billing.
   const unavailable = () => toast({
     title: "Apple Wallet is a Premium feature",
     description: "Upgrade to Premium to add your Baddie card to Apple Wallet.",
@@ -77,9 +62,15 @@ export default function MemberActions({ profile, user, entitlement }) {
     setBusy("apple");
     try {
       const res = await base44.functions.invoke("createAppleWalletPass", {});
-      if (res.data?.setup_required) { setAppleSetup(true); unavailable(); }
-      else if (res.data?.pkpass) { downloadPkpass(res.data.pkpass, res.data.filename); toast({ title: "Apple Wallet pass downloaded!" }); refreshPasses(); }
-      else throw new Error(res.data?.error || "Unable to create pass");
+      if (res.data?.setup_required) {
+        setAppleSetup(true);
+        toast({ title: "Apple Wallet isn't configured yet", description: "An admin needs to finish the Apple Wallet setup.", variant: "destructive" });
+      } else if (res.data?.download_path) {
+        refreshPasses();
+        // The signed pass is served by the app itself, so opening the link hands
+        // the card to Wallet instead of leaving a file the phone cannot open.
+        window.location.assign(res.data.download_path);
+      } else throw new Error(res.data?.error || "Unable to create pass");
     } catch (error) { toast({ title: error?.response?.data?.error || error.message || "Apple Wallet pass failed", variant: "destructive" }); }
     finally { setBusy(""); }
   };

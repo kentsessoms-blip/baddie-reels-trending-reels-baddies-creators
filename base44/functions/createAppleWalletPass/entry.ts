@@ -1,32 +1,69 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
-import { sha1Hex, signManifest } from '../../shared/appleWalletSigning.ts';
-import JSZip from 'npm:jszip@3.10.1';
-import { extractP12, loadWwdrCert, verifyAppleChain } from '../../shared/appleWalletCertificates.ts';
+import { extractP12 } from '../../shared/appleWalletCertificates.ts';
+import { buildAppleWalletPass, readAppleWalletCredentials } from '../../shared/appleWalletPass.ts';
 import {
   sanitizeUsername, canonicalProfileUrl, checkEntitlement,
   checkProfileShareable, checkProfileData, profileVersionHash,
-  checkRateLimit, auditEntry, planLabel
+  checkRateLimit, auditEntry
 } from '../../shared/walletUtils.ts';
 
-const BRAND_LOGO_URL = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/09f946f2b_baddiecard.png";
+// The pass link a member taps is short-lived and single-purpose: it carries the
+// signed pass straight to the phone, which is what makes Wallet open it.
+const TOKEN_TTL_MS = 15 * 60 * 1000;
 
-async function fetchImage(url: string): Promise<Uint8Array | null> {
-  try {
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const ct = res.headers.get("content-type") || "";
-    if (!ct.includes("png") && !ct.includes("jpeg") && !ct.includes("jpg")) return null;
-    const buf = await res.arrayBuffer();
-    return new Uint8Array(buf);
-  } catch { return null; }
+// GET /functions/createAppleWalletPass?token=… — the phone opens this link and
+// Wallet takes over. The random token saved on the member's pass record is the
+// only credential, it expires, and only the pass bytes are returned.
+async function servePass(base44: any, token: string): Promise<Response> {
+  if (!/^[A-Za-z0-9-]{20,64}$/.test(token)) return Response.json({ error: "Not found" }, { status: 404 });
+  const rows = await base44.asServiceRole.entities.WalletPass.filter({ download_token: token, provider: "apple" });
+  const pass = rows[0];
+  if (!pass) return Response.json({ error: "Not found" }, { status: 404 });
+
+  const expiresAt = pass.download_token_expires_at ? new Date(pass.download_token_expires_at).getTime() : 0;
+  if (!expiresAt || expiresAt < Date.now()) {
+    return Response.json({ error: "This pass link has expired. Open your dashboard to get a fresh one." }, { status: 410 });
+  }
+
+  const profiles = await base44.asServiceRole.entities.BaddieProfile.filter({ id: pass.profile_id });
+  const profile = profiles[0];
+  if (!profile) return Response.json({ error: "Profile not found" }, { status: 404 });
+
+  const entitlement = checkEntitlement(profile);
+  if (!entitlement.entitled) return Response.json({ error: entitlement.reason, code: "not_entitled" }, { status: 403 });
+  const shareable = checkProfileShareable(profile);
+  if (!shareable.shareable) return Response.json({ error: shareable.reason, code: "profile_not_shareable" }, { status: 403 });
+  const dataCheck = checkProfileData(profile);
+  if (!dataCheck.valid) return Response.json({ error: dataCheck.reason, code: "invalid_profile" }, { status: 400 });
+
+  const creds = readAppleWalletCredentials();
+  if (creds.missing.length) {
+    return Response.json({ setup_required: true, provider: "apple", missing_secrets: creds.missing }, { status: 503 });
+  }
+
+  const username = sanitizeUsername(profile.username)!;
+  const pkpassBytes = await buildAppleWalletPass({
+    profile, username, plan: entitlement.plan, serialNumber: pass.provider_object_id, creds
+  });
+
+  return new Response(pkpassBytes, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/vnd.apple.pkpass",
+      "Content-Disposition": 'attachment; filename="baddie-card.pkpass"',
+      "Cache-Control": "no-store"
+    }
+  });
 }
 
-
-
-export default async function(req: Request): Promise<Response> {
+export default async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
+    const url = new URL(req.url);
+    const token = url.searchParams.get("token");
+    if (token) return await servePass(base44, token);
+
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -54,7 +91,6 @@ export default async function(req: Request): Promise<Response> {
       }
     }
 
-    // Signing is verified by the admin dummy test (createAdminAppleWalletTest).
     const shareable = checkProfileShareable(profile);
     if (!shareable.shareable) return Response.json({ error: shareable.reason, code: "profile_not_shareable" }, { status: 403 });
 
@@ -70,100 +106,30 @@ export default async function(req: Request): Promise<Response> {
     const rl = checkRateLimit(existingPass, now);
     if (!rl.allowed) return Response.json({ error: rl.reason, code: "rate_limited" }, { status: 429 });
 
-    // Check Apple credentials
-    const passTypeId = secrets.get("APPLE_PASS_TYPE_ID");
-    const teamId = secrets.get("APPLE_TEAM_ID");
-    const p12Part1 = secrets.get("APPLE_WALLET_PFX_PART_1");
-    const p12Part2 = secrets.get("APPLE_WALLET_PFX_PART_2");
-    const p12Base64 = p12Part1 && p12Part2 ? p12Part1 + p12Part2 : null;
-    const p12Password = secrets.get("APPLE_PASS_CERT_PASSWORD");
-    const wwdrBase64 = secrets.get("APPLE_WWDR_CERT_BASE64");
-
-    const missingSecrets = [
-      ["APPLE_PASS_TYPE_ID", passTypeId], ["APPLE_TEAM_ID", teamId],
-      ["APPLE_WALLET_PFX_PART_1", p12Part1], ["APPLE_WALLET_PFX_PART_2", p12Part2],
-      ["APPLE_PASS_CERT_PASSWORD", p12Password], ["APPLE_WWDR_CERT_BASE64", wwdrBase64]
-    ].filter(([, value]) => !value).map(([name]) => name);
-    if (missingSecrets.length) {
-      return Response.json({ setup_required: true, provider: "apple", missing_secrets: missingSecrets }, { status: 503 });
+    const creds = readAppleWalletCredentials();
+    if (creds.missing.length) {
+      return Response.json({ setup_required: true, provider: "apple", missing_secrets: creds.missing }, { status: 503 });
     }
 
-    // Build pass.json
     const serialNumber = `baddie-${user.id}-${profile.id}`;
-    const passJson = JSON.stringify({
-      formatVersion: 1,
-      passTypeIdentifier: passTypeId,
-      teamIdentifier: teamId,
-      organizationName: "BADDIE.CARDS",
-      description: "Baddie Card",
-      serialNumber,
-      backgroundColor: "rgb(11,11,18)",
-      foregroundColor: "rgb(255,255,255)",
-      labelColor: "rgb(246,91,181)",
-      logoText: "BADDIE.CARDS",
-      barcode: {
-        message: canonicalUrl,
-        format: "PKBarcodeFormatQR",
-        messageEncoding: "iso-8859-1",
-        altText: `baddielink.me/${username}`
-      },
-      generic: {
-        primaryFields: [{ key: "name", label: "Baddie", value: profile.display_name }],
-        secondaryFields: [{ key: "handle", label: "Handle", value: `@${username}` }],
-        auxiliaryFields: [{ key: "plan", label: "Plan", value: planLabel(entitlement.plan!) }]
-      }
-    });
+    // Build once here so a broken certificate is reported before the member is
+    // sent to a download link that cannot serve a pass.
+    await buildAppleWalletPass({ profile, username, plan: entitlement.plan, serialNumber, creds });
 
-    // Fetch images
-    const logoBytes = await fetchImage(BRAND_LOGO_URL);
-    const thumbnailBytes = profile.photo_url ? await fetchImage(profile.photo_url) : null;
-
-    // Build manifest
-    const files: Record<string, Uint8Array> = { "pass.json": new TextEncoder().encode(passJson) };
-    if (logoBytes) { files["icon.png"] = logoBytes; files["logo.png"] = logoBytes; }
-    if (thumbnailBytes) files["thumbnail.png"] = thumbnailBytes;
-
-    const manifest: Record<string, string> = {};
-    for (const [name, data] of Object.entries(files)) manifest[name] = sha1Hex(data);
-    const manifestJson = JSON.stringify(manifest);
-
-    // Sign
-    const { cert, key } = extractP12(p12Base64, p12Password);
-    const wwdrCert = loadWwdrCert(wwdrBase64);
-    await verifyAppleChain(cert, wwdrCert);
-    const signature = signManifest(manifestJson, cert, key, wwdrCert);
-
-    // Zip
-    const zip = new JSZip();
-    zip.file("pass.json", passJson);
-    zip.file("manifest.json", manifestJson);
-    zip.file("signature", signature);
-    for (const [name, data] of Object.entries(files)) {
-      if (name !== "pass.json") zip.file(name, data);
-    }
-    const pkpassBytes = await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
-
-    // Base64 encode for JSON response
-    let pkpassBase64 = "";
-    const chunkSize = 0x8000;
-    for (let i = 0; i < pkpassBytes.length; i += chunkSize) {
-      pkpassBase64 += String.fromCharCode(...pkpassBytes.subarray(i, i + chunkSize));
-    }
-    pkpassBase64 = btoa(pkpassBase64);
-
-    // Save/update WalletPass
+    const downloadToken = crypto.randomUUID();
     const nowIso = new Date().toISOString();
-    const version = profileVersionHash(profile);
     const passData: any = {
       organization_id: secrets.get("BASE44_APP_ID") || "baddie-cards",
       user_id: user.id,
       profile_id: profile.id,
       provider: "apple",
-      pass_type_identifier: passTypeId,
+      pass_type_identifier: creds.passTypeId,
       provider_object_id: serialNumber,
       status: "active",
       canonical_profile_url: canonicalUrl,
-      profile_version: version,
+      profile_version: profileVersionHash(profile),
+      download_token: downloadToken,
+      download_token_expires_at: new Date(now + TOKEN_TTL_MS).toISOString(),
       generated_at: existingPass?.generated_at || nowIso,
       updated_at: nowIso,
       last_error: "",
@@ -176,9 +142,14 @@ export default async function(req: Request): Promise<Response> {
       await base44.entities.WalletPass.create(passData);
     }
 
-    return Response.json({ pkpass: pkpassBase64, filename: "baddie-card.pkpass", provider: "apple" });
+    return Response.json({
+      download_path: `/functions/createAppleWalletPass?token=${encodeURIComponent(downloadToken)}`,
+      filename: "baddie-card.pkpass",
+      expires_in_seconds: Math.round(TOKEN_TTL_MS / 1000),
+      provider: "apple"
+    });
   } catch (error) {
-    console.error("Apple Wallet pass creation failed");
+    console.error("Apple Wallet pass creation failed:", (error as any)?.message || error);
     return Response.json({ error: "Unable to create Apple Wallet pass", code: "server_error" }, { status: 500 });
   }
 }

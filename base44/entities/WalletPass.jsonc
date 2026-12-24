@@ -55,6 +55,17 @@
       "type": "string",
       "title": "Profile Version Hash"
     },
+    "download_token": {
+      "type": "string",
+      "title": "Short-lived pass download token",
+      "description": "Random capability token written when a member generates a pass. It is the only thing the public pass download endpoint accepts, and it expires.",
+      "maxLength": 80
+    },
+    "download_token_expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Pass download token expiry"
+    },
     "generated_at": {
       "type": "string",
       "format": "date-time",
