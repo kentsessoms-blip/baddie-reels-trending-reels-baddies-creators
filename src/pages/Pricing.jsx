@@ -95,7 +95,7 @@ export default function Pricing() {
 
       {/* Retired tiers note */}
       <p className="text-center text-xs text-white/30 mt-4 max-w-lg mx-auto leading-relaxed">
-        There is one paid plan: Premium. Paid members from our earlier tiers keep Premium features — manage your plan in your dashboard. Physical NFC hardware is sold separately.
+        There is one paid plan: Premium. Paid members from our earlier tiers keep Premium features — manage your plan in your dashboard. Planned paid-member benefit: one complimentary NFC product per qualifying member. Redemption and shipping rules are being finalized; existing card orders are unchanged.
       </p>
     </section>
 
