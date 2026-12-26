@@ -247,7 +247,7 @@ export default function CardStudio() {
 
       {/* Stepper */}
       <div className="max-w-6xl mx-auto px-5 pt-6">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {STEPS.map((s, i) => (
             <div key={s} className="flex items-center gap-2">
               <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border ${
@@ -256,15 +256,15 @@ export default function CardStudio() {
                 <span className="w-5 h-5 rounded-full grid place-items-center text-[10px]">{i < step ? <Check className="w-3 h-3" /> : i + 1}</span>
                 {s}
               </div>
-              {i < STEPS.length - 1 && <div className="w-4 h-px bg-white/15" />}
+              {i < STEPS.length - 1 && <div className="hidden sm:block w-4 h-px bg-white/15" />}
             </div>
           ))}
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-5 py-6 grid lg:grid-cols-[1fr_360px] gap-8">
+      <div className="max-w-6xl mx-auto px-5 py-6 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_360px] gap-8">
         {/* Left: step content */}
-        <div className="order-2 lg:order-1">
+        <div className="order-2 lg:order-1 min-w-0">
           {step === 0 && (
             <>
               <h1 className="text-2xl font-bold mb-1">Design your card</h1>
@@ -406,7 +406,7 @@ export default function CardStudio() {
         </div>
 
         {/* Right: sticky live preview */}
-        <div className="order-1 lg:order-2 lg:sticky lg:top-24 h-fit">
+        <div className="order-1 lg:order-2 lg:sticky lg:top-24 h-fit min-w-0">
           <p className="text-xs uppercase tracking-widest text-white/60 mb-3 text-center">Live preview</p>
           <CardPreview design={design} />
           <div className="mt-6 p-4 rounded-2xl bg-white/5 border border-white/10 text-sm text-white/60 space-y-2">

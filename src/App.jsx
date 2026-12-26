@@ -20,7 +20,7 @@ import CreatorProfileRedirect from '@/components/reelstv/CreatorProfileRedirect'
 import BaddieShell from '@/components/reelstv/shell/BaddieShell';
 import { BaddieMenuProvider, BaddieMenuFloatingTrigger } from '@/components/reelstv/shell/BaddieMenuContext';
 import { isTruckerHost } from '@/lib/truckerHost';
-import { isBaddieHomeHost } from '@/lib/baddielinkHost';
+import { isBaddieHomeHost, isBaddieIdHost } from '@/lib/baddielinkHost';
 import ReservedHandleGuard from '@/components/reelstv/ReservedHandleGuard';
 
 const Home = React.lazy(() => import('@/pages/Home'));
@@ -113,6 +113,7 @@ const LinksPage = React.lazy(() => import('@/pages/LinksPage'));
 const LinksPageStudio = React.lazy(() => import('@/pages/LinksPageStudio'));
 const LinksHostRoute = React.lazy(() => import('@/components/linkspage/LinksHostRoute'));
 const TipThankYou = React.lazy(() => import('@/pages/TipThankYou'));
+const BaddieId = React.lazy(() => import('@/pages/BaddieId'));
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -145,12 +146,10 @@ const AuthenticatedApp = () => {
       <Route path="/reels-tv/creator/:username" element={<CreatorProfileRedirect />} />
       <Route path="/community-guidelines" element={<CommunityGuidelines />} />
       <Route path="/shorts" element={<Navigate to="/vibes" replace />} />
-      {/* The BaddieLink homepage is the root everywhere — baddie.id, baddielink.me,
-          the builder preview and any other attached host. BaddieTrucker's domain
-          keeps its own home; the Reels brand domains keep the Reels front door. */}
-      <Route path="/" element={isTruckerHost() ? <BaddieTrucker /> : isBaddieHomeHost() ? <Home /> : <ReelsTvHome />} />
+      {/* Dedicated product homes take precedence over the shared link-in-bio home. */}
+      <Route path="/" element={isTruckerHost() ? <BaddieTrucker /> : isBaddieIdHost() ? <BaddieId /> : isBaddieHomeHost() ? <Home /> : <ReelsTvHome />} />
       {/* /Home (any casing) opens that same homepage, never a creator named @Home. */}
-      <Route path="/home" element={isTruckerHost() ? <Navigate to="/" replace /> : isBaddieHomeHost() ? <Home /> : <ReelsTvHome />} />
+      <Route path="/home" element={(isTruckerHost() || isBaddieIdHost()) ? <Navigate to="/" replace /> : isBaddieHomeHost() ? <Home /> : <ReelsTvHome />} />
       {/* BaddieReels is the front door on every host; the BaddieLink homepage
           lives at /baddielink, ahead of the username fallback. */}
       <Route path="/baddielink" element={isTruckerHost() ? <TruckerBaddieLink /> : <Home />} />
@@ -158,8 +157,8 @@ const AuthenticatedApp = () => {
       <Route path="/links" element={<LinksPage />} />
       <Route path="/people/find" element={<FindPeople />} />
       <Route path="/destinations" element={<Navigate to="/links" replace />} />
-      {/* /baddie-id duplicated the homepage: it now resolves to it. */}
-      <Route path="/baddie-id" element={<Navigate to="/" replace />} />
+      {/* Explicit ID page is available from other network hosts and builder previews. */}
+      <Route path="/baddie-id" element={<BaddieId />} />
       <Route path="/tap-in" element={<BaddieTapIn />} />
       <Route path="/baddietrucker" element={<BaddieTrucker />} />
       <Route path="/trucker/discover" element={<TruckerDiscover />} />

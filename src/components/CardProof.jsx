@@ -41,8 +41,8 @@ export default function CardProof({ design, templateSpec, showGuides = false }) 
         </div>
       </div>
 
-      <div className="w-full overflow-auto rounded-2xl bg-black/20 border border-white/5 p-4 flex justify-center" style={{ maxHeight: "65vh" }}>
-        <div className="relative" style={{ width: cardWidth, height: cardHeight, flexShrink: 0 }}>
+      <div className="w-full overflow-auto rounded-2xl bg-black/20 border border-white/5 p-4" style={{ maxHeight: "65vh" }}>
+        <div className="relative mx-auto" style={{ width: cardWidth, height: cardHeight }}>
           {showGuides && <div className="absolute rounded-2xl border-2 border-dashed border-red-400/50 pointer-events-none" style={{ inset: `${bleedPadPct}%` }} />}
           {showGuides && <div className="absolute rounded-xl border-2 border-dashed border-emerald-400/50 pointer-events-none" style={{ inset: `${safePadPct}%` }} />}
           <div className="relative w-full h-full rounded-2xl shadow-2xl overflow-hidden" style={cardStyle}>
