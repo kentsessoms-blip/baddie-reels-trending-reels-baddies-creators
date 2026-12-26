@@ -50,7 +50,10 @@
         "reissuePin",
         "adminAssign",
         "confirm_tap",
-        "setNextId"
+        "setNextId",
+        "replacement_request",
+        "replacement_review",
+        "revoke_lost"
       ]
     },
     "outcome": {

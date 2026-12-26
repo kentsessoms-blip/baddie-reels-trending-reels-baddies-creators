@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import useMobileRefresh from "@/hooks/useMobileRefresh";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/use-toast";
-import { profileUrl, cardTapUrl } from "@/lib/profileUrl";
+import { cardTapUrl } from "@/lib/profileUrl";
 import { LazyCardTapChart, ChartSuspense } from "@/components/charts/lazyCharts";
 import BaddieLinkQrActions from '@/components/BaddieLinkQrActions';
 import {

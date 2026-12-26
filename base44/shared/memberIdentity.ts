@@ -72,7 +72,7 @@ export async function createMemberIdentity(sr: any, userId: string, profileId = 
 }
 export async function getOrCreateMemberIdentity(sr: any, userId: string, profileId = '') {
   const found=await findIdentity(sr,userId);
-  if(!found)return createMemberIdentity(sr,userId,profileId);
+  if(!found)return reconcilePrimary(sr,await createMemberIdentity(sr,userId,profileId));
   let identity=await ensureBrandedIdentity(sr,found);
   if(!identity.primary_profile_id && profileId) {
     const profile=await sr.entities.BaddieProfile.get(profileId).catch(()=>null);
