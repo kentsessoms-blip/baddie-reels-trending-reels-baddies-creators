@@ -185,12 +185,24 @@ export default async function (req: Request): Promise<Response> {
       followsByProfile[r.profile_id] = Number(r.count || 0);
     }
 
+    // Respect block relationships in trending as well as the directory.
+    const viewer = await base44.auth.me().catch((error: any) => { if (error?.status === 401 || error?.status === 403) return null; throw error; });
+    const excluded = new Set<string>();
+    if (viewer?.id) {
+      excluded.add(String(viewer.id));
+      const [outgoing, incoming] = await Promise.all([
+        base44.asServiceRole.entities.UserBlock.filter({ blocker_user_id: viewer.id }, '-created_date', 200),
+        base44.asServiceRole.entities.UserBlock.filter({ blocked_user_id: viewer.id }, '-created_date', 200),
+      ]);
+      for (const block of [...asArray(outgoing), ...asArray(incoming)]) { if (block?.blocker_user_id) excluded.add(String(block.blocker_user_id)); if (block?.blocked_user_id) excluded.add(String(block.blocked_user_id)); }
+    }
     const items: any[] = [];
     for (const row of snapshotRows) {
       if (items.length >= limit) break;
       const showcase = showcaseByProfile[row.profile_id];
       if (!showcase) continue;
       if (!isShowcaseEligible(showcase, profileById[row.profile_id]).eligible) continue;
+      if (excluded.has(String(profileById[row.profile_id]?.created_by_id || ''))) continue;
       const card = buildPublicCard({ showcase, profile: profileById[row.profile_id], audience: null, votes: null, baddielink_followers: followsByProfile[row.profile_id] || 0 });
       items.push({ ...card, trending: { score: row.score, reasons: row.reasons || ['Recent activity'], window_days: windowDays } });
     }
