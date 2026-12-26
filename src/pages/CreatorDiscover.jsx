@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowUpRight, BadgeCheck, Compass, Film, Flame, MapPin, Radio, Search, Sparkles, UsersRound, X } from 'lucide-react';
+import { ArrowUpRight, Compass, Film, Flame, MapPin, Radio, Search, Sparkles, UsersRound, X } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { COUNTRY_OPTIONS, SHOWCASE_CATEGORIES, SHOWCASE_CATEGORY_LABELS } from '@/lib/showcaseOptions';
