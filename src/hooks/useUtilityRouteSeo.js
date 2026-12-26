@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { canonicalFor, isReelsPath, LINKS_SITE, REELS_SITE } from "@/lib/canonical";
+import { baddieIdPageSeo } from "@/lib/baddieIdSeo";
 import { baddieLinkPageSeo } from "@/lib/baddielinkSeo";
 
 // Account, checkout and admin screens are tools, not pages: they must never be
@@ -68,7 +69,7 @@ export default function useUtilityRouteSeo() {
     const indexable = (meta.getAttribute("content") || "").startsWith("index");
     if (!indexable) return;
 
-    const linkSeo = baddieLinkPageSeo(window.location.hostname, pathname);
+    const linkSeo = baddieIdPageSeo(window.location.hostname, pathname) || baddieLinkPageSeo(window.location.hostname, pathname);
     const expected = linkSeo?.canonical || canonicalFor(pathname);
     const canonical = document.querySelector('link[rel="canonical"]');
 

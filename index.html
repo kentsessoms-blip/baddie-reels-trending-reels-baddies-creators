@@ -69,6 +69,32 @@
         // BaddieReels is the front door on every domain this app serves, so "/"
         // carries the reels identity and canonical no matter which host asked.
         var frontPath = window.location.pathname.replace(/\/+$/, '') || '/';
+        var idPath = frontPath.toLowerCase();
+        if (idPath === '/baddie-id' || (host === 'baddie.id' && ['/', '/home'].includes(idPath))) {
+          var idTitle = 'Baddie.id | Get That Baddie ID';
+          var idDescription = 'Create your free Baddie ID digital profile and personalize an optional NFC creator card with QR sharing. Your identity. Your brand. Your vibe.';
+          var idHome = 'https://baddie.id/';
+          var idImage = idHome + 'images/baddie-id-vip.webp';
+          document.title = idTitle;
+          setContent('meta[name="description"]', idDescription);
+          setContent('meta[name="application-name"]', 'Baddie.id');
+          setContent('meta[property="og:title"]', idTitle);
+          setContent('meta[property="og:description"]', idDescription);
+          setContent('meta[property="og:site_name"]', 'Baddie.id');
+          setContent('meta[property="og:url"]', idHome);
+          setContent('meta[property="og:image"]', idImage);
+          setContent('meta[property="og:image:alt"]', 'Baddie ID creator portrait in black and hot pink');
+          setContent('meta[name="twitter:title"]', idTitle);
+          setContent('meta[name="twitter:description"]', idDescription);
+          setContent('meta[name="twitter:image"]', idImage);
+          var idCanonical = document.querySelector('link[rel="canonical"]');
+          if (idCanonical) idCanonical.setAttribute('href', idHome);
+          var idSchema = document.querySelector('script[type="application/ld+json"]');
+          if (idSchema) idSchema.textContent = JSON.stringify({
+            '@context': 'https://schema.org', '@type': 'WebSite', name: 'Baddie.id', url: idHome, description: idDescription
+          });
+          return;
+        }
         if (host === 'baddielink.me' && ['/', '/home', '/baddielink', '/reels'].includes(frontPath)) {
           var linkReels = frontPath === '/reels';
           var linkTitle = linkReels ? 'Baddie Reels | Short Videos & Creators' : 'BaddieLink | Link in Bio & Creator Profiles';
