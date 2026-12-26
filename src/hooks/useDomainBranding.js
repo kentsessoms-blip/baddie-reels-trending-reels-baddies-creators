@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { applyDomainBranding, brandingForHost } from "@/lib/domainBranding";
+import { baddieLinkPageSeo, applyBaddieLinkPageSeo } from "@/lib/baddielinkSeo";
 
 // Keeps a branded host's title and social metadata honest on every route.
 //
@@ -16,12 +17,14 @@ export default function useDomainBranding() {
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
     const branding = brandingForHost(window.location.hostname);
-    if (!branding) return undefined;
+    const linkSeo = baddieLinkPageSeo(window.location.hostname, pathname);
+    if (!branding && !linkSeo) return undefined;
 
     let scheduled = 0;
     const run = () => {
       scheduled = 0;
-      applyDomainBranding(branding, pathname);
+      if (linkSeo) applyBaddieLinkPageSeo(linkSeo);
+      else applyDomainBranding(branding, pathname);
     };
     // Collapses a burst of head mutations into one pass.
     const schedule = () => {
