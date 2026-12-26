@@ -63,7 +63,23 @@
           "artist",
           "influencer",
           "business_owner",
-          "other"
+          "other",
+          "lifestyle",
+          "fitness",
+          "fashion_beauty",
+          "gaming",
+          "travel",
+          "music",
+          "nightlife",
+          "automotive",
+          "podcast",
+          "tech",
+          "sports",
+          "food",
+          "education",
+          "photography",
+          "comedian",
+          "streamer"
         ]
       },
       "default": []
