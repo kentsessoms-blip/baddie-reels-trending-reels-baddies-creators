@@ -23,6 +23,10 @@
 .vf-video-state p { margin:0; }
 .vf-video-retry { display:inline-flex; min-height:44px; align-items:center; gap:8px; padding:0 18px; border:1px solid hsl(var(--vibes-paper) / .35); border-radius:999px; background:hsl(var(--vibes-black) / .5); color:hsl(var(--vibes-paper)); font-size:12px; font-weight:700; }
 .vf-video-retry:hover, .vf-video-retry:focus-visible { border-color:hsl(var(--vibes-pink)); color:hsl(var(--vibes-pink)); }
+.vf-mux-alternate-tools { position:absolute; z-index:7; top:12px; left:12px; right:12px; display:flex; flex-wrap:wrap; align-items:center; gap:6px; pointer-events:none; }
+.vf-mux-alternate-tools button { pointer-events:auto; }
+.vf-mux-alternate-tools span { max-width:220px; padding:5px 8px; border-radius:8px; background:rgba(0,0,0,.72); color:white; font-size:10px; font-weight:600; }
+
 .vf-play-surface { position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center; width:100%; height:100%; color:hsl(var(--vibes-paper)); touch-action:pan-y; }
 .vf-play-icon { display:grid; place-items:center; width:70px; height:70px; border:1px solid hsl(var(--vibes-paper) / .4); border-radius:50%; background:hsl(var(--vibes-black) / .25); backdrop-filter:blur(4px); }
 .vf-scrim { position:absolute; z-index:2; inset:0; pointer-events:none; background:linear-gradient(0deg,hsl(var(--vibes-black) / .8),hsl(var(--vibes-black) / .16) 24%,transparent 46%); }

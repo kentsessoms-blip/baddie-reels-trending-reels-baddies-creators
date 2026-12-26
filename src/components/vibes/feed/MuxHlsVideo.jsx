@@ -17,7 +17,7 @@ import { muxHlsUrl, supportsNativeHls } from "@/lib/muxPlayback";
 // Media Source where it does not, muted + playsInline autoplay while the card is
 // on screen, and a direct user-initiated tap to start whenever autoplay is
 // refused. Loading, refusal and failure are all visible, never a black panel.
-export default function MuxHlsVideo({ playbackId, playing, onInteract, className = "vf-mux-video" }) {
+export default function MuxHlsVideo({ playbackId, playing, onInteract, onAlternate, className = "vf-mux-video" }) {
   const video = useRef(null);
   const hls = useRef(null);
   const [ready, setReady] = useState(false);
@@ -34,22 +34,22 @@ export default function MuxHlsVideo({ playbackId, playing, onInteract, className
   // background — and re-entering a vibe reinitializes it cleanly.
   useEffect(() => {
     const el = video.current;
-    if (!el || !src) return;
+    if (!el || !src || failed) return;
     setReady(false);
-    setFailed(false);
     setNeedsTap(false);
     let instance = null;
+    let disposed = false;
     if (supportsNativeHls(el)) {
       el.src = src;
     } else if (Hls.isSupported()) {
       instance = new Hls({ capLevelToPlayerSize: true });
       hls.current = instance;
-      instance.on(Hls.Events.MANIFEST_PARSED, () => setReady(true));
+      // A parsed manifest is not playable media. Wait for the video element\n      // to be ready instead of issuing an early, potentially rejected play().
       instance.on(Hls.Events.ERROR, (_event, data) => {
-        if (!data?.fatal) return;
+        if (disposed || !data?.fatal) return;
+        // The first failure is recoverable via a deliberate retry or the
+        // provider player. Cleanup below tears down this HLS instance once.
         setFailed(true);
-        instance.destroy();
-        if (hls.current === instance) hls.current = null;
       });
       instance.loadSource(src);
       instance.attachMedia(el);
@@ -57,13 +57,14 @@ export default function MuxHlsVideo({ playbackId, playing, onInteract, className
       setFailed(true);
     }
     return () => {
+      disposed = true;
       try { el.pause(); } catch { /* element already detached */ }
       if (instance) instance.destroy();
       if (hls.current === instance) hls.current = null;
       el.removeAttribute("src");
       try { el.load(); } catch { /* nothing was loaded */ }
     };
-  }, [src, attempt]);
+  }, [src, attempt, failed]);
 
   // Muted inline autoplay while the card is on screen. Only an explicit false
   // pauses (the feed passes the card's on-screen state; the Watch viewer, where
@@ -71,24 +72,25 @@ export default function MuxHlsVideo({ playbackId, playing, onInteract, className
   // error: it asks for the tap every mobile browser does accept.
   useEffect(() => {
     const el = video.current;
-    if (!el) return;
+    if (!el || failed) return;
     el.muted = muted;
     if (playing === false || paused) {
       try { el.pause(); } catch { /* nothing playing */ }
       return;
     }
+    if (!ready) return;
     const started = el.play();
     // Only ask for the tap once there is media to play: the early rejection on a
     // poster-only element is not a refusal, and a play button over a playing
     // video reads as "won't play".
     if (started?.catch) started.catch(() => { if (ready) setNeedsTap(true); });
-  }, [playing, paused, muted, ready, src]);
+  }, [playing, paused, muted, ready, src, attempt, failed]);
 
   // A stall must never look like a black panel that is simply not streaming: if
   // nothing becomes playable within a bounded time, show the failure and a retry.
   useEffect(() => {
     if (ready || failed) return;
-    const timer = setTimeout(() => setFailed(true), 15000);
+    const timer = setTimeout(() => setFailed(true), 20000);
     return () => clearTimeout(timer);
   }, [ready, failed, src, attempt]);
 
@@ -119,7 +121,7 @@ export default function MuxHlsVideo({ playbackId, playing, onInteract, className
     if (!next) el.play().catch(() => {});
     interact();
   };
-  const reload = () => { setFailed(false); setAttempt((n) => n + 1); };
+  const reload = () => { setReady(false); setNeedsTap(false); setPaused(false); setFailed(false); setAttempt((n) => n + 1); };
 
   if (failed) {
     return (
@@ -128,6 +130,7 @@ export default function MuxHlsVideo({ playbackId, playing, onInteract, className
         <button type="button" className="vf-video-retry" onClick={reload}>
           <RefreshCw className="h-4 w-4" /> Retry video
         </button>
+        {onAlternate && <button type="button" className="vf-video-retry" onClick={onAlternate}>Try alternate player</button>}
       </div>
     );
   }
@@ -142,10 +145,9 @@ export default function MuxHlsVideo({ playbackId, playing, onInteract, className
         muted={muted}
         loop
         preload="metadata"
-        onLoadedMetadata={() => setReady(true)}
         onCanPlay={() => setReady(true)}
         onPlay={() => setNeedsTap(false)}
-        onError={() => setFailed(true)}
+        onError={() => { if (video.current?.getAttribute("src")) setFailed(true); }}
         onClick={togglePlay}
       />
       {!ready && (

@@ -1,3 +1,5 @@
+import Hls from "hls.js";
+
 // Where an uploaded BaddieVibe's video actually comes from, and who can play it.
 //
 // A native vibe is a public-policy Mux asset: the playback id is not a secret
@@ -24,8 +26,10 @@ export function supportsNativeHls(el) {
  * through hls.js over Media Source (Android Chrome, in-app tabs, desktop
  * Chrome). Only a browser that can do neither is left to the Mux iframe.
  */
-export function canPlayHls() {
-  if (typeof window === "undefined") return false;
-  if (supportsNativeHls()) return true;
-  return typeof window.MediaSource !== "undefined" && typeof window.SourceBuffer !== "undefined";
+export function canPlayHls({
+  nativeHls = supportsNativeHls(),
+  hlsJs = typeof window !== "undefined" && Hls.isSupported(),
+} = {}) {
+  // MediaSource globals alone do not establish that the media engine works.
+  return Boolean(nativeHls || hlsJs);
 }
