@@ -37,6 +37,7 @@ import LatestVideoPanel from "@/components/dashboard/LatestVideoPanel";
 import VibeCreateActions from "@/components/dashboard/VibeCreateActions";
 import CreatorStudioNav from "@/components/dashboard/CreatorStudioNav";
 import CreatorStudioOverview from "@/components/dashboard/CreatorStudioOverview";
+import LiveStudioPanel from "@/components/dashboard/LiveStudioPanel";
 import { resolveStudioTab } from "@/lib/creatorStudio";
 import { trialDaysLabel } from "@/lib/premiumTrialCopy";
 import MobileNav from "@/components/nav/MobileNav";
@@ -189,6 +190,7 @@ export default function Dashboard() {
           {tab === "links" && <LinkManager profileId={profile.id} profile={editorProfile} entitlement={entitlement} />}
           {tab === "import" && <LinkImportPanel profile={profile} onOpenTab={setTab} />}
           {tab === "reels" && <MyReelsManager profile={profile} entitlement={entitlement} />}
+          {tab === "broadcast" && <LiveStudioPanel profile={profile} brand="Baddie" onOpenTab={setTab} />}
           {tab === "video" && <LatestVideoPanel profile={profile} />}
           {tab === "analytics" && <AnalyticsDashboard profile={profile} />}
           {tab === "growth" && <ChartSuspense><LazyVibesGrowthTab /></ChartSuspense>}
