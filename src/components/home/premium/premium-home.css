@@ -65,6 +65,7 @@
 .pr-handle { display: flex; align-items: center; flex: 1; min-width: 0; background: #141416; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 12px; padding: 0 13px; height: 55px; color: #b1a6b8; font-size: 14px; white-space: nowrap; }
 .pr-handle input { min-width: 0; width: 100%; color: #fff; border: 0; background: transparent; outline: none; padding: 14px 2px; font-weight: 700; }
 .pr-claim .pr-btn { min-height: 55px; white-space: nowrap; }
+.pr-claim-hint { margin: 7px 0 0; color: var(--pr-pink2); font-size: 13px; line-height: 1.5; }
 .pr-hero-links { display: flex; gap: 24px; align-items: center; margin-top: 21px; color: #d9cddd; font-size: 14px; }
 .pr-play-small { display: inline-flex; align-items: center; gap: 7px; color: #fff; font-weight: 700; }
 .pr-play-small b { font-size: 12px; display: grid; place-items: center; width: 29px; height: 29px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 50%; }
