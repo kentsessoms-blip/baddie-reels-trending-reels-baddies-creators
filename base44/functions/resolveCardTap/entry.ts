@@ -35,7 +35,7 @@ export default async function(req: Request): Promise<Response> {
         profile = found[0];
       } catch (e) {}
     }
-    if (!profile) return Response.json({ error: "no_profile" }, { status: 404 });
+    if (!profile || profile.created_by_id !== card.owner_id || (profile.organization_id && profile.organization_id !== 'baddietap')) return Response.json({ error: "no_profile" }, { status: 404 });
 
     // Respect visibility: never disclose a private or paused profile from a tap.
     const visibility = profile.visibility || (profile.is_private ? "private" : "public");

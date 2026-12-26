@@ -5,6 +5,7 @@ import useMobileRefresh from '@/hooks/useMobileRefresh';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
 import { cardTapUrl } from '@/lib/profileUrl';
+import NfcReplacementControl from './NfcReplacementControl';
 import { Nfc, Copy, Power, PowerOff, ExternalLink, Loader2, Plus, CheckCircle2 } from 'lucide-react';
 
 const STATUS = {
@@ -25,7 +26,7 @@ export default function MyCardsPanel({ user }) {
   const load = async () => {
     try {
       const list = await base44.entities.NfcCard.filter({ owner_id: user.id }, '-created_date', 100);
-      setCards(list);
+      setCards(Array.isArray(list) ? list : list?.items || []);
     } catch { setCards([]); }
   };
   useMobileRefresh(load, !!user?.id);
@@ -53,8 +54,8 @@ export default function MyCardsPanel({ user }) {
     <div className="space-y-5">
       <div className="rounded-2xl border border-white/10 bg-white/5 p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-semibold flex items-center gap-2"><Nfc className="w-5 h-5 text-fuchsia-400" /> My Cards</h2>
-          <p className="text-sm text-white/60 mt-1">NFC cards you own. Change the target profile or pause a card without rewriting the chip.</p>
+          <h2 className="font-semibold flex items-center gap-2"><Nfc className="w-5 h-5 text-fuchsia-400" /> My NFC Devices</h2>
+          <Link to="/dashboard?tab=identity" className="text-xs text-fuchsia-300 underline">View permanent Member ID</Link><p className="text-sm text-white/60 mt-1">Each product has its own device ID. Pause, report a lost product or request a replacement while keeping your permanent Member ID.</p>
         </div>
         <Link to="/register-card"><Button className="rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500"><Plus className="w-4 h-4" /> Activate a card</Button></Link>
       </div>
@@ -94,12 +95,13 @@ export default function MyCardsPanel({ user }) {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  {c.status === 'active' && <Button size="sm" variant="outline" onClick={() => run(c.id, 'disable', null, 'Card deactivated')} disabled={!!busy} className="bg-transparent border-white/15 text-white hover:bg-white/10"><PowerOff className="w-3.5 h-3.5" /> Deactivate</Button>}
+                  {c.status === 'active' && <Button size="sm" variant="outline" onClick={() => run(c.id, 'disable', null, 'Device deactivated')} disabled={!!busy} className="bg-transparent border-white/15 text-white hover:bg-white/10"><PowerOff className="w-3.5 h-3.5" /> Deactivate</Button>}
                   {c.status === 'disabled' && <Button size="sm" onClick={() => run(c.id, 'enable', null, 'Card reactivated')} disabled={!!busy}><Power className="w-3.5 h-3.5" /> Reactivate</Button>}
                   <Button size="sm" variant="outline" onClick={() => run(c.id, 'test_link', null)} disabled={isBusy('test_link')} className="bg-transparent border-white/15 text-white hover:bg-white/10">{isBusy('test_link') ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ExternalLink className="w-3.5 h-3.5" />} Test link</Button>
                   {c.programming_state !== 'user_confirmed' && <Button size="sm" variant="outline" onClick={() => run(c.id, 'confirm_tap', null, 'Tap marked as confirmed by you')} disabled={!!busy} className="bg-transparent border-white/15 text-white hover:bg-white/10"><CheckCircle2 className="w-3.5 h-3.5" /> I confirmed a tap</Button>}
                 </div>
 
+                <NfcReplacementControl card={c} onReload={load} />
                 {testResult[c.id] && <p role="status" className="text-xs text-emerald-300">Routing check: resolves to {testResult[c.id]}</p>}
 
                 {profiles.length > 1 && (c.status === 'active' || c.status === 'disabled') && (

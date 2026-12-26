@@ -59,6 +59,16 @@
       "type": "string",
       "title": "Description",
       "maxLength": 1000
+    },
+    "member_id": {
+      "type": "string",
+      "title": "Permanent branded Member ID",
+      "description": "Server-assigned stable reference, not a credential. Legacy member number and QR remain unchanged.",
+      "maxLength": 23,
+      "rls": {
+        "read": true,
+        "write": false
+      }
     }
   },
   "required": [
@@ -85,16 +95,9 @@
       }
     },
     "update": {
-      "$or": [
-        {
-          "data.user_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "delete": {
       "user_condition": {

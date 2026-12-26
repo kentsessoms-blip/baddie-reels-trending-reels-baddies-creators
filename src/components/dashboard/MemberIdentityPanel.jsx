@@ -79,12 +79,12 @@ export default function MemberIdentityPanel({ user, profile }) {
         {/* Member number + share link */}
         <div className="rounded-2xl border border-white/10 bg-white/5 p-5 space-y-4">
           <div>
-            <p className="text-xs text-white/50 mb-1">Member number</p>
+            <p className="text-xs text-white/50 mb-1">Permanent Member ID</p>
             <div className="flex items-center gap-2">
-              <code className="flex-1 rounded-lg bg-black/40 border border-white/10 px-3 py-2 text-lg font-semibold tracking-wider text-fuchsia-300">{data.member_number}</code>
-              <Button size="icon" variant="ghost" onClick={() => copy('num', data.member_number)} aria-label="Copy member number">{copied === 'num' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}</Button>
+              <code className="flex-1 rounded-lg bg-black/40 border border-white/10 px-3 py-2 text-lg font-semibold tracking-wider text-fuchsia-300">{data.member_id || data.member_number}</code>
+              <Button size="icon" variant="ghost" onClick={() => copy('num', data.member_id || data.member_number)} aria-label="Copy member number">{copied === 'num' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}</Button>
             </div>
-            <p className="text-[11px] text-white/40 mt-1">Assigned once. Not a credential — it can't unlock your account or records.</p>
+            <p className="text-[11px] text-white/40 mt-1">Assigned once. Not a credential — it can't unlock your account or records. Legacy reference: {data.member_number}.</p>
           </div>
           <div>
             <p className="text-xs text-white/50 mb-1">Profile share link</p>
@@ -124,16 +124,16 @@ export default function MemberIdentityPanel({ user, profile }) {
               </div>
               <span className="px-2 py-0.5 rounded-md border text-[10px] font-medium bg-emerald-500/15 text-emerald-300 border-emerald-500/30">{data.primary_card.status}</span>
             </div>
-            <p className="text-xs text-white/50">One active primary card per member. Claiming a new card retires the previous one as "replaced" — your member number and digital QR stay the same.</p>
+            <p className="text-xs text-white/50">You can own multiple active products. Each has its own device ID. Adding or replacing a product does not change your permanent Member ID or digital QR.</p>
             <div className="flex flex-wrap gap-2 pt-1">
               <Button size="sm" variant="outline" onClick={() => setConfirmRevoke(data.primary_card)} className="bg-transparent border-rose-500/30 text-rose-300 hover:bg-rose-500/10"><ShieldOff className="w-3.5 h-3.5" /> Report lost / replace</Button>
-              <Link to="/register-card"><Button size="sm" variant="outline" className="bg-transparent border-white/15 text-white hover:bg-white/10"><Nfc className="w-3.5 h-3.5" /> Claim a replacement card</Button></Link>
+              <Link to="/dashboard?tab=mycards"><Button size="sm" variant="outline" className="bg-transparent border-white/15 text-white hover:bg-white/10"><Nfc className="w-3.5 h-3.5" /> Manage devices / replacement</Button></Link>
             </div>
           </>
         ) : (
           <div className="space-y-2">
-            <p className="text-sm text-white/50">No active card linked. Your digital QR still works — a card is optional.</p>
-            <Link to="/register-card"><Button size="sm" className="rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500"><Nfc className="w-3.5 h-3.5" /> Activate a card</Button></Link>
+            <p className="text-sm text-white/50">No active card linked. Your digital QR is independent of your physical products. Open My NFC Devices to request a replacement.</p>
+            <div className="flex flex-wrap gap-2"><Link to="/dashboard?tab=mycards"><Button size="sm" variant="outline">My NFC Devices</Button></Link><Link to="/register-card"><Button size="sm" className="rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500"><Nfc className="w-3.5 h-3.5" /> Activate a card</Button></Link></div>
           </div>
         )}
       </div>

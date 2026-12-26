@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Loader2, QrCode, Repeat, Search } from 'lucide-react';
+import AdminNfcReplacementPanel from './AdminNfcReplacementPanel';
 import { toast } from '@/components/ui/use-toast';
 import { NFC_PRODUCT_TYPES, nfcProductTypeLabel } from '@/lib/nfcProductTypes';
 import NfcProductQrDialog from '@/components/admin/NfcProductQrDialog';
@@ -92,6 +93,7 @@ export default function AdminNfcRegistry() {
 
   return (
     <div className="space-y-5">
+      <AdminNfcReplacementPanel />
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {stats.map((s) => (
           <div key={s.label} className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3">

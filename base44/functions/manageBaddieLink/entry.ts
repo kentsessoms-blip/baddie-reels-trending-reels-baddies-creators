@@ -23,7 +23,7 @@ export default async function(req: Request): Promise<Response> {
       const target = profiles.find(p => p.id === value);
       if (!target) return Response.json({ error: 'Profile not found' }, { status: 403 });
       patch = { assigned_profile_id: target.id, assigned_username: target.username };
-    } else if (action === 'replace' && card.owner_id === user.id && ['active','disabled','lost'].includes(card.status)) {
+    } else if (action === 'replace' && card.owner_id === user.id && card.organization_id === ORG_ID && card.registration_source === 'self_registered' && !['requested','reviewed'].includes(card.replacement_request_status) && ['active','disabled','lost'].includes(card.status)) {
       let code;
       for (let i = 0; i < 5; i++) { const candidate = newCode(); if (!(await base44.asServiceRole.entities.NfcCard.filter({ card_code: candidate }))[0]) { code = candidate; break; } }
       if (!code) return Response.json({ error: 'Try again.' }, { status: 503 });

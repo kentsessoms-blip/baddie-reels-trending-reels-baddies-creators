@@ -83,7 +83,7 @@ export default function Dashboard() {
         const me = await base44.auth.me();
         setUser(me);
         const found = await base44.entities.BaddieProfile.filter({ created_by_id: me.id });
-        if (found[0]) setProfile(found[0]);
+        if (found[0]) { setProfile(found[0]); base44.functions.invoke('getOrCreateMemberIdentity', {}).catch(() => {}); }
       } catch (e) {
         setLoadError("We couldn't load your account or profile. Please reload this page or contact support if it continues.");
       } finally {

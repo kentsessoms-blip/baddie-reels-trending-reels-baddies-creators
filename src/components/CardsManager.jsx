@@ -93,6 +93,7 @@ export default function CardsManager({ profile, user }) {
   const reportLost = (c) => update(c.id, 'lost', null, 'Lost BaddieLink disabled');
 
   const replace = async (c) => {
+    if (c.registration_source !== 'self_registered') { toast({ title: 'Use My NFC Devices to report loss and request a physical replacement.' }); return; }
     if (!window.confirm('Retire this BaddieLink and create a new blank-tag link? This does not order a physical replacement.')) return;
     setBusy(c.id);
     try { await base44.functions.invoke('manageBaddieLink', { card_id: c.id, action: 'replace' }); await load(); toast({ title: 'Replacement link created. Program a blank tag with its new URL.' }); }

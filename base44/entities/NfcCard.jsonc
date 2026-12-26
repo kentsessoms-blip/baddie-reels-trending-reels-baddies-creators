@@ -149,6 +149,39 @@
       "type": "string",
       "title": "Description",
       "maxLength": 1000
+    },
+    "replacement_request_status": {
+      "type": "string",
+      "enum": [
+        "none",
+        "requested",
+        "reviewed",
+        "cancelled"
+      ],
+      "default": "none",
+      "title": "Manual replacement request status"
+    },
+    "replacement_product": {
+      "type": "string",
+      "enum": [
+        "card",
+        "keychain",
+        "wristband",
+        "metal_card"
+      ],
+      "title": "Requested product"
+    },
+    "replacement_requested_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "replacement_reviewed_at": {
+      "type": "string"
+    },
+    "replacement_member_id": {
+      "type": "string",
+      "maxLength": 23,
+      "description": "Member ID linked at request time; not payment or shipment proof"
     }
   },
   "required": [

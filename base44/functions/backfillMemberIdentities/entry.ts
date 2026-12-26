@@ -19,7 +19,7 @@ export default async function(req: Request): Promise<Response> {
     // positional form — the same one the admin members list uses.
     const users = arr(await sr.entities.User.filter({}, '-created_date', 500));
     const existing = arr(await sr.entities.MemberIdentity.filter({}, '-created_date', 2000));
-    const stamped = new Set(existing.map((i: any) => i.user_id).filter(Boolean));
+    const stamped = new Set(existing.filter((i: any) => i.member_id).map((i: any) => i.user_id).filter(Boolean));
 
     let created = 0, skipped = 0, errors = 0;
     for (const u of users) {

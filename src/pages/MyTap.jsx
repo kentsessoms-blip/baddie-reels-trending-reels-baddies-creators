@@ -47,7 +47,7 @@ export default function MyTap() {
         </div>
         <div className="text-center space-y-1">
           <p className="text-lg font-semibold">Scan to open my links</p>
-          <p className="font-mono text-sm tracking-widest text-fuchsia-300">{data.member_number}</p>
+          <p className="font-mono text-sm tracking-widest text-fuchsia-300">{data.member_id || data.member_number}</p>
         </div>
       </div>
 
