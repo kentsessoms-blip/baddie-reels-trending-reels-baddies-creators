@@ -2,15 +2,18 @@
 // page's hamburger menu. Privacy Policy and Terms of Use stay in footers only.
 export const NAV_LINKS = [
   ["Home", "/"],
-  ["Links", "/links"],
-  ["Profile", "/dashboard"],
-  ["Baddie Reels", "/reels"],
+  ["Watch Reels", "/reels"],
+  ["BaddieLink", "/baddielink"],
+  ["Creator Studio", "/dashboard"],
+  ["BaddieTap", "/tap"],
+  ["HBCU Baddies", "/hbcu-baddies"],
+  ["BaddieTrucker", "/baddietrucker"],
+  ["More communities", "/links"],
   ["BaddieVibes", "/vibes/welcome"],
   ["BaddiePage", "/baddiepages"],
   ["Features", "/features"],
   ["Pricing", "/pricing"],
   ["How it works", "/how-it-works"],
-  ["Shop", "/tap"],
   ["Jasmine AI", "/jasmine"],
   ["Activate My Card", "/register-card"],
   ["Help Center", "/help"],
@@ -18,5 +21,5 @@ export const NAV_LINKS = [
 ];
 
 export function getAccountLink(isAuthenticated) {
-  return isAuthenticated ? ["My account", "/dashboard"] : ["Log in", "/login"];
+  return isAuthenticated ? ["My Studio", "/dashboard"] : ["Log in", "/login"];
 }

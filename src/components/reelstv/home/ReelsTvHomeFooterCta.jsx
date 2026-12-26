@@ -15,7 +15,7 @@ export default function ReelsTvHomeFooterCta({ signedIn }) {
       </p>
       <div className="rtvh-ctas rtvh-final-ctas">
         <Link to={signedIn ? "/dashboard" : "/register"} className="rtvh-btn rtvh-btn-primary">
-          <UserPlus size={15} aria-hidden="true" /> Create my free profile
+          <UserPlus size={15} aria-hidden="true" /> {signedIn ? "Open Creator Studio" : "Create my free profile"}
         </Link>
         <Link to="/reels" className="rtvh-btn rtvh-btn-ghost">
           <Play size={15} className="fill-current" aria-hidden="true" /> Watch Reels

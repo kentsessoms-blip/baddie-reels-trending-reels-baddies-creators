@@ -24,11 +24,10 @@ export default function PremiumHero() {
     <section className="pr-hero">
       <div className="pr-wrap pr-hero-grid">
         <div className="pr-hero-copy">
-          <div className="pr-kicker">Where link-in-bio meets Reels</div>
+          <div className="pr-kicker">Your creator business starts here</div>
           <h1>Your Links.<br />Your <span>Reels.</span><br />Your World.</h1>
           <p className="pr-lead">
-            Everything you're about, in one link. Create a stunning profile, share your Reels
-            and give the world a reason to discover you.
+            Build your creator website, get discovered through Reels and connect your audience to your links, services and shop. One account powers it all.
           </p>
           <form className="pr-claim" onSubmit={claim}>
             <label className="pr-handle">

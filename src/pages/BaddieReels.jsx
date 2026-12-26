@@ -56,7 +56,7 @@ export default function BaddieReels() {
   const query = debouncedSearch.trim();
   const hasFeed = !restricted && !failed && !feed.isPending && items.length > 0;
 
-  const accountPath = user ? "/onboarding" : "/register";
+  const accountPath = user ? "/dashboard" : "/register";
 
   // A homepage card opens this feed at its own reel (?v=<reel id>).
   const deepLinkReel = new URLSearchParams(window.location.search).get("v");
@@ -74,7 +74,7 @@ export default function BaddieReels() {
 
   const openCreate = () => {
     if (!user) {
-      window.location.href = "/login?returnTo=%2Freels";
+      window.location.href = "/login?returnTo=%2Fvibes%3Fcreate%3D1";
       return;
     }
     setCreating(true);

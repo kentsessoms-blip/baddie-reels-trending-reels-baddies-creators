@@ -30,10 +30,10 @@ export default function ReelsBrandHeader({
         <BaddieBrand to="/" suffix="Reels" />
 
         <div className="br-desktop-nav">
-          <Link to="/" className="br-desktop-link">Home</Link>
+          <Link to="/baddielink" className="br-desktop-link">BaddieLink</Link>
           <button type="button" className="br-desktop-link" onClick={onDiscover}>Discover</button>
           <button type="button" className="br-desktop-link br-desktop-link-on" onClick={onReels} aria-current="page">Reels</button>
-          <Link to={user ? "/dashboard" : "/login"} className="br-desktop-link">Profile</Link>
+          <Link to={user ? "/dashboard" : "/login"} className="br-desktop-link">Creator Studio</Link>
         </div>
 
         <div className="br-head-actions">

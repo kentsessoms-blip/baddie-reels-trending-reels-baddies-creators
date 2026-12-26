@@ -24,7 +24,7 @@ const PILLARS = [
   {
     icon: Film,
     title: "Reels you publish",
-    body: "Post short vertical reels straight from your profile. Every reel is reviewed before it reaches the public feed.",
+    body: "Post short vertical reels straight from your profile. Published reels must meet our review requirements.",
   },
   {
     icon: Link2,
@@ -34,12 +34,12 @@ const PILLARS = [
   {
     icon: Store,
     title: "Your shop",
-    body: "List what you sell beside your reels, so a viewer can go from watching to buying without leaving your profile.",
+    body: "Showcase products and link visitors to the shop you already use.",
   },
   {
     icon: HandCoins,
     title: "Tips from supporters",
-    body: "Let a supporter tip you from the reel they just watched, with the note they wrote attached to it.",
+    body: "Eligible creators can set up tipping and view confirmed earnings in Creator Studio.",
   },
   {
     icon: CalendarCheck,
@@ -89,9 +89,9 @@ export default function ReelsTvHomePillars({ signedIn }) {
 
       <div className="rtvh-sec-ctas">
         <Link to={signedIn ? "/dashboard" : "/register"} className="rtvh-btn rtvh-btn-primary">
-          Create your free profile
+          {signedIn ? "Open Creator Studio" : "Create your free profile"}
         </Link>
-        <Link to="/reels-tv/plans" className="rtvh-btn rtvh-btn-ghost">
+        <Link to="/pricing" className="rtvh-btn rtvh-btn-ghost">
           See memberships
         </Link>
       </div>

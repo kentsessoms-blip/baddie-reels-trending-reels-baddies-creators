@@ -22,14 +22,14 @@ export default function Home() {
         <PremiumHero />
         <div className="pr-strip">
           <div className="pr-wrap">
-            <span><b>∞</b> All your links</span>
-            <span><b>▶</b> Your Reels</span>
-            <span><b>◈</b> Your own style</span>
-            <span><b>◎</b> Creator discovery</span>
+            <span><b>∞</b> One creator account</span>
+            <span><b>▶</b> Free to watch</span>
+            <span><b>◈</b> Your creator website</span>
+            <span><b>◎</b> Tap and connect</span>
           </div>
         </div>
-        <PremiumExplore />
         <PremiumFeatures />
+        <PremiumExplore />
         <PremiumCta />
       </main>
       <PremiumFooter />

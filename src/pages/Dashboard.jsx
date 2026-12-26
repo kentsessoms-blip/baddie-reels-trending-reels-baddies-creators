@@ -35,9 +35,12 @@ import CreatorSummaryDashboard from "@/components/dashboard/CreatorSummaryDashbo
 import ShareProfileButton from "@/components/dashboard/ShareProfileButton";
 import LatestVideoPanel from "@/components/dashboard/LatestVideoPanel";
 import VibeCreateActions from "@/components/dashboard/VibeCreateActions";
+import CreatorStudioNav from "@/components/dashboard/CreatorStudioNav";
+import CreatorStudioOverview from "@/components/dashboard/CreatorStudioOverview";
+import { resolveStudioTab } from "@/lib/creatorStudio";
 import { trialDaysLabel } from "@/lib/premiumTrialCopy";
 import MobileNav from "@/components/nav/MobileNav";
-import { User, Link2, ExternalLink, Loader2, LogOut, Nfc, Palette, CreditCard, Package, BarChart3, QrCode, Contact, Heart, Sparkles, Brain, Hash, Smartphone, Film, Youtube, TrendingUp, LayoutTemplate, CalendarDays, Import as ImportIcon } from "lucide-react";
+import { ExternalLink, Loader2, LogOut } from "lucide-react";
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
@@ -46,7 +49,7 @@ export default function Dashboard() {
   const [loadError, setLoadError] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
-  const tab = ['summary', 'profile', 'identity', 'mytap', 'featured', 'links', 'import', 'reels', 'video', 'analytics', 'growth', 'contacts', 'followers', 'bookings', 'tools', 'ai', 'templates', 'theme', 'card', 'mycards', 'orders', 'pro'].includes(requestedTab) ? requestedTab : 'summary';
+  const tab = resolveStudioTab(requestedTab);
   const [dirty, setDirty] = useState(false);
   const [profileDirty, setProfileDirty] = useState(false);
   const confirmLeave = useUnsavedNavigation(dirty || profileDirty);
@@ -56,6 +59,7 @@ export default function Dashboard() {
     params.set('tab', next);
     setSearchParams(params);
   };
+  useEffect(() => { setDirty(false); setProfileDirty(false); }, [tab]);
   const [cardRefresh, setCardRefresh] = useState(0);
   const [entitlement, setEntitlement] = useState(null);
   const [activating, setActivating] = useState(false);
@@ -127,8 +131,8 @@ export default function Dashboard() {
       {/* Top bar */}
       <header className="border-b border-white/5 sticky top-0 z-20 bg-[#0b0b12]/80 backdrop-blur">
         <div className="max-w-5xl mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-2">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="font-serif text-xl font-semibold">BaddieLink<sup className="ml-0.5 text-[8px]">™</sup></span>
+          <Link to="/baddielink" className="flex items-center gap-2">
+            <span className="font-serif text-xl font-semibold">Baddie Creator Studio</span>
           </Link>
           <div className="flex flex-wrap items-center justify-end gap-2 min-w-0">
             <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-white/70 whitespace-nowrap">
@@ -149,58 +153,17 @@ export default function Dashboard() {
         </div>
       </header>
 
-      <section aria-label="Profile setup" className="max-w-5xl mx-auto px-5 pt-6 min-w-0">
-        <ProfileEditor profile={profile} onSaved={setProfile} onDirtyChange={setProfileDirty} />
-      </section>
-
       <div className="max-w-5xl mx-auto px-5 py-6 grid lg:grid-cols-[220px_minmax(0,1fr)] gap-6">
-        {/* Sidebar */}
-        <nav className="flex lg:flex-col gap-1 overflow-x-auto">
-          {[
-            { id: "summary", label: "Summary", icon: BarChart3 },
-            { id: "profile", label: "Baddie Profile", icon: User },
-            { id: "identity", label: "My Identity", icon: Hash },
-            { id: "mytap", label: "My Tap", icon: Smartphone },
-            { id: "get-tap", label: "Get Your Tap", icon: Nfc },
-            { id: "featured", label: "Get Featured", icon: Sparkles },
-            { id: "links", label: "Links", icon: Link2 },
-            { id: "import", label: "Import Links", icon: ImportIcon },
-            { id: "reels", label: "My Baddie Reels", icon: Film },
-            { id: "video", label: "Latest Video", icon: Youtube },
-            { id: "analytics", label: "Analytics", icon: BarChart3 },
-            { id: "growth", label: "Video Growth", icon: TrendingUp },
-            { id: "contacts", label: "Contacts", icon: Contact },
-            { id: "followers", label: "Followers", icon: Heart },
-            { id: "bookings", label: "Bookings", icon: CalendarDays },
-            { id: "tools", label: "BaddieLink tools", icon: QrCode },
-            { id: "ai", label: "Baddie AI", icon: Brain },
-            { id: "templates", label: "Templates", icon: LayoutTemplate },
-            { id: "theme", label: "Theme", icon: Palette },
-            { id: "card", label: "My BaddieLinks", icon: Nfc },
-            { id: "mycards", label: "My Cards", icon: Nfc },
-            { id: "orders", label: "Orders", icon: Package },
-            { id: "pro", label: "Billing", icon: CreditCard },
-          ].map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              aria-current={tab === t.id ? 'page' : undefined}
-              className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition ${
-                tab === t.id ? "bg-gradient-to-r from-fuchsia-500/20 to-pink-500/20 text-white border border-fuchsia-500/30" : "text-white/50 hover:text-white hover:bg-white/5"
-              }`}
-            >
-              <t.icon className="w-4 h-4" /> {t.label}
-            </button>
-          ))}
-        </nav>
+        <CreatorStudioNav tab={tab} onOpenTab={setTab} />
 
         {/* Content */}
         <div className="min-w-0 space-y-6">
-          <MemberDestinations profile={profile} onOpenTab={setTab} />
-          <MemberActions profile={profile} user={user} entitlement={entitlement} />
+          {tab === "summary" && <CreatorStudioOverview profile={profile} onOpenTab={setTab} />}
+          {(tab === "summary" || tab === "profile") && <MemberDestinations profile={profile} onOpenTab={setTab} />}
+          {tab === "identity" && <MemberActions profile={profile} user={user} entitlement={entitlement} />}
           {tab === "summary" && <VibeCreateActions authenticated={!!user} />}
           {tab === "summary" && <CreatorSummaryDashboard user={user} profile={profile} />}
-          {tab === "profile" && <TestimonialManager profile={profile} user={user} />}
+          {tab === "profile" && <><ProfileEditor profile={profile} onSaved={setProfile} onDirtyChange={setProfileDirty} /><TestimonialManager profile={profile} user={user} /></>}
           {tab === "identity" && <MemberIdentityPanel user={user} profile={profile} />}
           {tab === "mytap" && <MyTapPanel user={user} profile={profile} entitlement={entitlement} onOpenTab={setTab} />}
           {tab === "get-tap" && (
@@ -238,13 +201,13 @@ export default function Dashboard() {
           {tab === "mycards" && <MyCardsPanel user={user} />}
           {tab === "card" && <><ConnectBaddieLink onConnected={() => setCardRefresh(n => n + 1)} /><CardBenefitPanel profile={profile} user={user} /><CardsManager key={cardRefresh} profile={profile} user={user} /></>}
           {tab === "orders" && <OrderTracker user={user} />}
-          <PremiumTrialPanel
+          {(tab === "summary" || tab === "pro") && <PremiumTrialPanel
             entitlement={entitlement}
             activating={activating}
             onActivate={activateTrial}
             onUpgrade={() => setTab("pro")}
-          />
-          <button onClick={() => setTab('card')} className="w-full rounded-2xl bg-rose-500 px-6 py-4 text-left leading-snug break-words font-semibold text-white shadow-lg hover:bg-rose-600 transition">Connect My Card or NFC Device</button>
+          />}
+          {(tab === "mytap" || tab === "get-tap" || tab === "mycards") && <button onClick={() => setTab('card')} className="w-full rounded-2xl bg-rose-500 px-6 py-4 text-left leading-snug break-words font-semibold text-white shadow-lg hover:bg-rose-600 transition">Connect My Card or NFC Device</button>}
         </div>
       </div>
     </div>

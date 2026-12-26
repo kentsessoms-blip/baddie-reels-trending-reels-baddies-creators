@@ -91,19 +91,20 @@ export default function BaddieShell() {
   const messagesTo = user ? "/messages" : "/login?returnTo=%2Fmessages";
 
   const links = [
-    { key: "home", label: "Home", note: "BaddieReels discovery", to: "/", icon: Home },
-    { key: "reels", label: "Reels", note: "Watch the feed", to: "/reels", icon: Play },
+    { key: "home", label: "Home", note: "Your current Baddie homepage", to: "/", icon: Home },
+    { key: "reels", label: "Watch Reels", note: "Discover creators and videos", to: "/reels", icon: Play },
     {
       key: "profile",
-      label: "Profile",
+      label: "My public profile",
       note: handle ? `@${handle}` : user ? "Set up your page" : "Sign in to see your page",
       to: profileTo,
       icon: User,
     },
-    { key: "baddielink", label: "BaddieLink", note: "Your link-in-bio", to: "/baddielink", icon: Link2 },
+    { key: "baddielink", label: "BaddieLink", note: "Your creator website", to: "/baddielink", icon: Link2 },
+    { key: "studio", label: "Creator Studio", note: "Profile, content, analytics and business", to: user ? "/dashboard" : "/login?returnTo=%2Fdashboard", icon: Settings },
     { key: "baddietap", label: "BaddieTap", note: "Tap cards and NFC", to: "/tap", icon: Nfc },
     { key: "messages", label: "Messages", note: "Your conversations", to: messagesTo, icon: MessagesSquare },
-    { key: "settings", label: "Settings", note: user ? "Profile, privacy and billing" : "Sign in to manage", to: settingsTo, icon: Settings },
+    { key: "communities", label: "Communities", note: "HBCU Baddies, BaddieTrucker and more", to: "/links", icon: Film },
     { key: "help", label: "Help", note: "Guides and support", to: "/help", icon: CircleHelp },
   ];
 
@@ -120,7 +121,7 @@ export default function BaddieShell() {
       return;
     }
     closeMenu();
-    navigate(`/?q=${encodeURIComponent(term)}`);
+    navigate(`/reels-tv?q=${encodeURIComponent(term)}`);
   };
 
   // The assistant is one chat surface: the menu only asks the launcher to open
@@ -198,7 +199,7 @@ export default function BaddieShell() {
             <span className="bshell-row-mark"><Sparkles size={15} aria-hidden="true" /></span>
             <span className="bshell-row-copy">
               <strong>Ask Jasmine</strong>
-              <small>Your Baddie AI assistant</small>
+              <small>AI writing and personal assistant features</small>
             </span>
           </button>
 
@@ -291,7 +292,7 @@ export default function BaddieShell() {
             </button>
           ) : (
             <Link to="/register" className="bshell-foot-link is-cta" onClick={closeMenu}>
-              <LogIn size={15} aria-hidden="true" /> Join BaddieReels
+              <LogIn size={15} aria-hidden="true" /> Create your Baddie account
             </Link>
           )}
         </footer>

@@ -170,13 +170,13 @@ export default function MemberActions({ profile, user, entitlement }) {
                 <span className="truncate">Order NFC</span>
               </Link>
             </Button>
-            <p className="text-[11px] leading-snug text-white/45 text-center sm:text-left">Works today</p>
+            <p className="text-[11px] leading-snug text-white/45 text-center sm:text-left">Order a physical card</p>
           </div>
         </div>
 
         <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-3 space-y-1.5 text-xs text-white/50 leading-relaxed">
           <p className="font-semibold text-white/70">Wallet availability</p>
-          <p>Apple Wallet passes are live for Premium members on iPhone: your name, handle and a QR code to your profile, saved straight to Wallet so anyone can tap and open it.</p>
+          <p>Apple Wallet is a Premium option when configured. Use the button to check whether a signed pass is available for your account.</p>
           <p>Google Wallet is not configured yet. Your profile, links, QR code and NFC cards work on every plan.</p>
         </div>
       </div>

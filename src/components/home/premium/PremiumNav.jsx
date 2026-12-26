@@ -12,18 +12,16 @@ export default function PremiumNav() {
   return (
     <header className="pr-nav">
       <div className="pr-wrap">
-        <BaddieBrand to="/" suffix="Link" />
+        <BaddieBrand to="/baddielink" suffix="Link" />
         <nav className={`pr-navlinks${open ? " pr-open" : ""}`} id="pr-navigation">
-          <Link to="/" onClick={() => setOpen(false)}>Home</Link>
-          <Link to="/links" onClick={() => setOpen(false)}>Explore</Link>
-          <Link to="/reels" onClick={() => setOpen(false)}>Reels</Link>
-          <a href="#pr-features" onClick={() => setOpen(false)}>Features</a>
+          <Link to="/baddielink" onClick={() => setOpen(false)}>BaddieLink</Link>
+          <Link to="/tap" onClick={() => setOpen(false)}>BaddieTap</Link>
+          <Link to="/reels" onClick={() => setOpen(false)}>Watch Reels</Link>
+          <Link to="/pricing" onClick={() => setOpen(false)}>Pricing</Link>
         </nav>
         <div className="pr-actions">
-          <Link to={user ? "/dashboard" : "/login"} className="pr-plain">
-            {user ? "My profile" : "Log in"}
-          </Link>
-          <Link to="/register" className="pr-btn">Get started</Link>
+          {!user && <Link to="/login" className="pr-plain">Log in</Link>}
+          <Link to={user ? "/dashboard" : "/register"} className="pr-btn">{user ? "My Studio" : "Get started"}</Link>
           <button
             type="button"
             className="pr-menu"

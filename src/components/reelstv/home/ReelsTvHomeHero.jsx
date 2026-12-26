@@ -13,18 +13,17 @@ export default function ReelsTvHomeHero({ signedIn }) {
       </h1>
       <p className="rtvh-h1-sub">Reels. Profiles. One tap.</p>
       <p className="rtvh-lead">
-        BaddieReels connects women creators of every background through one BaddieLink profile: real
-        reels, your links, your shop and your tap card, all behind one link, one scan, one tap.
+        Discover women creators, watch short videos and follow the people you love. Build your BaddieLink creator website and manage your business with the same account.
       </p>
       <div className="rtvh-ctas">
         <Link to="/reels" className="rtvh-btn rtvh-btn-primary">
           <Play size={15} className="fill-current" aria-hidden="true" /> Watch Reels
         </Link>
         <Link to={signedIn ? "/dashboard" : "/register"} className="rtvh-btn rtvh-btn-ghost">
-          <UserPlus size={15} aria-hidden="true" /> Create profile
+          <UserPlus size={15} aria-hidden="true" /> {signedIn ? "Creator Studio" : "Create free profile"}
         </Link>
       </div>
-      <p className="rtvh-hero-note">Free to watch, no account needed.</p>
+      <p className="rtvh-hero-note">Free to watch, no account needed. <Link to="/baddielink" className="underline">Explore BaddieLink ↗</Link></p>
     </div>
   );
 }

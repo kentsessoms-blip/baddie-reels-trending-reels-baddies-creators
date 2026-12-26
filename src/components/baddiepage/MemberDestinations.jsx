@@ -35,14 +35,14 @@ export default function MemberDestinations({ profile, onOpenTab }) {
       text: "Your approved videos, and the global feed.",
       onClick: () => onOpenTab?.("reels"),
       action: "Manage",
-      extra: { to: "/vibes", label: "Watch all Vibes" },
+      extra: { to: "/reels", label: "Watch Reels" },
     },
   ];
 
   return (
     <section aria-label="Your pages" className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
       <h2 className="text-lg font-bold text-white">Your pages</h2>
-      <p className="mt-0.5 text-xs text-white/50">One profile powers all three. Edit once, and it updates everywhere.</p>
+      <p className="mt-0.5 text-xs text-white/50">One creator account powers these connected views. Manage them from Creator Studio.</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         {items.map(({ icon: Icon, title, text, to, href, action, external, onClick, extra }) => (
           <div key={title} className="flex min-w-0 flex-col rounded-xl border border-white/10 bg-black/20 p-4">

@@ -8,9 +8,9 @@ import { Clapperboard, Compass, Home, Plus, UserRound } from "lucide-react";
 export default function ReelsBottomNav({ user, onDiscover, onCreate, onReels }) {
   return (
     <nav className="br-bottomnav" aria-label="Baddie Reels navigation">
-      <Link to="/" className="br-navitem">
+      <Link to="/baddielink" className="br-navitem">
         <Home size={20} aria-hidden="true" />
-        Home
+        Link
       </Link>
       <button type="button" className="br-navitem" onClick={onDiscover}>
         <Compass size={20} aria-hidden="true" />
@@ -26,7 +26,7 @@ export default function ReelsBottomNav({ user, onDiscover, onCreate, onReels }) 
       </button>
       <Link to={user ? "/dashboard" : "/login"} className="br-navitem">
         <UserRound size={20} aria-hidden="true" />
-        Profile
+        Studio
       </Link>
     </nav>
   );
