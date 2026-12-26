@@ -21,7 +21,7 @@ export default function BaddieId() {
   return <div className="bid-page">
     <header className="bid-header">
       <BaddieBrand to={isBaddieIdHost() ? "/" : "/baddie-id"} suffix=".id" size="lg" onClick={undefined} />
-      <nav className="bid-nav" aria-label="Baddie ID navigation"><Link to="/baddielink">BaddieLink</Link><Link to="/reels">Reels</Link><Link to="/tap">NFC cards</Link></nav>
+      <nav className="bid-nav" aria-label="Baddie ID navigation"><Link to="/baddielink">BaddieLink</Link><Link to="/reels">Reels</Link><Link to="/tap">NFC cards</Link><Link to="/pricing">Membership</Link></nav>
       <div className="bid-header-actions"><Link className="bid-account" to={isAuthenticated ? "/dashboard" : "/login"}>{isAuthenticated ? "My account" : "Log in"}</Link><BaddieMenuTrigger className="bid-menu" /></div>
     </header>
     <main className="bid-main">
@@ -34,7 +34,7 @@ export default function BaddieId() {
             <Link className="bid-cta" to={profileTo}>{isAuthenticated ? "Manage my Baddie ID" : "Get my Baddie ID"}<ArrowRight size={19} /></Link>
             <Link className="bid-secondary" to={orderTo}>Design my NFC card<ArrowUpRight size={17} /></Link>
           </div>
-          <p className="bid-note">Digital profile is free. Physical card purchase is optional.</p>
+          <p className="bid-note">Digital profile is free. Physical card purchase is optional. <Link to="/pricing" className="underline">Compare memberships</Link></p>
           <Link className="bid-activate" to="/register-card"><QrCode size={16} /> Already have a card? Activate it</Link>
         </div>
         <BaddieIdShowcase />

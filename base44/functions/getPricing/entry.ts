@@ -1,6 +1,8 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { SUBSCRIPTION_PLANS, PLAN_LABELS } from '../../shared/stripeConfig.ts';
 import { MIN_MONTHLY_PRICE_CENTS, MIN_PREPAID_MONTHS } from '../../shared/cardBenefit.ts';
+import { membershipCatalog } from '../../shared/membershipCatalog.ts';
+import { membershipsEnabled } from '../../shared/base44Payments.ts';
 import { loadPremiumPromo } from '../../shared/premiumPromo.ts';
 
 // Public pricing endpoint. Returns ONLY confirmed subscription plan prices
@@ -42,6 +44,7 @@ export default async function(req: Request): Promise<Response> {
 
     return Response.json({
       free: { amount_cents: 0, label: "Free" },
+      membership: membershipCatalog(!promo.active && membershipsEnabled()),
       promo: {
         active: promo.active,
         starts_at: promo.starts_at,

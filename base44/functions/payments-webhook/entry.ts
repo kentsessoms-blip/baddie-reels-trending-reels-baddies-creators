@@ -1,6 +1,7 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 import jwt from "npm:jsonwebtoken@9.0.2";
 import { secrets } from "base44:runtime";
+import { membershipCheckoutPlan, membershipRows } from "../../shared/membershipCatalog.ts";
 import { tipPaymentMatches } from "../../shared/tips.ts";
 
 const ORDER_APPROVED = "wix.ecom.v1.order_approved";
@@ -56,17 +57,24 @@ export default async function(req: Request): Promise<Response> {
       const purchases = await base44.asServiceRole.entities.Base44Purchase.filter({ checkoutSessionId: checkoutId }, "-created_date", 1);
       const purchase = purchases[0];
       if (!purchase) return Response.json({ received: true });
-      if (purchase.status === "paid") return Response.json({ received: true, duplicate: true });
+      if (["paid", "canceled", "ended"].includes(purchase.status)) return Response.json({ received: true, duplicate: true });
+
+      const newPlan = membershipCheckoutPlan(purchase.product_id);
+      // The signed order must match the server-owned price and paid status.
+      // Existing Premium orders keep their existing settlement path.
+      if (newPlan && !tipPaymentMatches(order, { amount_cents: newPlan.amount, currency: "USD" })) {
+        return Response.json({ error: "Membership payment is not confirmed" }, { status: 409 });
+      }
 
       const subscriptionId = order?.lineItems?.find((item: any) => item?.subscriptionInfo?.id)?.subscriptionInfo?.id;
       if (!subscriptionId) return Response.json({ error: "Missing subscription ID" }, { status: 400 });
       const profile = purchase.profile_id ? await base44.asServiceRole.entities.BaddieProfile.get(purchase.profile_id) : null;
-      if (!profile) return Response.json({ error: "Profile not found" }, { status: 400 });
+      if (!profile || (newPlan && profile.created_by_id !== purchase.user_id)) return Response.json({ error: "Profile not found" }, { status: 400 });
 
-      await base44.asServiceRole.entities.BaddieProfile.update(profile.id, {
+      if (!profile.membership_comped) await base44.asServiceRole.entities.BaddieProfile.update(profile.id, {
         subscription_plan: "premium",
         subscription_status: "active",
-        subscription_interval: "monthly",
+        subscription_interval: newPlan?.interval === "year" ? "yearly" : "monthly",
         subscription_started_at: profile.subscription_started_at || new Date().toISOString(),
         is_pro: true,
       });
@@ -89,7 +97,9 @@ export default async function(req: Request): Promise<Response> {
       const purchase = purchases[0];
       if (!purchase || ["canceled", "ended"].includes(purchase.status)) return Response.json({ received: true });
       const profile = purchase.profile_id ? await base44.asServiceRole.entities.BaddieProfile.get(purchase.profile_id) : null;
-      if (profile && !profile.membership_comped) {
+      const otherPaid = await base44.asServiceRole.entities.Base44Purchase.filter({ user_id: purchase.user_id, status: "paid" }, "-updated_date", 100);
+      const hasOtherPaid = membershipRows(otherPaid).some((row: any) => row.id !== purchase.id && row.subscription_id);
+      if (profile && !profile.membership_comped && !hasOtherPaid) {
         await base44.asServiceRole.entities.BaddieProfile.update(profile.id, {
           subscription_plan: "free", subscription_status: "canceled", is_pro: false,
         });
