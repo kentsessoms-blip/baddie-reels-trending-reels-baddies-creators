@@ -3,6 +3,7 @@
 export const NAV_LINKS = [
   ["Home", "/"],
   ["Watch Reels", "/reels"],
+  ["Discover creators", "/creators/discover"],
   ["BaddieLink", "/baddielink"],
   ["Creator Studio", "/dashboard"],
   ["BaddieTap", "/tap"],
