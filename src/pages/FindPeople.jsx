@@ -92,8 +92,10 @@ export default function FindPeople() {
     refetchOnWindowFocus: true,
     retry: false,
   });
-  // Discard stale follow state when the viewer changes and after refreshed server results.
+  // Discard local follow state when the viewer changes; refresh from the server
+  // when returning to this page.
   useEffect(() => { setChanges({}); setBusy({}); setError(""); }, [user?.id]);
+  useEffect(() => { setChanges({}); }, [directory.dataUpdatedAt]);
   const items = useMemo(() => filterPeople(directory.data?.items, query, mode === "following", changes), [directory.data, query, mode, changes]);
 
   const myProfile = useQuery({
