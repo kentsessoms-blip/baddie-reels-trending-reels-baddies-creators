@@ -1,17 +1,22 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { normalizeClaimHandle, rememberClaimHandle } from "@/lib/claimHandle";
 
 // The premium hero: headline, handle claim and the creator phone stage. The
-// handle field carries the chosen username into the real sign-up page so the
-// creator keeps what they typed; nothing is saved locally.
+// Handle field carries a session-only hint into the real sign-up page.
+// It is never reserved or created here.
 export default function PremiumHero() {
   const [handle, setHandle] = useState("");
+  const [handleError, setHandleError] = useState("");
   const navigate = useNavigate();
 
   // Sign-up is the real account flow; the handle they typed is carried over as
   // a hint only, never registered on this page.
   const claim = (event) => {
     event.preventDefault();
+    const username = normalizeClaimHandle(handle);
+    if (username.length < 2) { setHandleError("Enter at least 2 letters, numbers or underscores."); return; }
+    if (!rememberClaimHandle(username)) { setHandleError("Your browser could not remember that name. Enable session storage or use Get started."); return; }
     navigate("/register");
   };
 
@@ -34,11 +39,13 @@ export default function PremiumHero() {
                 autoComplete="off"
                 maxLength={24}
                 value={handle}
-                onChange={(event) => setHandle(event.target.value)}
+                aria-describedby="pr-claim-hint"
+                onChange={(event) => { setHandle(normalizeClaimHandle(event.target.value)); setHandleError(""); }}
               />
             </label>
             <button className="pr-btn" type="submit">Claim your link</button>
           </form>
+          <p id="pr-claim-hint" className="pr-claim-hint" aria-live="polite">{handleError || (handle ? "Availability is confirmed after sign-up." : "Choose a free username; letters, numbers and underscores.")}</p>
           <div className="pr-hero-links">
             <span>Free to start. Made to stand out.</span>
             <Link className="pr-play-small" to="/reels"><b>▶</b> Explore Reels</Link>
