@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { canonicalFor, isReelsPath, LINKS_SITE, REELS_SITE } from "@/lib/canonical";
+import { baddieLinkPageSeo } from "@/lib/baddielinkSeo";
 
 // Account, checkout and admin screens are tools, not pages: they must never be
 // indexed and must never declare a canonical address. Applied from the router so
@@ -67,7 +68,8 @@ export default function useUtilityRouteSeo() {
     const indexable = (meta.getAttribute("content") || "").startsWith("index");
     if (!indexable) return;
 
-    const expected = canonicalFor(pathname);
+    const linkSeo = baddieLinkPageSeo(window.location.hostname, pathname);
+    const expected = linkSeo?.canonical || canonicalFor(pathname);
     const canonical = document.querySelector('link[rel="canonical"]');
 
     if (!canonical) {
@@ -79,7 +81,7 @@ export default function useUtilityRouteSeo() {
     }
 
     const href = canonical.getAttribute("href") || "";
-    const mustFix =
+    const mustFix = !!linkSeo ||
       // never a base44.app canonical, on any host
       href.includes(".base44.app") ||
       // the retired link-in-bio host is never canonical
