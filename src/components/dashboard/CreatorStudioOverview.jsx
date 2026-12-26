@@ -1,9 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Film, Link2, Nfc, Sparkles, Wallet, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Film, Link2, Nfc, Sparkles, Wallet, MessageCircle, Radio } from "lucide-react";
 const SHORTCUTS = [
   { label: "My BaddieLink", text: "Edit your profile, links and look", icon: Link2, tab: "profile" },
   { label: "My Reels", text: "Manage your videos and submissions", icon: Film, tab: "reels" },
+  { label: "Live Studio", text: "Plan your broadcasts and test your camera", icon: Radio, tab: "broadcast" },
   { label: "Earnings", text: "See your creator payment status", icon: Wallet, to: "/creator/earnings" },
   { label: "Messages", text: "Open your creator inbox", icon: MessageCircle, to: "/messages" },
   { label: "BaddieTap", text: "Manage cards, QR and NFC devices", icon: Nfc, tab: "mytap" },
