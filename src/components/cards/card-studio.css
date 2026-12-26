@@ -1,0 +1,6 @@
+/* Keep the existing mobile navigation, but reserve enough room for the order
+   buttons and avoid placing the floating assistant over the purchase flow. */
+@media (max-width: 767px) {
+  .card-studio-order { padding-bottom: 80px; }
+  body:has(.card-studio-order) .josyln-launcher-btn { display: none; }
+}
