@@ -1,0 +1,43 @@
+/* Scoped restyle of the BaddieReels discovery front door. */
+.rtvh { --surface:#1b141f; --surface-2:#2e1c2c; --line:rgba(255,211,230,.14); --text:#fff7f5; --muted:#c8b8c2; --pink:#ff7cb8; background:radial-gradient(ellipse at 77% 3%,#301a2c 0%,#110d15 30%,#0c0a0f 68%); }
+.rtvh .rtvh-top { background:rgba(14,10,17,.96); }
+.rtvh .rtvh-top-row,.rtvh .rtvh-main,.rtvh .rtvh-foot { max-width:1280px; }
+.rtvh .rtvh-top-row { padding-block:12px; }
+.rtvh .rtvh-hero-grid { border-bottom:1px solid var(--line); padding-block:28px 26px; gap:24px; }
+.rtvh .rtvh-h1 { font-family:"Playfair Display",Georgia,serif; letter-spacing:-.055em; font-weight:650; font-size:clamp(41px,7.2vw,82px); line-height:.99; }
+.rtvh .rtvh-h1 span { color:#f4b8cf; font-style:italic; }
+.rtvh .rtvh-h1-sub { font-size:clamp(15px,2vw,21px); font-weight:700; }
+.rtvh .rtvh-eyebrow,.rtvh .rtvh-kicker { color:#ffb4d5; }
+.rtvh .rtvh-lead { font-size:16px; line-height:1.65; color:var(--muted); }
+.rtvh .rtvh-join,.rtvh .rtvh-btn-primary,.rtvh .rtvh-cta,.rtvh .rtvh-chip-on { background:#fbb3d3; color:#1f101c; border-color:#fbb3d3; }
+.rtvh .rtvh-chip-on:hover,.rtvh .rtvh-btn-primary:hover { background:#ffe0ef; color:#1f101c; }
+.rtvh .rtvh-btn { border-radius:12px; min-height:48px; }
+.rtvh .rtvh-btn-ghost { border-color:#78556a; }
+.rtvh .rtvh-hero-note { color:var(--muted); }
+.rtvh .rtvh-hero-visual { max-width:none; min-width:0; }
+.rtvh .rtvh-hero-visual .rtvh-hero-card,.rtvh .rtvh-hero-art { border:1px solid #765166; border-radius:20px; aspect-ratio:16/10; max-height:360px; box-shadow:0 16px 36px #0005; }
+.rtvh .rtvh-hero-img { object-position:50% 32%; }
+.rtvh .rtvh-hero-badge { background:#241321d9; color:#fff4f7; }
+.rtvh .rtvh-hero-badge-soft { background:#fac2de; color:#241321; }
+.rtvh .rtvh-hero-play { background:#22131ec9; border-color:#f8bfd8; width:58px; height:58px; }
+.rtvh .rtvh-sec#discover { margin-top:22px; padding-top:0; border-top:0; }
+.rtvh .rtvh-sec#discover .rtvh-sec-title { font-size:30px; }
+.rtvh .rtvh-chip { min-height:42px; border-radius:10px; padding-inline:17px; }
+.rtvh .rtvh-head-title { font-size:22px; letter-spacing:-.025em; }
+.rtvh .rtvh-grid { gap:14px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.rtvh .rtvh-tile { height:auto; aspect-ratio:auto; display:flex; flex-direction:column; border:1px solid var(--line); border-radius:16px; background:var(--surface); color:var(--text); text-align:left; transition:border-color .18s; }
+.rtvh .rtvh-tile:hover { border-color:#d98daf; }
+.rtvh .rtvh-tile-media { position:relative; display:block; width:100%; aspect-ratio:9/14; overflow:hidden; border-radius:15px 15px 0 0; }
+.rtvh .rtvh-tile-play { width:40px;height:40px;background:#1a101db8; border-color:#fff7; }
+.rtvh .rtvh-tile-details { display:grid; gap:5px; padding:12px; width:100%; min-width:0; }
+.rtvh .rtvh-tile-details strong { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:13px; line-height:1.3; }
+.rtvh .rtvh-tile-details small { color:var(--muted); font-size:11px; overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.rtvh .rtvh-creator,.rtvh .rtvh-pillar { border:1px solid var(--line); background:linear-gradient(135deg,#241724,#19131d); }
+.rtvh .rtvh-pillar-icon { background:#4a293d; color:#ffc9dd; }
+.rtvh .rtvh-sec-title { font-family:"Playfair Display",Georgia,serif; font-weight:650; font-size:clamp(26px,4vw,39px); }
+.rtvh .rtvh-final { background:radial-gradient(ellipse at 80% 15%,#56314a,#281a2a 50%,#1b141e); border-color:#865876; }
+.rtvh .rtvh-bottom { background:#140e19; }
+.rtvh .rtvh-tab-create .rtvh-tab-icon { background:#fbb3d3; color:#1f101c; }
+@media(min-width:640px) { .rtvh .rtvh-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(min-width:900px) { .rtvh .rtvh-hero-grid { grid-template-columns:1fr 1fr; padding:38px 0 28px; align-items:center; } .rtvh .rtvh-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; } }
+@media(max-width:639px) { .rtvh .rtvh-hero-grid { gap:17px;padding-block:23px 18px; } .rtvh .rtvh-hero-grid .rtvh-h1 { font-size:44px; } .rtvh .rtvh-hero-visual .rtvh-hero-card,.rtvh .rtvh-hero-art { aspect-ratio:16/10; } .rtvh .rtvh-grid { gap:9px; } .rtvh .rtvh-tile-details { padding:9px; } .rtvh .rtvh-tile-details strong { font-size:12px; } }

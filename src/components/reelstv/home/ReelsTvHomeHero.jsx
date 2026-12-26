@@ -7,13 +7,13 @@ import { Play, UserPlus } from "lucide-react";
 export default function ReelsTvHomeHero({ signedIn }) {
   return (
     <div className="rtvh-hero-text">
-      <p className="rtvh-eyebrow">The home for women creators</p>
+      <p className="rtvh-eyebrow">THE BADDIE EDIT • VIDEO DISCOVERY</p>
       <h1 className="rtvh-h1">
-        Where all the <span>baddies</span> at?
+        Where all the<br /><span>baddies</span> at?
       </h1>
-      <p className="rtvh-h1-sub">Reels. Profiles. One tap.</p>
+      <p className="rtvh-h1-sub">Real creators. Your next favorite video.</p>
       <p className="rtvh-lead">
-        Discover women creators, watch short videos and follow the people you love. Build your BaddieLink creator website and manage your business with the same account.
+        Watch short videos from women creators, discover fresh faces and connect with their personal pages.
       </p>
       <div className="rtvh-ctas">
         <Link to="/reels" className="rtvh-btn rtvh-btn-primary">

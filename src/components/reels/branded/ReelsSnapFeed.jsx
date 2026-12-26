@@ -3,13 +3,12 @@ import ReelsFeedItem from "@/components/reels/branded/ReelsFeedItem";
 
 // One reel per screen. Only the card filling the viewport is allowed to play,
 // and the next page is requested as the last card comes into view.
-export default function ReelsSnapFeed({ hero, items, user, onAction, onSearchTag, hasMore, loadingMore, onLoadMore }) {
+export default function ReelsSnapFeed({ items, user, onAction, onSearchTag, hasMore, loadingMore, onLoadMore }) {
   const scroll = useRef(null);
   const more = useRef(null);
   const busy = useRef(false);
   const loadRef = useRef(onLoadMore);
-  // -1 until a card actually fills the viewport: the hero is the first snap
-  // page, so nothing plays behind it on load.
+  // Nothing plays until a visible card fills the viewport.
   const [active, setActive] = useState(-1);
 
   useEffect(() => { loadRef.current = onLoadMore; });
@@ -18,14 +17,13 @@ export default function ReelsSnapFeed({ hero, items, user, onAction, onSearchTag
   useEffect(() => {
     const root = scroll.current;
     if (!root) return;
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => {
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
-          setActive(Number(entry.target.dataset.index));
-        }
-      }),
-      { root, threshold: [0.65] }
-    );
+    const visible = new Map();
+    setActive(-1);
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) visible.set(Number(entry.target.dataset.index), entry.isIntersecting ? entry.intersectionRatio : 0);
+      const best = [...visible.entries()].filter(([,ratio]) => ratio >= 0.65).sort((a,b) => b[1]-a[1])[0];
+      setActive(best ? best[0] : -1);
+    }, { root, threshold: [0, 0.65, 1] });
     root.querySelectorAll("[data-br-item]").forEach((element) => observer.observe(element));
     return () => observer.disconnect();
   }, [items]);
@@ -64,7 +62,6 @@ export default function ReelsSnapFeed({ hero, items, user, onAction, onSearchTag
 
   return (
     <div ref={scroll} id="br-reels-scroll" className="br-scroll" tabIndex={0} onKeyDown={onKeyDown} aria-label="Baddie Reels vertical feed">
-      {hero}
       <div id="br-feed-start" className="br-feed-anchor" aria-hidden="true" />
       {items.map((vibe, index) => (
         <ReelsFeedItem

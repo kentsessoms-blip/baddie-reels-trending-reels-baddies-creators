@@ -7,6 +7,7 @@ import VibesActionSheet from "@/components/vibes/feed/VibesActionSheet";
 import VibesCreateSheet from "@/components/vibes/feed/VibesCreateSheet";
 import ReelsBrandHeader from "@/components/reels/branded/ReelsBrandHeader";
 import ReelsHero from "@/components/reels/branded/ReelsHero";
+import ReelsDesktopPanel from "@/components/reels/branded/ReelsDesktopPanel";
 import ReelsSnapFeed from "@/components/reels/branded/ReelsSnapFeed";
 import ReelsBottomNav from "@/components/reels/branded/ReelsBottomNav";
 import ReelsDiscoverSheet from "@/components/reels/branded/ReelsDiscoverSheet";
@@ -15,6 +16,7 @@ import ReelsEmpty from "@/components/reels/branded/ReelsEmpty";
 import "@/components/vibes/feed/VibesFeed.css";
 import "@/components/reels/branded/reels-brand.css";
 import "@/components/reels/branded/reels-mobile.css";
+import "@/components/reels/branded/reels-editorial.css";
 
 const prefersReduced = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -39,6 +41,7 @@ const scrollToTop = () =>
 // /vibes/welcome as the separate BaddieVibes welcome page.
 export default function BaddieReels() {
   const { user } = useAuth();
+  useEffect(() => { document.body.classList.add("br-page-open"); return () => document.body.classList.remove("br-page-open"); }, []);
   const [tab, setTab] = useState("for_you");
   const [theme, setTheme] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -58,6 +61,8 @@ export default function BaddieReels() {
 
   const accountPath = user ? "/dashboard" : "/register";
 
+  // Reset the scroll after changing filters; an explicit deep link still takes priority.
+  useEffect(() => { document.getElementById("br-reels-scroll")?.scrollTo({ top: 0, behavior: "auto" }); }, [tab, theme, debouncedSearch]);
   // A homepage card opens this feed at its own reel (?v=<reel id>).
   const deepLinkReel = new URLSearchParams(window.location.search).get("v");
   useEffect(() => {
@@ -136,6 +141,8 @@ export default function BaddieReels() {
       <ReelsBrandHeader
         tab={tab}
         onTab={setTab}
+        theme={theme}
+        onTheme={chooseTheme}
         searchOpen={searchOpen}
         search={search}
         onSearch={setSearch}
@@ -149,9 +156,9 @@ export default function BaddieReels() {
       {query && <p className="br-searchnote" role="status">Results for <strong>{query}</strong></p>}
 
       <div className="br-stage">
+        <ReelsDesktopPanel side="left" theme={theme} onTheme={chooseTheme} onDiscover={() => setDiscover(true)} />
         {hasFeed ? (
           <ReelsSnapFeed
-            hero={hero}
             items={items}
             user={user}
             onAction={onAction}
@@ -161,12 +168,13 @@ export default function BaddieReels() {
             onLoadMore={() => feed.fetchNextPage()}
           />
         ) : (
-          <div className="br-scroll">
-            {hero}
+          <div className="br-scroll br-scroll-empty" id="br-reels-scroll">
             <div id="br-feed-start" className="br-feed-anchor" aria-hidden="true" />
             <div className="br-state-block">{state}</div>
+            {!restricted && !failed && !feed.isPending && !query && theme === "" && tab === "for_you" && hero}
           </div>
         )}
+        <ReelsDesktopPanel side="right" onCreate={openCreate} user={user} />
       </div>
 
       <ReelsBottomNav

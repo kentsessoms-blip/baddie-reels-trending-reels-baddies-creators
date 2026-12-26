@@ -20,6 +20,7 @@ import ReelsTvAboutSection from "@/components/reelstv/home/ReelsTvAboutSection";
 import ReelsTvHomeBottomNav from "@/components/reelstv/home/ReelsTvHomeBottomNav";
 import "@/components/reelstv/reelstv.css";
 import "@/components/reelstv/home/reelstv-home.css";
+import "@/components/reelstv/home/reelstv-editorial.css";
 
 const TITLE = "BaddieReels.tv | Where All The Baddies At";
 const DESCRIPTION =
@@ -201,7 +202,6 @@ export default function ReelsTvHome() {
 
           {loading && (
             <div aria-busy="true" aria-live="polite">
-              <div className="rtvh-skel-hero" />
               <div className="rtvh-skel-grid">
                 {Array.from({ length: 9 }).map((_, index) => <span key={index} />)}
               </div>
@@ -287,7 +287,7 @@ export default function ReelsTvHome() {
           <nav className="rtvh-foot-links" aria-label="Footer">
             <Link to="/reels">Watch Reels</Link>
             <Link to="/reels-tv/places">Baddies Worldwide</Link>
-            <Link to="/reels-tv/plans">Memberships</Link>
+            <Link to="/pricing">Memberships</Link>
             <Link to="/help">Help</Link>
             <Link to="/privacy-policy">Privacy</Link>
             <Link to="/terms-of-use">Terms</Link>

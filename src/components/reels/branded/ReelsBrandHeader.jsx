@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Plus, Search, X } from "lucide-react";
 import BaddieBrand from "@/components/brand/BaddieBrand";
+import { REEL_CATEGORIES } from "./reelsCategories";
 import "@/components/brand/brand.css";
 
 // The Baddie Reels wordmark, feed tabs and search. On desktop the five
@@ -15,6 +16,8 @@ const TABS = [
 export default function ReelsBrandHeader({
   tab,
   onTab,
+  theme,
+  onTheme,
   searchOpen,
   search,
   onSearch,
@@ -27,7 +30,7 @@ export default function ReelsBrandHeader({
   return (
     <header className="br-head">
       <div className="br-head-row">
-        <BaddieBrand to="/" suffix="Reels" />
+        <BaddieBrand to="/reels-tv" suffix="Reels" />
 
         <div className="br-desktop-nav">
           <Link to="/baddielink" className="br-desktop-link">BaddieLink</Link>
@@ -79,6 +82,7 @@ export default function ReelsBrandHeader({
           </button>
         ))}
       </div>
+      <div className="br-mobile-categories" aria-label="Reel categories">{REEL_CATEGORIES.map(category => <button type="button" key={category.id || "all"} className={theme === category.id ? "br-mini-category is-selected" : "br-mini-category"} aria-pressed={theme === category.id} onClick={() => onTheme(category.id)}>{category.label}</button>)}</div>
     </header>
   );
 }

@@ -36,16 +36,14 @@ export default function ReelsTvGridTile({ reel, onOpen, eager = false }) {
         )}
         <span className="rtvh-tile-shade" aria-hidden="true" />
         <span className="rtvh-tile-play" aria-hidden="true"><Play size={11} className="fill-current" /></span>
-        <span className="rtvh-tile-views">
-          <Play size={9} className="fill-current" aria-hidden="true" />
-          {views || ""}
-        </span>
+        {views && <span className="rtvh-tile-views"><Play size={9} className="fill-current" aria-hidden="true" />{views}</span>}
         {duration > 0 && (
           <span className="rtvh-tile-time">
             {Math.floor(duration / 60)}:{String(duration % 60).padStart(2, "0")}
           </span>
         )}
       </span>
+      <span className="rtvh-tile-details"><strong>{reel.title || reel.caption || "Watch reel"}</strong><small>{creator.username ? `@${creator.username}` : creator.display_name || "Creator"}</small></span>
     </button>
   );
 }

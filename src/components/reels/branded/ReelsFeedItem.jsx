@@ -116,8 +116,8 @@ export default function ReelsFeedItem({ vibe, index, active, user, onAction, onS
 
         {profilePath && (
           <div className="br-links">
-            <Link to={profilePath} className="br-link">BaddiePage + AI</Link>
-            <button type="button" className="br-link" onClick={() => onAction("more", vibe)}>Creator &amp; reel options</button>
+            <Link to={profilePath} className="br-link">View creator profile</Link>
+            <button type="button" className="br-link" onClick={() => onAction("more", vibe)}>More options</button>
           </div>
         )}
       </div>
