@@ -69,6 +69,32 @@
         // BaddieReels is the front door on every domain this app serves, so "/"
         // carries the reels identity and canonical no matter which host asked.
         var frontPath = window.location.pathname.replace(/\/+$/, '') || '/';
+        if (host === 'baddielink.me' && ['/', '/home', '/baddielink', '/reels'].includes(frontPath)) {
+          var linkReels = frontPath === '/reels';
+          var linkTitle = linkReels ? 'Baddie Reels | Short Videos & Creators' : 'BaddieLink | Link in Bio & Creator Profiles';
+          var linkDescription = linkReels ? 'Discover short videos from Baddie creators. Watch reels and share your profile on BaddieLink.' : 'Create your free BaddieLink profile, share links and reels, and connect with new audiences in one beautiful page.';
+          var linkCanonical = linkReels ? 'https://baddiereels.tv/reels' : 'https://baddielink.me/';
+          var linkImage = linkReels ? 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/e48b9bdc8dc275e98a809e8421c9bc0b_generated_image.png' : 'https://media.base44.com/images/public/6ab041b4a106539f0880807e/5310c8b46_generated_image.png';
+          var applyLinkSeo = function () {
+            document.title = linkTitle;
+            setContent('meta[name="description"]', linkDescription);
+            setContent('meta[property="og:title"]', linkTitle);
+            setContent('meta[property="og:description"]', linkDescription);
+            setContent('meta[property="og:url"]', linkCanonical);
+            setContent('meta[property="og:site_name"]', 'BaddieLink');
+            setContent('meta[property="og:image"]', linkImage);
+            setContent('meta[name="twitter:title"]', linkTitle);
+            setContent('meta[name="twitter:description"]', linkDescription);
+            setContent('meta[name="twitter:image"]', linkImage);
+            var linkCanonicalTag = document.querySelector('link[rel="canonical"]');
+            if (linkCanonicalTag) linkCanonicalTag.setAttribute('href', linkCanonical);
+          };
+          applyLinkSeo();
+          assertSoon(function () {
+            if ((window.location.pathname.replace(/\/+$/, '') || '/') === frontPath) applyLinkSeo();
+          });
+          return;
+        }
         if (frontPath === '/') {
           var frontTitle = 'BaddieReels.tv | Where All The Baddies At';
           var frontDescription = 'Watch short vertical reels from Baddie creators on BaddieReels.tv. Discover, watch, follow and get discovered.';
