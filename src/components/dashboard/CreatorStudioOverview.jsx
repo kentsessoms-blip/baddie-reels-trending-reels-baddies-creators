@@ -4,6 +4,7 @@ import { ArrowUpRight, Film, Link2, Nfc, Sparkles, Wallet, MessageCircle, Radio 
 const SHORTCUTS = [
   { label: "My BaddieLink", text: "Edit your profile, links and look", icon: Link2, tab: "profile" },
   { label: "My Reels", text: "Manage your videos and submissions", icon: Film, tab: "reels" },
+  { label: "Cross-post Reels", text: "Prepare one video for your social channels", icon: Film, tab: "crosspost" },
   { label: "Live Studio", text: "Plan your broadcasts and test your camera", icon: Radio, tab: "broadcast" },
   { label: "Earnings", text: "See your creator payment status", icon: Wallet, to: "/creator/earnings" },
   { label: "Messages", text: "Open your creator inbox", icon: MessageCircle, to: "/messages" },

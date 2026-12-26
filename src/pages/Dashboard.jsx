@@ -38,6 +38,7 @@ import VibeCreateActions from "@/components/dashboard/VibeCreateActions";
 import CreatorStudioNav from "@/components/dashboard/CreatorStudioNav";
 import CreatorStudioOverview from "@/components/dashboard/CreatorStudioOverview";
 import LiveStudioPanel from "@/components/dashboard/LiveStudioPanel";
+import ReelPublisher from "@/components/dashboard/ReelPublisher";
 import { resolveStudioTab } from "@/lib/creatorStudio";
 import { trialDaysLabel } from "@/lib/premiumTrialCopy";
 import MobileNav from "@/components/nav/MobileNav";
@@ -55,7 +56,7 @@ export default function Dashboard() {
   const [profileDirty, setProfileDirty] = useState(false);
   const confirmLeave = useUnsavedNavigation(dirty || profileDirty);
   const setTab = (next) => {
-    if (next === tab) return;
+    if (next === tab || (tab === 'crosspost' && !confirmLeave())) return;
     const params = new URLSearchParams(searchParams);
     params.set('tab', next);
     setSearchParams(params);
@@ -191,6 +192,7 @@ export default function Dashboard() {
           {tab === "import" && <LinkImportPanel profile={profile} onOpenTab={setTab} />}
           {tab === "reels" && <MyReelsManager profile={profile} entitlement={entitlement} />}
           {tab === "broadcast" && <LiveStudioPanel profile={profile} brand="Baddie" onOpenTab={setTab} />}
+          {tab === "crosspost" && <ReelPublisher key={profile.id} brand="Baddie" profile={profile} user={user} onDirty={setDirty} onOpenTab={setTab} />}
           {tab === "video" && <LatestVideoPanel profile={profile} />}
           {tab === "analytics" && <AnalyticsDashboard profile={profile} />}
           {tab === "growth" && <ChartSuspense><LazyVibesGrowthTab /></ChartSuspense>}
