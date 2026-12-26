@@ -3,6 +3,7 @@ import {
   ORGANIZATION_ID,
   CANDIDATE_POOL,
   SHOWCASE_STATUS,
+  SHOWCASE_CATEGORIES,
   AUDIENCE_FRESH_DAYS,
   asArray,
   buildPublicCard,
@@ -128,6 +129,10 @@ export default async function (req: Request): Promise<Response> {
       }
     }
 
+    // Directory filters are applied on approved opt-in records before the bounded pool, then checked again before projection.
+    const category = SHOWCASE_CATEGORIES.includes(body?.category) ? body.category : '';
+    if (category) query.categories = category;
+    if (body?.verified_only === true) query.verified = true;
     const pool = asArray(await base44.asServiceRole.entities.ShowcaseProfile.filter(query, '-updated_date', CANDIDATE_POOL));
     if (!pool.length) {
       return Response.json({
@@ -167,8 +172,8 @@ export default async function (req: Request): Promise<Response> {
     if (viewer?.id) {
       excludedUserIds.add(String(viewer.id));
       const [blockedByViewer, blockingViewer] = await Promise.all([
-        asArray(await base44.asServiceRole.entities.UserBlock.filter({ blocker_user_id: viewer.id }, '-created_date', 200).catch(() => [])),
-        asArray(await base44.asServiceRole.entities.UserBlock.filter({ blocked_user_id: viewer.id }, '-created_date', 200).catch(() => [])),
+        asArray(await base44.asServiceRole.entities.UserBlock.filter({ blocker_user_id: viewer.id }, '-created_date', 200)),
+        asArray(await base44.asServiceRole.entities.UserBlock.filter({ blocked_user_id: viewer.id }, '-created_date', 200)),
       ]);
       for (const block of [...blockedByViewer, ...blockingViewer]) {
         if (block?.blocker_user_id) excludedUserIds.add(String(block.blocker_user_id));
@@ -202,8 +207,12 @@ export default async function (req: Request): Promise<Response> {
       });
     }
 
-    const page = eligible.slice(offset, offset + limit);
-    const hasMore = eligible.length > offset + limit;
+    const filtered = eligible.filter((row: any) => (!category || (Array.isArray(row.categories) && row.categories.includes(category))) && (body?.verified_only !== true || row.verified === true));
+    if (body?.sort === 'newest') {
+      filtered.sort((a: any,b: any) => String(profileById[b.profile_id]?.created_date || '').localeCompare(String(profileById[a.profile_id]?.created_date || '')) || String(a.id).localeCompare(String(b.id)));
+    }
+    const page = filtered.slice(offset, offset + limit);
+    const hasMore = filtered.length > offset + limit;
 
     // Audience metrics: only connections authorized under a provider's terms,
     // with a fresh server-fetched count. Never a self-entered or stale number.
