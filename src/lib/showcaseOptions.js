@@ -61,7 +61,7 @@ export const COUNTRY_OPTIONS = COUNTRY_RAW.split('|')
   })
   .sort((a, b) => a.name.localeCompare(b.name));
 
-export const SHOWCASE_CATEGORIES = ['creator', 'model', 'entrepreneur', 'artist', 'influencer', 'business_owner', 'other'];
+export const SHOWCASE_CATEGORIES = ['creator', 'model', 'entrepreneur', 'artist', 'influencer', 'business_owner', 'other', 'lifestyle', 'fitness', 'fashion_beauty', 'gaming', 'travel', 'music', 'nightlife', 'automotive', 'podcast', 'tech', 'sports', 'food', 'education', 'photography', 'comedian', 'streamer'];
 
 export const SHOWCASE_CATEGORY_LABELS = {
   creator: 'Creator',
@@ -71,6 +71,22 @@ export const SHOWCASE_CATEGORY_LABELS = {
   influencer: 'Influencer',
   business_owner: 'Business Owner',
   other: 'Other',
+  lifestyle: 'Lifestyle',
+  fitness: 'Fitness',
+  fashion_beauty: 'Fashion & Beauty',
+  gaming: 'Gaming',
+  travel: 'Travel',
+  music: 'Music',
+  nightlife: 'Nightlife',
+  automotive: 'Automotive',
+  podcast: 'Podcasts',
+  tech: 'Technology',
+  sports: 'Sports',
+  food: 'Food',
+  education: 'Education',
+  photography: 'Photography',
+  comedian: 'Comedy',
+  streamer: 'Live Streaming',
 };
 
 export function countryCodeForName(name) {
