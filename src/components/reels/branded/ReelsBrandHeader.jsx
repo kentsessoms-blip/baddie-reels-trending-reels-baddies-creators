@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Plus, Search, X } from "lucide-react";
 import BaddieBrand from "@/components/brand/BaddieBrand";
+import { BaddieMenuTrigger } from "@/components/reelstv/shell/BaddieMenuContext";
 import { REEL_CATEGORIES } from "./reelsCategories";
 import "@/components/brand/brand.css";
 
@@ -49,9 +50,10 @@ export default function ReelsBrandHeader({
           >
             {searchOpen ? <X size={18} aria-hidden="true" /> : <Search size={18} aria-hidden="true" />}
           </button>
-          <button type="button" className="br-create" onClick={onCreate}>
-            <Plus size={15} aria-hidden="true" /> Create
+          <button type="button" className="br-create" onClick={onCreate} aria-label="Create a reel">
+            <Plus size={17} aria-hidden="true" /> <span className="br-create-label">Create</span>
           </button>
+          <BaddieMenuTrigger className="br-icon-btn br-inline-menu" size={20} />
         </div>
       </div>
 

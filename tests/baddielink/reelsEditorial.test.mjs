@@ -35,3 +35,17 @@ test('both stylesheets parse and discovery cards display real record values',()=
  assert.match(grid,/compactViews\(reel\.view_count\)/);
  assert.match(grid,/onClick=\{\(\) => onOpen\(reel\)\}/);
 });
+
+test('Reels header uses shared inline menu so floating menu cannot cover Create',()=>{
+ const header=read('src/components/reels/branded/ReelsBrandHeader.jsx');
+ assert.match(header,/BaddieMenuTrigger className="br-icon-btn br-inline-menu"/);
+ assert.match(header,/aria-label="Create a reel"/);
+ const menu=read('src/components/reelstv/shell/BaddieMenuContext.jsx');
+ assert.match(menu,/registerInlineTrigger/);
+ assert.match(menu,/menu\.hasInlineTrigger\) return null/);
+ const css=read('src/components/reels/branded/reels-editorial.css');
+ assert.match(css,/body\.br-page-open \{ overflow:hidden/);
+ assert.match(css,/body\.br-page-open \.bshell-fab \{ display:none/);
+ assert.match(css,/scrollbar-color:#80536d #1a121d/);
+ assert.match(css,/br-inline-menu \{ position:static/);
+});
