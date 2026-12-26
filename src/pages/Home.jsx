@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { base44 } from "@/api/base44Client";
+import MembershipOffers, { useMembershipCatalog } from "@/components/membership/MembershipOffers";
 import PremiumNav from "@/components/home/premium/PremiumNav";
 import PremiumHero from "@/components/home/premium/PremiumHero";
 import PremiumExplore from "@/components/home/premium/PremiumExplore";
@@ -13,6 +14,7 @@ import "@/components/home/premium/premium-home.css";
 // call to action. Every control leads to a feature that already exists; no
 // account, profile, Reel, subscription or payment data is touched here.
 export default function Home() {
+  const { catalog } = useMembershipCatalog();
   useEffect(() => { base44.analytics.track({ eventName: "homepage_viewed" }); }, []);
 
   return (
@@ -30,6 +32,7 @@ export default function Home() {
         </div>
         <PremiumFeatures />
         <PremiumExplore />
+        <MembershipOffers catalog={catalog} />
         <PremiumCta />
       </main>
       <PremiumFooter />

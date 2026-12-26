@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
+import MembershipOffers from "@/components/membership/MembershipOffers";
 import HomeNav from "@/components/home/HomeNav";
 import HomeFooter from "@/components/home/HomeFooter";
 import { Check, Loader2, Sparkles, Mic, MessageSquare, Lock } from "lucide-react";
@@ -27,7 +28,11 @@ export default function Pricing() {
   const premiumPlan = (data.plans || []).find((p) => p.plan === "premium" && p.interval === "month");
   const fmt = (c) => `$${(c / 100).toFixed(2)}`;
 
+  if (data.membership?.checkout_enabled) return <div className="bt-landing"><HomeNav /><main><MembershipOffers catalog={data.membership} /><p className="text-center text-sm text-white/60 pb-12 px-5">Existing Premium members keep their current price and benefits. <Link to="/dashboard?tab=pro" className="underline">Manage your membership</Link>.</p></main><HomeFooter /></div>;
+
   return <div className="bt-landing"><HomeNav /><main>
+    <MembershipOffers catalog={data.membership} />
+    <div className="text-center text-xs uppercase tracking-widest text-white/50 mt-8">Current membership offer</div>
     {/* Hero: the price and what the buyer gets, not a feature that isn't live. */}
     <section className="px-5vw py-16 text-center" style={{ paddingInline: "5vw", background: "radial-gradient(circle at 50% 30%,#c990a620,transparent 50%),#050505" }}>
       <p className="bt-kicker">PRICING</p>
