@@ -24,6 +24,7 @@ import { isBaddieHomeHost } from '@/lib/baddielinkHost';
 import ReservedHandleGuard from '@/components/reelstv/ReservedHandleGuard';
 
 const Home = React.lazy(() => import('@/pages/Home'));
+const FindPeople = React.lazy(() => import('@/pages/FindPeople'));
 const Pricing = React.lazy(() => import('@/pages/Pricing'));
 const BaddieProfile = React.lazy(() => import('@/pages/BaddieProfile'));
 const BaddieVibes = React.lazy(() => import('@/pages/BaddieVibes'));
@@ -155,6 +156,7 @@ const AuthenticatedApp = () => {
       <Route path="/baddielink" element={isTruckerHost() ? <TruckerBaddieLink /> : <Home />} />
       {/* The Links directory is the network's main navigation hub. */}
       <Route path="/links" element={<LinksPage />} />
+      <Route path="/people/find" element={<FindPeople />} />
       <Route path="/destinations" element={<Navigate to="/links" replace />} />
       {/* /baddie-id duplicated the homepage: it now resolves to it. */}
       <Route path="/baddie-id" element={<Navigate to="/" replace />} />

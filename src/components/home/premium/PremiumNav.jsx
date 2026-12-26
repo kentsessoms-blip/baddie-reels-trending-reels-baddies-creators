@@ -17,6 +17,7 @@ export default function PremiumNav() {
           <Link to="/baddielink" onClick={() => setOpen(false)}>BaddieLink</Link>
           <Link to="/tap" onClick={() => setOpen(false)}>BaddieTap</Link>
           <Link to="/reels" onClick={() => setOpen(false)}>Watch Reels</Link>
+          <Link to="/people/find" onClick={() => setOpen(false)}>Find People</Link>
           <Link to="/pricing" onClick={() => setOpen(false)}>Pricing</Link>
         </nav>
         <div className="pr-actions">
