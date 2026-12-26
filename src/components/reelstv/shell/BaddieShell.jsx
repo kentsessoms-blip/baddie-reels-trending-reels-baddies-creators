@@ -94,6 +94,7 @@ export default function BaddieShell() {
   const links = [
     { key: "home", label: "Home", note: "Your current Baddie homepage", to: "/", icon: Home },
     { key: "reels", label: "Watch Reels", note: "Discover creators and videos", to: "/reels", icon: Play },
+    { key: "discover", label: "Discover creators", note: "Browse categories, locations and trending creators", to: "/creators/discover", icon: UsersRound },
     { key: "people", label: "Find People", note: "Search and follow approved creators", to: "/people/find", icon: UsersRound },
     {
       key: "profile",
