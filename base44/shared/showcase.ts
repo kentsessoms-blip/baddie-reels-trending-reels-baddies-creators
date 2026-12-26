@@ -11,7 +11,7 @@ export const AUDIENCE_FRESH_DAYS = 30;
 export const CANDIDATE_POOL = 120;
 export const MAX_CATEGORIES = 3;
 
-export const SHOWCASE_CATEGORIES = ['creator', 'model', 'entrepreneur', 'artist', 'influencer', 'business_owner', 'other'];
+export const SHOWCASE_CATEGORIES = ['creator', 'model', 'entrepreneur', 'artist', 'influencer', 'business_owner', 'other', 'lifestyle', 'fitness', 'fashion_beauty', 'gaming', 'travel', 'music', 'nightlife', 'automotive', 'podcast', 'tech', 'sports', 'food', 'education', 'photography', 'comedian', 'streamer'];
 
 export const SHOWCASE_STATUS = {
   DRAFT: 'draft',
@@ -206,6 +206,8 @@ export function isShowcaseEligible(showcase: any, profile: any) {
   if (showcase.discovery_opt_in !== true) return { eligible: false, reason: 'not_opted_in' };
   if (showcase.showcase_status !== SHOWCASE_STATUS.APPROVED) return { eligible: false, reason: 'not_approved' };
   if (!profile) return { eligible: false, reason: 'missing_profile' };
+  if ((profile.organization_id && profile.organization_id !== ORGANIZATION_ID) || (showcase.organization_id && showcase.organization_id !== ORGANIZATION_ID) || (showcase.user_id && profile.created_by_id && showcase.user_id !== profile.created_by_id)) return { eligible: false, reason: 'wrong_owner_or_organization' };
+  if (profile.is_private === true || ['suspended','banned','disabled'].includes(profile.member_status) || profile.requires_verified_age === true) return { eligible: false, reason: 'restricted_profile' };
   if (!profile.username || !profile.photo_url) return { eligible: false, reason: 'incomplete_profile' };
   // A scheduled profile is only public inside its own window.
   const visibility = effectiveProfileVisibility(profile);
@@ -307,8 +309,8 @@ export function buildPublicCard({ showcase, profile, audience, votes, baddielink
   const location = publicLocation(showcase);
   return {
     id: showcase.id,
-    username: showcase.username || profile?.username || '',
-    display_name: showcase.display_name || profile?.display_name || '',
+    username: profile?.username || showcase.username || '',
+    display_name: profile?.display_name || showcase.display_name || '',
     photo_url: profile?.photo_url || showcase.photo_url || '',
     verified: showcase.verified === true,
     city: location.city,
@@ -321,7 +323,7 @@ export function buildPublicCard({ showcase, profile, audience, votes, baddielink
     audience: audience || null,
     votes: votes || null,
     baddielink_followers: Number(baddielink_followers) || 0,
-    profile_url: showcase.username ? `/${showcase.username}` : null,
+    profile_url: profile?.username ? `/${profile.username}` : null,
   };
 }
 
