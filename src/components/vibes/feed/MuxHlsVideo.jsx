@@ -44,7 +44,8 @@ export default function MuxHlsVideo({ playbackId, playing, onInteract, onAlterna
     } else if (Hls.isSupported()) {
       instance = new Hls({ capLevelToPlayerSize: true });
       hls.current = instance;
-      // A parsed manifest is not playable media. Wait for the video element\n      // to be ready instead of issuing an early, potentially rejected play().
+      // A parsed manifest is not playable media. Wait for the video element
+      // to be ready instead of issuing an early, potentially rejected play().
       instance.on(Hls.Events.ERROR, (_event, data) => {
         if (disposed || !data?.fatal) return;
         // The first failure is recoverable via a deliberate retry or the
@@ -144,7 +145,7 @@ export default function MuxHlsVideo({ playbackId, playing, onInteract, onAlterna
         playsInline
         muted={muted}
         loop
-        preload="metadata"
+        preload={playing === false ? "metadata" : "auto"}
         onCanPlay={() => setReady(true)}
         onPlay={() => setNeedsTap(false)}
         onError={() => { if (video.current?.getAttribute("src")) setFailed(true); }}
