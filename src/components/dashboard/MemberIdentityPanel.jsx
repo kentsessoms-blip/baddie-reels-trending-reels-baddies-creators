@@ -81,7 +81,7 @@ export default function MemberIdentityPanel({ user, profile }) {
           <div>
             <p className="text-xs text-white/50 mb-1">Permanent Member ID</p>
             <div className="flex items-center gap-2">
-              <code className="flex-1 rounded-lg bg-black/40 border border-white/10 px-3 py-2 text-lg font-semibold tracking-wider text-fuchsia-300">{data.member_id || data.member_number}</code>
+              <code className="flex-1 min-w-0 break-all rounded-lg bg-black/40 border border-white/10 px-3 py-2 text-sm sm:text-lg font-semibold tracking-wide text-fuchsia-300">{data.member_id || data.member_number}</code>
               <Button size="icon" variant="ghost" onClick={() => copy('num', data.member_id || data.member_number)} aria-label="Copy member number">{copied === 'num' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}</Button>
             </div>
             <p className="text-[11px] text-white/40 mt-1">Assigned once. Not a credential — it can't unlock your account or records. Legacy reference: {data.member_number}.</p>

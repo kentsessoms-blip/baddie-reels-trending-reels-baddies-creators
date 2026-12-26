@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ORG_ID } from '../base44/shared/cardActivation.ts';
 import { deriveMemberId, normalizeMemberLookup, getOrCreateMemberIdentity, setPrimaryCard } from '../base44/shared/memberIdentity.ts';
-import { replacementAllowed, requestPatch, safeReplacement } from '../base44/shared/nfcReplacement.ts';
+import { replacementAllowed, requestPatch, safeReplacement, replacementLinkError, replacementLinkPatch } from '../base44/shared/nfcReplacement.ts';
 const pref=ORG_ID==='badgirl'?'BB':'BL';
 function entity(rows){
   return {rows,filter:async q=>rows.filter(x=>Object.entries(q).every(([k,v])=>x[k]===v)),get:async id=>rows.find(x=>x.id===id)||null,
@@ -39,3 +39,13 @@ test('replacement only allowed on owned lost product in same org, idempotent and
  assert.throws(()=>requestPatch(card,'unknown','id','now'));assert.equal('claim_pin' in safeReplacement({...card,...patch}),false);
 });
 test('cross-organization identity is not silently adopted',async()=>{await assert.rejects(()=>getOrCreateMemberIdentity(sr([{id:'i',user_id:'u',organization_id:'other'}]),'u'));});
+
+test('link replacement requires reviewed loss, correct brand, unclaimed/assigned inventory and product type',()=>{
+ const old={id:'old',owner_id:'u',organization_id:ORG_ID,status:'lost',replacement_request_status:'reviewed',replacement_member_id:'permanent',replacement_product:'card'};
+ const next={id:'new',card_code:'NEW123',organization_id:ORG_ID,status:'active',registration_source:'pre_issued',product_type:'card'};
+ assert.equal(replacementLinkError(old,next,ORG_ID),'');
+ for(const bad of [{owner_id:'other'},{status:'lost'},{organization_id:'other'},{product_type:'keychain'},{replacement_for_card_id:'other'},{claimed:true},{registration_source:'self_registered'},{source_order_id:'unpaid'}])assert.ok(replacementLinkError(old,{...next,...bad},ORG_ID));
+ assert.ok(replacementLinkError({...old,replacement_request_status:'requested'},next,ORG_ID));
+ assert.equal(replacementLinkError(old,{...next,owner_id:'u',status:'pending',assignment_source:'admin_account',replacement_for_card_id:'old'},ORG_ID),'');
+ const linked={...old,...replacementLinkPatch(old,next,'now')};assert.equal(linked.status,'replaced');assert.equal(linked.replacement_member_id,'permanent');assert.equal(linked.replaced_by,'new');assert.equal(safeReplacement(linked).replacement_device_code,'NEW123');
+});

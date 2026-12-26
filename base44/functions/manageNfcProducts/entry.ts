@@ -123,7 +123,8 @@ export default async function (req: Request): Promise<Response> {
     if (!code) return Response.json({ error: 'Product is required.' }, { status: 400 });
     const cards = await sr.entities.NfcCard.filter({ card_code: code });
     const card = cards[0];
-    if (!card) return Response.json({ error: 'Product not found.' }, { status: 404 });
+    if (!card || card.organization_id !== ORG_ID) return Response.json({ error: 'Product not found.' }, { status: 404 });
+    if (['lost','replaced'].includes(card.status) || card.replacement_for_card_id) return Response.json({ error: 'Retired or reserved replacement products cannot be reassigned in this registry.' }, { status: 409 });
 
     if (action === 'set_status') {
       const status = String(body.status || '');

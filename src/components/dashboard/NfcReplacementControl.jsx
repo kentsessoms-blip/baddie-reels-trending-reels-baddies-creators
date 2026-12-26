@@ -16,7 +16,7 @@ export default function NfcReplacementControl({card,onReload}) {
     try{const {data}=await base44.functions.invoke('manageNfcReplacement',{action,card_id:card.id,product});if(!data?.item)throw new Error(data?.error||'Request failed.');await onReload();}
     catch(e){setError(e.response?.data?.error||e.message||'Unable to save request.');}finally{setBusy(false);}
   };
-  if(card.status==='replaced')return <p className="text-xs text-white/50">Retired product. Its old tap link is inactive.</p>;
+  if(card.status==='replaced')return <p className="text-xs text-white/50">Retired product. Its old tap link is inactive. {card.replacement_device_code?'Replacement linked: '+card.replacement_device_code+'. Activate the new product when received.':''}</p>;
   return <div className="mt-2 rounded-lg border border-white/10 bg-black/20 p-3 space-y-2">
     {card.status!=='lost'?<>
       {!confirm?<button type="button" className={btn+' text-rose-300'} onClick={()=>setConfirm(true)} disabled={busy}><ShieldOff className="mr-1 inline h-4 w-4"/>Report lost or stolen</button>:<>

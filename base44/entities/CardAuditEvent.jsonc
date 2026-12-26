@@ -53,7 +53,8 @@
         "setNextId",
         "replacement_request",
         "replacement_review",
-        "revoke_lost"
+        "revoke_lost",
+        "replacement_link"
       ]
     },
     "outcome": {

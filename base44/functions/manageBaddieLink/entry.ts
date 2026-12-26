@@ -14,6 +14,7 @@ export default async function(req: Request): Promise<Response> {
     const actorRole = card.owner_id === user.id ? 'member' : 'admin';
     const audit = (c, detail = '') => logCardEvent(base44.asServiceRole, { card: c, actorId: user.id, actorRole, action, outcome: 'success', detail });
     let patch = {};
+    if (['lost','replaced'].includes(card.status) && ['enable','reassign','detach','reissuePin','adminAssign','confirm_tap'].includes(action)) return Response.json({ error: 'Retired devices cannot be reactivated or reassigned.' }, { status: 409 });
     if (action === 'rename') patch = { nickname: String(value || '').trim().slice(0, 80) || card.nickname };
     else if (action === 'disable' && card.status === 'active') patch = { status: 'disabled', deactivated_date: new Date().toISOString() };
     else if (action === 'enable' && card.status === 'disabled') patch = { status: 'active', deactivated_date: null };
@@ -43,7 +44,7 @@ export default async function(req: Request): Promise<Response> {
     } else if (action === 'adminAssign' && user.role === 'admin' && !card.owner_id) {
       const profiles = await base44.asServiceRole.entities.BaddieProfile.filter({ created_by_id: String(value || '') });
       if (!profiles[0]) return Response.json({ error: 'Profile not found' }, { status: 404 });
-      patch = { owner_id: value, assigned_profile_id: profiles[0].id, assigned_username: profiles[0].username, claimed: true, claim_pin: null, status: 'active', organization_id: card.organization_id || 'baddietap' };
+      patch = { owner_id: value, assigned_profile_id: profiles[0].id, assigned_username: profiles[0].username, claimed: true, claim_pin: null, assignment_source: 'admin_account', assigned_at: new Date().toISOString(), status: 'active', organization_id: card.organization_id || 'baddietap' };
     } else if (action === 'confirm_tap' && card.owner_id === user.id) {
       // Member-confirmed physical tap test. Recorded as user-confirmed only —
       // never as independently verified by BaddieLink.

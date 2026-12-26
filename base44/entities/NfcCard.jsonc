@@ -156,7 +156,8 @@
         "none",
         "requested",
         "reviewed",
-        "cancelled"
+        "cancelled",
+        "linked"
       ],
       "default": "none",
       "title": "Manual replacement request status"
@@ -182,6 +183,18 @@
       "type": "string",
       "maxLength": 23,
       "description": "Member ID linked at request time; not payment or shipment proof"
+    },
+    "replacement_for_card_id": {
+      "type": "string",
+      "title": "Retired device this product replaces"
+    },
+    "replacement_device_code": {
+      "type": "string",
+      "title": "Replacement device public code"
+    },
+    "replacement_linked_at": {
+      "type": "string",
+      "title": "Replacement device linked at"
     }
   },
   "required": [

@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { ORG_ID, logCardEvent } from '../../shared/cardActivation.ts';
 import { getOrCreateMemberIdentity, normalizeMemberLookup, ensureBrandedIdentity } from '../../shared/memberIdentity.ts';
-import { replacementAllowed, requestPatch, safeReplacement } from '../../shared/nfcReplacement.ts';
+import { replacementAllowed, requestPatch, safeReplacement, replacementLinkError, replacementLinkPatch } from '../../shared/nfcReplacement.ts';
 const arr=(r:any):any[]=>Array.isArray(r)?r:(r?.items??[]);
 const json=(d:any,status=200)=>Response.json(d,{status});
 export default async function(req:Request):Promise<Response>{
@@ -33,6 +33,34 @@ export default async function(req:Request):Promise<Response>{
         if(!card||card.organization_id!==ORG_ID||card.status!=='lost'||card.replacement_request_status!=='requested') return json({error:'Pending lost-product request not found.'},404);
         const updated=await sr.entities.NfcCard.update(card.id,{replacement_request_status:'reviewed',replacement_reviewed_at:new Date().toISOString()});
         await logCardEvent(sr,{card:updated,actorId:user.id,actorRole:'admin',action:'replacement_review',outcome:'success',detail:'reviewed only; not paid or shipped'}).catch(()=>{});
+        return json({item:safeReplacement(updated)});
+      }
+      if(action==='admin_link'){
+        const old=await sr.entities.NfcCard.get(String(body.card_id||'')).catch(()=>null);
+        const code=String(body.device_code||'').trim().toUpperCase();
+        if(!code||code.length>100)return json({error:'Enter the ID printed on the new product.'},400);
+        if(old?.organization_id===ORG_ID&&old.replacement_request_status==='linked'&&old.replacement_device_code===code)return json({item:safeReplacement(old)});
+        const rows=await sr.entities.NfcCard.filter({card_code:code,organization_id:ORG_ID},{limit:2}).then(arr);
+        if(rows.length!==1)return json({error:'Product code unavailable or ambiguous.'},404);
+        const next=rows[0], error=replacementLinkError(old,next,ORG_ID);
+        if(error)return json({error},409);
+        const prior=await sr.entities.NfcCard.filter({replaced_by:next.id,organization_id:ORG_ID},{limit:2}).then(arr);
+        if(prior.some((r:any)=>r.id!==old.id))return json({error:'Product already used as a replacement.'},409);
+        const identities=await sr.entities.MemberIdentity.filter({organization_id:ORG_ID,user_id:old.owner_id,member_id:old.replacement_member_id},{limit:2}).then(arr);
+        if(!identities.some((r:any)=>r.status==='active'))return json({error:'Active member identity not found.'},409);
+        const now=new Date().toISOString();
+        // Reserve the new physical product to this request with conditional
+        // writes; re-read it before completing the old record. If completion
+        // fails, retry with this same code; no payment or shipment is triggered.
+        if(next.replacement_for_card_id!==old.id){
+          await sr.entities.NfcCard.updateMany({$and:[{id:next.id,organization_id:ORG_ID,status:next.status},{ $or:[{replacement_for_card_id:{$exists:false}},{replacement_for_card_id:null},{replacement_for_card_id:''}] },next.owner_id?{owner_id:next.owner_id}:{$or:[{owner_id:{$exists:false}},{owner_id:null},{owner_id:''}]}]},{$set:{owner_id:old.owner_id,status:'pending',claimed:false,claim_pin:null,assignment_source:next.assignment_source==='verified_order'?'verified_order':'admin_account',assigned_at:now,replacement_for_card_id:old.id,assigned_profile_id:null,assigned_username:null}});
+        }
+        const reserved=await sr.entities.NfcCard.get(next.id);
+        if(reserved.owner_id!==old.owner_id||reserved.replacement_for_card_id!==old.id||reserved.status!=='pending')return json({error:'Inventory changed. Refresh and try another product.'},409);
+        await sr.entities.NfcCard.updateMany({id:old.id,organization_id:ORG_ID,status:'lost',replacement_request_status:'reviewed',owner_id:old.owner_id},{$set:replacementLinkPatch(old,reserved,now)});
+        const updated=await sr.entities.NfcCard.get(old.id);
+        if(updated.replaced_by!==next.id||updated.replacement_request_status!=='linked')return json({error:'Request changed; product reserved to the member. Contact support before issuing another.'},409);
+        await logCardEvent(sr,{card:updated,actorId:user.id,actorRole:'admin',action:'replacement_link',outcome:'success',detail:'existing inventory linked; no payment or shipment'}).catch(()=>{});
         return json({item:safeReplacement(updated)});
       }
       return json({error:'Unknown admin action.'},400);
