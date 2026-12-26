@@ -4,6 +4,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/
 import useVibesMessages from "@/components/vibes/feed/useVibesMessages";
 import VibesInboxList from "@/components/vibes/feed/VibesInboxList";
 import VibesConversationThread from "@/components/vibes/feed/VibesConversationThread";
+import BlockMemberButton from "@/components/vibes/feed/BlockMemberButton";
 
 // The BaddieVibes inbox. Opens on the conversation list, on one thread (from an
 // activity alert or an email link), or on a creator's profile to start a new
@@ -46,6 +47,9 @@ export default function VibesMessagesSheet({ open, onClose, user, initialConvers
                 <ArrowLeft className="h-4 w-4" /> Inbox
               </button>
               <span className="vf-thread-who">{name}</span>
+              {messages.state.conversation?.id && messages.state.other?.user_id ? (
+                <BlockMemberButton className="vf-thread-back ml-auto" name={name} blocked={messages.state.blockedByMe} busy={messages.blocking} onChange={messages.setBlocked} />
+              ) : null}
             </div>
             {messages.error ? <p className="vf-thread-error" role="alert">{messages.error}</p> : null}
             <VibesConversationThread
@@ -61,6 +65,8 @@ export default function VibesMessagesSheet({ open, onClose, user, initialConvers
                     Follow {name}
                   </button>
                 </div>
+              ) : messages.state.blockedByMe ? (
+                <div className="vf-notice"><p>You blocked {name}. Unblock to message each other again.</p></div>
               ) : null}
             />
           </>

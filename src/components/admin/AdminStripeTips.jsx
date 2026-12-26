@@ -175,12 +175,16 @@ export default function AdminStripeTips() {
           <ol className="mt-1 list-decimal space-y-1 pl-4">
             <li>Add the Stripe key (test or live) in Secrets if the key shows as not set.</li>
             <li>
-              In Stripe, add a <strong>Connect</strong> webhook endpoint for{" "}
+              In Stripe, add a webhook endpoint for events on <strong>your account</strong> at{" "}
               <code className="break-all text-fuchsia-300">{WEBHOOK_URL}</code> with the events{" "}
               <code>checkout.session.completed</code>, <code>payment_intent.succeeded</code>,{" "}
               <code>checkout.session.expired</code>, <code>charge.refunded</code>,{" "}
-              <code>charge.dispute.created</code>, <code>charge.dispute.closed</code> and{" "}
-              <code>account.updated</code>, then save its signing secret as{" "}
+              <code>charge.dispute.created</code> and <code>charge.dispute.closed</code>, then save its signing
+              secret as <code>STRIPE_TIPS_WEBHOOK_SECRET</code>.
+            </li>
+            <li>
+              Add a second endpoint at the same address for events on <strong>connected accounts</strong> with{" "}
+              <code>account.updated</code>, and save its signing secret as{" "}
               <code>STRIPE_CONNECT_WEBHOOK_SECRET</code>.
             </li>
             <li>Save the platform fee and accept the tip terms below.</li>

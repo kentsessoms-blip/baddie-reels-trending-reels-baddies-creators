@@ -112,9 +112,11 @@ export default async function (req: Request): Promise<Response> {
         refund = await stripe.refunds.create({
           charge: tip.charge_id,
           amount: remaining,
-          refund_application_fee: true,
+          // Takes the refund back from the creator's balance and returns the fee.
+          reverse_transfer: true,
+          ...(Number(tip.platform_fee_cents || 0) > 0 ? { refund_application_fee: true } : {}),
           metadata: { type: "creator_tip_refund", tip_id: tip.id },
-        }, { stripeAccount: tip.stripe_account_id, idempotencyKey: `refund_${tip.id}_${remaining}` });
+        }, { idempotencyKey: `refund_${tip.id}_${remaining}` });
       } catch (error) {
         console.error("Tip refund failed", { tipId: tip.id, message: error?.message });
         return Response.json({ error: error?.message || "Stripe refused the refund." }, { status: 502 });
