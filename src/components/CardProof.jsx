@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { getTemplate, FONT_STACKS } from "@/lib/cardCatalog";
 import BaddieGirlArt from "@/components/BaddieGirlArt";
 import { ZoomIn, ZoomOut, Nfc } from "lucide-react";
@@ -19,7 +19,21 @@ export default function CardProof({ design, templateSpec, showGuides = false }) 
   const tapUrl = `https://baddietap.com/t/BAD•••••••`;
 
   const aspectRatio = templateSpec ? templateSpec.width / templateSpec.height : 85.6 / 54;
-  const baseWidth = 440;
+  const viewportRef = useRef(null);
+  const [baseWidth, setBaseWidth] = useState(440);
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    const fit = () => {
+      const style = window.getComputedStyle(viewport);
+      const available = viewport.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      if (available > 0) setBaseWidth(Math.min(440, available));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, []);
   const cardWidth = baseWidth * zoom;
   const cardHeight = cardWidth / aspectRatio;
   const safePadPct = templateSpec ? (templateSpec.safeArea / templateSpec.width) * 100 : 6;
@@ -41,8 +55,8 @@ export default function CardProof({ design, templateSpec, showGuides = false }) 
         </div>
       </div>
 
-      <div className="w-full overflow-auto rounded-2xl bg-black/20 border border-white/5 p-4 flex justify-center" style={{ maxHeight: "65vh" }}>
-        <div className="relative" style={{ width: cardWidth, height: cardHeight, flexShrink: 0 }}>
+      <div ref={viewportRef} className="w-full overflow-auto rounded-2xl bg-black/20 border border-white/5 p-4" style={{ maxHeight: "65vh" }}>
+        <div className="relative mx-auto" style={{ width: cardWidth, height: cardHeight }}>
           {showGuides && <div className="absolute rounded-2xl border-2 border-dashed border-red-400/50 pointer-events-none" style={{ inset: `${bleedPadPct}%` }} />}
           {showGuides && <div className="absolute rounded-xl border-2 border-dashed border-emerald-400/50 pointer-events-none" style={{ inset: `${safePadPct}%` }} />}
           <div className="relative w-full h-full rounded-2xl shadow-2xl overflow-hidden" style={cardStyle}>

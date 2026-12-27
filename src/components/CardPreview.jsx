@@ -27,8 +27,8 @@ export default function CardPreview({ design }) {
           <button key={s} onClick={() => setSide(s)} className={`px-4 py-1.5 rounded-full text-xs font-semibold capitalize transition ${side === s ? "bg-fuchsia-500 text-white" : "text-white/50 hover:text-white"}`}>{s}</button>
         ))}
       </div>
-      <div className="relative" style={{ perspective: 1200 }}>
-        <div className="relative w-[300px] h-[190px] rounded-2xl shadow-2xl overflow-hidden transition-transform" style={{ ...cardStyle, transform: "rotate(-4deg)" }}>
+      <div className="relative w-full max-w-[300px]" style={{ perspective: 1200 }}>
+        <div className="relative w-full aspect-[30/19] rounded-2xl shadow-2xl overflow-hidden transition-transform sm:-rotate-[4deg]" style={cardStyle}>
           {side === "front" ? <FrontFace d={d} accent={accent} text={text} username={username} /> : <BackFace accent={accent} text={text} tapUrl={tapUrl} username={username} />}
         </div>
       </div>

@@ -4,12 +4,12 @@ const IMAGE = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/5
 const REELS_IMAGE = "https://media.base44.com/images/public/6ab041b4a106539f0880807e/e48b9bdc8dc275e98a809e8421c9bc0b_generated_image.png";
 export function baddieLinkPageSeo(hostname, pathname) {
   const host = String(hostname || "").toLowerCase().replace(/^www\./, "");
-  if (host !== HOST) return null;
   const path = String(pathname || "/").toLowerCase().replace(/\/+$/, "") || "/";
+  if (host !== HOST && !(host === "baddie.id" && path === "/baddielink")) return null;
   if (["/", "/home", "/baddielink"].includes(path)) return {
     title: "BaddieLink | Link in Bio & Creator Profiles",
     description: "Create your free BaddieLink profile, share links and reels, and connect with new audiences in one beautiful page.",
-    canonical: HOME, site: "BaddieLink", image: IMAGE
+    canonical: HOME, site: "BaddieLink", image: IMAGE, imageAlt: "BaddieLink free link in bio for creators"
   };
   if (path === "/reels") return {
     title: "Baddie Reels | Short Videos & Creators",
@@ -32,6 +32,7 @@ export function applyBaddieLinkPageSeo(seo, doc = document) {
   meta("property", "og:site_name", seo.site);
   meta("property", "og:url", seo.canonical);
   meta("property", "og:image", seo.image);
+  if (seo.imageAlt) meta("property", "og:image:alt", seo.imageAlt);
   meta("name", "application-name", seo.site);
   meta("name", "twitter:title", seo.title);
   meta("name", "twitter:description", seo.description);

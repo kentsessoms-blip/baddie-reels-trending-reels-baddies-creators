@@ -1,5 +1,5 @@
 // BaddieLink's front door. Its root is the link-in-bio homepage — on
-// baddielink.me, on baddie.id, in the builder preview and on any other host
+// baddielink.me, in the builder preview and on any other host
 // attached to this app. Only the dedicated Reels/Vibes brand domains keep the
 // BaddieReels front door, and the BaddieTrucker domains are handled separately.
 const BADDIE_LINK_HOSTS = ["baddielink.me", "baddielink.base44.app"];
@@ -20,7 +20,12 @@ export function isBaddieLinkHost(hostname) {
 
 // Which hosts show the BaddieLink homepage at their root. The Reels brand
 // domains keep their own feed home; the trucker domains are checked first by
-// the router.
+// the router. The dedicated Baddie ID host is also checked first.
 export function isBaddieHomeHost(hostname) {
   return !REELS_BRAND_HOSTS.includes(normalize(hostname));
+}
+
+// Baddie.id has a dedicated product home; handle URLs keep their existing behavior.
+export function isBaddieIdHost(hostname) {
+  return normalize(hostname) === "baddie.id";
 }

@@ -125,7 +125,7 @@ export default function ProofReview({ design, isApproved, onApprove, onSaveDraft
         <Button
           onClick={onApprove}
           disabled={saving || !canApprove || isApproved}
-          className="rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 flex-1"
+          className="rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 flex-1 basis-full sm:basis-auto min-w-[150px]"
         >
           {saving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <ShieldCheck className="w-4 h-4 mr-1" />}
           {isApproved ? "Approved" : "Approve design"}
