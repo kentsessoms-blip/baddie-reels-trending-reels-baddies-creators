@@ -27,10 +27,8 @@ export default async function(req: Request): Promise<Response> {
       deactivated_date: new Date().toISOString(),
     });
 
-    const identity = await getOrCreateMemberIdentity(sr, user.id, '');
-    if (identity.primary_card_id === card.id) {
-      await sr.entities.MemberIdentity.update(identity.id, { primary_card_id: '' });
-    }
+    // A lost device stays lost even if identity reconciliation needs support.
+    await getOrCreateMemberIdentity(sr, user.id, '').catch(() => null);
 
     await logCardEvent(sr, { card: updated, actorId: user.id, action: 'revoke_lost', outcome: 'success', detail: 'owner-initiated' });
     return Response.json({ ok: true, card_id: card.id, status: 'lost' });

@@ -13,9 +13,9 @@ export default async function(req: Request): Promise<Response> {
     if (!code) return Response.json({ error: "missing_code" }, { status: 400 });
 
     const cards = await base44.asServiceRole.entities.NfcCard.filter({ card_code: code });
-    const card = cards[0];
+    const card = cards.length === 1 ? cards[0] : null;
     if (!card || !cardOrgOk(card)) return Response.json({ error: "not_found" }, { status: 404 });
-    if (!card.owner_id && card.claim_pin && card.status === "active") return Response.json({ unclaimed: true, activation: "secret", card_code: code });
+    if (!card.owner_id && !card.claimed && card.claim_pin && ["active", "pending"].includes(card.status)) return Response.json({ unclaimed: true, activation: "secret", card_code: code });
     // Pre-assigned to a buyer account and awaiting username activation. Nothing
     // about the owner is disclosed; only that owner can activate it.
     if (card.owner_id && card.status === "pending") return Response.json({ activation_required: true, activation: "preassigned", card_code: code });
@@ -35,7 +35,7 @@ export default async function(req: Request): Promise<Response> {
         profile = found[0];
       } catch (e) {}
     }
-    if (!profile) return Response.json({ error: "no_profile" }, { status: 404 });
+    if (!profile || profile.created_by_id !== card.owner_id || (profile.organization_id && profile.organization_id !== 'baddietap')) return Response.json({ error: "no_profile" }, { status: 404 });
 
     // Respect visibility: never disclose a private or paused profile from a tap.
     const visibility = profile.visibility || (profile.is_private ? "private" : "public");

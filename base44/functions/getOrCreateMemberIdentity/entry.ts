@@ -20,16 +20,17 @@ export default async function(req: Request): Promise<Response> {
     let primaryCard: any = null;
     if (identity.primary_card_id) {
       primaryCard = await sr.entities.NfcCard.get(identity.primary_card_id).catch(() => null);
-      if (primaryCard && primaryCard.owner_id !== user.id) primaryCard = null;
+      if (primaryCard && (primaryCard.owner_id !== user.id || primaryCard.organization_id !== 'baddietap' || primaryCard.status !== 'active')) primaryCard = null;
     }
 
     return Response.json({
+      member_id: identity.member_id,
       member_number: identity.member_number,
       public_token: identity.public_token,
       qr_url: memberQrUrl(identity.public_token),
       profile_url: profile ? canonicalProfileUrl(profile.username) : '',
       primary_card: primaryCard
-        ? { card_code: primaryCard.card_code, status: primaryCard.status, assigned_username: primaryCard.assigned_username }
+        ? { id: primaryCard.id, card_code: primaryCard.card_code, status: primaryCard.status, assigned_username: primaryCard.assigned_username, product_type: primaryCard.product_type }
         : null,
       status: identity.status,
     });

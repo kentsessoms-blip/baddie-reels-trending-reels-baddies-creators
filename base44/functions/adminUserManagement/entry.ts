@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 
+import { normalizeMemberLookup, ensureBrandedIdentity } from '../../shared/memberIdentity.ts';
 import { locationQuery, locationTags } from '../../shared/memberLocation.ts';
 // Live pricing is Free and Premium only. Legacy values (basic/pro/vip) were
 // consolidated into premium by the one-time migrateLegacyTiers migration.
@@ -136,18 +137,13 @@ export default async function(req: Request): Promise<Response> {
       case "lookup_member_id": {
         // Admin-only: find one member by their personal ID number, never by
         // username. Accepts the number with or without its leading M.
-        const raw = String(body.member_number || "").trim().toUpperCase().replace(/\s+/g, "");
-        if (!raw) return Response.json({ error: "member_number required" }, { status: 400 });
-        const memberNumber = /^\d+$/.test(raw) ? `M${raw}` : raw;
-        if (!/^M\d{8}$/.test(memberNumber)) {
-          return Response.json({ found: false, member_number: memberNumber });
-        }
-
-        const identities = asArray(
-          await base44.asServiceRole.entities.MemberIdentity.filter({ member_number: memberNumber }, "-created_date", 1)
-        );
-        const identity = identities[0];
-        if (!identity) return Response.json({ found: false, member_number: memberNumber });
+        const memberNumber = String(body.member_id || body.member_number || "").trim();
+        const key = normalizeMemberLookup(memberNumber);
+        if (!key) return Response.json({ found: false, member_number: memberNumber });
+        const identities = asArray(await base44.asServiceRole.entities.MemberIdentity.filter({ [key.field]: key.value, organization_id: "baddietap" }, "created_date", 10));
+        if (!identities.length) return Response.json({ found: false, member_number: memberNumber });
+        if (new Set(identities.map((r) => r.user_id)).size !== 1) return Response.json({ error: "Ambiguous member ID; review records." }, { status: 409 });
+        const identity = await ensureBrandedIdentity(base44.asServiceRole, identities[0]);
 
         const user = await base44.asServiceRole.entities.User.get(identity.user_id).catch(() => null);
         if (!user) return Response.json({ found: false, member_number: memberNumber });
@@ -157,6 +153,7 @@ export default async function(req: Request): Promise<Response> {
         return Response.json({
           found: true,
           id: user.id,
+          member_id: identity.member_id,
           member_number: identity.member_number,
           email: user.email,
           name: user.full_name,

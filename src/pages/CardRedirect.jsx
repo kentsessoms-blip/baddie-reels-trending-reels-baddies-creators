@@ -14,8 +14,8 @@ export default function CardRedirect() {
         const source = new URLSearchParams(window.location.search).get("source") === "qr" ? "qr" : "nfc";
         const res = await base44.functions.invoke("resolveCardTap", { code, source, referrer: document.referrer || "" });
         if (res.data?.profile_url) { window.location.href = res.data.profile_url; return; }
-        if (res.data?.activation_required) { setState({ status: 'activate', mode: 'preassigned' }); return; }
-        if (res.data?.unclaimed) { setState({ status: 'activate', mode: 'secret' }); return; }
+        if (res.data?.activation_required) { setState({ status: 'activate', mode: 'preassigned', cardCode: res.data.card_code }); return; }
+        if (res.data?.unclaimed) { setState({ status: 'activate', mode: 'secret', cardCode: res.data.card_code }); return; }
         setState({ status: 'error', error: res.data?.error || 'not_found' });
       } catch (e) {
         setState({ status: 'error', error: e.response?.data?.error || 'not_found' });
@@ -28,7 +28,7 @@ export default function CardRedirect() {
       <div className="text-center"><Loader2 className="w-8 h-8 animate-spin text-fuchsia-400 mx-auto" /><p className="text-white/70 text-sm mt-3">Opening BaddieLink…</p></div>
     </div>
   );
-  if (state.status === 'activate') return <ActivateCard code={code} mode={state.mode} />;
+  if (state.status === 'activate') return <ActivateCard code={state.cardCode || code} mode={state.mode} />;
 
   const unavailable = state.error === 'profile_unavailable';
   const notFound = state.error === 'not_found';
