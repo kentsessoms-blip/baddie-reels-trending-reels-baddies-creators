@@ -1,83 +1,68 @@
-// Sequential public product IDs for BaddieLink physical products.
-// Format: BL + 5 digits minimum (BL10001, BL10002, …). A product ID is public —
-// it is printed on the product and encoded in its permanent /t/ URL — and is
-// never a credential.
-//
-// The number to issue next lives in NfcIdConfig so an admin can raise it from
-// the dashboard. It can never move below the highest ID already issued, and it
-// never drops back into the BL00001 range: the baseline is BL10001 so a
-// brand-new catalogue never looks like it sold product #1.
-
+// Sequential printable product codes are public and separate from the secret.
+// Reserve numeric ranges atomically before issuing cards so separate admin/
+// checkout requests cannot publish the same code. Previously issued links
+// are not rewritten. A missing or ambiguous counter needs operator review.
 export const DEFAULT_START_NUMBER = 10001;
 const CONFIG_KEY = 'baddielink';
 const SEQ_RE = /^BL(\d{5,})$/;
 const SEQ_QUERY = '^BL\\d{5,}$';
+const arr=(r:any):any[]=>Array.isArray(r)?r:(r?.items??[]);
+export function sequentialCode(n: number): string { return 'BL' + String(n).padStart(5, '0'); }
 
-export function sequentialCode(n: number): string {
-  return 'BL' + String(n).padStart(5, '0');
-}
-
-async function highestIssued(sr): Promise<number> {
-  const page = await sr.entities.NfcCard.filter(
-    { card_code: { $regex: SEQ_QUERY } },
-    { sort: '-card_code', limit: 500 }
-  );
-  let max = 0;
-  for (const row of page.items || []) {
-    const m = SEQ_RE.exec(String(row.card_code || '').toUpperCase());
-    if (m) max = Math.max(max, parseInt(m[1], 10));
+async function highestIssued(sr:any): Promise<number> {
+  // Check every page, not just lexical top results; longer numbers sort
+  // differently than shorter numbers.
+  let max=0,skip=0;
+  for (;;) {
+    const rows=arr(await sr.entities.NfcCard.filter({card_code:{$regex:SEQ_QUERY}},'created_date',500,skip,['id','card_code']));
+    for (const row of rows) {
+      const m=SEQ_RE.exec(String(row.card_code||'').toUpperCase());
+      if(m)max=Math.max(max,Number(m[1]));
+    }
+    if(rows.length<500)break;
+    skip+=rows.length;
+    if(skip>100000)throw new Error('Review product counter before issuing more cards.');
   }
   return max;
 }
-
-// The lowest number that may still be issued: the baseline, and always above
-// every ID already out in the world.
-async function lowestAllowed(sr): Promise<number> {
-  return Math.max(DEFAULT_START_NUMBER, (await highestIssued(sr)) + 1);
-}
-
-export async function readCounter(sr): Promise<number> {
-  const found = await sr.entities.NfcIdConfig.filter({ config_key: CONFIG_KEY });
-  let config = found[0];
-  if (!config) {
-    config = await sr.entities.NfcIdConfig.create({ config_key: CONFIG_KEY, next_number: DEFAULT_START_NUMBER });
+async function config(sr:any) {
+  let rows=arr(await sr.entities.NfcIdConfig.filter({config_key:CONFIG_KEY},'created_date',2));
+  if(!rows.length) {
+    await sr.entities.NfcIdConfig.create({config_key:CONFIG_KEY,next_number:DEFAULT_START_NUMBER});
+    rows=arr(await sr.entities.NfcIdConfig.filter({config_key:CONFIG_KEY},'created_date',2));
   }
-  const value = parseInt(config.next_number, 10);
-  return Number.isFinite(value) ? value : DEFAULT_START_NUMBER;
+  if(rows.length!==1)throw new Error('Product counter requires admin review.');
+  return rows[0];
 }
-
-async function writeCounter(sr, next: number, userId = ''): Promise<void> {
-  const found = await sr.entities.NfcIdConfig.filter({ config_key: CONFIG_KEY });
-  const config = found[0];
-  if (config) await sr.entities.NfcIdConfig.update(config.id, { next_number: next, updated_by: userId });
-  else await sr.entities.NfcIdConfig.create({ config_key: CONFIG_KEY, next_number: next, updated_by: userId });
+function numberOf(row:any) { const n=Number(row.next_number); if(!Number.isSafeInteger(n)||n<1)throw new Error('Invalid product counter.');return Math.max(DEFAULT_START_NUMBER,n); }
+async function reserve(sr:any,row:any,next:number,userId='') {
+  if(!Number.isSafeInteger(next)||next<numberOf(row))throw new Error('Invalid product counter.');
+  const result=await sr.entities.NfcIdConfig.updateMany({id:row.id,config_key:CONFIG_KEY,next_number:row.next_number},{$set:{next_number:next,...(userId?{updated_by:userId}:{})}});
+  return result?.updated===1;
 }
-
-export async function minimumNextNumber(sr): Promise<number> {
-  return await lowestAllowed(sr);
+export async function readCounter(sr:any):Promise<number> {return numberOf(await config(sr));}
+export async function minimumNextNumber(sr:any):Promise<number>{
+  return Math.max(await readCounter(sr),(await highestIssued(sr))+1,DEFAULT_START_NUMBER);
 }
-
-// Admin-set counter. Raising is always allowed; a value at or below an ID
-// already issued is refused so no two products can ever share an ID.
-export async function setNextNumber(sr, requested: number, userId = ''): Promise<{ ok: boolean; next_number?: number; minimum?: number }> {
-  const minimum = await lowestAllowed(sr);
-  const value = Math.floor(requested);
-  if (!Number.isFinite(value) || value < minimum) return { ok: false, minimum };
-  await writeCounter(sr, value, userId);
-  return { ok: true, next_number: value, minimum };
-}
-
-export async function nextSequentialCodes(sr, count: number): Promise<string[]> {
-  for (let attempt = 0; attempt < 4; attempt++) {
-    const configured = await readCounter(sr);
-    const floor = await lowestAllowed(sr);
-    const start = Math.max(configured, floor);
-    const codes = Array.from({ length: count }, (_, i) => sequentialCode(start + i));
-    const clash = await sr.entities.NfcCard.filter({ card_code: { $in: codes } }, { limit: 1 });
-    if (!(clash.items || []).length) {
-      await writeCounter(sr, start + count);
-      return codes;
-    }
+export async function setNextNumber(sr:any, requested:number,userId=''):Promise<{ok:boolean;next_number?:number;minimum?:number}>{
+  const value=Math.floor(requested);
+  for(let attempt=0;attempt<6;attempt++){
+    const row=await config(sr),minimum=Math.max(numberOf(row),(await highestIssued(sr))+1);
+    if(!Number.isSafeInteger(value)||value<minimum)return{ok:false,minimum};
+    if(value===numberOf(row)||await reserve(sr,row,value,userId))return{ok:true,next_number:value,minimum};
   }
-  throw new Error('Unable to allocate unique product IDs.');
+  return {ok:false,minimum:await minimumNextNumber(sr)};
+}
+export async function nextSequentialCodes(sr:any,count:number):Promise<string[]>{
+  if(!Number.isSafeInteger(count)||count<1||count>1000)throw new Error('Invalid product quantity.');
+  const floor=Math.max(DEFAULT_START_NUMBER,(await highestIssued(sr))+1);
+  for(let attempt=0;attempt<8;attempt++){
+    const row=await config(sr),start=Math.max(numberOf(row),floor);
+    const codes=Array.from({length:count},(_,i)=>sequentialCode(start+i));
+    if(!await reserve(sr,row,start+count))continue;
+    const clash=arr(await sr.entities.NfcCard.filter({card_code:{$in:codes}},null,1));
+    if(!clash.length)return codes;
+    // Consumed numbers are never put back, including after errors.
+  }
+  throw new Error('Unable to safely reserve unique product IDs. Try again.');
 }
