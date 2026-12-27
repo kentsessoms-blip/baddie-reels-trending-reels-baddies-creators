@@ -81,9 +81,10 @@ export default function AdminNfcBulkCreate() {
               <div><p className="text-xs text-white/50">Status</p><p>Unclaimed inventory</p></div>
             </div>
             <Button variant="outline" onClick={() => downloadInventoryCsv(batch.products, batch.batch.nickname)} className="rounded-xl bg-transparent border-white/15 text-white hover:bg-white/10">
-              <Download className="w-4 h-4" /> Download inventory list (.csv)
+              <Download className="w-4 h-4" /> Download public printing list (.csv)
             </Button>
-            <p className="flex items-start gap-1.5 text-xs text-amber-200/80"><AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" /> The CSV holds each product's one-time activation secret. Print secrets on separate packaging and never on the NFC chip, the QR or the product surface. The public /t/ URL alone can never claim or reassign a product.</p>
+            <Button variant="outline" onClick={() => downloadInventoryCsv(batch.products, batch.batch.nickname, true)} className="rounded-xl border-amber-400/30 text-amber-200 bg-transparent"><Download className="w-4 h-4" /> Download PRIVATE activation secrets (.csv)</Button>
+            <p className="flex items-start gap-1.5 text-xs text-amber-200/80"><AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" /> Only the PRIVATE CSV holds one-time activation secrets. Print secrets on separate packaging and never on the NFC chip, the QR or the product surface. The public /t/ URL alone can never claim or reassign a product.</p>
           </div>
 
           <NfcQrSheet products={batch.products} label={batch.batch.nickname} />

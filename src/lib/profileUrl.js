@@ -18,5 +18,5 @@ export function baddiePageUrl(username) {
 }
 
 export function cardTapUrl(cardCode) {
-  return `${PROFILE_BASE_URL}/t/${encodeURIComponent(cardCode || "")}`;
+  return `https://www.baddielink.me/t/${encodeURIComponent(cardCode || "")}`;
 }
