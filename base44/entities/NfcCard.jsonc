@@ -100,7 +100,11 @@
     },
     "claim_pin": {
       "type": "string",
-      "description": "Server-only salted SHA-256 digest of a high-entropy one-time claim secret; never store plaintext."
+      "description": "Server-only salted SHA-256 digest of a high-entropy one-time claim secret; never store plaintext.",
+      "rls": {
+        "read": false,
+        "write": false
+      }
     },
     "claimed": {
       "type": "boolean",
@@ -108,11 +112,19 @@
     },
     "pin_attempts": {
       "type": "number",
-      "default": 0
+      "default": 0,
+      "rls": {
+        "read": false,
+        "write": false
+      }
     },
     "pin_locked_until": {
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "rls": {
+        "read": false,
+        "write": false
+      }
     },
     "registration_source": {
       "type": "string",
