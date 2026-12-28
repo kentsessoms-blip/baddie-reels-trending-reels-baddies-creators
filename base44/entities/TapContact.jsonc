@@ -1,0 +1,100 @@
+{
+  "name": "TapContact",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string"
+    },
+    "owner_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "email": {
+      "type": "string",
+      "maxLength": 254
+    },
+    "phone": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "company": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "message": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "contacted",
+        "qualified",
+        "closed"
+      ],
+      "default": "new"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "visitor",
+        "manual"
+      ]
+    },
+    "consented_at": {
+      "type": "string"
+    },
+    "followup_date": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "profile_id",
+    "owner_id",
+    "name",
+    "source"
+  ],
+  "rls": {
+    "read": {
+      "$and": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "data.owner_id": {
+            "$ne": ""
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

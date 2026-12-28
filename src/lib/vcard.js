@@ -3,7 +3,7 @@
 
 import { profileUrl } from "@/lib/profileUrl";
 
-const esc = (v) => String(v || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,");
+const esc = (v) => String(v || "").replace(/\\/g, "\\\\").replace(/\r\n|\r|\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
 
 function findLink(links, predicate) {
   return (links || []).find(predicate);
