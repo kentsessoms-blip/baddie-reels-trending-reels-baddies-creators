@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import PageNotFound from "@/lib/PageNotFound";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
-import LinksPageView,{usePageDesign} from "@/components/linkspage/LinksPageView";
+import LinksPageView, { usePageDesign } from "@/components/linkspage/LinksPageView";
 import { downloadVCard } from "@/lib/vcard";
 import { detectPlatform, detectDevice } from "@/lib/platforms";
 
@@ -11,12 +11,12 @@ import { detectPlatform, detectDevice } from "@/lib/platforms";
 export default function LinksPagePublic() {
   const { username: raw } = useParams();
   const username = (raw || "").replace(/^@/, "").toLowerCase();
-  return <PublicCard key={username} username={username}/>;
+  return <PublicCard key={username} username={username} />;
 }
-function PublicCard({username}){
+function PublicCard({ username }) {
   const [state, setState] = useState({ loading: true, profile: null, links: [], settings: null });
 
-  const settings=usePageDesign(state.profile);
+  const settings = usePageDesign(state.profile);
   useSeoMeta({
     title: state.profile ? `${state.profile.display_name} | BaddieLink` : "BaddieLink",
     description: state.profile?.bio || "A BaddieLink page.",
@@ -39,18 +39,34 @@ function PublicCard({username}){
           setState({ loading: false, profile: null, links: [], settings: null });
           return;
         }
-        setState({loading:false, profile:data.profile,links:data.links||[],portfolio:data.portfolio||[]});
+        setState({
+          loading: false,
+          profile: data.profile,
+          links: data.links || [],
+          portfolio: data.portfolio || [],
+        });
       } catch {
         if (!cancelled) setState({ loading: false, profile: null, links: [], settings: null });
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [username]);
 
   useEffect(() => {
     if (state.loading || !state.profile) return;
     if (new URLSearchParams(window.location.search).get("save") !== "1") return;
-    downloadVCard(state.profile, state.links.filter(l=>l.enabled!==false && !l.locked && !l.is_18_plus && (!l.access_level||l.access_level==="public")));
+    downloadVCard(
+      state.profile,
+      state.links.filter(
+        (l) =>
+          l.enabled !== false &&
+          !l.locked &&
+          !l.is_18_plus &&
+          (!l.access_level || l.access_level === "public"),
+      ),
+    );
   }, [state.loading, state.profile, state.links]);
 
   const trackTap = (link) => {
@@ -84,7 +100,16 @@ function PublicCard({username}){
   if (state.loading) {
     return (
       <div style={{ background: "#08080a", minHeight: "100vh", display: "grid", placeItems: "center" }}>
-        <div style={{ width: 32, height: 32, border: "2px solid #fa2d9b55", borderTopColor: "#fa2d9b", borderRadius: "999px", animation: "spin 0.8s linear infinite" }} />
+        <div
+          style={{
+            width: 32,
+            height: 32,
+            border: "2px solid #fa2d9b55",
+            borderTopColor: "#fa2d9b",
+            borderRadius: "999px",
+            animation: "spin 0.8s linear infinite",
+          }}
+        />
       </div>
     );
   }
@@ -95,7 +120,8 @@ function PublicCard({username}){
     <LinksPageView
       profile={state.profile}
       links={state.links}
-      settings={settings} portfolio={state.portfolio}
+      settings={settings}
+      portfolio={state.portfolio}
       onOpen={trackTap}
       onContactSave={trackSave}
     />
