@@ -1,0 +1,80 @@
+{
+  "name": "FreeCardActivation",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "card_id": {
+      "type": "string",
+      "title": "NfcCard ID"
+    },
+    "card_code": {
+      "type": "string",
+      "title": "Public card code"
+    },
+    "email": {
+      "type": "string",
+      "title": "Email the code was sent to / activated with",
+      "maxLength": 200
+    },
+    "ip": {
+      "type": "string",
+      "title": "Requester IP",
+      "maxLength": 64
+    },
+    "result": {
+      "type": "string",
+      "title": "Result",
+      "description": "code_sent = a code was emailed; activated = the card was bound to that email; failed = wrong or expired code; locked = attempts exhausted; refused = a cap blocked the request; admin_reassign = an admin moved the card.",
+      "enum": [
+        "code_sent",
+        "activated",
+        "failed",
+        "locked",
+        "refused",
+        "admin_reassign"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "red",
+        "yellow",
+        "gray",
+        "purple"
+      ]
+    },
+    "detail": {
+      "type": "string",
+      "title": "Detail",
+      "maxLength": 300
+    }
+  },
+  "required": [
+    "result"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
