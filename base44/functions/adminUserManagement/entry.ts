@@ -186,6 +186,8 @@ export default async function(req: Request): Promise<Response> {
           role: user.role,
           status: user.status || "active",
           created_date: user.created_date,
+          contact_email: user.contact_email || "",
+          contact_phone: user.contact_phone || "",
           date_of_birth: user.date_of_birth || null,
           username: profile?.username || null,
           tier: profile?.subscription_plan || "free",
@@ -284,6 +286,31 @@ export default async function(req: Request): Promise<Response> {
         }
 
         return Response.json({ total, active, suspended, per_tier: perTier });
+      }
+
+      case "save_contact": {
+        // Admin-entered recipient details for an existing account. The sign-in
+        // email itself stays platform-owned; this stores the contact email and
+        // phone an admin captured, never a new account and never an invite.
+        const userId = body.user_id;
+        if (!userId) return Response.json({ error: "user_id required" }, { status: 400 });
+
+        const contactEmail = String(body.contact_email || "").trim().toLowerCase();
+        const contactPhone = String(body.contact_phone || "").trim();
+        if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contactEmail)) {
+          return Response.json({ error: "Enter a valid email address." }, { status: 400 });
+        }
+        if (contactPhone && !/^[0-9+()\-.\s]{7,25}$/.test(contactPhone)) {
+          return Response.json({ error: "Enter a valid phone number." }, { status: 400 });
+        }
+
+        const target = await base44.asServiceRole.entities.User.get(userId).catch(() => null);
+        if (!target) return Response.json({ error: "User not found" }, { status: 404 });
+
+        await base44.asServiceRole.entities.User.update(userId, { contact_email: contactEmail, contact_phone: contactPhone });
+        await writeAudit(base44, "save_contact", userId, target.email || "", { contact_email: contactEmail, contact_phone: contactPhone });
+
+        return Response.json({ ok: true, user_id: userId, contact_email: contactEmail, contact_phone: contactPhone });
       }
 
       default:

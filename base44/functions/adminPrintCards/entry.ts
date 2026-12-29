@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { cardTapUrl, freeCardUrl } from '../../shared/profileUrls.ts';
 import { qrPngDataUrl } from '../../shared/nfcQr.ts';
+import { newPin, pinDigest } from '../../shared/claimPin.ts';
 
 // Admin-only print data. One member or a whole batch, with that product's real
 // QR — the QR always encodes the card's own /t/ tap URL, never a profile link —
@@ -57,6 +58,55 @@ export default async function (req: Request): Promise<Response> {
     const cards = await loadCards(base44, body);
     if (!cards.length) return Response.json({ error: 'No cards matched that selection.' }, { status: 404 });
 
+    const sr = base44.asServiceRole;
+    const recipientEmail = String(body.recipient_email || '').trim().toLowerCase();
+    const recipientPhone = String(body.recipient_phone || '').trim();
+    const assignment: any = { requested: !!recipientEmail, matched: false, card_code: null, username: null, note: '' };
+
+    // An email that matches an existing account assigns the card to it. No match
+    // never creates an account and never sends an invite: the card just prints
+    // unassigned with the contact details kept on the record.
+    if (recipientEmail) {
+      const users = asArray(await sr.entities.User.filter({ email: recipientEmail }));
+      const target = users[0] || null;
+      if (!target) {
+        assignment.note = 'No account uses that email. The card prints unassigned and no email was sent.';
+      } else if (cards.length !== 1) {
+        assignment.matched = true;
+        assignment.note = 'That email matches an account, but a card is assigned one at a time. Print a single card to assign it.';
+      } else if (cards[0].batch_type === 'free') {
+        assignment.matched = true;
+        assignment.note = 'Free giveaway cards bind themselves through the emailed code, so no account was assigned.';
+      } else if (cards[0].owner_id && cards[0].owner_id !== target.id) {
+        assignment.matched = true;
+        assignment.note = 'That card already belongs to another account. Reassign it from the NFC Registry instead.';
+      } else {
+        const profiles = asArray(await sr.entities.BaddieProfile.filter({ created_by_id: target.id }, '-created_date', 1));
+        const profile = profiles[0] || null;
+        await sr.entities.NfcCard.update(cards[0].id, {
+          owner_id: target.id,
+          status: 'pending',
+          claimed: false,
+          claim_pin: null,
+          assignment_source: 'admin_account',
+          assigned_at: new Date().toISOString(),
+          assigned_profile_id: profile?.id || '',
+          assigned_username: profile?.username || '',
+          activated_date: null,
+          recipient_email: recipientEmail,
+          recipient_phone: recipientPhone || cards[0].recipient_phone || '',
+        });
+        Object.assign(cards[0], { owner_id: target.id, status: 'pending', claimed: false, claim_pin: null });
+        assignment.matched = true;
+        assignment.card_code = cards[0].card_code;
+        assignment.username = profile?.username || null;
+        assignment.note = `Assigned to ${target.email}. No email was sent.`;
+      }
+    } else if (recipientPhone && cards.length === 1 && !cards[0].owner_id) {
+      await sr.entities.NfcCard.update(cards[0].id, { recipient_phone: recipientPhone });
+      cards[0].recipient_phone = recipientPhone;
+    }
+
     const userIds = [...new Set(cards.map((c: any) => c.owner_id).filter(Boolean))];
     const [identities, profiles] = await Promise.all([
       userIds.length ? asArray(await base44.asServiceRole.entities.MemberIdentity.filter({ user_id: { $in: userIds } }, { limit: MAX_CARDS })) : [],
@@ -70,6 +120,18 @@ export default async function (req: Request): Promise<Response> {
       const identity = identityByUser.get(card.owner_id);
       const profile = profileByUser.get(card.owner_id);
       const tapUrl = card.batch_type === 'free' ? freeCardUrl(card.card_code) : cardTapUrl(card.card_code);
+
+      // Activation slip secret: paid cards only, and only while the product is
+      // still unowned and unclaimed. The plaintext exists just long enough to be
+      // printed; the record keeps its SHA-256 digest, which is what claimCard
+      // checks. Printing a slip therefore issues a fresh secret for that card.
+      let slipSecret = '';
+      if (card.batch_type !== 'free' && !card.owner_id && !card.claimed
+          && ['active', 'pending'].includes(card.status)) {
+        slipSecret = newPin();
+        await sr.entities.NfcCard.update(card.id, { claim_pin: await pinDigest(card.card_code, slipSecret) });
+      }
+
       rows.push({
         card_code: card.card_code,
         member_number: identity?.member_number || identity?.member_id || '',
@@ -77,12 +139,15 @@ export default async function (req: Request): Promise<Response> {
         username: profile?.username || card.assigned_username || '',
         status: card.status || '',
         batch_type: card.batch_type || 'paid',
+        recipient_email: card.recipient_email || recipientEmail || '',
+        recipient_phone: card.recipient_phone || recipientPhone || '',
         tap_url: tapUrl,
         qr_png: await qrPngDataUrl(tapUrl, 900),
+        slip_secret: slipSecret,
       });
     }
 
-    return Response.json({ cards: rows });
+    return Response.json({ cards: rows, assignment });
   } catch (error: any) {
     if (error?.status === 429) {
       const headers = error?.response?.headers || {};

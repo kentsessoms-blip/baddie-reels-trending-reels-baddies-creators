@@ -10,7 +10,7 @@ const PINK = "#fa2d9b";
 const ROSE = "#c990a6";
 const IVORY = "#f7f5f3";
 
-export function buildCardsPdf(rows) {
+export function buildCardsPdf(rows, { omitSlips = false } = {}) {
   const doc = new jsPDF({ unit: "in", format: [CARD_W, CARD_H], orientation: "landscape", compress: true });
 
   rows.forEach((row, index) => {
@@ -63,12 +63,60 @@ export function buildCardsPdf(rows) {
     doc.text("TAP OR SCAN", qrX + qrSize / 2, qrY + qrSize + 0.16, { align: "center" });
   });
 
+  // Activation slips follow the cards, one page each, and only for paid cards
+  // that were still unclaimed when this run issued their secret. Free giveaway
+  // cards never get one: they activate by emailed 6-digit code.
+  if (!omitSlips) {
+    const slips = rows.filter((row) => row.slip_secret && row.batch_type !== "free");
+    slips.forEach((row) => {
+      doc.addPage([CARD_W, CARD_H], "landscape");
+
+      doc.setFillColor(255, 255, 255);
+      doc.rect(0, 0, CARD_W, CARD_H, "F");
+      doc.setDrawColor(201, 144, 166);
+      doc.setLineWidth(0.014);
+      doc.rect(0.09, 0.09, CARD_W - 0.18, CARD_H - 0.18);
+
+      doc.setTextColor(11, 11, 18);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7);
+      doc.text("BADDIE CARD ACTIVATION SLIP", 0.24, 0.36);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(5);
+      doc.setTextColor(120, 116, 120);
+      doc.text("Paid card. Keep this slip with the card.", 0.24, 0.5);
+
+      doc.setTextColor(11, 11, 18);
+      doc.setFontSize(5.4);
+      doc.text(`CARD ID   ${row.card_code}`, 0.24, 0.78);
+      if (row.member_number) doc.text(`MEMBER   ${row.member_number}`, 0.24, 0.94);
+
+      doc.setTextColor(120, 116, 120);
+      doc.setFontSize(4.8);
+      doc.text("ACTIVATION SECRET", 0.24, 1.18);
+
+      doc.setFont("courier", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(214, 31, 134);
+      const secret = String(row.slip_secret);
+      doc.text(secret.slice(0, 16), 0.24, 1.4);
+      doc.text(secret.slice(16), 0.24, 1.58);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(4.6);
+      doc.setTextColor(90, 88, 90);
+      doc.text("Tap or scan the card, then enter this secret at baddie.id", 0.24, 1.82);
+      doc.text("to activate it. The secret cannot be recovered.", 0.24, 1.92);
+    });
+  }
+
   return doc;
 }
 
 export function buildCardsCsv(rows) {
-  const header = "card_code,member_number,member_name,username,tap_url,status";
-  const lines = rows.map((r) => [r.card_code, r.member_number, r.member_name, r.username, r.tap_url, r.status]
+  const header = "card_code,member_number,member_name,username,recipient_email,recipient_phone,tap_url,status";
+  const lines = rows.map((r) => [r.card_code, r.member_number, r.member_name, r.username, r.recipient_email, r.recipient_phone, r.tap_url, r.status]
     .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
   return [header, ...lines].join("\n");
 }

@@ -25,6 +25,10 @@ export default function AdminPrintCardPage() {
   const [limit, setLimit] = useState(50);
   const [rows, setRows] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [recipientEmail, setRecipientEmail] = useState("");
+  const [recipientPhone, setRecipientPhone] = useState("");
+  const [omitSlips, setOmitSlips] = useState(false);
+  const [assignment, setAssignment] = useState(null);
 
   // Deep link from the Cards list: ?code=BL000001 prints that one card.
   useEffect(() => {
@@ -43,12 +47,14 @@ export default function AdminPrintCardPage() {
     setRows(null);
     try {
       const payload = mode === "single"
-        ? { member_number: memberNumber.trim() }
+        ? { member_number: memberNumber.trim(), recipient_email: recipientEmail.trim(), recipient_phone: recipientPhone.trim() }
         : { status, query: query.trim(), limit };
       const { data } = await base44.functions.invoke("adminPrintCards", payload);
       setRows(data?.cards || []);
+      setAssignment(data?.assignment || null);
     } catch (e) {
       setRows([]);
+      setAssignment(null);
       toast({ title: e.response?.data?.error || "Nothing to print", variant: "destructive" });
     } finally {
       setLoading(false);
@@ -57,7 +63,7 @@ export default function AdminPrintCardPage() {
 
   const downloadPdf = () => {
     if (!rows?.length) return;
-    const doc = buildCardsPdf(rows);
+    const doc = buildCardsPdf(rows, { omitSlips });
     doc.save(`baddie-cards-${new Date().toISOString().slice(0, 10)}.pdf`);
   };
 
@@ -85,15 +91,32 @@ export default function AdminPrintCardPage() {
       </div>
 
       {mode === "single" ? (
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 flex flex-wrap items-end gap-3">
-          <div className="flex-1 min-w-[240px]">
-            <label className="text-[10px] uppercase tracking-wider text-white/40">Member number</label>
-            <Input value={memberNumber} onChange={(e) => setMemberNumber(e.target.value)} placeholder="M04578463"
-              className="mt-1 bg-white/5 border-white/10 font-mono" />
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="flex-1 min-w-[240px]">
+              <label className="text-[10px] uppercase tracking-wider text-white/40">Member number</label>
+              <Input value={memberNumber} onChange={(e) => setMemberNumber(e.target.value)} placeholder="M04578463"
+                className="mt-1 bg-white/5 border-white/10 font-mono" />
+            </div>
+            <Button onClick={load} disabled={loading || !memberNumber.trim()} className="bg-fuchsia-500 hover:bg-fuchsia-400 text-white">
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Find card
+            </Button>
           </div>
-          <Button onClick={load} disabled={loading || !memberNumber.trim()} className="bg-fuchsia-500 hover:bg-fuchsia-400 text-white">
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Find card
-          </Button>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label className="text-[10px] uppercase tracking-wider text-white/40">Recipient email</label>
+              <Input type="email" value={recipientEmail} onChange={(e) => setRecipientEmail(e.target.value)}
+                placeholder="member@email.com" className="mt-1 bg-white/5 border-white/10" />
+            </div>
+            <div>
+              <label className="text-[10px] uppercase tracking-wider text-white/40">Recipient phone</label>
+              <Input type="tel" value={recipientPhone} onChange={(e) => setRecipientPhone(e.target.value)}
+                placeholder="+1 305 555 0134" className="mt-1 bg-white/5 border-white/10" />
+            </div>
+          </div>
+          <p className="text-[11px] text-white/40">
+            An email that matches an existing account assigns the card to it. No match prints the card unassigned and sends nothing.
+          </p>
         </div>
       ) : (
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 flex flex-wrap items-end gap-3">
@@ -120,15 +143,28 @@ export default function AdminPrintCardPage() {
         </div>
       )}
 
+      {assignment?.requested && (
+        <div className={`rounded-xl border px-4 py-3 text-sm ${assignment.matched ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200" : "border-amber-500/30 bg-amber-500/10 text-amber-100"}`}>
+          {assignment.note}
+        </div>
+      )}
+
       {rows && rows.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <Button onClick={downloadPdf} className="bg-white text-black hover:bg-white/90">
             <Printer className="h-4 w-4" /> Print PDF ({rows.length})
           </Button>
           <Button onClick={downloadCsv} variant="outline" className="border-white/15 text-white hover:bg-white/5">
             <FileDown className="h-4 w-4" /> Card IDs CSV
           </Button>
-          <span className="text-xs text-white/40">CR80 · 3.375in × 2.125in · 300dpi</span>
+          <label className="inline-flex items-center gap-2 text-xs text-white/60">
+            <input type="checkbox" checked={omitSlips} onChange={(e) => setOmitSlips(e.target.checked)}
+              className="h-4 w-4 rounded border-white/20 bg-white/5 accent-fuchsia-500" />
+            Omit activation slips
+          </label>
+          <span className="text-xs text-white/40">
+            CR80 · 3.375in × 2.125in · 300dpi · {rows.filter((r) => r.slip_secret).length} paid slip(s)
+          </span>
         </div>
       )}
 

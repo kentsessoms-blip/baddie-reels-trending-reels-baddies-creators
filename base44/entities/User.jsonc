@@ -19,6 +19,18 @@
       ],
       "default": "active"
     },
+    "contact_email": {
+      "type": "string",
+      "format": "email",
+      "title": "Contact email entered by an admin",
+      "description": "Recipient email an admin captured for this account. The sign-in address stays the built-in email and is never changed here.",
+      "maxLength": 200
+    },
+    "contact_phone": {
+      "type": "string",
+      "title": "Contact phone entered by an admin",
+      "maxLength": 40
+    },
     "date_of_birth": {
       "type": "string",
       "format": "date",

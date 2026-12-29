@@ -48,6 +48,17 @@
       "title": "IP that activated a free card",
       "maxLength": 64
     },
+    "recipient_email": {
+      "type": "string",
+      "title": "Recipient email entered when printing",
+      "description": "Admin-entered contact for a printed card. Never used to create an account and never used to send an invite.",
+      "maxLength": 200
+    },
+    "recipient_phone": {
+      "type": "string",
+      "title": "Recipient phone entered when printing",
+      "maxLength": 40
+    },
     "free_code_digest": {
       "type": "string",
       "description": "Server-only SHA-256 digest of the current one-time email code. The code itself is never stored.",

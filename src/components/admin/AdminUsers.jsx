@@ -12,6 +12,7 @@ export default function AdminUsers() {
   const [users, setUsers] = useState(null);
   const [detail, setDetail] = useState(null);
   const [busy, setBusy] = useState(null);
+  const [contact, setContact] = useState({ email: "", phone: "" });
 
   const load = (query) => {
     base44.functions.invoke("adminUserManagement", { action: "list", query, limit: 100 })
@@ -41,7 +42,19 @@ export default function AdminUsers() {
   const view = async (u) => {
     const r = await base44.functions.invoke("adminUserManagement", { action: "get", user_id: u.id });
     setDetail(r.data);
+    setContact({ email: r.data?.contact_email || "", phone: r.data?.contact_phone || "" });
   };
+
+  // Recipient details an admin captured for this account. Saving never creates a
+  // user and never sends an invite: it only stores what the admin typed.
+  const saveContact = () => run(async () => {
+    await base44.functions.invoke("adminUserManagement", {
+      action: "save_contact",
+      user_id: detail.id,
+      contact_email: contact.email,
+      contact_phone: contact.phone,
+    });
+  }, "contact");
 
   return (
     <div>
@@ -103,6 +116,17 @@ export default function AdminUsers() {
               <div className="flex justify-between"><dt>Verified</dt><dd>{detail.verified ? "Yes" : "No"}</dd></div>
               <div className="flex justify-between"><dt>Profile ID</dt><dd className="font-mono text-xs">{detail.profile_id || "—"}</dd></div>
             </dl>
+            <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3 space-y-2">
+              <p className="text-[10px] uppercase tracking-wider text-white/40">Recipient contact details</p>
+              <Input type="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })}
+                placeholder="member@email.com" className="bg-white/5 border-white/10" />
+              <Input type="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })}
+                placeholder="+1 305 555 0134" className="bg-white/5 border-white/10" />
+              <button onClick={saveContact} disabled={busy === "contact"}
+                className="text-xs px-3 py-1.5 rounded-lg bg-fuchsia-500 text-white disabled:opacity-50">
+                {busy === "contact" ? "Saving…" : "Save contact details"}
+              </button>
+            </div>
             <button onClick={() => setDetail(null)} className="mt-5 text-sm text-fuchsia-400">Close</button>
           </div>
         </div>
