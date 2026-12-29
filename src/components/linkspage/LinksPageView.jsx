@@ -1,156 +1,121 @@
-import React from "react";
-import { BadgeCheck, MapPin } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { base44 } from "@/api/base44Client";
+import { useAuth } from "@/lib/AuthContext";
+import { BadgeCheck, CalendarDays, Crown, Heart, Lock, MapPin, Pause, Play, QrCode, ShoppingBag } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { resolveTheme, backgroundStyle } from "@/lib/linksPage/themes";
 import { parseEmbed, socialKey } from "@/lib/linksPage/embeds";
 import { t } from "@/lib/linksPage/i18n";
+import { getAnimationClass, FONTS } from "@/lib/profileTheme";
 import { linkPageUrl } from "@/lib/linksPage/url";
+import { findBookingLink } from "@/lib/bookingLink";
 import LinkBlock from "./LinkBlock";
 import EmbedFrame from "./EmbedFrame";
 import SocialRow from "./SocialRow";
-import SaveContact from "./SaveContact";
+import SaveContact, { ProfileCode } from "./SaveContact";
+import MediaStrip from "./MediaStrip";
+import TipButton from "@/components/reelstv/tips/TipButton";
 import BookingSection from "@/components/booking/BookingSection";
-import "@/components/linkspage/linkspage.css";
+import "./linkspage.css";
+import "./creator-card.css";
 
-// The public Links Page. One data pass, no app chrome, no invented content:
-// every element comes from the creator's own record.
-export default function LinksPageView({ profile, links = [], settings, onOpen, onContactSave, preview = false }) {
-  const theme = resolveTheme(settings, profile);
-  const language = settings?.language || "en";
-  const layout = settings?.layout || "stack";
-  const bg = backgroundStyle(settings, theme);
-  const pageUrl = linkPageUrl(profile.username);
+export function usePageDesign(profile) {
+ return useQuery({
+   queryKey:["link-page-style",profile?.id,profile?.created_by_id],
+   enabled: Boolean(profile?.id && profile.created_by_id),
+   queryFn:async()=>{
+     const response=await base44.entities.LinksPageSettings.filter({profile_id:profile.id,created_by_id:profile.created_by_id});
+     const rows=response?.items || response;
+     return Array.isArray(rows) ? rows.find(row=>row.created_by_id===profile.created_by_id) || null : null;
+   },retry:false,staleTime:60000
+ }).data;
+}
 
-  const visible = links
-    .filter((link) => link.enabled !== false && link.category !== "reel" && link.category !== "promo")
-    .sort((a, b) => (a.order || 0) - (b.order || 0));
+function Cover({src,video}) {
+ const ref=React.useRef(null);
+ const [failed,setFailed]=useState(false);
+ const [playing,setPlaying]=useState(false);
+ useEffect(()=>{
+  const el=ref.current;
+  if(!el)return;
+  const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const sync=()=>{if(motion.matches) el.pause(); else el.play().catch(()=>{});};
+  sync();motion.addEventListener("change",sync);
+  return ()=>motion.removeEventListener("change",sync);
+ },[src,video]);
+ return <div className="bc-cover">
+   {src && !failed && (video ? <video ref={ref} muted playsInline loop preload="metadata" src={src} onError={()=>setFailed(true)} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}/> : <Image src={src} alt="" fittingType="fill" focalPointY={0.38} fetchPriority="high" onError={()=>setFailed(true)}/>)}
+   <a href="/" className="bc-brand" aria-label="BaddieLink home"><Crown size={17}/>Baddie<span>Link</span></a>
+   {src && video && !failed && <button type="button" className="bc-play" aria-label={playing?"Pause cover":"Play cover"} onClick={()=>playing?ref.current.pause():ref.current.play().catch(()=>setFailed(true))}>{playing?<Pause size={17}/>:<Play size={17}/>}</button>}
+ </div>;
+}
 
-  const socials = visible
-    .map((link) => ({ ...link, key: socialKey(link.url) }))
-    .filter((link) => link.key);
+const web = url=>typeof url==="string" && /^https?:\/\//i.test(url);
+const openLink = link=>link.enabled!==false && !link.locked && !link.is_18_plus && (!link.access_level || link.access_level==="public");
 
-  const chip = settings?.chip_text || profile.location || "";
-  const isHero = layout === "hero";
-  const heroUrl = settings?.hero_url || (isHero ? profile.cover_url : "");
-  const heroIsVideo = settings?.hero_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(heroUrl || "");
-
-  return (
-    <div
-      className="lp"
-      style={{
-        ...bg,
-        color: theme.text,
-        fontFamily: theme.fonts.body,
-      }}
-    >
-      {settings?.background_type === "photo" && settings?.background_url ? (
-        <>
-          <img className="lp-bg-photo" src={settings.background_url} alt="" />
-          <div className="lp-bg-scrim" style={{ background: "rgba(6,6,8,0.72)" }} />
-        </>
-      ) : null}
-
-      {isHero && heroUrl ? (
-        <div className="lp-hero">
-          {heroIsVideo ? (
-            <video src={heroUrl} autoPlay muted loop playsInline />
-          ) : (
-            <Image src={heroUrl} alt="" className="lp-hero-img" fittingType="fill" />
-          )}
-          <div className="lp-hero-shade" />
-        </div>
-      ) : null}
-
-      <div className="lp-shell">
-        <header style={{ textAlign: "center" }}>
-          {profile.photo_url ? (
-            <Image
-              src={profile.photo_url}
-              alt={profile.display_name}
-              className="lp-avatar"
-              fittingType="fill"
-              style={{
-                width: 92,
-                height: 92,
-                borderRadius: "999px",
-                margin: "0 auto",
-                display: "block",
-                objectFit: "cover",
-                boxShadow: `0 0 0 3px ${theme.accent}`,
-              }}
-            />
-          ) : (
-            <div
-              style={{
-                width: 92,
-                height: 92,
-                borderRadius: "999px",
-                margin: "0 auto",
-                display: "grid",
-                placeItems: "center",
-                background: `${theme.accent}26`,
-                boxShadow: `0 0 0 3px ${theme.accent}`,
-                fontSize: 30,
-                fontWeight: 800,
-              }}
-            >
-              {(profile.display_name || profile.username || "B").slice(0, 1).toUpperCase()}
-            </div>
-          )}
-
-          <h1 className="lp-name" style={{ fontFamily: theme.fonts.heading, fontSize: 26 }}>
-            {profile.display_name || profile.username}
-            {profile.verified === true ? (
-              <BadgeCheck size={20} style={{ color: theme.accent }} aria-label="Verified" />
-            ) : null}
-          </h1>
-
-          <p style={{ margin: "4px 0 0", fontSize: 13, opacity: 0.6 }}>@{profile.username}</p>
-
-          {profile.bio ? (
-            <p style={{ margin: "12px auto 0", maxWidth: 420, fontSize: 14, lineHeight: 1.6, opacity: 0.86 }}>
-              {profile.bio}
-            </p>
-          ) : null}
-
-          {chip ? (
-            <span className="lp-chip" style={{ color: theme.accent, borderColor: `${theme.accent}66` }}>
-              <MapPin size={12} aria-hidden="true" /> {chip}
-            </span>
-          ) : null}
-
-          <SocialRow items={socials} theme={theme} onOpen={onOpen} />
-        </header>
-
-        <SaveContact
-          profile={profile}
-          links={visible}
-          pageUrl={pageUrl}
-          theme={theme}
-          language={language}
-          onSave={onContactSave}
-        />
-
-        <p className="lp-section-label">{t(language, "links")}</p>
-
-        {visible.length === 0 ? (
-          <p style={{ fontSize: 13, opacity: 0.5 }}>{t(language, "no_links")}</p>
-        ) : (
-          <div className={`lp-links ${layout === "grid" ? "lp-links-grid" : ""}`}>
-            {visible.map((link) => {
-              const embed = parseEmbed(link.url);
-              if (embed) return <EmbedFrame key={link.id} embed={embed} />;
-              return <LinkBlock key={link.id} link={link} theme={theme} layout={layout} onOpen={onOpen} />;
-            })}
-          </div>
-        )}
-
-        <BookingSection profile={profile} dark={theme.dark} theme={theme.accent} />
-
-        <footer className="lp-foot">
-          <a href="/" rel="noreferrer">{t(language, "powered")}</a>
-        </footer>
+export default function LinksPageView({profile,links=[],settings,portfolio=[],onOpen,onContactSave,preview=false,hub=false,shareUrl,onShop}) {
+ const {user}=useAuth();
+ const theme=resolveTheme(settings,profile);
+ const lang=settings?.language||"en";
+ const layout=settings?.layout||"stack";
+ const pageUrl=shareUrl||linkPageUrl(profile.username);
+ const [qr,setQr]=useState(()=>!preview && new URLSearchParams(location.search).get("qr")==="1");
+ const [booking,setBooking]=useState(false);
+ const [bookOpen,setBookOpen]=useState(false);
+ const [photoFailed,setPhotoFailed]=useState(false);
+ const name=profile.display_name||profile.username;
+ const rows=links.filter(l=>l.enabled!==false && !["reel","promo"].includes(l.category)).sort((a,b)=>(a.order||0)-(b.order||0));
+ const visible=rows.filter(l=>openLink(l) && (web(l.url)||/^(tel:|sms:|mailto:)/i.test(l.url)));
+ const socials=visible.map(l=>({...l,key:socialKey(l.url)})).filter(l=>l.key);
+ const store=web(profile.store_url)?profile.store_url:"";
+ const offers=links.some(l=>openLink(l)&&l.category==="promo"&&web(l.promo_button_url));
+ const appointment=findBookingLink(visible);
+ const hero=settings?.hero_url||profile.cover_url||"";
+ const video=(settings?.hero_url && settings.hero_type==="video") || /\.(mp4|webm|mov)(\?|$)/i.test(hero);
+ const locationText=settings?.chip_text||profile.location;
+ const image=settings?.background_type==="photo"?settings.background_url:!settings && profile.background_type==="image"?profile.background_url:null;
+ const bg=backgroundStyle(settings,theme);
+ const fg=image?"#fff":theme.text;
+ const font=!settings && FONTS[profile.font]?.stack;
+ const ink=image?{...theme,text:fg,dark:true,card:"rgba(0,0,0,.48)",border:"#ffffff38"}:theme;
+ const style={...bg,color:fg,fontFamily:font||theme.fonts.body,"--bc-accent":theme.accent,"--bc-line":ink.border,"--bc-tile":ink.card,"--bc-radius":theme.radius.radius+"px"};
+ return <div className={"lp bc-page"+(hub?" bc-hub":"")+(preview?" bc-preview":"")} style={style} lang={lang}>
+  {image && <><img src={image} className="lp-bg-photo" alt=""/><div className="lp-bg-scrim"/></>}
+  <div className="lp-shell">
+    <Cover key={hero} src={hero} video={video}/>
+    <div className="bc-body">
+     <header className={"bc-id "+getAnimationClass(profile)}>
+      <div className="bc-portrait-row">
+       <div className="bc-portrait">{profile.photo_url&&!photoFailed?<Image src={profile.photo_url} alt={name} onError={()=>setPhotoFailed(true)} fittingType="fill"/>:name?.slice(0,1).toUpperCase()}</div>
+       <button type="button" className="bc-show" onClick={()=>setQr(true)}><QrCode size={17}/>{t(lang,"show_qr")}</button>
       </div>
+      <h1 style={{fontFamily:font||theme.fonts.heading}}>{name}{profile.verified===true && <BadgeCheck aria-label="Verified" size={23} fill="var(--bc-accent)" color="white"/>}</h1>
+      <div className="bc-byline"><b>@{profile.username}</b>{profile.occupation && <span>{profile.occupation}</span>}{locationText && <span><MapPin size={13}/>{locationText}</span>}</div>
+      {profile.bio && <p>{profile.bio}</p>}
+     </header>
+     <SaveContact {...{profile,viewer:user,links:visible,pageUrl,language:lang,onSave:onContactSave,preview}}/>
+     <SocialRow items={socials} theme={ink} onOpen={onOpen}/>
+     <div className="bc-commerce">
+       {store?<a href={store} target="_blank" rel="noopener noreferrer"><ShoppingBag/>{t(lang,"shop")}</a>:offers?(hub?<button type="button" onClick={onShop}><ShoppingBag/>{t(lang,"shop")}</button>:<a href={"/profile/"+encodeURIComponent(profile.username)+"?tab=shop"}><ShoppingBag/>{t(lang,"shop")}</a>):null}
+       {appointment?<a href={appointment.url} target="_blank" rel="noopener noreferrer" onClick={()=>onOpen?.(appointment)}><CalendarDays/>{t(lang,"book_me")}</a>:booking && <button type="button" aria-expanded={bookOpen} onClick={()=>setBookOpen(!bookOpen)}><CalendarDays/>{t(lang,"book_me")}</button>}
+       {web(profile.tip_url)?<a href={profile.tip_url} target="_blank" rel="noopener noreferrer"><Heart/>{t(lang,"send_tip")}</a>:!preview && <TipButton username={profile.username} displayName={name} viewer={user} label={t(lang,"send_tip")}/>}
+     </div>
+     {!preview && <div hidden={!bookOpen && !appointment}><BookingSection profile={profile} dark={ink.dark} theme={theme.accent} onAvailability={setBooking}/></div>}
+     <MediaStrip {...{profile,portfolio,hub,lang,preview,viewer:user}}/>
+     {!hub && <>
+       {rows.length>0 && <><h2 className="bc-label">{t(lang,"links")}</h2>
+        <div className={"lp-links "+(layout==="grid"?"lp-links-grid":"")}>
+         {rows.map(link=>{
+           if(!visible.includes(link))return <a key={link.id} className="lp-link bc-locked" href={"/link/"+encodeURIComponent(profile.username)}><Lock size={16}/>{link.label}</a>;
+           const embed=parseEmbed(link.url);
+           return embed?<EmbedFrame key={link.id} embed={embed}/>:<LinkBlock key={link.id} {...{link,theme:ink,layout,onOpen}}/>;
+         })}
+        </div></>}
+       <footer className="lp-foot"><a href="/">{t(lang,"powered")}</a></footer>
+     </>}
     </div>
-  );
+   </div>
+   {qr && <ProfileCode pageUrl={pageUrl} name={name} username={profile.username} lang={lang} close={()=>setQr(false)}/>}
+ </div>;
 }
