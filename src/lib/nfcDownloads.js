@@ -40,6 +40,19 @@ export function downloadInventoryCsv(products, label, privateCopy = false) {
   downloadBlob(blob, `${(label || 'baddielink').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-${privateCopy ? 'private-activation' : 'public-printing'}.csv`);
 }
 
+// Free giveaway batch: the printer needs one row per card with its own code and
+// its own activation URL. There is no secret column — these cards have no PIN.
+export function downloadFreeCardCsv(products, label) {
+  const header = 'product_id,card_code,activation_url';
+  const rows = products.map((p) =>
+    [p.card_code, p.card_code, p.tap_url]
+      .map((value) => '"' + String(value || '').replace(/"/g, '""') + '"')
+      .join(','),
+  );
+  const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8' });
+  downloadBlob(blob, `${(label || 'baddielink').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-free-cards.csv`);
+}
+
 export function printQrSheet(qrs, label) {
   const win = window.open('', '_blank');
   if (!win) return false;

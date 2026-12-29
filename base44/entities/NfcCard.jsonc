@@ -28,6 +28,74 @@
       "type": "string",
       "title": "Internal label / batch name"
     },
+    "batch_type": {
+      "type": "string",
+      "title": "Batch type",
+      "description": "paid = sold product with a private PIN and activation slip. free = giveaway card with no PIN and no slip, claimed on /d/<code> with an emailed 6-digit code.",
+      "enum": [
+        "paid",
+        "free"
+      ],
+      "default": "paid"
+    },
+    "activated_email": {
+      "type": "string",
+      "title": "Email that activated a free card",
+      "maxLength": 200
+    },
+    "activated_ip": {
+      "type": "string",
+      "title": "IP that activated a free card",
+      "maxLength": 64
+    },
+    "free_code_digest": {
+      "type": "string",
+      "description": "Server-only SHA-256 digest of the current one-time email code. The code itself is never stored.",
+      "rls": {
+        "read": false,
+        "write": false
+      }
+    },
+    "free_code_email": {
+      "type": "string",
+      "description": "Email the current code was sent to.",
+      "rls": {
+        "read": false,
+        "write": false
+      }
+    },
+    "free_code_expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "rls": {
+        "read": false,
+        "write": false
+      }
+    },
+    "free_code_attempts": {
+      "type": "number",
+      "default": 0,
+      "rls": {
+        "read": false,
+        "write": false
+      }
+    },
+    "free_code_locked_until": {
+      "type": "string",
+      "format": "date-time",
+      "rls": {
+        "read": false,
+        "write": false
+      }
+    },
+    "free_code_sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "rls": {
+        "read": false,
+        "write": false
+      }
+    },
     "status": {
       "type": "string",
       "description": "pending with an owner_id = pre-assigned to a buyer account and awaiting username activation; active = resolving to assigned_profile_id (or unclaimed inventory holding a one-time secret).",
@@ -57,13 +125,14 @@
     "assignment_source": {
       "type": "string",
       "title": "How ownership was established",
-      "description": "verified_order = pre-assigned from a paid order's buyer account; admin_account = pre-assigned by an admin to an existing account; secret_claim = claimed with a private one-time secret; self_registered = member registered a blank tag they own.",
+      "description": "verified_order = pre-assigned from a paid order's buyer account; admin_account = pre-assigned by an admin to an existing account; secret_claim = claimed with a private one-time secret; self_registered = member registered a blank tag they own; free_activation = claimed on the free activation page with an emailed code.",
       "enum": [
         "none",
         "verified_order",
         "admin_account",
         "secret_claim",
-        "self_registered"
+        "self_registered",
+        "free_activation"
       ],
       "default": "none"
     },
@@ -100,7 +169,7 @@
     },
     "claim_pin": {
       "type": "string",
-      "description": "Server-only salted SHA-256 digest of a high-entropy one-time claim secret; never store plaintext.",
+      "description": "Server-only salted SHA-256 digest of a high-entropy one-time claim secret; never store plaintext. Free giveaway cards never have one.",
       "rls": {
         "read": false,
         "write": false
