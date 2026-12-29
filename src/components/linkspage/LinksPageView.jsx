@@ -18,7 +18,7 @@ import { Image } from "@/components/ui/image";
 import { resolveTheme, backgroundStyle } from "@/lib/linksPage/themes";
 import { parseEmbed, socialKey } from "@/lib/linksPage/embeds";
 import { t } from "@/lib/linksPage/i18n";
-import { getAnimationClass, FONTS } from "@/lib/profileTheme";
+import { getAnimationClass, getBackgroundStyle, FONTS } from "@/lib/profileTheme";
 import { linkPageUrl } from "@/lib/linksPage/url";
 import { findBookingLink } from "@/lib/bookingLink";
 import LinkBlock from "./LinkBlock";
@@ -157,7 +157,13 @@ export default function LinksPageView({
       : !settings && profile.background_type === "image"
         ? profile.background_url
         : null;
-  const bg = backgroundStyle(settings, theme);
+  const bg = !settings && ["color","gradient"].includes(profile.background_type) ? getBackgroundStyle(profile).style || backgroundStyle(settings, theme) : backgroundStyle(settings, theme);
+  const solid = /^#[0-9a-f]{6}$/i.test(bg.background) ? bg.background.slice(1) : "";
+  if(solid){
+    const [r,g,b] = solid.match(/../g).map(x=>parseInt(x,16));
+    const dark=(r*299+g*587+b*114)/1000<145;
+    if(dark!==theme.dark) Object.assign(theme,{dark,text:dark?"#fff":"#17121b",card:dark?"#ffffff12":"#ffffffb0",border:dark?"#ffffff30":"#0000001f"});
+  }
   const fg = image ? "#fff" : theme.text;
   const font = !settings && FONTS[profile.font]?.stack;
   const ink = image

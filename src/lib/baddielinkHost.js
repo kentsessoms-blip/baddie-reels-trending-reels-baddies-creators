@@ -15,7 +15,8 @@ function normalize(hostname) {
 // baddielink.me is the BaddieLink product's own host. Its /:username routes
 // resolve link-in-bio pages instead of creator profiles.
 export function isBaddieLinkHost(hostname) {
-  return BADDIE_LINK_HOSTS.includes(normalize(hostname));
+  const host = normalize(hostname);
+  return BADDIE_LINK_HOSTS.includes(host) || /^checkpoint--6ab041b4a106539f0880807e--[a-f0-9]+\.base44\.app$/.test(host);
 }
 
 // Which hosts show the BaddieLink homepage at their root. The Reels brand
