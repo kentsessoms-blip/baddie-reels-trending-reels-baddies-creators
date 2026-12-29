@@ -20,7 +20,7 @@ describe("buildProfileMeta: share-visible profile (Johanna / pisceanwarrior)", (
   });
 
   it("og:url / canonical is the normalized profile URL on the brand domain", () => {
-    expect(meta.url).toBe("https://www.baddielink.me/pisceanwarrior");
+    expect(meta.url).toBe("https://baddie.id/profile/pisceanwarrior");
   });
 
   it("robots is noindex,nofollow,noarchive — profiles are never searchable", () => {
@@ -48,11 +48,11 @@ describe("buildProfileMeta: privacy / fallback cases", () => {
   it("uses the username when display_name is missing", () => {
     const m = buildProfileMeta({ username: "handleonly" });
     expect(m.title).toBe("handleonly (@handleonly) | BaddieLink");
-    expect(m.url).toBe("https://www.baddielink.me/handleonly");
+    expect(m.url).toBe("https://baddie.id/profile/handleonly");
   });
 
   it("encodes the username into the canonical URL", () => {
     const m = buildProfileMeta({ username: "café girl", display_name: "Café" });
-    expect(m.url).toBe("https://www.baddielink.me/caf%C3%A9%20girl");
+    expect(m.url).toBe("https://baddie.id/profile/caf%C3%A9%20girl");
   });
 });

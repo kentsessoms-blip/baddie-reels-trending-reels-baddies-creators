@@ -39,6 +39,6 @@ test('consume claim atomically: one winner, no replay, wrong PIN denied, locked 
 });
 test('unique product QR links stay on brand and never embed the separate secret',()=>{
  const pin=newPin();const url1=cardTapUrl('CODE0001'),url2=cardTapUrl('CODE0002');
- const host=ORG_ID==='badgirl'?'badboys.bio':'www.baddielink.me';
+ const host=ORG_ID==='badgirl'?'badboys.bio':'baddie.id';
  assert.equal(new URL(url1).hostname,host);assert.notEqual(url1,url2);assert.equal(new URL(url1).pathname,'/t/CODE0001');assert.ok(!url1.includes(pin));assert.ok(!memberQrUrl('legacy-token').includes(pin));
 });
