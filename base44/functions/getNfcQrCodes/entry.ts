@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
-import { cardTapUrl } from '../../shared/profileUrls.ts';
+import { cardTapUrl, freeCardUrl } from '../../shared/profileUrls.ts';
 import { qrPngDataUrl } from '../../shared/nfcQr.ts';
 
 const MAX_PER_CALL = 250;
@@ -23,9 +23,11 @@ export default async function (req: Request): Promise<Response> {
       { card_code: { $in: requested } },
       { limit: MAX_PER_CALL }
     );
+    const rows = Array.isArray(page) ? page : page.items || [];
     const qrs = [];
-    for (const card of page.items || []) {
-      const tap_url = cardTapUrl(card.card_code);
+    for (const card of rows) {
+      if (rows.filter((r) => r.card_code === card.card_code).length !== 1 || (card.organization_id && card.organization_id !== 'baddietap')) continue;
+      const tap_url = card.batch_type === 'free' ? freeCardUrl(card.card_code) : cardTapUrl(card.card_code);
       qrs.push({ card_code: card.card_code, tap_url, qr_png: await qrPngDataUrl(tap_url) });
     }
     return Response.json({ qrs });

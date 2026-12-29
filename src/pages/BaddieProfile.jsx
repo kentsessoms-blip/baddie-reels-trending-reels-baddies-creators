@@ -591,7 +591,7 @@ export default function BaddieProfile({ expanded = false }) {
         {/* Visitor lead form — below identity and links */}
         {profile.show_contact_form !== false && (
           <div id="contact-form" className="hp-contact mt-9">
-            <VisitorContactForm profile={profile} dark={dark} theme={theme} />
+            <VisitorContactForm profile={profile} links={enabled} dark={dark} theme={theme} />
           </div>
         )}
 

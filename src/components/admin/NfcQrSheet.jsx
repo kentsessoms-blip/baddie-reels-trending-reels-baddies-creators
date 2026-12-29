@@ -42,7 +42,7 @@ export default function NfcQrSheet({ products = [], label = '' }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-semibold flex items-center gap-2"><QrCode className="w-4 h-4 text-fuchsia-400" /> QR codes for this batch</p>
-          <p className="text-xs text-white/50 mt-1">Generated on the server as PNG images. Each one encodes the product's own /t/ URL — the exact URL programmed on its NFC chip.</p>
+          <p className="text-xs text-white/50 mt-1">Generated on the server as PNG images. Each one encodes that product's own link — the exact URL programmed on its NFC chip.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button onClick={generate} disabled={busy || !products.length} className="rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500">

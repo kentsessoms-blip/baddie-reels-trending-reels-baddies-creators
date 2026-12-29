@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { waitUntil } from 'base44:runtime';
-import { canonicalProfileUrl } from '../../shared/profileUrls.ts';
+import { canonicalProfileUrl, profileSetupUrl } from '../../shared/profileUrls.ts';
 import { cardOrgOk } from '../../shared/cardActivation.ts';
 
 export default async function(req: Request): Promise<Response> {
@@ -13,9 +13,15 @@ export default async function(req: Request): Promise<Response> {
     if (!code) return Response.json({ error: "missing_code" }, { status: 400 });
 
     const cards = await base44.asServiceRole.entities.NfcCard.filter({ card_code: code });
-    const card = cards[0];
+    const card = cards.length === 1 ? cards[0] : null;
     if (!card || !cardOrgOk(card)) return Response.json({ error: "not_found" }, { status: 404 });
-    if (!card.owner_id && card.claim_pin && card.status === "active") return Response.json({ unclaimed: true, activation: "secret", card_code: code });
+    // Free giveaway cards have no secret: an unclaimed one always opens the
+    // activation page, and a claimed one always opens its member's profile.
+    if (card.batch_type === "free" && !card.owner_id && !card.claimed) {
+      if (!["active", "pending"].includes(card.status)) return Response.json({ error: "inactive" }, { status: 403 });
+      return Response.json({ unclaimed: true, activation: "free", card_code: code });
+    }
+    if (!card.owner_id && !card.claimed && card.claim_pin && ["active", "pending"].includes(card.status)) return Response.json({ unclaimed: true, activation: "secret", card_code: code });
     // Pre-assigned to a buyer account and awaiting username activation. Nothing
     // about the owner is disclosed; only that owner can activate it.
     if (card.owner_id && card.status === "pending") return Response.json({ activation_required: true, activation: "preassigned", card_code: code });
@@ -35,7 +41,12 @@ export default async function(req: Request): Promise<Response> {
         profile = found[0];
       } catch (e) {}
     }
-    if (!profile) return Response.json({ error: "no_profile" }, { status: 404 });
+    if (!profile || profile.created_by_id !== card.owner_id || (profile.organization_id && profile.organization_id !== 'baddietap')) {
+      // A free card claimed by a brand-new account has no profile yet: send the
+      // member to profile setup rather than to a dead end.
+      if (card.batch_type === 'free') return Response.json({ setup_required: true, setup_url: profileSetupUrl() });
+      return Response.json({ error: "no_profile" }, { status: 404 });
+    }
 
     // Respect visibility: never disclose a private or paused profile from a tap.
     const visibility = profile.visibility || (profile.is_private ? "private" : "public");

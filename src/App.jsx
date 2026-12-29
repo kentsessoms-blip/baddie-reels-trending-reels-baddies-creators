@@ -113,6 +113,7 @@ const LinksPage = React.lazy(() => import('@/pages/LinksPage'));
 const LinksPageStudio = React.lazy(() => import('@/pages/LinksPageStudio'));
 const LinksHostRoute = React.lazy(() => import('@/components/linkspage/LinksHostRoute'));
 const TipThankYou = React.lazy(() => import('@/pages/TipThankYou'));
+const FreeCardActivation = React.lazy(() => import('@/pages/FreeCardActivation'));
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -203,6 +204,8 @@ const AuthenticatedApp = () => {
       <Route path="/baddest-baddie/entry/:entryId" element={<BBEntry />} />
       <Route path="/vibes-trial" element={<VibesTrial />} />
       <Route path="/t/:code" element={<CardRedirect />} />
+      {/* Free giveaway cards print this address: activation only, no PIN. */}
+      <Route path="/d/:code" element={<FreeCardActivation />} />
       <Route path="/m/:token" element={<MemberRedirect />} />
       <Route path="/short/:code" element={<ShortDetail />} />
       <Route path="/tip/thank-you" element={<TipThankYou />} />

@@ -39,10 +39,10 @@ describe("newPublicToken", () => {
 
 describe("memberQrUrl", () => {
   it("builds the canonical /m/ URL on the brand domain", () => {
-    expect(memberQrUrl("ABC234XYZ")).toBe("https://www.baddielink.me/m/ABC234XYZ");
+    expect(memberQrUrl("ABC234XYZ")).toBe("https://baddie.id/m/ABC234XYZ");
   });
   it("encodes the token", () => {
-    expect(memberQrUrl("a b/c")).toBe("https://www.baddielink.me/m/a%20b%2Fc");
+    expect(memberQrUrl("a b/c")).toBe("https://baddie.id/m/a%20b%2Fc");
   });
   it("does not embed the member number (token is unguessable, not the number)", () => {
     const url = memberQrUrl(newPublicToken());

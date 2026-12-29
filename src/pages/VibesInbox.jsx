@@ -65,6 +65,8 @@ export default function VibesInbox() {
           onLoadEarlier={messages.loadEarlier}
           hasEarlier={messages.hasEarlier}
           loadingEarlier={messages.loadingEarlier}
+          blocking={messages.blocking}
+          onSetBlocked={messages.setBlocked}
         />
       </div>
     </main>

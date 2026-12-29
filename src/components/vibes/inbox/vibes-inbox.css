@@ -34,6 +34,8 @@
 .vi-thread-name { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:hsl(var(--vibes-paper)); font-size:17px; font-weight:700; text-decoration:none; }
 a.vi-thread-name:hover, a.vi-thread-name:focus-visible { color:hsl(var(--vibes-pink)); }
 .vi-thread-handle { color:hsl(var(--vibes-paper) / .55); font-size:12px; }
+.vi-thread-block { flex:none; display:inline-flex; min-height:44px; align-items:center; gap:6px; margin-left:auto; padding:0 12px; border:1px solid hsl(var(--vibes-paper) / .22); border-radius:999px; background:transparent; color:hsl(var(--vibes-paper) / .8); font-size:12px; font-weight:700; }
+.vi-thread-block:hover, .vi-thread-block:focus-visible { border-color:hsl(var(--vibes-pink)); color:hsl(var(--vibes-pink)); }
 /* The message log scrolls; the composer stays pinned under it. */
 .vi-thread-pane .vi-thread-body { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
 .vi-thread-pane .vi-thread-body .vf-thread { flex:1 1 auto; min-height:0; max-height:none; margin-top:12px; overflow-y:auto; overscroll-behavior:contain; }

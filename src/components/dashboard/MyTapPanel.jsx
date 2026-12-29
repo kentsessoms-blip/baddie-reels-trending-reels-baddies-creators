@@ -83,7 +83,7 @@ export default function MyTapPanel({ user, profile, entitlement, onOpenTab }) {
             {qrImg ? <img src={qrImg} alt="My BaddieLink QR code" className="w-56 h-56" /> : <div className="w-56 h-56 animate-pulse rounded bg-white/20" />}
           </div>
           <div className="text-center">
-            <p className="font-mono text-sm tracking-widest text-fuchsia-300">{data.member_number}</p>
+            <p className="font-mono text-sm tracking-widest text-fuchsia-300">{data.member_id || data.member_number}</p>
             <p className="text-[11px] text-white/40 mt-1 break-all max-w-[16rem]">{data.qr_url}</p>
           </div>
         </div>

@@ -67,7 +67,7 @@ export default async function(req: Request): Promise<Response> {
     // their profile exists: assigned once, collision-safe, never editable and
     // never a credential. A failure here must not block the profile itself.
     const identity = await getOrCreateMemberIdentity(base44.asServiceRole, user.id, created.id).catch(() => null);
-    return Response.json({ profile: created, member_number: identity?.member_number || "" });
+    return Response.json({ profile: created, member_id: identity?.member_id || "", member_number: identity?.member_number || "" });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

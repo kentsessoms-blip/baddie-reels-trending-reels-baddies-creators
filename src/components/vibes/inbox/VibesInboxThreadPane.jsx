@@ -3,11 +3,12 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUp, Loader2, MessageCircle } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import VibesConversationThread from "@/components/vibes/feed/VibesConversationThread";
+import BlockMemberButton from "@/components/vibes/feed/BlockMemberButton";
 
 // The open conversation: who it is with, the whole history, and the composer
 // pinned under it. The composer is only offered when the server says the follow
 // rule is met, so nobody is invited to type a message that would be refused.
-export default function VibesInboxThreadPane({ state, loading, error, user, sending, onSend, onBack, onLoadEarlier, hasEarlier, loadingEarlier }) {
+export default function VibesInboxThreadPane({ state, loading, error, user, sending, onSend, onBack, onLoadEarlier, hasEarlier, loadingEarlier, blocking, onSetBlocked }) {
   const bodyRef = useRef(null);
   // Prepending older messages would otherwise leave the reader looking at a
   // different part of the history, so the log's position is held across the load.
@@ -47,6 +48,9 @@ export default function VibesInboxThreadPane({ state, loading, error, user, send
             : <span className="vi-thread-name">{name}</span>}
           {other.username ? <span className="vi-thread-handle">@{other.username}</span> : null}
         </div>
+        {state.conversation?.id && other.user_id ? (
+          <BlockMemberButton className="vi-thread-block" name={name} blocked={state.blockedByMe} busy={blocking} onChange={onSetBlocked} />
+        ) : null}
       </div>
       <div className="vi-thread-body" ref={bodyRef}>
         {error ? <p className="vi-alert" role="alert">{error}</p> : null}
@@ -66,7 +70,7 @@ export default function VibesInboxThreadPane({ state, loading, error, user, send
               ) : null}
               notice={state.canReply ? null : (
                 <div className="vf-notice">
-                  <p>Messaging is followers only, so replies are closed in this conversation for now.</p>
+                  <p>{state.blockedByMe ? `You blocked ${name}. Unblock to message each other again.` : "Messaging is followers only, so replies are closed in this conversation for now."}</p>
                 </div>
               )}
             />}

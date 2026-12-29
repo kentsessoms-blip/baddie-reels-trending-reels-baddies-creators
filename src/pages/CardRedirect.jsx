@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Loader2 } from "lucide-react";
 import ActivateCard from '@/components/cards/ActivateCard';
+import FreeCardActivationForm from '@/components/cards/FreeCardActivationForm';
 
 export default function CardRedirect() {
   const { code } = useParams();
@@ -14,8 +15,10 @@ export default function CardRedirect() {
         const source = new URLSearchParams(window.location.search).get("source") === "qr" ? "qr" : "nfc";
         const res = await base44.functions.invoke("resolveCardTap", { code, source, referrer: document.referrer || "" });
         if (res.data?.profile_url) { window.location.href = res.data.profile_url; return; }
-        if (res.data?.activation_required) { setState({ status: 'activate', mode: 'preassigned' }); return; }
-        if (res.data?.unclaimed) { setState({ status: 'activate', mode: 'secret' }); return; }
+        if (res.data?.setup_url) { window.location.href = res.data.setup_url; return; }
+        if (res.data?.activation_required) { setState({ status: 'activate', mode: 'preassigned', cardCode: res.data.card_code }); return; }
+        if (res.data?.unclaimed && res.data?.activation === 'free') { setState({ status: 'free', cardCode: res.data.card_code }); return; }
+        if (res.data?.unclaimed) { setState({ status: 'activate', mode: 'secret', cardCode: res.data.card_code }); return; }
         setState({ status: 'error', error: res.data?.error || 'not_found' });
       } catch (e) {
         setState({ status: 'error', error: e.response?.data?.error || 'not_found' });
@@ -28,7 +31,8 @@ export default function CardRedirect() {
       <div className="text-center"><Loader2 className="w-8 h-8 animate-spin text-fuchsia-400 mx-auto" /><p className="text-white/70 text-sm mt-3">Opening BaddieLink…</p></div>
     </div>
   );
-  if (state.status === 'activate') return <ActivateCard code={code} mode={state.mode} />;
+  if (state.status === 'free') return <FreeCardActivationForm code={state.cardCode || code} />;
+  if (state.status === 'activate') return <ActivateCard code={state.cardCode || code} mode={state.mode} />;
 
   const unavailable = state.error === 'profile_unavailable';
   const notFound = state.error === 'not_found';

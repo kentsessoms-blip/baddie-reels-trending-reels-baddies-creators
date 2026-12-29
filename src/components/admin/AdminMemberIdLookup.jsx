@@ -40,7 +40,7 @@ export default function AdminMemberIdLookup({ onMessage }) {
         <IdCard className="h-4 w-4 text-fuchsia-300" /> Look up a member by ID number
       </p>
       <p className="text-xs leading-relaxed text-white/50">
-        Every member has a personal ID number (M followed by 8 digits). Enter it to open that member without
+        Enter the permanent BD Member ID or legacy M number to open that member without
         needing their username.
       </p>
       <div className="flex flex-wrap gap-2">
@@ -50,7 +50,7 @@ export default function AdminMemberIdLookup({ onMessage }) {
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && lookup()}
-            placeholder="e.g. M48213905"
+            placeholder="BD-… or M48213905"
             aria-label="Personal ID number"
             className="pl-9 bg-white/5 border-white/10 font-mono tracking-wider"
           />
@@ -90,7 +90,7 @@ export default function AdminMemberIdLookup({ onMessage }) {
           <dl className="mt-3 grid grid-cols-2 gap-2 text-xs text-white/50">
             <div>
               <dt className="text-white/40">Personal ID</dt>
-              <dd className="font-mono tracking-wider text-fuchsia-300">{result.member_number}</dd>
+              <dd className="font-mono tracking-wider text-fuchsia-300">{result.member_id || result.member_number}</dd>
             </div>
             <div>
               <dt className="text-white/40">Joined</dt>

@@ -33,11 +33,24 @@ export async function downloadQrZip(qrs, label) {
 
 // Operator record for a batch: one-time activation secrets are printed on
 // separate packaging and are never encoded on the chip or the QR.
-export function downloadInventoryCsv(products, label) {
-  const header = 'product_id,tap_url,activation_secret,product_type';
-  const rows = products.map((p) => [p.card_code, p.tap_url, p.claim_secret, p.product_type].join(','));
+export function downloadInventoryCsv(products, label, privateCopy = false) {
+  const header = privateCopy ? 'product_id,private_activation_secret' : 'product_id,tap_url,product_type';
+  const rows = products.map((p) => (privateCopy ? [p.card_code, p.claim_secret] : [p.card_code, p.tap_url, p.product_type]).map((value) => '"' + String(value || '').replace(/"/g, '""') + '"').join(','));
   const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8' });
-  downloadBlob(blob, `${(label || 'baddielink').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-inventory.csv`);
+  downloadBlob(blob, `${(label || 'baddielink').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-${privateCopy ? 'private-activation' : 'public-printing'}.csv`);
+}
+
+// Free giveaway batch: the printer needs one row per card with its own code and
+// its own activation URL. There is no secret column — these cards have no PIN.
+export function downloadFreeCardCsv(products, label) {
+  const header = 'product_id,card_code,activation_url';
+  const rows = products.map((p) =>
+    [p.card_code, p.card_code, p.tap_url]
+      .map((value) => '"' + String(value || '').replace(/"/g, '""') + '"')
+      .join(','),
+  );
+  const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8' });
+  downloadBlob(blob, `${(label || 'baddielink').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-free-cards.csv`);
 }
 
 export function printQrSheet(qrs, label) {

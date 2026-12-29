@@ -34,12 +34,12 @@ async function notifyCreator(base44, tip) {
 }
 
 // Reads the charge behind a payment intent so the real Stripe fee can be stored.
-async function chargeDetails(stripe, paymentIntentId, accountId) {
+// Tips are charged on the platform account, so it is read from there.
+async function chargeDetails(stripe, paymentIntentId) {
   if (!paymentIntentId) return {};
   const pi = await stripe.paymentIntents.retrieve(
     String(paymentIntentId),
     { expand: ["latest_charge.balance_transaction"] },
-    { stripeAccount: accountId },
   );
   const charge = pi?.latest_charge;
   if (!charge || typeof charge !== "object") {
@@ -83,7 +83,6 @@ async function markPaid(base44, tip, details) {
 
 async function processEvent(base44, stripe, event) {
   const object = event.data.object;
-  const accountId = event.account || "";
 
   if (event.type === "account.updated") {
     const rows = await base44.asServiceRole.entities.CreatorStripeAccount.filter({ stripe_account_id: object.id }, "-created_date", 1);
@@ -118,7 +117,7 @@ async function processEvent(base44, stripe, event) {
       });
       return;
     }
-    const details = await chargeDetails(stripe, object.payment_intent, accountId || tip.stripe_account_id);
+    const details = await chargeDetails(stripe, object.payment_intent);
     await markPaid(base44, tip, { ...details, email: object.customer_details?.email || details.email });
     return;
   }
@@ -131,7 +130,7 @@ async function processEvent(base44, stripe, event) {
     if (!tip || tip.status === "paid") return;
     if (Number(object.amount_received) !== Number(tip.amount_cents) || String(object.currency) !== String(tip.currency)) return;
     if (!!tip.livemode !== !!event.livemode) return;
-    const details = await chargeDetails(stripe, object.id, accountId || tip.stripe_account_id);
+    const details = await chargeDetails(stripe, object.id);
     await markPaid(base44, tip, details);
     return;
   }
@@ -175,6 +174,21 @@ async function processEvent(base44, stripe, event) {
   }
 }
 
+// Tip payments arrive from the platform account and creator payout status from
+// connected accounts. Stripe gives each kind its own endpoint and signing secret,
+// so the event is accepted when any one of the saved secrets verifies it.
+async function verifyEvent(stripe, rawBody, signature, webhookSecrets) {
+  let failure = null;
+  for (const secret of webhookSecrets) {
+    try {
+      return await stripe.webhooks.constructEventAsync(rawBody, signature, secret);
+    } catch (error) {
+      failure = error;
+    }
+  }
+  throw failure;
+}
+
 // Stripe Connect webhook. Everything that moves a tip out of "pending" happens
 // here and nowhere else: the signature is verified, the amount, currency and
 // mode must match the stored tip, and each event id is processed once.
@@ -185,20 +199,23 @@ export default async function (req: Request): Promise<Response> {
     const signature = req.headers.get("stripe-signature");
     const rawBody = await req.text();
     const key = readSecret("STRIPE_SECRET_KEY");
-    const webhookSecret = readSecret("STRIPE_CONNECT_WEBHOOK_SECRET") || readSecret("STRIPE_WEBHOOK_SECRET");
-    if (!key || !webhookSecret || !signature) {
+    const webhookSecrets = ["STRIPE_TIPS_WEBHOOK_SECRET", "STRIPE_CONNECT_WEBHOOK_SECRET", "STRIPE_WEBHOOK_SECRET"].map(readSecret).filter(Boolean);
+    if (!key || !webhookSecrets.length || !signature) {
       return Response.json({ error: "Stripe Connect webhook is not configured" }, { status: 503 });
     }
 
     const stripe = new Stripe(key);
-    const event = await stripe.webhooks.constructEventAsync(rawBody, signature, webhookSecret);
+    const event = await verifyEvent(stripe, rawBody, signature, webhookSecrets);
+    // stripeWebhook receives the same platform events and logs them by event id,
+    // so this function keeps its own marker or it would skip every tip as seen.
+    const markerId = `tips:${event.id}`;
 
-    const existing = await base44.asServiceRole.entities.WebhookEvent.filter({ event_id: event.id });
+    const existing = await base44.asServiceRole.entities.WebhookEvent.filter({ event_id: markerId });
     if (existing.some((item) => item.status === "processed" || item.status === "processing")) {
       return Response.json({ received: true, duplicate: true });
     }
     marker = existing[0] || await base44.asServiceRole.entities.WebhookEvent.create({
-      event_id: event.id,
+      event_id: markerId,
       event_type: event.type,
       status: "processing",
     });
