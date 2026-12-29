@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Lock, Loader2, AlertTriangle } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
-import { passwordProblem } from "@/lib/passwordRules";
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams();
@@ -22,11 +21,6 @@ export default function ResetPassword() {
     setError("");
     if (newPassword !== confirmPassword) {
       setError("Passwords do not match");
-      return;
-    }
-    const passwordIssue = passwordProblem(newPassword);
-    if (passwordIssue) {
-      setError(passwordIssue);
       return;
     }
     setLoading(true);

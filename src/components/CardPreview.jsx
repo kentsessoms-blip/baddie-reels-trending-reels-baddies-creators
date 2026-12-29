@@ -3,7 +3,6 @@ import { getTemplate, FONT_STACKS } from "@/lib/cardCatalog";
 import BaddieGirlArt from "@/components/BaddieGirlArt";
 import { Nfc } from "lucide-react";
 import { useQrDataUrl } from "@/hooks/useQrDataUrl";
-import { PROFILE_BASE_URL } from "@/lib/profileUrl";
 
 // Live preview of the Baddie Tap Card from structured design data.
 // Front: Baddie Girl illustration + name/username + branding + NFC.
@@ -17,7 +16,7 @@ export default function CardPreview({ design }) {
   const bg = d.colors?.background || tpl.bg;
   const fontStack = FONT_STACKS[d.font] || FONT_STACKS[tpl.font] || FONT_STACKS.system;
   const username = d.card_username || "yourname";
-  const tapUrl = `${PROFILE_BASE_URL}/t/BAD•••••`;
+  const tapUrl = `https://baddielink.me/t/BAD•••••`;
 
   const cardStyle = { background: bg, color: text, fontFamily: fontStack };
 
@@ -73,7 +72,7 @@ function BackFace({ accent, text, tapUrl, username }) {
       <div className="rounded-lg bg-white p-2" style={{ width: 88, height: 88 }}>
         {qrDataUrl ? <img src={qrDataUrl} alt="QR" className="w-full h-full" /> : <div className="w-full h-full animate-pulse rounded bg-gray-200" />}
       </div>
-      <p className="text-[9px] font-mono opacity-80" style={{ color: text }}>{PROFILE_BASE_URL.replace(/^https?:\/\//, "")}/t/{username === "yourname" ? "•••••" : ""}</p>
+      <p className="text-[9px] font-mono opacity-80" style={{ color: text }}>baddielink.me/t/{username === "yourname" ? "•••••" : ""}</p>
       <div className="flex items-center gap-1"><Nfc className="w-3 h-3" style={{ color: accent }} /><span className="text-[8px] font-bold opacity-70" style={{ color: accent }}>NFC CHIP</span></div>
       <span className="absolute bottom-2 text-[8px] font-bold tracking-widest opacity-50" style={{ color: text }}>BADDIE.CARDS</span>
     </div>

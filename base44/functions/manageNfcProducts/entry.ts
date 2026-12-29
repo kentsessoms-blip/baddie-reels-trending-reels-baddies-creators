@@ -1,8 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { nextSequentialCodes, readCounter, setNextNumber } from '../../shared/nfcCodes.ts';
 import { newPin, pinDigest } from '../../shared/claimPin.ts';
-import { cardTapUrl, freeCardUrl } from '../../shared/profileUrls.ts';
-import { logFreeActivation } from '../../shared/freeCards.ts';
+import { cardTapUrl } from '../../shared/profileUrls.ts';
 import { ORG_ID, logCardEvent } from '../../shared/cardActivation.ts';
 
 const PRODUCT_TYPES = ['card', 'pvc_card', 'metal_card', 'keychain', 'sticker', 'wristband'];
@@ -24,20 +23,13 @@ export default async function (req: Request): Promise<Response> {
     if (action === 'create_batch') {
       const quantity = Math.min(Math.max(parseInt(body.quantity, 10) || 0, 1), MAX_BATCH);
       const productType = PRODUCT_TYPES.includes(body.product_type) ? body.product_type : 'card';
-      const batchType = body.batch_type === 'free' ? 'free' : 'paid';
       const nickname = String(body.nickname || '').trim().slice(0, 80) || `${productType} batch`;
       const codes = await nextSequentialCodes(sr, quantity);
 
-      // Paid inventory: unclaimed, owned by nobody, holding a one-time secret
+      // Unclaimed inventory: active, owned by nobody, holding a secret that is
       // shown once here and printed on separate packaging — never on the chip.
-      // Free giveaway inventory carries no secret at all: its printed link is
-      // the activation page, and it stays inactive until a code is used there.
       const products = [];
       for (const cardCode of codes) {
-        if (batchType === 'free') {
-          products.push({ card_code: cardCode, tap_url: freeCardUrl(cardCode), product_type: productType });
-          continue;
-        }
         const secret = newPin();
         products.push({
           card_code: cardCode,
@@ -52,10 +44,9 @@ export default async function (req: Request): Promise<Response> {
         organization_id: ORG_ID,
         nickname,
         product_type: productType,
-        batch_type: batchType,
-        status: batchType === 'free' ? 'pending' : 'active',
+        status: 'active',
         claimed: false,
-        claim_pin: p._digest || null,
+        claim_pin: p._digest,
         assignment_source: 'none',
         registration_source: 'pre_issued',
         programming_state: 'url_ready',
@@ -75,7 +66,6 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({
         batch: {
           product_type: productType,
-          batch_type: batchType,
           nickname,
           quantity: records.length,
           first_code: codes[0],
@@ -147,7 +137,6 @@ export default async function (req: Request): Promise<Response> {
     }
 
     if (action === 'reassign') {
-      if (card.batch_type === 'free') return Response.json({ error: 'Use the free card reassign action for a giveaway card.' }, { status: 400 });
       const email = String(body.email || '').trim().toLowerCase();
       if (!email) return Response.json({ error: 'Enter the customer email.' }, { status: 400 });
       const users = await sr.entities.User.filter({ email });
@@ -168,41 +157,7 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ ok: true, card_code: code, owner_email: target.email, status: 'pending' });
     }
 
-    // A free card is bound to its member permanently; only an admin moves it,
-    // and the move is written to both audit trails.
-    if (action === 'reassign_free_card') {
-      if (card.batch_type !== 'free') return Response.json({ error: 'That product is not a free card.' }, { status: 400 });
-      const email = String(body.email || '').trim().toLowerCase();
-      if (!email) return Response.json({ error: 'Enter the member email.' }, { status: 400 });
-      const target = (await sr.entities.User.filter({ email }))[0];
-      if (!target) return Response.json({ error: 'No BaddieLink account uses that email.' }, { status: 404 });
-      const profiles = await sr.entities.BaddieProfile.filter({ created_by_id: target.id });
-      const profile = profiles.find((p) => !p.organization_id || p.organization_id === ORG_ID) || profiles[0] || null;
-      const now = new Date().toISOString();
-      await sr.entities.NfcCard.update(card.id, {
-        owner_id: target.id,
-        status: 'active',
-        claimed: true,
-        claim_pin: null,
-        assignment_source: 'admin_account',
-        assigned_at: now,
-        assigned_profile_id: profile?.id || '',
-        assigned_username: profile?.username || '',
-        activated_date: card.activated_date || now,
-        activated_email: email,
-        free_code_digest: null,
-        free_code_email: null,
-        free_code_expires_at: null,
-        free_code_attempts: 0,
-        free_code_locked_until: null,
-      });
-      await logCardEvent(sr, { card, actorId: user.id, actorRole: 'admin', action: 'reassign', outcome: 'success', detail: `free_card_to:${target.id}` });
-      await logFreeActivation(sr, { card, email, result: 'admin_reassign', detail: `admin:${user.id}` });
-      return Response.json({ ok: true, card_code: code, owner_email: target.email, username: profile?.username || '' });
-    }
-
     if (action === 'unassign') {
-      if (card.batch_type === 'free') return Response.json({ error: 'Free cards are reassigned to a member, not re-issued with a PIN.' }, { status: 400 });
       const secret = newPin();
       await sr.entities.NfcCard.update(card.id, {
         owner_id: null,

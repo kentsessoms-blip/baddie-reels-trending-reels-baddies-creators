@@ -25,8 +25,7 @@ export default async function(req: Request): Promise<Response> {
       return Response.json({ error: 'Too many unsuccessful attempts. Wait 15 minutes, then try again or contact support.', code: 'rate_limited' }, { status: 429 });
     }
 
-    const matches = await sr.entities.NfcCard.filter({ card_code: cardCode });
-    const card = matches.length === 1 ? matches[0] : null;
+    const card = (await sr.entities.NfcCard.filter({ card_code: cardCode }))[0] || null;
     const deny = async (reason, error, status, code) => {
       await logCardEvent(sr, { card, cardCode, actorId: user.id, action: 'activate', outcome: 'denied', detail: reason });
       return Response.json({ error, code }, { status });
@@ -63,7 +62,7 @@ export default async function(req: Request): Promise<Response> {
     }
     if (latest.status !== 'pending') return Response.json({ error: 'This card changed while you were activating it. Refresh and try again.', code: 'conflict' }, { status: 409 });
 
-    const change = await sr.entities.NfcCard.updateMany({ id: card.id, owner_id: user.id, status: 'pending' }, { $set: {
+    const updated = await sr.entities.NfcCard.update(card.id, {
       assigned_profile_id: profile.id,
       assigned_username: profile.username,
       status: 'active',
@@ -72,10 +71,7 @@ export default async function(req: Request): Promise<Response> {
       claim_pin: null,
       pin_attempts: 0,
       pin_locked_until: null,
-    } });
-    if (change?.updated !== 1) return Response.json({ error: 'Device changed. Refresh and try again.', code: 'conflict' }, { status: 409 });
-    const updated = await sr.entities.NfcCard.get(card.id);
-    if (updated.owner_id !== user.id || updated.status !== 'active') return Response.json({ error: 'Device changed. Refresh and try again.', code: 'conflict' }, { status: 409 });
+    });
     await logCardEvent(sr, { card: updated, actorId: user.id, action: 'activate', outcome: 'success', detail: `profile:${profile.id}` });
     try { await setPrimaryCard(sr, user.id, updated.id, profile.id); } catch { /* non-fatal */ }
     return Response.json({ card: safeCard(updated), username: profile.username, activated: true });

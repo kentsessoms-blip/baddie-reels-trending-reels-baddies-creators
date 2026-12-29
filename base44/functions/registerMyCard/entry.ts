@@ -30,7 +30,7 @@ export default async function(req: Request): Promise<Response> {
     // pattern from createBlankBaddieLink rather than trusting a raw id.
     if (!profileId) return Response.json({ error: 'Choose a profile for this card.' }, { status: 400 });
     const profiles = await base44.entities.BaddieProfile.filter({ created_by_id: user.id });
-    const profile = profiles.find((p: any) => p.id === profileId && p.created_by_id === user.id && (!p.organization_id || p.organization_id === 'baddietap'));
+    const profile = profiles.find((p: any) => p.id === profileId);
     if (!profile) return Response.json({ error: 'Choose a profile you own.' }, { status: 404 });
 
     // Rate limit: cap self-registered cards per member.
@@ -58,8 +58,6 @@ export default async function(req: Request): Promise<Response> {
       design: 'blank-tag',
       organization_id: ORGANIZATION_ID,
       registration_source: 'self_registered',
-      assignment_source: 'self_registered',
-      assigned_at: new Date().toISOString(),
       programming_state: 'url_ready',
       activated_date: new Date().toISOString(),
       idempotency_key: idempotencyKey || undefined,

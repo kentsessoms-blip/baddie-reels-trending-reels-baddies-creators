@@ -13,7 +13,7 @@ export default async function(req: Request): Promise<Response> {
     let code;
     for (let i = 0; i < 5; i++) { const candidate = newCode(); if (!(await base44.asServiceRole.entities.NfcCard.filter({ card_code: candidate }))[0]) { code = candidate; break; } }
     if (!code) return Response.json({ error: 'Please try again.' }, { status: 503 });
-    const card = await base44.asServiceRole.entities.NfcCard.create({ organization_id: 'baddietap', registration_source: 'self_registered', assignment_source: 'self_registered', programming_state: 'url_ready', card_code: code, owner_id: user.id, assigned_profile_id: profiles[0].id, assigned_username: profiles[0].username, claimed: true, status: 'active', nickname: 'Blank NFC tag', design: 'blank-tag', activated_date: new Date().toISOString() });
+    const card = await base44.asServiceRole.entities.NfcCard.create({ card_code: code, owner_id: user.id, assigned_profile_id: profiles[0].id, assigned_username: profiles[0].username, claimed: true, status: 'active', nickname: 'Blank NFC tag', design: 'blank-tag', activated_date: new Date().toISOString() });
     return Response.json({ card: safeCard(card), tap_url: cardTapUrl(code) });
   } catch (error) { return Response.json({ error: 'Could not create your BaddieLink.' }, { status: 500 }); }
 }

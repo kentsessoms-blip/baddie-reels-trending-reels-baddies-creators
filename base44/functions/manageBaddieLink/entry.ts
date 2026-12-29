@@ -14,14 +14,13 @@ export default async function(req: Request): Promise<Response> {
     const actorRole = card.owner_id === user.id ? 'member' : 'admin';
     const audit = (c, detail = '') => logCardEvent(base44.asServiceRole, { card: c, actorId: user.id, actorRole, action, outcome: 'success', detail });
     let patch = {};
-    if (['lost','replaced'].includes(card.status) && ['enable','reassign','detach','reissuePin','adminAssign','confirm_tap'].includes(action)) return Response.json({ error: 'Retired devices cannot be reactivated or reassigned.' }, { status: 409 });
     if (action === 'rename') patch = { nickname: String(value || '').trim().slice(0, 80) || card.nickname };
     else if (action === 'disable' && card.status === 'active') patch = { status: 'disabled', deactivated_date: new Date().toISOString() };
     else if (action === 'enable' && card.status === 'disabled') patch = { status: 'active', deactivated_date: null };
     else if (action === 'lost' && ['active','disabled'].includes(card.status)) patch = { status: 'lost', deactivated_date: new Date().toISOString() };
     else if (action === 'reassign' && card.owner_id === user.id) {
       const profiles = await base44.entities.BaddieProfile.filter({ created_by_id: user.id });
-      const target = profiles.find(p => p.id === value && p.created_by_id === user.id && (!p.organization_id || p.organization_id === ORG_ID));
+      const target = profiles.find(p => p.id === value);
       if (!target) return Response.json({ error: 'Profile not found' }, { status: 403 });
       patch = { assigned_profile_id: target.id, assigned_username: target.username };
     } else if (action === 'replace' && card.owner_id === user.id && ['active','disabled','lost'].includes(card.status)) {
@@ -55,7 +54,7 @@ export default async function(req: Request): Promise<Response> {
       if (card.status !== 'active') return Response.json({ error: 'Card is not active.' }, { status: 400 });
       let profile = null;
       if (card.assigned_profile_id) { try { profile = await base44.asServiceRole.entities.BaddieProfile.get(card.assigned_profile_id); } catch (e) {} }
-      if (!profile || profile.created_by_id !== card.owner_id || (profile.organization_id && profile.organization_id !== ORG_ID)) return Response.json({ error: 'This card has no profile assigned.' }, { status: 404 });
+      if (!profile) return Response.json({ error: 'This card has no profile assigned.' }, { status: 404 });
       const visibility = profile.visibility || (profile.is_private ? 'private' : 'public');
       if (visibility !== 'public') return Response.json({ error: 'Profile is private — visitors will not be redirected.' }, { status: 403 });
       return Response.json({ ok: true, profile_url: canonicalProfileUrl(profile.username) + '?source=test' });

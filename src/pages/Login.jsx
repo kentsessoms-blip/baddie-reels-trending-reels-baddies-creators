@@ -32,9 +32,7 @@ export default function Login() {
       window.location.href = returnTo;
     } catch (err) {
       const status = err?.status || err?.response?.status;
-      // Generic on purpose: a wrong password and an unknown email must read the
-      // same, so the form never confirms whether an account exists.
-      setError(status === 401 || status === 403 ? "Email or password is incorrect." : err?.message || "We couldn't sign you in. Please try again.");
+      setError(status === 401 ? "That email or password was not accepted. Check both and try again, or reset your password." : status === 403 ? "Your account cannot access this app yet. Please check your account access with the app owner." : err?.message || "We couldn't sign you in. Please try again.");
     } finally {
       setLoading(false);
     }

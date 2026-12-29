@@ -1,32 +1,77 @@
-import React,{useState,useRef} from "react";
-import {base44} from "@/api/base44Client";
-import {downloadVCard} from "@/lib/vcard";
-import {Send,Download} from "lucide-react";
-const blank={name:"",email:"",phone:"",company:"",message:""};
-export default function VisitorContactForm({profile,links=[],dark,theme}) {
- const [form,setForm]=useState(blank),[consent,setConsent]=useState(false),[status,setStatus]=useState("idle"),[error,setError]=useState(""),[trap,setTrap]=useState("");
- const lock=useRef(false);
- const field="w-full rounded-lg border px-3 py-2 text-sm outline-none "+(dark?"border-white/20 bg-white/5":"border-black/15 bg-white");
- if(profile.show_contact_form===false||profile.adults_only||profile.is_age_restricted||profile.requires_verified_age)return null;
- async function submit(e){
-  e.preventDefault();if(lock.current||!consent)return;lock.current=true;setStatus("saving");setError("");
-  try{
-   const response=await base44.functions.invoke("manageTapContacts",{action:"submit",profile_id:profile.id,username:profile.username,...form,consent:true,honeypot:trap,access_grant:sessionStorage.getItem("baddie_grant_"+profile.username.toLowerCase())||""});
-   if(!response.data?.ok)throw new Error(response.data?.error||"Unable to save.");
-   setStatus("sent");setForm(blank);setConsent(false);
-  }catch(e){setError(e.response?.data?.error||"Couldn't save your details. Please try again.");setStatus("idle");}
-  finally{lock.current=false;}
- }
- return <section className={"space-y-4 rounded-2xl border p-5 "+(dark?"border-white/15 bg-white/5":"border-black/10 bg-white/70")}>
-  <h2 className="font-bold text-lg">Exchange contact</h2><p className="text-xs opacity-70">Save {profile.display_name}'s card or choose to share your own details. No sign-up needed.</p>
-  <button type="button" className="rounded-xl border px-3 py-2 text-sm font-semibold flex items-center gap-2" style={{borderColor:theme}} onClick={()=>downloadVCard(profile,links)}><Download className="h-4 w-4"/> Save contact to phone</button>
-  {status==="sent"?<p role="status" className="text-sm font-semibold">Thanks! Your contact details were saved for {profile.display_name}.</p>:<form onSubmit={submit} className="space-y-2">
-    {[["name","Name",120],["email","Email",254],["phone","Phone (optional)",40],["company","Business (optional)",120]].map(([key,label,max])=><label key={key} className="block text-xs font-medium">{label}<input className={field} type={key==="email"?"email":"text"} maxLength={max} required={key==="name"||key==="email"} disabled={status==="saving"} value={form[key]} onChange={e=>setForm({...form,[key]:e.target.value})}/></label>)}
-    <label className="block text-xs">Message (optional)<textarea className={field} maxLength={1000} rows={3} disabled={status==="saving"} value={form.message} onChange={e=>setForm({...form,message:e.target.value})}/></label>
-    <div className="hidden" aria-hidden="true"><label>Leave empty<input value={trap} onChange={e=>setTrap(e.target.value)} tabIndex={-1} autoComplete="off"/></label></div>
-    <label className="flex gap-2 text-xs leading-relaxed"><input type="checkbox" required checked={consent} disabled={status==="saving"} onChange={e=>setConsent(e.target.checked)}/> I agree to share these details with {profile.display_name} for this connection and possible follow-up. This is not permission for unrelated marketing.</label>
-    <button type="submit" disabled={status==="saving"||!consent} className="w-full flex items-center justify-center gap-2 rounded-xl border px-3 py-3 font-bold text-sm disabled:opacity-50" style={{borderColor:theme}}><Send className="h-4 w-4"/>{status==="saving"?"Saving…":"Share my contact"}</button>
-    {error&&<p role="alert" className="text-sm text-red-400">{error}</p>}
-  </form>}
- </section>
+import React, { useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+
+export default function VisitorContactForm({ profile, dark, theme }) {
+  const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
+  const [state, setState] = useState("idle");
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setState("saving");
+    try {
+      await base44.entities.ContactLead.create({
+        profile_id: profile.id,
+        owner_id: profile.created_by_id,
+        ...form,
+      });
+      setForm({ name: "", email: "", phone: "", message: "" });
+      setState("sent");
+    } catch {
+      setState("error");
+    }
+  };
+
+  const fieldClass = dark
+    ? "border-white/12 bg-white/[0.05] placeholder:text-white/35 focus:border-fuchsia-400/60"
+    : "border-black/10 bg-white/80 placeholder:text-neutral-400 focus:border-fuchsia-400/60";
+  const labelClass = dark ? "text-white/70" : "text-neutral-600";
+
+  return (
+    <section className={`rounded-2xl border p-5 ${dark ? "border-white/10 bg-white/[0.04]" : "border-black/[0.07] bg-white shadow-sm"}`}>
+      <div className="flex items-center gap-2.5">
+        <span className="grid h-9 w-9 place-items-center rounded-xl" style={{ background: `${theme}1f` }}>
+          <Send className="h-4 w-4" style={{ color: theme }} />
+        </span>
+        <div>
+          <h2 className="text-base font-bold leading-tight">Let&apos;s connect</h2>
+          <p className={`mt-0.5 text-xs ${dark ? "text-white/45" : "text-neutral-500"}`}>Leave your details and {profile.display_name} can follow up.</p>
+        </div>
+      </div>
+
+      {state === "sent" ? (
+        <div className="mt-5 flex flex-col items-center gap-2 rounded-xl border border-transparent py-6 text-center" style={{ background: `${theme}12` }}>
+          <CheckCircle2 className="h-8 w-8" style={{ color: theme }} />
+          <p className="text-sm font-semibold" style={{ color: theme }}>Thanks — your details were sent.</p>
+          <button onClick={() => setState("idle")} className={`mt-1 text-xs ${dark ? "text-white/50" : "text-neutral-500"} hover:underline focus:outline-none focus-visible:underline`}>Send another</button>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="mt-4 space-y-3">
+          <div>
+            <label htmlFor="vc-name" className={`mb-1.5 block text-xs font-medium ${labelClass}`}>Name</label>
+            <input id="vc-name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your name" className={`w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition focus:ring-2 ${fieldClass}`} style={{ "--tw-ring-color": `${theme}55` }} />
+          </div>
+          <div>
+            <label htmlFor="vc-email" className={`mb-1.5 block text-xs font-medium ${labelClass}`}>Email</label>
+            <input id="vc-email" required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Email address" className={`w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition focus:ring-2 ${fieldClass}`} style={{ "--tw-ring-color": `${theme}55` }} />
+          </div>
+          <div>
+            <label htmlFor="vc-phone" className={`mb-1.5 block text-xs font-medium ${labelClass}`}>Phone <span className={`${dark ? "text-white/30" : "text-neutral-400"} font-normal`}>(optional)</span></label>
+            <input id="vc-phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone number" className={`w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition focus:ring-2 ${fieldClass}`} style={{ "--tw-ring-color": `${theme}55` }} />
+          </div>
+          <div>
+            <label htmlFor="vc-msg" className={`mb-1.5 block text-xs font-medium ${labelClass}`}>Message <span className={`${dark ? "text-white/30" : "text-neutral-400"} font-normal`}>(optional)</span></label>
+            <textarea id="vc-msg" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Say hello…" rows={3} className={`w-full resize-none rounded-xl border px-3.5 py-2.5 text-sm outline-none transition focus:ring-2 ${fieldClass}`} style={{ "--tw-ring-color": `${theme}55` }} />
+          </div>
+          <button disabled={state === "saving"} type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-white transition hover:brightness-110 active:scale-[0.99] disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent" style={{ background: theme }}>
+            {state === "saving" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            {state === "saving" ? "Sending…" : "Send contact details"}
+          </button>
+          {state === "error" && (
+            <p className="flex items-center gap-1.5 text-sm text-red-400"><AlertCircle className="h-4 w-4" /> We couldn&apos;t save your details. Please try again.</p>
+          )}
+        </form>
+      )}
+    </section>
+  );
 }

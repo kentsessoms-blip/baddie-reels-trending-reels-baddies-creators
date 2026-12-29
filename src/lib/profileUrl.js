@@ -1,7 +1,7 @@
 // Centralized canonical profile URL helper.
 // All app-generated public profile URLs must use this base.
 // Canonical domain: https://baddie.id — one host for every profile link,
-// share URL, card tap and QR code.
+// share URL and canonical tag.
 export const PROFILE_BASE_URL = "https://baddie.id";
 
 // The canonical creator profile route. /:username still resolves to the same
@@ -17,12 +17,6 @@ export function baddiePageUrl(username) {
   return `${PROFILE_BASE_URL}/page/${encodeURIComponent(username || "")}`;
 }
 
-// Paid product: permanent tap/QR address.
 export function cardTapUrl(cardCode) {
   return `${PROFILE_BASE_URL}/t/${encodeURIComponent(cardCode || "")}`;
-}
-
-// Free giveaway product: the activation page printed on the card.
-export function freeCardUrl(cardCode) {
-  return `${PROFILE_BASE_URL}/d/${encodeURIComponent(cardCode || "")}`;
 }

@@ -7,7 +7,7 @@ import QRCode from 'npm:qrcode@1.5.4';
 export async function qrPngDataUrl(url: string, width = 600): Promise<string> {
   return await QRCode.toDataURL(url, {
     errorCorrectionLevel: 'M',
-    margin: 4,
+    margin: 2,
     width,
     type: 'image/png',
   });

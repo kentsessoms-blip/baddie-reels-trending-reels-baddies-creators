@@ -126,9 +126,7 @@ export default async function (req: Request): Promise<Response> {
         customer_email: user?.email || undefined,
         success_url: `${origin}/tip/thank-you?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/reels-tv/creator/${encodeURIComponent(profile.username)}?tip=canceled`,
-      // Created on the platform account: transfer_data sends the money on to the
-      // creator, so this must not also run as the creator's account.
-      }, { idempotencyKey: `tip_${tip.id}` });
+      }, { stripeAccount: account.stripe_account_id, idempotencyKey: `tip_${tip.id}` });
     } catch (error) {
       console.error("Stripe tip checkout failed", { tipId: tip.id, message: error?.message });
       await base44.asServiceRole.entities.CreatorTipPayment.update(tip.id, {

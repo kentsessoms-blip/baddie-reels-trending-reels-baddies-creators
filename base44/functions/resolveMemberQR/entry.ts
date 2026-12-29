@@ -28,7 +28,7 @@ export default async function(req: Request): Promise<Response> {
       const profiles = await sr.entities.BaddieProfile.filter({ created_by_id: identity.user_id }, { limit: 1 }).then(arr);
       profile = profiles[0] || null;
     }
-    if (!profile || profile.created_by_id !== identity.user_id || (profile.organization_id && profile.organization_id !== 'baddietap')) return Response.json({ error: 'no_profile' }, { status: 404 });
+    if (!profile) return Response.json({ error: 'no_profile' }, { status: 404 });
 
     const visibility = profile.visibility || (profile.is_private ? 'private' : 'public');
     if (visibility !== 'public') return Response.json({ error: 'profile_unavailable' }, { status: 403 });
