@@ -12,6 +12,8 @@ import ReelsTvNav from "@/components/reelstv/ReelsTvNav";
 import ReelsTvBottomNav from "@/components/reelstv/ReelsTvBottomNav";
 import ReelsTvReelCard from "@/components/reelstv/ReelsTvReelCard";
 import ReelsTvPlayer from "@/components/reelstv/ReelsTvPlayer";
+import LinksPageView,{usePageDesign} from "@/components/linkspage/LinksPageView";
+import {isBaddieLinkHost} from "@/lib/baddielinkHost";
 import ReelsTvCreatorHeader from "@/components/reelstv/creator/ReelsTvCreatorHeader";
 import ReelsTvCreatorLinks from "@/components/reelstv/creator/ReelsTvCreatorLinks";
 import ReelsTvCreatorPortfolio from "@/components/reelstv/creator/ReelsTvCreatorPortfolio";
@@ -72,10 +74,12 @@ export default function ReelsTvCreator() {
   const data = profileQuery.data;
   const profile = data?.profile;
   const restricted = !!data?.restricted;
+  const isLink = isBaddieLinkHost() || /^(www\.)?baddie\.id$/i.test(window.location.hostname);
+  const cardSettings=usePageDesign(isLink&&!restricted?profile:null);
   const isOwner = !!user?.id && user.id === profile?.created_by_id;
 
   const reelsQuery = useQuery({
-    queryKey: ["reels-creator-feed", username],
+    queryKey: ["reels-creator-feed", username, user?.id || "guest"],
     queryFn: () => reelCall("getReelsFeed", { search: username }),
     enabled: !!username && !!profile && !restricted,
     staleTime: 30000,
@@ -102,7 +106,7 @@ export default function ReelsTvCreator() {
 
   // The same canonical creator profile, presented under the host's own brand:
   // on BaddieTrucker's domain the title names BaddieTrucker, never BaddieReels.
-  const brandName = isTruckerHost() ? truckerBrandName() : "BaddieReels.tv";
+  const brandName = isLink ? "BaddieLink" : isTruckerHost() ? truckerBrandName() : "BaddieReels.tv";
 
   useSeoMeta({
     title: profile
@@ -210,7 +214,7 @@ export default function ReelsTvCreator() {
               </p>
             )}
 
-            <ReelsTvCreatorHeader profile={profile} viewer={user} />
+            {isLink ? <LinksPageView hub key={profile.id} profile={profile} settings={cardSettings} links={data.links || []} shareUrl={shareUrl} onShop={()=>chooseTab("shop")} /> : <ReelsTvCreatorHeader profile={profile} viewer={user} />}
 
             {isOwner && (
               <div className="rtv-owner-actions">
@@ -284,7 +288,7 @@ export default function ReelsTvCreator() {
               <>
                 <ReelsTvCreatorLinks links={links} />
                 <p className="rtv-tips-link">
-                  <Link to={`/link/${encodeURIComponent(profile.username)}`}>Open the full BaddieLink page</Link>
+                  <Link to={isBaddieLinkHost()? "/"+encodeURIComponent(profile.username):`/link/${encodeURIComponent(profile.username)}`}>Open the full BaddieLink page</Link>
                 </p>
               </>
             )}

@@ -4,7 +4,6 @@
 export const PALETTES = {
   noir: { label: "Noir", accent: "#ff1493", surface: "#08080a", text: "#ffffff", muted: "rgba(255,255,255,0.62)", card: "rgba(255,255,255,0.055)", border: "rgba(255,255,255,0.12)", dark: true },
   cream: { label: "Cream", accent: "#b3125a", surface: "#fdf8f3", text: "#191310", muted: "#6b625c", card: "#ffffff", border: "rgba(0,0,0,0.08)", dark: false },
-  sage: { label: "Sage", accent: "#3f6b52", surface: "#f2f6f1", text: "#16201a", muted: "#5d6b62", card: "#ffffff", border: "rgba(0,0,0,0.08)", dark: false },
   ocean: { label: "Ocean", accent: "#2f6df6", surface: "#f4f8ff", text: "#0c1526", muted: "#5c6b80", card: "#ffffff", border: "rgba(12,30,60,0.09)", dark: false },
   sunset: { label: "Sunset", accent: "#f0562d", surface: "#1a1010", text: "#fff7f1", muted: "rgba(255,247,241,0.66)", card: "rgba(255,255,255,0.06)", border: "rgba(255,255,255,0.11)", dark: true },
   sage: { label: "Sage", surface: "#f2f5ef", accent: "#3f6b52", text: "#12201a", muted: "#5c6b62", card: "#ffffff", border: "rgba(18,32,26,0.09)", dark: false },
@@ -96,5 +95,7 @@ export function backgroundStyle(settings, theme) {
   const type = settings?.background_type || "gradient";
   if (type === "solid") return { background: settings?.background_color || theme.surface };
   if (type === "photo" && settings?.background_url) return { background: theme.surface };
-  return { background: settings?.background_gradient || GRADIENTS[0] };
+  const gradient = settings?.background_gradient;
+  if (!theme.dark && (!gradient || gradient===GRADIENTS[0])) return {background:theme.surface};
+  return {background:gradient || GRADIENTS[0]};
 }

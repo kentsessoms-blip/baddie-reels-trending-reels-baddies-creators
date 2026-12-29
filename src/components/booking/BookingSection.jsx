@@ -7,7 +7,7 @@ import { formatDateTime, timezoneLabel } from "@/lib/booking";
 
 // The public booking surface on a creator's profile. It stays invisible until
 // the creator turns booking on, and every slot comes from the server.
-export default function BookingSection({ profile, dark = true, theme = "#ec4899", framed = true }) {
+export default function BookingSection({ profile, dark = true, theme = "#ec4899", framed = true, onAvailability }) {
   const [data, setData] = useState(null);
   const [day, setDay] = useState("");
   const [slot, setSlot] = useState("");
@@ -21,6 +21,7 @@ export default function BookingSection({ profile, dark = true, theme = "#ec4899"
         if (cancelled) return;
         const next = response.data || {};
         setData(next);
+        onAvailability?.(!!next.enabled);
         setDay(next.days?.[0]?.date || "");
       })
       .catch(() => {
@@ -29,7 +30,7 @@ export default function BookingSection({ profile, dark = true, theme = "#ec4899"
     return () => {
       cancelled = true;
     };
-  }, [profile.id]);
+  }, [profile.id, onAvailability]);
 
   if (!data?.enabled) return null;
 

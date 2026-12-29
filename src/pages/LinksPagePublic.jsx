@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import PageNotFound from "@/lib/PageNotFound";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
-import LinksPageView from "@/components/linkspage/LinksPageView";
+import LinksPageView,{usePageDesign} from "@/components/linkspage/LinksPageView";
 import { downloadVCard } from "@/lib/vcard";
 import { detectPlatform, detectDevice } from "@/lib/platforms";
 
@@ -11,8 +11,12 @@ import { detectPlatform, detectDevice } from "@/lib/platforms";
 export default function LinksPagePublic() {
   const { username: raw } = useParams();
   const username = (raw || "").replace(/^@/, "").toLowerCase();
+  return <PublicCard key={username} username={username}/>;
+}
+function PublicCard({username}){
   const [state, setState] = useState({ loading: true, profile: null, links: [], settings: null });
 
+  const settings=usePageDesign(state.profile);
   useSeoMeta({
     title: state.profile ? `${state.profile.display_name} | BaddieLink` : "BaddieLink",
     description: state.profile?.bio || "A BaddieLink page.",
@@ -35,14 +39,7 @@ export default function LinksPagePublic() {
           setState({ loading: false, profile: null, links: [], settings: null });
           return;
         }
-        let settings = null;
-        try {
-          const rows = await base44.entities.LinksPageSettings.filter({ profile_id: data.profile.id });
-          const list = rows?.items || rows || [];
-          settings = Array.isArray(list) && list.length ? list[0] : null;
-        } catch { settings = null; }
-        if (cancelled) return;
-        setState({ loading: false, profile: data.profile, links: data.links || [], settings });
+        setState({loading:false, profile:data.profile,links:data.links||[],portfolio:data.portfolio||[]});
       } catch {
         if (!cancelled) setState({ loading: false, profile: null, links: [], settings: null });
       }
@@ -53,7 +50,7 @@ export default function LinksPagePublic() {
   useEffect(() => {
     if (state.loading || !state.profile) return;
     if (new URLSearchParams(window.location.search).get("save") !== "1") return;
-    downloadVCard(state.profile, state.links);
+    downloadVCard(state.profile, state.links.filter(l=>l.enabled!==false && !l.locked && !l.is_18_plus && (!l.access_level||l.access_level==="public")));
   }, [state.loading, state.profile, state.links]);
 
   const trackTap = (link) => {
@@ -98,7 +95,7 @@ export default function LinksPagePublic() {
     <LinksPageView
       profile={state.profile}
       links={state.links}
-      settings={state.settings}
+      settings={settings} portfolio={state.portfolio}
       onOpen={trackTap}
       onContactSave={trackSave}
     />

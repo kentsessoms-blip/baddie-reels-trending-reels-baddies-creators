@@ -8,7 +8,7 @@ import "./tips.css";
 // A Tip button that only appears when Stripe says the creator can actually be
 // paid. Viewers see nothing otherwise; the creator themselves sees a link to set
 // payouts up instead of a tip button.
-export default function TipButton({ username, displayName, viewer, reelId, compact = false }) {
+export default function TipButton({ username, displayName, viewer, reelId, compact = false, label = "Tip" }) {
   const [status, setStatus] = useState(null);
   const [open, setOpen] = useState(false);
 
@@ -49,7 +49,7 @@ export default function TipButton({ username, displayName, viewer, reelId, compa
         className={`tip-btn${compact ? " tip-btn-sm" : ""}`}
         onClick={() => setOpen(true)}
       >
-        <Heart size={14} aria-hidden="true" /> Tip
+        <Heart size={14} aria-hidden="true" /> {label}
       </button>
       <StripeTipSheet
         open={open}

@@ -36,7 +36,7 @@ export default function LinksPageStudio() {
         const ownLinks = (linkRes?.items || linkRes || []).filter((link) => link.category !== "reel");
         let existing = null;
         try {
-          const settingsRes = await base44.entities.LinksPageSettings.filter({ profile_id: own.id });
+          const settingsRes = await base44.entities.LinksPageSettings.filter({ profile_id: own.id, created_by_id: me.id });
           const rows = settingsRes?.items || settingsRes || [];
           existing = Array.isArray(rows) && rows.length ? rows[0] : null;
         } catch { existing = null; }
@@ -213,7 +213,7 @@ export default function LinksPageStudio() {
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
               <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-white/40">Live preview</p>
               <div className="h-[640px] overflow-y-auto rounded-xl border border-white/10">
-                <LinksPageView profile={profile} links={sortedLinks} settings={settings} />
+                <LinksPageView preview profile={profile} links={sortedLinks} settings={settings} />
               </div>
             </div>
             <button

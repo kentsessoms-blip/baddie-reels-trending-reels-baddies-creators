@@ -5,8 +5,9 @@ import { UserPlus, UserCheck, Loader2 } from "lucide-react";
 // Public profile follow button. Logged-in users follow/unfollow in one tap;
 // anonymous visitors are sent to login. Shows the public follower count next
 // to the button. The profile owner sees only their count (no self-follow).
-export default function FollowButton({ profile, viewer, variant }) {
+export default function FollowButton({ profile, viewer, variant, labels }) {
   const [state, setState] = useState({ following: false, follower_count: 0, loaded: false });
+  const [failed,setFailed]=useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -28,6 +29,7 @@ export default function FollowButton({ profile, viewer, variant }) {
       return;
     }
     if (isSelf || busy || !state.loaded) return;
+    setFailed(false);
     const previous = state;
     setState({ ...state, following: !state.following, follower_count: Math.max(0, state.follower_count + (state.following ? -1 : 1)) });
     setBusy(true);
@@ -37,12 +39,21 @@ export default function FollowButton({ profile, viewer, variant }) {
       setState((s) => ({ ...s, following: !!res.data?.following, follower_count: res.data?.follower_count ?? s.follower_count }));
     } catch {
       setState(previous);
+      setFailed(true);
     } finally {
       setBusy(false);
     }
   };
 
   const countLabel = `${state.follower_count} follower${state.follower_count === 1 ? "" : "s"}`;
+
+  if(variant==="card"){
+    if(isSelf) return <span>{state.loaded?countLabel:"…"}</span>;
+    return <button type="button" onClick={onClick} disabled={busy||(!state.loaded&&!!viewer)} aria-pressed={state.following}>
+     {busy?<Loader2 className="animate-spin"/>:state.following?<UserCheck/>:<UserPlus/>}
+     {failed?"Retry":state.following?labels.following:labels.follow}
+    </button>;
+  }
 
   if (isSelf) {
     return (
