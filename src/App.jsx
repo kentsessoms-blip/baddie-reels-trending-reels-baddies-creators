@@ -46,7 +46,6 @@ const AdminDashboardPage = React.lazy(() => import('@/pages/admin/AdminDashboard
 const AdminMembersPage = React.lazy(() => import('@/pages/admin/AdminMembersPage'));
 const AdminModerationPage = React.lazy(() => import('@/pages/admin/AdminModerationPage'));
 const AdminTrialsPage = React.lazy(() => import('@/pages/admin/AdminTrialsPage'));
-const AdminOrdersPage = React.lazy(() => import('@/pages/admin/AdminOrdersPage'));
 const AdminSegmentsPage = React.lazy(() => import('@/pages/admin/AdminSegmentsPage'));
 const AdminToolsPage = React.lazy(() => import('@/pages/admin/AdminToolsPage'));
 const AdminFlagsPage = React.lazy(() => import('@/pages/admin/AdminFlagsPage'));
@@ -114,6 +113,11 @@ const LinksPageStudio = React.lazy(() => import('@/pages/LinksPageStudio'));
 const LinksHostRoute = React.lazy(() => import('@/components/linkspage/LinksHostRoute'));
 const TipThankYou = React.lazy(() => import('@/pages/TipThankYou'));
 const FreeCardActivation = React.lazy(() => import('@/pages/FreeCardActivation'));
+const AdminSectionPage = React.lazy(() => import('@/pages/admin/AdminSectionPage'));
+const AdminPrintCardPage = React.lazy(() => import('@/pages/admin/AdminPrintCardPage'));
+const AdminLeadsPage = React.lazy(() => import('@/pages/admin/AdminLeadsPage'));
+const AdminCardsPage = React.lazy(() => import('@/pages/admin/AdminCardsPage'));
+const AdminOrdersSection = React.lazy(() => import('@/pages/admin/AdminOrdersSection'));
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -225,11 +229,28 @@ const AuthenticatedApp = () => {
         <Route path="/order/success" element={<OrderSuccess />} />
         <Route element={<AdminLayout />}>
           <Route path="/admin" element={<AdminDashboardPage />} />
+          <Route path="/admin/users" element={<AdminSectionPage section="users" />} />
+          <Route path="/admin/verification" element={<AdminSectionPage section="verification" />} />
+          <Route path="/admin/badges" element={<AdminSectionPage section="badges" />} />
+          <Route path="/admin/discovery" element={<AdminSectionPage section="discovery" />} />
+          <Route path="/admin/support" element={<AdminSectionPage section="support" />} />
+          <Route path="/admin/leads" element={<AdminLeadsPage />} />
+          <Route path="/admin/nfc" element={<AdminSectionPage section="nfc" />} />
+          <Route path="/admin/print-card" element={<AdminPrintCardPage />} />
+          <Route path="/admin/cards" element={<AdminCardsPage />} />
+          <Route path="/admin/fulfillment" element={<AdminSectionPage section="fulfillment" />} />
+          <Route path="/admin/digital-tap" element={<AdminSectionPage section="digital-tap" />} />
+          <Route path="/admin/memberships" element={<AdminSectionPage section="memberships" />} />
+          <Route path="/admin/profiles" element={<AdminSectionPage section="profiles" />} />
+          <Route path="/admin/card-links" element={<AdminSectionPage section="card-links" />} />
+          <Route path="/admin/wallet" element={<AdminSectionPage section="wallet" />} />
+          <Route path="/admin/analytics" element={<AdminSectionPage section="analytics" />} />
+          <Route path="/admin/audit" element={<AdminSectionPage section="audit" />} />
           <Route path="/admin/members" element={<AdminMembersPage />} />
           <Route path="/admin/moderation" element={<AdminModerationPage />} />
           <Route path="/admin/flags" element={<AdminFlagsPage />} />
           <Route path="/admin/trials" element={<AdminTrialsPage />} />
-          <Route path="/admin/orders" element={<AdminOrdersPage />} />
+          <Route path="/admin/orders" element={<AdminOrdersSection />} />
           <Route path="/admin/segments" element={<AdminSegmentsPage />} />
           <Route path="/admin/tools" element={<AdminToolsPage />} />
         </Route>

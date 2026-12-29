@@ -1,0 +1,170 @@
+import React, { useEffect, useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Loader2, Printer, FileDown, Search, AlertTriangle } from "lucide-react";
+import { toast } from "@/components/ui/use-toast";
+import { buildCardsPdf, buildCardsCsv, downloadBlob } from "@/lib/adminPrintCards";
+
+// Print Card — one member or a whole batch. Data, member numbers and the QR
+// payloads come from the admin-only server function, so the printed QR always
+// encodes that card's own tap URL on the canonical domain.
+
+const STATUS_OPTIONS = [
+  { id: "", label: "All statuses" },
+  { id: "active", label: "Active" },
+  { id: "pending", label: "Pending" },
+  { id: "disabled", label: "Disabled" },
+];
+
+export default function AdminPrintCardPage() {
+  const [mode, setMode] = useState("single");
+  const [memberNumber, setMemberNumber] = useState("");
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("");
+  const [limit, setLimit] = useState(50);
+  const [rows, setRows] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  // Deep link from the Cards list: ?code=BL000001 prints that one card.
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("code");
+    if (!code) return;
+    setMode("batch");
+    setLoading(true);
+    base44.functions.invoke("adminPrintCards", { card_codes: [code] })
+      .then(({ data }) => setRows(data?.cards || []))
+      .catch(() => setRows([]))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const load = async () => {
+    setLoading(true);
+    setRows(null);
+    try {
+      const payload = mode === "single"
+        ? { member_number: memberNumber.trim() }
+        : { status, query: query.trim(), limit };
+      const { data } = await base44.functions.invoke("adminPrintCards", payload);
+      setRows(data?.cards || []);
+    } catch (e) {
+      setRows([]);
+      toast({ title: e.response?.data?.error || "Nothing to print", variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const downloadPdf = () => {
+    if (!rows?.length) return;
+    const doc = buildCardsPdf(rows);
+    doc.save(`baddie-cards-${new Date().toISOString().slice(0, 10)}.pdf`);
+  };
+
+  const downloadCsv = () => {
+    if (!rows?.length) return;
+    downloadBlob(buildCardsCsv(rows), `baddie-cards-${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8");
+  };
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-2xl font-bold">Print Card</h1>
+        <p className="text-sm text-white/50 mt-1">
+          Print-ready CR80 cards at 300dpi. Each QR encodes that card's own tap URL on baddie.id.
+        </p>
+      </div>
+
+      <div className="flex gap-2">
+        {[["single", "One member"], ["batch", "Batch"]].map(([id, label]) => (
+          <button key={id} onClick={() => { setMode(id); setRows(null); }}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition ${mode === id ? "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30" : "text-white/50 border-white/10 hover:text-white"}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {mode === "single" ? (
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 flex flex-wrap items-end gap-3">
+          <div className="flex-1 min-w-[240px]">
+            <label className="text-[10px] uppercase tracking-wider text-white/40">Member number</label>
+            <Input value={memberNumber} onChange={(e) => setMemberNumber(e.target.value)} placeholder="M04578463"
+              className="mt-1 bg-white/5 border-white/10 font-mono" />
+          </div>
+          <Button onClick={load} disabled={loading || !memberNumber.trim()} className="bg-fuchsia-500 hover:bg-fuchsia-400 text-white">
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Find card
+          </Button>
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 flex flex-wrap items-end gap-3">
+          <div className="flex-1 min-w-[200px]">
+            <label className="text-[10px] uppercase tracking-wider text-white/40">Filter</label>
+            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Card code or handle"
+              className="mt-1 bg-white/5 border-white/10" />
+          </div>
+          <div>
+            <label className="text-[10px] uppercase tracking-wider text-white/40">Status</label>
+            <select value={status} onChange={(e) => setStatus(e.target.value)}
+              className="mt-1 block h-9 rounded-md bg-white/5 border border-white/10 px-3 text-sm">
+              {STATUS_OPTIONS.map((s) => <option key={s.id} value={s.id} className="bg-[#0c0f14]">{s.label}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="text-[10px] uppercase tracking-wider text-white/40">How many</label>
+            <Input type="number" min={1} max={500} value={limit} onChange={(e) => setLimit(Number(e.target.value))}
+              className="mt-1 w-24 bg-white/5 border-white/10" />
+          </div>
+          <Button onClick={load} disabled={loading} className="bg-fuchsia-500 hover:bg-fuchsia-400 text-white">
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Load batch
+          </Button>
+        </div>
+      )}
+
+      {rows && rows.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button onClick={downloadPdf} className="bg-white text-black hover:bg-white/90">
+            <Printer className="h-4 w-4" /> Print PDF ({rows.length})
+          </Button>
+          <Button onClick={downloadCsv} variant="outline" className="border-white/15 text-white hover:bg-white/5">
+            <FileDown className="h-4 w-4" /> Card IDs CSV
+          </Button>
+          <span className="text-xs text-white/40">CR80 · 3.375in × 2.125in · 300dpi</span>
+        </div>
+      )}
+
+      {rows && rows.length === 0 && (
+        <p className="text-sm text-white/40 flex items-center gap-2"><AlertTriangle className="h-4 w-4" /> No cards matched that selection.</p>
+      )}
+
+      {rows && rows.length > 0 && (
+        <div className="rounded-2xl border border-white/10 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-white/5 text-white/50 text-xs uppercase">
+              <tr>
+                <th className="text-left px-4 py-3">Card</th>
+                <th className="text-left px-4 py-3">Member</th>
+                <th className="text-left px-4 py-3">Member #</th>
+                <th className="text-left px-4 py-3">Tap URL</th>
+                <th className="text-left px-4 py-3">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {rows.map((row) => (
+                <tr key={row.card_code} className="hover:bg-white/[0.02]">
+                  <td className="px-4 py-2.5 font-mono text-xs text-fuchsia-300">{row.card_code}</td>
+                  <td className="px-4 py-2.5">
+                    <p className="font-medium">{row.member_name || "Unassigned"}</p>
+                    {row.username && <p className="text-[11px] text-white/40">@{row.username}</p>}
+                  </td>
+                  <td className="px-4 py-2.5 font-mono text-xs text-white/60">{row.member_number || "—"}</td>
+                  <td className="px-4 py-2.5 text-[11px] text-white/40 break-all">{row.tap_url}</td>
+                  <td className="px-4 py-2.5 text-xs text-white/50">{row.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
