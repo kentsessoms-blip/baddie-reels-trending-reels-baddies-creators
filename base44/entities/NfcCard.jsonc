@@ -47,8 +47,62 @@
     "activated_phone": {
       "type": "string",
       "title": "Phone number captured at activation",
-      "description": "E.164 number the card was activated with. Identifies the same member on a later card; never a credential and never texted.",
+      "description": "E.164 number the card was activated with. Identifies the same member on a later card; never a credential and never texted outside a verification code they asked for.",
       "maxLength": 32
+    },
+    "phone_verified_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Phone verified at",
+      "description": "Set only when the member entered the 6-digit code texted to this number."
+    },
+    "phone_code_digest": {
+      "type": "string",
+      "description": "Server-only SHA-256 digest of the current one-time SMS code. The code itself is never stored.",
+      "rls": {
+        "read": false,
+        "write": false
+      }
+    },
+    "phone_code_phone": {
+      "type": "string",
+      "description": "Number the current SMS code was sent to.",
+      "rls": {
+        "read": false,
+        "write": false
+      }
+    },
+    "phone_code_expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "rls": {
+        "read": false,
+        "write": false
+      }
+    },
+    "phone_code_attempts": {
+      "type": "number",
+      "default": 0,
+      "rls": {
+        "read": false,
+        "write": false
+      }
+    },
+    "phone_code_locked_until": {
+      "type": "string",
+      "format": "date-time",
+      "rls": {
+        "read": false,
+        "write": false
+      }
+    },
+    "phone_code_sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "rls": {
+        "read": false,
+        "write": false
+      }
     },
     "activated_ip": {
       "type": "string",
@@ -143,7 +197,7 @@
     "assignment_source": {
       "type": "string",
       "title": "How ownership was established",
-      "description": "verified_order = pre-assigned from a paid order's buyer account; admin_account = pre-assigned by an admin to an existing account; secret_claim = claimed with a private one-time secret; self_registered = member registered a blank tag they own; free_activation = claimed on the free activation page with an emailed code; contact_activation = activated by tapping the card and entering a phone number.",
+      "description": "verified_order = pre-assigned from a paid order's buyer account; admin_account = pre-assigned by an admin to an existing account; secret_claim = claimed with a private one-time secret; self_registered = member registered a blank tag they own; free_activation = claimed on the free activation page with an emailed code; contact_activation = activated by tapping the card and verifying a phone number by text.",
       "enum": [
         "none",
         "verified_order",

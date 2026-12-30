@@ -1,0 +1,103 @@
+{
+  "name": "PhoneVerification",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "title": "Organization ID",
+      "default": "baddietap"
+    },
+    "card_id": {
+      "type": "string",
+      "title": "NfcCard ID"
+    },
+    "card_code": {
+      "type": "string",
+      "title": "Public card code",
+      "maxLength": 24
+    },
+    "phone": {
+      "type": "string",
+      "title": "Phone number (E.164)",
+      "description": "The number the one-time code was sent to. Never a credential.",
+      "maxLength": 20
+    },
+    "ip": {
+      "type": "string",
+      "title": "Requester IP",
+      "maxLength": 64
+    },
+    "purpose": {
+      "type": "string",
+      "title": "Purpose",
+      "enum": [
+        "card_activation"
+      ],
+      "default": "card_activation"
+    },
+    "consent_text": {
+      "type": "string",
+      "title": "Consent wording shown",
+      "maxLength": 200
+    },
+    "consented_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Consent given at"
+    },
+    "result": {
+      "type": "string",
+      "title": "Result",
+      "description": "consent_recorded = the number and consent were logged before sending; code_sent = a code went out; verified = the code was entered correctly and the card activated; failed = wrong or expired code; locked = attempts exhausted; refused = a cap blocked the request; unavailable = the SMS provider was not configured or the send failed.",
+      "enum": [
+        "consent_recorded",
+        "code_sent",
+        "verified",
+        "failed",
+        "locked",
+        "refused",
+        "unavailable"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "green",
+        "red",
+        "yellow",
+        "gray",
+        "purple"
+      ]
+    },
+    "detail": {
+      "type": "string",
+      "title": "Detail",
+      "maxLength": 300
+    }
+  },
+  "required": [
+    "phone",
+    "result"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

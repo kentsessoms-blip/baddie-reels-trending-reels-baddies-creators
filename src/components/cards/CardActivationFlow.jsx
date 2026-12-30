@@ -8,32 +8,11 @@ import { Label } from "@/components/ui/label";
 import { Image } from "@/components/ui/image";
 import { Loader2, Nfc, Check, Upload, Copy, ArrowRight } from "lucide-react";
 import FreeCardActivationForm from "@/components/cards/FreeCardActivationForm";
+import CardPhoneVerify from "@/components/cards/CardPhoneVerify";
 
-// The activation page behind /t/<code>. One screen, one field: a phone number
-// activates the card. No account, password or email verification stands between
-// the tap and an active card. Profile setup comes after, and is skippable.
-const STEPS = ["Activate", "Profile"];
-
-const DIAL_CODES = [
-  ["+1", "US +1"],
-  ["+44", "UK +44"],
-  ["+33", "FR +33"],
-  ["+49", "DE +49"],
-  ["+34", "ES +34"],
-  ["+39", "IT +39"],
-  ["+55", "BR +55"],
-  ["+52", "MX +52"],
-  ["+61", "AU +61"],
-  ["+234", "NG +234"],
-  ["+254", "KE +254"],
-  ["+27", "ZA +27"],
-  ["+91", "IN +91"],
-  ["+81", "JP +81"],
-  ["+86", "CN +86"],
-  ["+971", "AE +971"],
-  ["+509", "HT +509"],
-  ["+1876", "JM +1876"],
-];
+// The activation page behind /t/<code>. The phone number is verified by a texted
+// code, and only then does the card go active. Profile setup follows, skippable.
+const STEPS = ["Verify", "Profile"];
 
 const Shell = ({ children, cardCode }) => (
   <main className="min-h-screen bg-[#0b0b12] text-white px-5 py-10 grid place-items-center">
@@ -58,11 +37,6 @@ export default function CardActivationFlow({ code, path = "t" }) {
   const { user, isLoadingAuth } = useAuth();
   const [resolved, setResolved] = useState({ status: "loading" });
   const [step, setStep] = useState(1);
-  const [dial, setDial] = useState("+1");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [slip, setSlip] = useState("");
-  const [showSlip, setShowSlip] = useState(false);
   const [result, setResult] = useState(null);
   const [form, setForm] = useState({ username: "", display_name: "", photo_url: "" });
   const [error, setError] = useState("");
@@ -116,35 +90,6 @@ export default function CardActivationFlow({ code, path = "t" }) {
       setForm((f) => ({ ...f, photo_url: file_url }));
     } catch {
       setError("Unable to upload that photo.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const activate = async (e) => {
-    e.preventDefault();
-    setError("");
-    const digits = phone.replace(/\D/g, "");
-    if (digits.length < 7) { setError("Enter your phone number."); return; }
-    setBusy(true);
-    try {
-      const { data } = await base44.functions.invoke("activateCardByContact", {
-        card_code: cardCode,
-        phone: `${dial}${digits}`,
-        email: email.trim(),
-        slip_code: showSlip ? slip : "",
-      });
-      if (data?.error) throw new Error(data.error);
-      setResult(data);
-      setStep(2);
-    } catch (err) {
-      const payload = err.response?.data || {};
-      if (payload.code_required) {
-        setShowSlip(true);
-        setError("Enter the activation code from your slip.");
-        return;
-      }
-      setError(payload.error || err.message || "Unable to activate this card.");
     } finally {
       setBusy(false);
     }
@@ -256,46 +201,10 @@ export default function CardActivationFlow({ code, path = "t" }) {
           </div>
         )
       ) : (
-        <form onSubmit={activate} className="space-y-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="activation-phone">Phone number</Label>
-            <div className="flex gap-2">
-              <select value={dial} onChange={(e) => setDial(e.target.value)} aria-label="Country code"
-                className="w-[112px] shrink-0 rounded-xl bg-white/5 border border-white/10 px-2 py-2.5 text-sm">
-                {DIAL_CODES.map(([value, label]) => <option key={value} value={value} className="bg-[#1a1a24]">{label}</option>)}
-              </select>
-              <Input id="activation-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone}
-                onChange={(e) => setPhone(e.target.value)} placeholder="555 123 4567"
-                className="bg-white/5 border-white/10" />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="activation-email">Email <span className="text-white/40">(optional)</span></Label>
-            <Input id="activation-email" type="email" autoComplete="email" value={email}
-              onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com"
-              className="bg-white/5 border-white/10" />
-          </div>
-
-          {showSlip && (
-            <div className="space-y-1.5">
-              <Label htmlFor="activation-code">Activation code</Label>
-              <Input id="activation-code" value={slip} onChange={(e) => setSlip(e.target.value.toUpperCase())}
-                placeholder="K7M2-9PXR" autoComplete="off" autoCapitalize="characters" spellCheck={false}
-                className="bg-white/5 border-white/10 font-mono tracking-[0.2em]" />
-            </div>
-          )}
-
-          <Button type="submit" disabled={busy} className="w-full min-h-[52px] rounded-xl text-base">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Activate my card
-          </Button>
-
-          {!showSlip && (
-            <button type="button" onClick={() => setShowSlip(true)} className="block w-full text-center text-xs text-white/50 underline">
-              I have an activation code
-            </button>
-          )}
-        </form>
+        <CardPhoneVerify
+          cardCode={cardCode}
+          onActivated={(data) => { setResult(data); setStep(2); }}
+        />
       ))}
 
       {step === 2 && result && (
