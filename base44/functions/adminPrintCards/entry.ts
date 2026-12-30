@@ -1,7 +1,8 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { cardTapUrl, freeCardUrl } from '../../shared/profileUrls.ts';
 import { qrPngDataUrl } from '../../shared/nfcQr.ts';
-import { newPin, pinDigest } from '../../shared/claimPin.ts';
+import { pinDigest } from '../../shared/claimPin.ts';
+import { newActivationCode } from '../../shared/activationCode.ts';
 
 // Admin-only print data. One member or a whole batch, with that product's real
 // QR — the QR always encodes the card's own /t/ tap URL, never a profile link —
@@ -128,7 +129,7 @@ export default async function (req: Request): Promise<Response> {
       let slipSecret = '';
       if (card.batch_type !== 'free' && !card.owner_id && !card.claimed
           && ['active', 'pending'].includes(card.status)) {
-        slipSecret = newPin();
+        slipSecret = newActivationCode();
         await sr.entities.NfcCard.update(card.id, { claim_pin: await pinDigest(card.card_code, slipSecret) });
       }
 

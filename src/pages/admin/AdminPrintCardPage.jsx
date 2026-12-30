@@ -167,6 +167,11 @@ export default function AdminPrintCardPage() {
           </span>
         </div>
       )}
+      {rows && rows.some((r) => r.slip_secret) && !omitSlips && (
+        <p className="text-[11px] text-white/40">
+          Printing a slip issues a fresh activation code for each unclaimed paid card. An earlier slip for the same card stops working.
+        </p>
+      )}
 
       {rows && rows.length === 0 && (
         <p className="text-sm text-white/40 flex items-center gap-2"><AlertTriangle className="h-4 w-4" /> No cards matched that selection.</p>

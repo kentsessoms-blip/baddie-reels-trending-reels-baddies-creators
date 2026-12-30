@@ -10,6 +10,13 @@ const PINK = "#fa2d9b";
 const ROSE = "#c990a6";
 const IVORY = "#f7f5f3";
 
+// Slips show the short activation code as two groups of four (K7M2-9PXR). A
+// legacy 32-character secret is printed as it is.
+function formatSlipCode(value) {
+  const code = String(value || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/[IL]/g, "1").replace(/O/g, "0");
+  return code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
+}
+
 export function buildCardsPdf(rows, { omitSlips = false } = {}) {
   const doc = new jsPDF({ unit: "in", format: [CARD_W, CARD_H], orientation: "landscape", compress: true });
 
@@ -97,17 +104,15 @@ export function buildCardsPdf(rows, { omitSlips = false } = {}) {
       doc.text("ACTIVATION SECRET", 0.24, 1.18);
 
       doc.setFont("courier", "bold");
-      doc.setFontSize(11);
+      doc.setFontSize(18);
       doc.setTextColor(214, 31, 134);
-      const secret = String(row.slip_secret);
-      doc.text(secret.slice(0, 16), 0.24, 1.4);
-      doc.text(secret.slice(16), 0.24, 1.58);
+      doc.text(formatSlipCode(row.slip_secret), 0.24, 1.52);
 
       doc.setFont("helvetica", "normal");
       doc.setFontSize(4.6);
       doc.setTextColor(90, 88, 90);
-      doc.text("Tap or scan the card, then enter this secret at baddie.id", 0.24, 1.82);
-      doc.text("to activate it. The secret cannot be recovered.", 0.24, 1.92);
+      doc.text("Tap or scan the card, then enter this code at baddie.id", 0.24, 1.82);
+      doc.text("to activate it. The code is not printed on the card.", 0.24, 1.92);
     });
   }
 

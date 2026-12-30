@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { pinDigest, safeCard, consumeClaimSecret } from '../../shared/claimPin.ts';
+import { normalizeActivationCode, isValidActivationInput } from '../../shared/activationCode.ts';
 import { ORG_ID, ACTIVATION_DENIAL_LIMIT, cardOrgStrict, normalizeUsername, findOwnedProfile, recentDenials, logCardEvent } from '../../shared/cardActivation.ts';
 import { setPrimaryCard } from '../../shared/memberIdentity.ts';
 
@@ -13,8 +14,10 @@ export default async function(req: Request): Promise<Response> {
     const sr = base44.asServiceRole;
     const body = await req.json();
     const code = String(body.card_code || '').trim().toUpperCase();
-    const pin = String(body.pin || '').trim().toUpperCase();
-    if (!/^[A-Z0-9]{6,24}$/.test(code) || !/^[A-F0-9]{32}$/.test(pin)) return Response.json({ error: 'Check the activation secret — it is 32 letters and numbers.' }, { status: 400 });
+    // Short 8-character Crockford codes and the legacy 32-character hex secret
+    // both normalize to the exact string their digest was issued from.
+    const pin = normalizeActivationCode(body.pin);
+    if (!/^[A-Z0-9]{6,24}$/.test(code) || !isValidActivationInput(pin)) return Response.json({ error: 'Enter the 8-character code from your activation slip.' }, { status: 400 });
     if ((await recentDenials(sr, user.id)) >= ACTIVATION_DENIAL_LIMIT) return Response.json({ error: 'Too many unsuccessful attempts. Wait 15 minutes, then try again or contact support.' }, { status: 429 });
 
     let profile = null;
@@ -32,12 +35,24 @@ export default async function(req: Request): Promise<Response> {
       return Response.json({ error: 'This card cannot be activated with that secret.' }, { status: 403 });
     };
     if (!card || !cardOrgStrict(card) || card.owner_id || card.claimed || !card.claim_pin || !['pending','active'].includes(card.status)) return invalid('not_claimable');
-    if (card.pin_locked_until && new Date(card.pin_locked_until).getTime() > Date.now()) return invalid('locked');
+    if (card.pin_locked_until && new Date(card.pin_locked_until).getTime() > Date.now()) {
+      await logCardEvent(sr, { card, actorId: user.id, action: 'claim_secret', outcome: 'denied', detail: 'locked' });
+      return Response.json({ error: 'Too many attempts. Wait 15 minutes, then try again.' }, { status: 429 });
+    }
     const digest = await pinDigest(code, pin);
     if (digest !== card.claim_pin) {
+      // Five wrong codes lock this card for 15 minutes.
       const attempts = (card.pin_attempts || 0) + 1;
-      await sr.entities.NfcCard.updateMany({ id: card.id, claim_pin: card.claim_pin, claimed: { $ne: true } }, { $set: { pin_attempts: attempts >= 5 ? 0 : attempts, pin_locked_until: attempts >= 5 ? new Date(Date.now() + 30 * 60 * 1000).toISOString() : null } });
-      return invalid('wrong_secret');
+      const locked = attempts >= 5;
+      await sr.entities.NfcCard.updateMany({ id: card.id, claim_pin: card.claim_pin, claimed: { $ne: true } }, { $set: { pin_attempts: locked ? 0 : attempts, pin_locked_until: locked ? new Date(Date.now() + 15 * 60 * 1000).toISOString() : null } });
+      await logCardEvent(sr, { card, actorId: user.id, action: 'claim_secret', outcome: 'denied', detail: 'wrong_code' });
+      return Response.json({
+        error: locked
+          ? "That code didn't work. Too many attempts — wait 15 minutes, then try again."
+          : "That code didn't work. Check your slip and try again.",
+        attempts_left: locked ? 0 : 5 - attempts,
+        locked,
+      }, { status: 403 });
     }
     // Re-read before assignment to avoid accepting a claim after another request finished.
     const latest = await sr.entities.NfcCard.get(card.id);

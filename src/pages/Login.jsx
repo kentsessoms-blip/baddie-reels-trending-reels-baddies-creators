@@ -115,6 +115,13 @@ export default function Login() {
           )}
         </Button>
       </form>
+
+      <p className="mt-6 text-center text-sm text-muted-foreground">
+        Have a BaddieLink card?{" "}
+        <Link to="/register-card" className="font-medium text-primary hover:underline">
+          Activate a card
+        </Link>
+      </p>
     </AuthLayout>
   );
 }

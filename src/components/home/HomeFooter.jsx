@@ -9,6 +9,7 @@ const GROUPS = [
     title: "Product",
     links: [
       ["Create your BaddieLink", "/register"],
+      ["Activate a card", "/register-card"],
       ["Features", "/features"],
       ["Pricing", "/pricing"],
       ["What is a link in bio?", "/link-in-bio"],

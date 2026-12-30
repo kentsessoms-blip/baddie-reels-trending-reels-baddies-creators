@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { nextSequentialCodes, readCounter, setNextNumber } from '../../shared/nfcCodes.ts';
-import { newPin, pinDigest } from '../../shared/claimPin.ts';
+import { pinDigest } from '../../shared/claimPin.ts';
+import { newActivationCode } from '../../shared/activationCode.ts';
 import { cardTapUrl, freeCardUrl } from '../../shared/profileUrls.ts';
 import { logFreeActivation } from '../../shared/freeCards.ts';
 import { ORG_ID, logCardEvent } from '../../shared/cardActivation.ts';
@@ -38,7 +39,7 @@ export default async function (req: Request): Promise<Response> {
           products.push({ card_code: cardCode, tap_url: freeCardUrl(cardCode), product_type: productType });
           continue;
         }
-        const secret = newPin();
+        const secret = newActivationCode();
         products.push({
           card_code: cardCode,
           tap_url: cardTapUrl(cardCode),
@@ -116,7 +117,7 @@ export default async function (req: Request): Promise<Response> {
         for (let i = 0; i < movable.length; i++) {
           const card = movable[i];
           const nextCode = codes[i];
-          const secret = newPin();
+          const secret = newActivationCode();
           await sr.entities.NfcCard.update(card.id, {
             card_code: nextCode,
             claim_pin: await pinDigest(nextCode, secret),
@@ -203,7 +204,7 @@ export default async function (req: Request): Promise<Response> {
 
     if (action === 'unassign') {
       if (card.batch_type === 'free') return Response.json({ error: 'Free cards are reassigned to a member, not re-issued with a PIN.' }, { status: 400 });
-      const secret = newPin();
+      const secret = newActivationCode();
       await sr.entities.NfcCard.update(card.id, {
         owner_id: null,
         status: 'active',
