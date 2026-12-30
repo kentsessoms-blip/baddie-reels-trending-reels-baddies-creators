@@ -126,6 +126,7 @@ export default async function(req: Request): Promise<Response> {
             name: u.full_name,
             username: p.username || null,
             tier: p.subscription_plan || "free",
+            comped: p.membership_comped === true,
             status: u.status || "active",
             created_date: u.created_date
           };
@@ -191,6 +192,7 @@ export default async function(req: Request): Promise<Response> {
           date_of_birth: user.date_of_birth || null,
           username: profile?.username || null,
           tier: profile?.subscription_plan || "free",
+          comped: profile?.membership_comped === true,
           subscription_status: profile?.subscription_status || null,
           subscription_interval: profile?.subscription_interval || null,
           profile_id: profile?.id || null,
@@ -209,15 +211,34 @@ export default async function(req: Request): Promise<Response> {
         }
 
         const profile = await getProfileForUser(base44, userId);
-        if (!profile) return Response.json({ error: "No BaddieProfile found for this user" }, { status: 404 });
+        if (!profile) {
+          return Response.json(
+            { error: "This member has not set up a profile yet, so there is no membership to change." },
+            { status: 409 }
+          );
+        }
 
         const previousTier = profile.subscription_plan || "free";
-        await base44.asServiceRole.entities.BaddieProfile.update(profile.id, {
-          subscription_plan: tier,
-          // Premium is the only paid tier, so it must set the entitlement flag
-          // that the perk gates read. Free clears it.
-          is_pro: tier !== "free"
-        });
+        // Premium is the only paid tier. A comped grant must write the same
+        // fields a paid subscription does (active status) and mark
+        // membership_comped so billing webhooks never downgrade it. Free clears
+        // all of them so no stale entitlement survives the revoke.
+        const update = tier === "free"
+          ? {
+              subscription_plan: "free",
+              is_pro: false,
+              subscription_status: null,
+              subscription_interval: null,
+              membership_comped: false,
+            }
+          : {
+              subscription_plan: "premium",
+              is_pro: true,
+              subscription_status: "active",
+              subscription_interval: null,
+              membership_comped: true,
+            };
+        await base44.asServiceRole.entities.BaddieProfile.update(profile.id, update);
 
         const user = await base44.asServiceRole.entities.User.get(userId).catch(() => null);
         await writeAudit(base44, "set_tier", userId, user?.email || "", {

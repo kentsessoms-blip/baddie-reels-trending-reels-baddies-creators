@@ -82,10 +82,15 @@ export default function AdminUsers() {
                   <td className="px-4 py-3"><p className="font-medium">{u.name || "—"}</p><p className="text-xs text-white/40">{u.email}</p></td>
                   <td className="px-4 py-3 text-fuchsia-400">{u.username ? `@${u.username}` : "—"}</td>
                   <td className="px-4 py-3">
-                    <select value={u.tier} onChange={(e) => setTier(u, e.target.value)} disabled={!!busy}
-                      className="bg-white/5 border border-white/10 rounded px-2 py-1 text-xs">
-                      {TIERS.map((t) => <option key={t} value={t} className="bg-[#1a1a24]">{t}</option>)}
-                    </select>
+                    <div className="flex items-center gap-2">
+                      <select value={u.tier} onChange={(e) => setTier(u, e.target.value)} disabled={!!busy}
+                        className="bg-white/5 border border-white/10 rounded px-2 py-1 text-xs">
+                        {TIERS.map((t) => <option key={t} value={t} className="bg-[#1a1a24]">{t}</option>)}
+                      </select>
+                      {u.comped && u.tier !== "free" && (
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold">Comped</span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 rounded text-[11px] ${u.status === "suspended" ? "bg-red-500/20 text-red-300" : "bg-emerald-500/20 text-emerald-300"}`}>{u.status || "active"}</span>
@@ -111,7 +116,7 @@ export default function AdminUsers() {
               <div className="flex justify-between"><dt>Email</dt><dd>{detail.email}</dd></div>
               <div className="flex justify-between"><dt>Role</dt><dd>{detail.role}</dd></div>
               <div className="flex justify-between"><dt>Username</dt><dd>{detail.username ? `@${detail.username}` : "—"}</dd></div>
-              <div className="flex justify-between"><dt>Tier</dt><dd>{detail.tier}</dd></div>
+              <div className="flex justify-between"><dt>Tier</dt><dd>{detail.tier}{detail.comped && detail.tier !== "free" ? " · comped" : ""}</dd></div>
               <div className="flex justify-between"><dt>Subscription status</dt><dd>{detail.subscription_status || "—"}</dd></div>
               <div className="flex justify-between"><dt>Verified</dt><dd>{detail.verified ? "Yes" : "No"}</dd></div>
               <div className="flex justify-between"><dt>Profile ID</dt><dd className="font-mono text-xs">{detail.profile_id || "—"}</dd></div>
