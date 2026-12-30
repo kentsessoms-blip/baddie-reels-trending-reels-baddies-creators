@@ -5,6 +5,7 @@ export const SERVICE_CATALOG = [
   // ---- Main Social ----
   { key: "instagram", label: "Instagram", emoji: "📸", category: "social", match: /instagram\.com|instagr\.am/i, urlPrefix: "https://instagram.com/" },
   { key: "tiktok", label: "TikTok", emoji: "🎵", category: "social", match: /tiktok\.com/i, urlPrefix: "https://tiktok.com/@" },
+  { key: "douyin", label: "Douyin", emoji: "🎶", category: "social", match: /douyin\.com|iesdouyin\.com/i, urlPrefix: "https://www.douyin.com/user/" },
   { key: "snapchat", label: "Snapchat", emoji: "👻", category: "social", match: /snapchat\.com|snap\.com/i, urlPrefix: "https://snapchat.com/add/" },
   { key: "facebook", label: "Facebook", emoji: "👍", category: "social", match: /facebook\.com|fb\.com/i, urlPrefix: "https://facebook.com/" },
   { key: "youtube", label: "YouTube", emoji: "▶", category: "social", match: /youtube\.com|youtu\.be/i, urlPrefix: "https://youtube.com/@" },
@@ -31,6 +32,7 @@ export const SERVICE_CATALOG = [
   { key: "text", label: "Text Me", emoji: "💬", category: "contact", match: /^sms:|^smsto:/i, urlPrefix: "sms:" },
   { key: "email", label: "Email Me", emoji: "✉️", category: "contact", match: /^mailto:/i, urlPrefix: "mailto:" },
   { key: "whatsapp", label: "WhatsApp", emoji: "🟢", category: "contact", match: /wa\.me|whatsapp\.com/i, urlPrefix: "https://wa.me/" },
+  { key: "wechat", label: "WeChat", emoji: "🟩", category: "contact", match: /wechat\.com|weixin\.qq\.com/i, urlPrefix: "https://weixin.qq.com/" },
   { key: "messenger", label: "Messenger", emoji: "💌", category: "contact", match: /m\.me|facebook\.com\/messages/i, urlPrefix: "https://m.me/" },
   { key: "telegram", label: "Telegram", emoji: "✈️", category: "contact", match: /t\.me|telegram\.me/i, urlPrefix: "https://t.me/" },
   { key: "signal", label: "Signal", emoji: "💬", category: "contact", match: /signal\.me|signal\.group|signal\.org/i, urlPrefix: "https://signal.me/" },

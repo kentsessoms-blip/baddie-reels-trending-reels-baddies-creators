@@ -18,8 +18,7 @@ const BUTTON_LABELS = { solid: "solid", outline: "outline", pill: "pill", glass:
 // template's sections, so the creator sees exactly what changes first.
 export default function ProfileTemplateApplyDialog({ open, onOpenChange, template, plan, premium, applying, onConfirm }) {
   if (!template) return null;
-  const social = plan.sections.find((section) => section.category === "social");
-  const hiddenByFreePlan = !premium && social && social.count > 5 ? social.count - 5 : 0;
+
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -66,11 +65,6 @@ export default function ProfileTemplateApplyDialog({ open, onOpenChange, templat
             {plan.promos > 0 ? ` Your ${plan.promos} promo card${plan.promos === 1 ? "" : "s"} stay${plan.promos === 1 ? "s" : ""} and move below the sections.` : ""}
           </p>
 
-          {hiddenByFreePlan > 0 && (
-            <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] leading-snug text-amber-200/90">
-              Free plan shows 5 social links. This template files {social.count} links into Social, so {hiddenByFreePlan} stay saved but hidden until you upgrade.
-            </p>
-          )}
         </div>
 
         <AlertDialogFooter>

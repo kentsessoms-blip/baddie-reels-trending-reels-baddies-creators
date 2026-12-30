@@ -8,7 +8,7 @@ const TRIAL = "14-day Premium trial: no card, no automatic charges and no subscr
 
 const FREE_ITEMS = [
   "Your profile at baddielink.me/username — free forever",
-  "5 active social links (extras stay saved, swap anytime)",
+  "Unlimited links and socials",
   "Profile photo, bio and standard themes",
   "Personal QR code",
   "Basic analytics (profile views, link taps)",
@@ -40,7 +40,7 @@ const VIP_ITEMS = [
 // Every feature as a row; values: true = check, false = dash, "soon" = coming soon label, string = text.
 const ROWS = [
   { label: "Profile at baddielink.me/username", free: true, premium: true, vip: true },
-  { label: "Active social links", free: "5", premium: "Unlimited", vip: "Unlimited" },
+  { label: "Active social links", free: "Unlimited", premium: "Unlimited", vip: "Unlimited" },
   { label: "Profile photo & bio", free: true, premium: true, vip: true },
   { label: "Themes", free: "Standard", premium: "Standard + Neon + Luxury", vip: "Standard + Neon + Luxury" },
   { label: "Personal QR code", free: true, premium: true, vip: true },

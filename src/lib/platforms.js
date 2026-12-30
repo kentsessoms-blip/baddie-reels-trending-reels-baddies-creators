@@ -2,6 +2,15 @@
 // Smart Mode pick them up automatically.
 const PLATFORMS = [
   ["tiktok", "TikTok", ["tiktok.com"]],
+  ["douyin", "Douyin", ["douyin.com", "iesdouyin.com"]],
+  ["wechat", "WeChat", ["wechat.com", "weixin.qq.com"]],
+  ["whatsapp", "WhatsApp", ["wa.me", "whatsapp.com"]],
+  ["telegram", "Telegram", ["t.me", "telegram.me"]],
+  ["messenger", "Messenger", ["m.me", "messenger.com"]],
+  ["threads", "Threads", ["threads.net", "threads.com"]],
+  ["linkedin", "LinkedIn", ["linkedin.com"]],
+  ["pinterest", "Pinterest", ["pinterest.com", "pin.it"]],
+  ["reddit", "Reddit", ["reddit.com", "redd.it"]],
   ["instagram", "Instagram", ["instagram.com", "instagr.am"]],
   ["twitch", "Twitch", ["twitch.tv"]],
   ["youtube", "YouTube", ["youtube.com", "youtu.be"]],

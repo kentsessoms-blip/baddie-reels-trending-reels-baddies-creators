@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 
 const FAQS = [
   { q: "What is BaddieLink?", a: "Your link in bio: one profile for your socials, content, shop, booking, payment and contact links. Share it by link, QR code or an optional tap." },
-  { q: "Is Free really free?", a: "Yes. Free is permanent: 5 active social links, your profile, a QR code and analytics. No card needed. Extra links stay saved and hidden until you upgrade." },
+  { q: "Is Free really free?", a: "Yes. Free is permanent: unlimited links and socials, your profile, a QR code and analytics. No card needed." },
   { q: "What does Premium include?", a: "Premium is $10/month: unlimited active links and the Neon and Luxury theme presets. Your own personal AI assistant and voice are coming soon and are not live yet." },
   { q: "How does the 14-day trial work?", a: "No credit card, no automatic charges and no subscription created. When the 14 days end you keep your Free profile and upgrade only if you choose to. The trial is software only." },
   { q: "Do I need an NFC card?", a: "No. Your BaddieLink works as a link and a QR code. Cards, keychains and stickers are optional extras for sharing in person, and tap support depends on the phone." },

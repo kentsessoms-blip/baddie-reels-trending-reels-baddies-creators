@@ -181,7 +181,7 @@ export const LANDING_PAGES = {
       },
       {
         h2: "What you get for free",
-        body: "The free plan includes 5 active social links, your profile photo and bio, a QR code, built-in analytics, and customizable themes. No credit card, no trial period, no automatic charges. When you want more, Premium is $10/month for unlimited links and premium themes.",
+        body: "The free plan includes unlimited links and socials, your profile photo and bio, a QR code, built-in analytics, and customizable themes. No credit card, no trial period, no automatic charges. Premium is $10/month for premium themes and the creator tools.",
       },
       {
         h2: "Switch from Linktree in minutes",
@@ -213,7 +213,7 @@ export const LANDING_PAGES = {
       },
       {
         h2: "Free features that matter",
-        body: "The free plan includes 5 active social links, your profile photo and bio, a QR code, built-in analytics, and customizable themes. No credit card, no trial period, no automatic charges. Premium is $10/month for unlimited links and premium themes when you are ready to grow.",
+        body: "The free plan includes unlimited links and socials, your profile photo and bio, a QR code, built-in analytics, and customizable themes. No credit card, no trial period, no automatic charges. Premium is $10/month for premium themes and the creator tools when you are ready to grow.",
       },
       {
         h2: "Switch from Beacons in minutes",

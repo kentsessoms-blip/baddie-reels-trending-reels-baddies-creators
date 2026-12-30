@@ -58,7 +58,7 @@ export default function Pricing() {
           <p className="mt-3 text-4xl font-black" style={{ color: "var(--bt-rose)" }}>$0<span className="text-sm font-medium text-white/40"> /forever</span></p>
           <ul className="mt-6 space-y-3 text-sm text-white/70">
             <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> Profile at baddielink.me/username</li>
-            <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> 5 active social links (unlimited during trial)</li>
+            <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> Unlimited links and socials</li>
             <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> Personal QR code</li>
             <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> Basic themes & customization</li>
             <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> NFC product connection</li>
@@ -80,7 +80,7 @@ export default function Pricing() {
               <li className="flex gap-2"><MessageSquare className="w-4 h-4 text-fuchsia-400 shrink-0" /> AI text: bio writer, captions, content ideas</li>
               <li className="flex gap-2"><Mic className="w-4 h-4 text-fuchsia-400 shrink-0" /> Personal AI voice assistant — <span style={{ color: "var(--bt-rose)" }}>{VOICE_STATUS}</span></li>
               <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> 20 min/month shared voice per profile</li>
-              <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> Unlimited social links</li>
+              <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> Unlimited links and socials, on every plan</li>
               <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> Full analytics & link scheduling</li>
               <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> Lead capture, Book Me, payment buttons</li>
               <li className="flex gap-2"><Check className="w-4 h-4 text-fuchsia-400 shrink-0" /> Premium themes & reduced branding</li>
