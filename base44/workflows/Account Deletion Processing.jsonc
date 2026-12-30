@@ -1,0 +1,45 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "account_deletion_processing",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "complete_deletions": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "processAccountDeletions",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Complete due deletions",
+            "description": "Removes personal data past the grace period"
+          }
+        }
+      }
+    ]
+  },
+  "description": "Runs every day and completes confirmed account deletions whose 14 day grace period has ended. Cancelled requests never match.",
+  "name": "Account Deletion Processing",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 3 * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

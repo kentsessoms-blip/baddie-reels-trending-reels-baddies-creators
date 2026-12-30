@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
+import { trackEvent } from "@/lib/track";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
 import { CreditCard, Loader2, Check, Sparkles } from "lucide-react";
@@ -29,7 +30,7 @@ export default function BillingPanel({ profile }) {
     setBusy("premium");
     try {
       const res = await base44.functions.invoke("create-checkout", { productId: "premium_monthly" });
-      if (res.data?.redirectUrl) { base44.analytics.track({ eventName: "paid_upgrade_started", properties: { sku: "premium_monthly" } }); window.location.href = res.data.redirectUrl; }
+      if (res.data?.redirectUrl) { trackEvent("paid_upgrade_started", { sku: "premium_monthly" }); window.location.href = res.data.redirectUrl; }
       else throw new Error(res.data?.error || "Unable to start checkout");
     } catch (error) { toast({ title: error.message || "Unable to start checkout", variant: "destructive" }); }
     finally { setBusy(""); }

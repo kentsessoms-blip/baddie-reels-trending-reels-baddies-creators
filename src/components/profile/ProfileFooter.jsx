@@ -4,6 +4,7 @@ import { Clapperboard, Sparkles } from "lucide-react";
 import { hasGoodContrast } from "@/lib/profileTheme";
 import ProfileReportDialog from "@/components/profile/ProfileReportDialog";
 import ProfileAboutDialog from "@/components/profile/ProfileAboutDialog";
+import CookieSettingsLink from "@/components/privacy/CookieSettingsLink";
 import VibesCreateLink from "@/components/vibes/welcome/VibesCreateLink";
 import "@/components/profile/profile-footer.css";
 
@@ -49,6 +50,10 @@ export default function ProfileFooter({ profile, theme = "#ec4899" }) {
         <Link className="hp-footer-link" to="/terms-of-use">
           Terms
         </Link>
+        <Link className="hp-footer-link" to="/privacy-center">
+          Privacy Center
+        </Link>
+        <CookieSettingsLink className="hp-footer-link" />
         <Link className="hp-footer-link" to="/vibes">
           Explore
         </Link>

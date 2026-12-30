@@ -57,6 +57,7 @@ const GROUPS = [
       { to: "/admin/support", label: "Support", Icon: LifeBuoy },
       { to: "/admin/flags", label: "Flags", Icon: Flag },
       { to: "/admin/audit", label: "Audit Log", Icon: ScrollText },
+      { to: "/admin/consent-records", label: "Consent Records", Icon: ShieldCheck },
     ],
   },
   {

@@ -1,0 +1,103 @@
+{
+  "name": "ConsentRecord",
+  "type": "object",
+  "properties": {
+    "visitor_id": {
+      "type": "string",
+      "title": "Anonymous visitor id",
+      "description": "Random id kept in the visitor's browser. Never a person's name or email.",
+      "maxLength": 64
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Member user id",
+      "description": "Set when the choice was made while signed in. Empty for anonymous visitors."
+    },
+    "choice": {
+      "type": "string",
+      "title": "Decision",
+      "description": "accept_all = analytics and advertising allowed; essentials_only = nothing optional; custom = the two toggles as recorded; withdraw = consent taken back.",
+      "enum": [
+        "accept_all",
+        "essentials_only",
+        "custom",
+        "withdraw"
+      ],
+      "enumColors": [
+        "green",
+        "gray",
+        "blue",
+        "red"
+      ],
+      "default": "essentials_only"
+    },
+    "analytics": {
+      "type": "boolean",
+      "title": "Analytics allowed",
+      "default": false
+    },
+    "advertising": {
+      "type": "boolean",
+      "title": "Advertising allowed",
+      "default": false
+    },
+    "policy_version": {
+      "type": "string",
+      "title": "Policy version in force",
+      "maxLength": 32
+    },
+    "page": {
+      "type": "string",
+      "title": "Page the choice was made on",
+      "maxLength": 200
+    },
+    "locale": {
+      "type": "string",
+      "title": "Banner language",
+      "maxLength": 8
+    },
+    "source": {
+      "type": "string",
+      "title": "Where the choice was made",
+      "enum": [
+        "banner",
+        "customize",
+        "privacy_center"
+      ],
+      "default": "banner"
+    }
+  },
+  "required": [
+    "visitor_id",
+    "choice"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

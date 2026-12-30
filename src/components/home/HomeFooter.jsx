@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import BaddieLinkWordmark from "@/components/home/BaddieLinkWordmark";
+import CookieSettingsLink from "@/components/privacy/CookieSettingsLink";
 
 // Clean footer: product, creator and company links, with Privacy Policy and
 // Terms of Use kept here only.
@@ -57,6 +58,8 @@ export default function HomeFooter() {
           <nav aria-label="Legal">
             <Link to="/privacy-policy">Privacy Policy</Link>
             <Link to="/terms-of-use">Terms of Use</Link>
+            <Link to="/privacy-center">Privacy Center</Link>
+            <CookieSettingsLink />
           </nav>
         </div>
       </div>

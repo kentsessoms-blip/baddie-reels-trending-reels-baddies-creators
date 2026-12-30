@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowRight, Loader2, Check, X } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { base44 } from "@/api/base44Client";
+import { trackEvent } from "@/lib/track";
 
 // Reserved handles — mirrors the server-side checkUsername reserved set so
 // anonymous visitors get honest client-side validation before signup.
@@ -60,7 +61,7 @@ export default function HomeUsernameBar() {
     e.preventDefault();
     if (blocked) return;
     if (username) sessionStorage.setItem("baddielink_username", username);
-    base44.analytics.track({ eventName: "registration_started", properties: { source: "username_bar" } });
+    trackEvent("registration_started", { source: "username_bar" });
     navigate(isAuthenticated ? "/onboarding" : "/register");
   };
 

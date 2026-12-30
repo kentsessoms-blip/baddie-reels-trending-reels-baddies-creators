@@ -15,6 +15,7 @@ import {
   Plus,
   Search,
   Settings,
+  ShieldCheck,
   Sparkles,
   User,
   UsersRound,
@@ -108,6 +109,13 @@ export default function BaddieShell() {
     { key: "messages", label: "Messages", note: "Your conversations", to: messagesTo, icon: MessagesSquare },
     { key: "communities", label: "Communities", note: "HBCU Baddies, BaddieTrucker and more", to: "/links", icon: Film },
     { key: "help", label: "Help", note: "Guides and support", to: "/help", icon: CircleHelp },
+    {
+      key: "privacy",
+      label: "Privacy Center",
+      note: "Your data, consent and deletion",
+      to: user ? "/privacy-center" : "/login?returnTo=%2Fprivacy-center",
+      icon: ShieldCheck,
+    },
   ];
 
   const isCurrent = (key, to) => {

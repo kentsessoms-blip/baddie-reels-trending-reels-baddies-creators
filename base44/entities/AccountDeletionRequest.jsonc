@@ -1,0 +1,114 @@
+{
+  "name": "AccountDeletionRequest",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "title": "Member user id"
+    },
+    "email": {
+      "type": "string",
+      "title": "Email the request was made for",
+      "maxLength": 254
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "description": "awaiting_confirmation = the emailed link has not been used yet; scheduled = confirmed and inside the 14 day grace period; canceled = the member called it off; completed = personal data removed.",
+      "enum": [
+        "awaiting_confirmation",
+        "scheduled",
+        "canceled",
+        "completed"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "gray",
+        "green"
+      ],
+      "default": "awaiting_confirmation"
+    },
+    "token_digest": {
+      "type": "string",
+      "description": "Server-only SHA-256 digest of the emailed confirmation token. The token itself is never stored.",
+      "rls": {
+        "read": false,
+        "write": false
+      }
+    },
+    "token_expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Confirmation link expiry"
+    },
+    "requested_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Requested at"
+    },
+    "confirmed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Confirmed by email at"
+    },
+    "scheduled_for": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Deletion runs at"
+    },
+    "canceled_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Canceled at"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Completed at"
+    },
+    "ip": {
+      "type": "string",
+      "title": "Requester IP",
+      "maxLength": 64
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "user_id",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

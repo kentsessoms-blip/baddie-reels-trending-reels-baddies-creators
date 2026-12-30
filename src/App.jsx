@@ -94,6 +94,12 @@ const NfcPairingAssistant = React.lazy(() => import('@/pages/NfcPairingAssistant
 const BillingThankYou = React.lazy(() => import('@/pages/BillingThankYou'));
 const DownloadApp = React.lazy(() => import('@/pages/DownloadApp'));
 const VibesInbox = React.lazy(() => import('@/pages/VibesInbox'));
+const PrivacyCenter = React.lazy(() => import('@/pages/PrivacyCenter'));
+const AccountDeletionConfirm = React.lazy(() => import('@/pages/AccountDeletionConfirm'));
+const AdminConsentRecordsPage = React.lazy(() => import('@/pages/admin/AdminConsentRecordsPage'));
+import { ConsentProvider } from '@/components/privacy/ConsentProvider';
+import ConsentBanner from '@/components/privacy/ConsentBanner';
+import ConsentCustomize from '@/components/privacy/ConsentCustomize';
 import useSystemTheme from '@/hooks/useSystemTheme';
 import useDomainBranding from '@/hooks/useDomainBranding';
 import useUtilityRouteSeo from '@/hooks/useUtilityRouteSeo';
@@ -215,6 +221,8 @@ const AuthenticatedApp = () => {
       <Route path="/m/:token" element={<MemberRedirect />} />
       <Route path="/short/:code" element={<ShortDetail />} />
       <Route path="/tip/thank-you" element={<TipThankYou />} />
+      {/* The emailed deletion link must work signed out: the token is the proof. */}
+      <Route path="/account-deletion/confirm" element={<AccountDeletionConfirm />} />
 
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
@@ -226,6 +234,7 @@ const AuthenticatedApp = () => {
         <Route path="/messages" element={<VibesInbox />} />
         <Route path="/page-designer" element={<PageDesigner />} />
         <Route path="/links-studio" element={<LinksPageStudio />} />
+        <Route path="/privacy-center" element={<PrivacyCenter />} />
         <Route path="/nfc-pairing" element={<NfcPairingAssistant />} />
         <Route path="/order" element={<CardStudio />} />
         <Route path="/order/success" element={<OrderSuccess />} />
@@ -250,6 +259,7 @@ const AuthenticatedApp = () => {
           <Route path="/admin/wallet" element={<AdminSectionPage section="wallet" />} />
           <Route path="/admin/analytics" element={<AdminSectionPage section="analytics" />} />
           <Route path="/admin/audit" element={<AdminSectionPage section="audit" />} />
+          <Route path="/admin/consent-records" element={<AdminConsentRecordsPage />} />
           <Route path="/admin/members" element={<AdminMembersPage />} />
           <Route path="/admin/moderation" element={<AdminModerationPage />} />
           <Route path="/admin/flags" element={<AdminFlagsPage />} />
@@ -289,15 +299,21 @@ function App() {
       <QueryClientProvider client={queryClientInstance}>
         <Router>
           <ScrollToTop />
-          {/* One Baddie menu for every route: the drawer is mounted here once
-              and each header's own button opens this same one. */}
-          <BaddieMenuProvider>
-            <AuthenticatedApp />
-            <BaddieShell />
-            <BaddieMenuFloatingTrigger />
-            <MobileAppEnhancements />
-            <FeedPageChrome><JosylnLauncher /></FeedPageChrome>
-          </BaddieMenuProvider>
+          {/* One consent store for the whole app: the banner, the customize
+              dialog and every optional script read the same saved choice. */}
+          <ConsentProvider>
+            {/* One Baddie menu for every route: the drawer is mounted here once
+                and each header's own button opens this same one. */}
+            <BaddieMenuProvider>
+              <AuthenticatedApp />
+              <BaddieShell />
+              <BaddieMenuFloatingTrigger />
+              <MobileAppEnhancements />
+              <FeedPageChrome><JosylnLauncher /></FeedPageChrome>
+              <ConsentBanner />
+              <ConsentCustomize />
+            </BaddieMenuProvider>
+          </ConsentProvider>
         </Router>
         <Toaster />
       </QueryClientProvider>
