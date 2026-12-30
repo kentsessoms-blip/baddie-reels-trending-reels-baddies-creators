@@ -58,7 +58,7 @@ export default async function(req: Request): Promise<Response> {
       display_name: String(body?.display_name || user.full_name || username).slice(0, 80),
       bio: sanitizeBio(body?.bio),
       theme_color: "#ec4899",
-      visibility: "paused",
+      visibility: "public",
       organization_id: DEFAULT_ORG,
       verified: false,
       subscription_plan: "free",

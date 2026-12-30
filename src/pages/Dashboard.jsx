@@ -1,3 +1,4 @@
+import PausedProfileBanner from '@/components/profile/PausedProfileBanner';
 import React, { useState, useEffect } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import useUnsavedNavigation from '@/components/dashboard/useUnsavedNavigation';
@@ -128,6 +129,7 @@ export default function Dashboard() {
 
   return (
     <div className="mobile-fullscreen-page min-h-screen bg-[#0b0b12] text-white">
+      <PausedProfileBanner profile={profile} />
       {/* Top bar */}
       <header className="border-b border-white/5 sticky top-0 z-20 bg-[#0b0b12]/80 backdrop-blur">
         <div className="max-w-5xl mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-2">

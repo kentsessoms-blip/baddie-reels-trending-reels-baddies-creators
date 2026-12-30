@@ -1,3 +1,4 @@
+import PausedProfileBanner from '@/components/profile/PausedProfileBanner';
 import React, { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -164,6 +165,7 @@ export default function ReelsTvCreator() {
       <ReelsTvNav user={user} active="" />
 
       <main className="rtv-wrap rtv-creator-main">
+        {user && user.id === profile?.created_by_id && <PausedProfileBanner profile={profile} />}
         <Link to="/reels-tv" className="rtv-creator-back">
           <ArrowLeft size={15} aria-hidden="true" /> All reels
         </Link>

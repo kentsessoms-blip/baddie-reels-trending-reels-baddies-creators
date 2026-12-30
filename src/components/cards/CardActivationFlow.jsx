@@ -119,8 +119,10 @@ export default function CardActivationFlow({ code, path = "t" }) {
     e.preventDefault();
     setError(""); setBusy(true);
     try {
-      const username = form.username.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
-      if (username.length < 2) throw new Error("Choose a username of at least 2 characters.");
+      const username = form.display_name.toLowerCase().replace(/[^a-z0-9_]/g, '');
+      if (username.length < 2) throw new Error('Enter a display name with at least two valid username characters.');
+      const { data: availability } = await base44.functions.invoke('checkUsername', { username });
+      if (availability.status !== 'available') throw new Error('That profile link is unavailable. Try a different display name.');
       const { data } = await base44.functions.invoke("createProfile", {
         username,
         display_name: form.display_name.trim() || username,
@@ -131,7 +133,9 @@ export default function CardActivationFlow({ code, path = "t" }) {
         await base44.functions.invoke("saveProfile", { profileId: profile.id, fields: { photo_url: form.photo_url } });
       }
       await base44.functions.invoke("activateCardByContact", { card_code: cardCode, profile_id: profile.id });
-      window.location.href = `/profile/${profile.username}`;
+      const profileUrl = `https://baddie.id/${profile.username}`;
+      setResult({ profile_url: profileUrl, card_url: profileUrl, profileSaved: true });
+      setStep(2);
     } catch (err) {
       setError(err.response?.data?.error || err.message || "Unable to create your profile.");
     } finally {
@@ -194,7 +198,7 @@ export default function CardActivationFlow({ code, path = "t" }) {
         </ol>
       </div>
 
-      {error && <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
+      {step !== 3 && error && <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
 
       {step === 1 && (resolved.mode === "preassigned" ? (
         user ? (
@@ -225,12 +229,12 @@ export default function CardActivationFlow({ code, path = "t" }) {
             <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-emerald-500/15 text-emerald-400">
               <Check className="h-6 w-6" />
             </div>
-            <h2 className="mt-3 text-xl font-bold">Your card is active</h2>
+            <h2 className="mt-3 text-xl font-bold">{result.profileSaved ? 'Your profile is live' : 'Your card is active'}</h2>
             <p className="mt-1 text-sm text-white/60">Tap or scan it any time to open your BaddieLink.</p>
           </div>
 
           <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-white/40">Your card link</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-white/40">{result.profileSaved ? 'Your profile link' : 'Your card link'}</p>
             <a href={result.card_url} className="mt-1 block break-all text-sm text-fuchsia-300 underline">{result.card_url}</a>
             <button type="button" onClick={copyLink} className="mt-2 inline-flex items-center gap-1.5 text-xs text-white/60">
               <Copy className="h-3.5 w-3.5" /> {copied ? "Copied" : "Copy link"}
@@ -261,16 +265,13 @@ export default function CardActivationFlow({ code, path = "t" }) {
 
       {step === 3 && (user ? (
         <form onSubmit={saveProfile} className="space-y-3">
-          <p className="text-sm text-white/60">Choose the username your card will open. You can change it later.</p>
-          <div className="space-y-1.5">
-            <Label htmlFor="activation-username">Username</Label>
-            <Input id="activation-username" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })}
-              placeholder="yourname" className="bg-white/5 border-white/10" />
-          </div>
+          <p className="text-sm text-white/60">Your display name determines the profile link your card opens.</p>
           <div className="space-y-1.5">
             <Label htmlFor="activation-name">Display name</Label>
             <Input id="activation-name" value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })}
-              placeholder="Your name" className="bg-white/5 border-white/10" />
+              placeholder="Bahama Mama" required className="bg-white/5 border-white/10" />
+            <p className="break-all text-sm text-white/70">Profile link: baddie.id/{form.display_name.toLowerCase().replace(/[^a-z0-9_]/g, '')}</p>
+            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="activation-photo">Photo (optional)</Label>
