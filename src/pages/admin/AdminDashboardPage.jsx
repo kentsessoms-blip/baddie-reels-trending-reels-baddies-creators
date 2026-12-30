@@ -7,6 +7,7 @@ import { reelThumbnailUrl, REEL_PLATFORM_META } from "@/lib/reels";
 
 import AdminLocationBrowser from '@/components/admin/AdminLocationBrowser';
 import AdminDashboard from '@/components/admin/AdminDashboard';
+import AdminAssistantPanel from '@/components/admin/AdminAssistantPanel';
 
 const TIER_PRICE = { premium: 10, vip: 19.99 };
 
@@ -64,6 +65,7 @@ export default function AdminDashboardPage() {
         <h1 className="text-2xl font-bold">Dashboard</h1>
         <p className="text-sm text-white/50 mt-1">Live overview of BaddieLink members, revenue, and content.</p>
       </div>
+      <AdminAssistantPanel />
       <AdminDashboard />
       <AdminLocationBrowser />
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
