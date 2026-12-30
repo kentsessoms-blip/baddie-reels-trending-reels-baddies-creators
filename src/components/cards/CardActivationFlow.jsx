@@ -139,6 +139,12 @@ export default function CardActivationFlow({ code, path = "t" }) {
         finish(data?.card?.assigned_username || data?.username || chosen?.username);
         return;
       }
+      // The slip carries two values. Only the private code is a credential; the
+      // card ID is public and can never activate a card.
+      if (/^BL\d{5,}$/.test(pin.toUpperCase().replace(/[\s-]/g, ""))) {
+        setError("That's the card ID. Enter the private activation code from your slip.");
+        return;
+      }
       const { data } = await base44.functions.invoke("claimCard", { card_code: cardCode, pin, profile_id: profileId });
       if (data?.error) throw new Error(data.error);
       finish(data?.username || chosen?.username);
