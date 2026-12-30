@@ -222,6 +222,22 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ ok: true, card_code: code, claim_secret: secret });
     }
 
+    // Permanent removal from the registry. The audit row is written first so the
+    // card code, its owner and its state survive the record being deleted.
+    if (action === 'delete_card') {
+      if (body.confirm !== true) return Response.json({ error: 'Confirmation required: pass confirm: true to delete a card' }, { status: 400 });
+      await logCardEvent(sr, {
+        card,
+        actorId: user.id,
+        actorRole: 'admin',
+        action: 'delete',
+        outcome: 'success',
+        detail: `deleted;owner:${card.owner_id || 'none'};status:${card.status};batch:${card.batch_type || 'paid'}`,
+      });
+      await sr.entities.NfcCard.delete(card.id);
+      return Response.json({ ok: true, card_code: code, deleted: true });
+    }
+
     return Response.json({ error: 'Unsupported action.' }, { status: 400 });
   } catch (error) {
     return Response.json({ error: error.message || 'Unable to update products.' }, { status: 500 });

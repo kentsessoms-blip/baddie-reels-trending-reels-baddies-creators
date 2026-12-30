@@ -137,6 +137,7 @@ export default async function (req: Request): Promise<Response> {
       }
 
       rows.push({
+        id: card.id,
         card_code: card.card_code,
         member_number: identity?.member_number || identity?.member_id || '',
         member_name: profile?.display_name || card.assigned_username || '',

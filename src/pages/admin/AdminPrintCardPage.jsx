@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Loader2, Printer, FileDown, Search, AlertTriangle } from "lucide-react";
+import { Loader2, Printer, FileDown, Search, AlertTriangle, Trash2 } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import { buildCardsPdf, buildCardsCsv, downloadBlob } from "@/lib/adminPrintCards";
 
@@ -70,6 +70,23 @@ export default function AdminPrintCardPage() {
   const downloadCsv = () => {
     if (!rows?.length) return;
     downloadBlob(buildCardsCsv(rows), `baddie-cards-${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8");
+  };
+
+  // Removes the card from the registry for good. The server checks the admin
+  // role, records the deletion in the audit log and refuses without confirm.
+  const removeCard = async (row) => {
+    const owner = row.username ? `@${row.username}` : row.member_name;
+    const warning = owner
+      ? `Delete ${row.card_code}? It is linked to ${owner}. This removes it from the registry permanently.`
+      : `Delete ${row.card_code}? This removes it from the registry permanently.`;
+    if (!window.confirm(warning)) return;
+    try {
+      await base44.functions.invoke("manageNfcProducts", { action: "delete_card", card_code: row.card_code, confirm: true });
+      setRows((prev) => (prev || []).filter((r) => r.card_code !== row.card_code));
+      toast({ title: `${row.card_code} deleted` });
+    } catch (e) {
+      toast({ title: e.response?.data?.error || "Unable to delete that card", variant: "destructive" });
+    }
   };
 
   return (
@@ -187,6 +204,7 @@ export default function AdminPrintCardPage() {
                 <th className="text-left px-4 py-3">Member #</th>
                 <th className="text-left px-4 py-3">Tap URL</th>
                 <th className="text-left px-4 py-3">Status</th>
+                <th className="text-right px-4 py-3">Remove</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
@@ -200,6 +218,12 @@ export default function AdminPrintCardPage() {
                   <td className="px-4 py-2.5 font-mono text-xs text-white/60">{row.member_number || "—"}</td>
                   <td className="px-4 py-2.5 text-[11px] text-white/40 break-all">{row.tap_url}</td>
                   <td className="px-4 py-2.5 text-xs text-white/50">{row.status}</td>
+                  <td className="px-4 py-2.5 text-right">
+                    <button onClick={() => removeCard(row)}
+                      className="inline-flex items-center gap-1 text-xs text-rose-400 hover:text-rose-300">
+                      <Trash2 className="h-3.5 w-3.5" /> Delete
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
