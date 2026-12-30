@@ -22,7 +22,7 @@ export default function PersonalPageHeader({ profile, viewer, isOwner }) {
     </header>
     <div className="personal-page-cover">{profile.cover_url && <Image src={profile.cover_url} alt={`${profile.display_name} cover`} className="h-full w-full" />}<div /></div>
     <section className="personal-page-identity">
-      <div className="personal-page-avatar">{profile.photo_url ? <Image src={profile.photo_url} alt={profile.display_name} className="h-full w-full" /> : (profile.display_name || profile.username).charAt(0)}</div>
+      <div className="personal-page-avatar">{profile.photo_url ? <Image src={profile.photo_url} alt={profile.display_name} className="h-full w-full" /> : (profile.display_name?.trim() || profile.username || 'B').split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase()}</div>
       <div className="personal-page-name"><h1>{profile.display_name}{profile.verified && <BadgeCheck size={22} />}</h1><p>@{profile.username}</p></div>
       <div className="personal-page-intro">{profile.occupation && <p>{profile.occupation}</p>}{profile.bio && <p>{profile.bio}</p>}</div>
       <div className="personal-page-follow"><FollowButton profile={profile} viewer={viewer} variant="identity" /><VibesMessageButton profile={profile} viewer={viewer} className="personal-page-button personal-page-message" /><details className="personal-page-menu personal-page-more"><summary aria-label="More profile options"><MoreHorizontal size={23} /></summary><div><Link to={bioPath}>Link in Bio</Link><a href="#page-share">Share this page</a>{isOwner && <Link to="/dashboard">Edit my page</Link>}</div></details></div>

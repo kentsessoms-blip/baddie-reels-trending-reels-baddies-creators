@@ -26,7 +26,13 @@ export default async function(req: Request): Promise<Response> {
     const deviceType = body?.device_type || 'mobile';
     if (!username) return Response.json({ error: 'missing_username' }, { status: 400 });
 
-    const profile = await findProfileByUsername(base44, username);
+    const storedProfile = await findProfileByUsername(base44, username);
+    const isLegacyPlaceholder = (url) => /(?:^|\/)963005b68(?:_|[./])/i.test(String(url || ''));
+    const profile = storedProfile && {
+      ...storedProfile,
+      cover_url: isLegacyPlaceholder(storedProfile.cover_url) ? '' : storedProfile.cover_url,
+      photo_url: isLegacyPlaceholder(storedProfile.photo_url) ? '' : storedProfile.photo_url,
+    };
     if (!profile) return Response.json({ error: 'not_found' }, { status: 404 });
 
     const entitlement = await entitlementFor(base44, { userId: profile.created_by_id, profile });

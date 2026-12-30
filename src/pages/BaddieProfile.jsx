@@ -360,7 +360,7 @@ export default function BaddieProfile({ expanded = false }) {
   return (
     <div className={`hyperpop-profile min-h-screen relative ${verifiedTheme ? "vb-page" : dark ? "text-white" : "text-neutral-900"}`} style={{ fontFamily: font, ...pageStyle, ...(verifiedTheme ? { background: "#000" } : {}) }}>
       {isOwner && <PausedProfileBanner profile={profile} />}
-      <div className="hp-bg" aria-hidden="true"><Image src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/963005b68_generated_a22a0c72.jpg" alt="" className="h-full w-full" fittingType="fill" /></div>
+      <div className="hp-bg" aria-hidden="true" style={{ background: 'linear-gradient(135deg, hsl(var(--bl-pink-deep)), hsl(var(--bl-violet)), var(--hp-plum))' }}>{profile.cover_url && <Image src={profile.cover_url} alt="" className="h-full w-full" fittingType="fill" />}</div>
       {!verifiedTheme && bg.hasMedia && (
         <div className="absolute inset-0 -z-10" style={{ background: dark ? "#07070b" : "#ffffff" }}>
           {bg.isVideo ? (
