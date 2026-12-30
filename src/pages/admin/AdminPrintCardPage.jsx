@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Loader2, Printer, FileDown, Search, AlertTriangle, Trash2 } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import { buildCardsPdf, buildCardsCsv, downloadBlob } from "@/lib/adminPrintCards";
+import CardShareActions from "@/components/admin/CardShareActions";
 
 // Print Card — one member or a whole batch. Data, member numbers and the QR
 // payloads come from the admin-only server function, so the printed QR always
@@ -204,6 +205,7 @@ export default function AdminPrintCardPage() {
                 <th className="text-left px-4 py-3">Member #</th>
                 <th className="text-left px-4 py-3">Tap URL</th>
                 <th className="text-left px-4 py-3">Status</th>
+                <th className="text-left px-4 py-3">Send</th>
                 <th className="text-right px-4 py-3">Remove</th>
               </tr>
             </thead>
@@ -218,6 +220,7 @@ export default function AdminPrintCardPage() {
                   <td className="px-4 py-2.5 font-mono text-xs text-white/60">{row.member_number || "—"}</td>
                   <td className="px-4 py-2.5 text-[11px] text-white/40 break-all">{row.tap_url}</td>
                   <td className="px-4 py-2.5 text-xs text-white/50">{row.status}</td>
+                  <td className="px-4 py-2.5"><CardShareActions card={row} /></td>
                   <td className="px-4 py-2.5 text-right">
                     <button onClick={() => removeCard(row)}
                       className="inline-flex items-center gap-1 text-xs text-rose-400 hover:text-rose-300">

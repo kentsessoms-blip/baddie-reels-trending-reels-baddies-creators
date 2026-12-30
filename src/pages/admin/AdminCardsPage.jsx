@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { Input } from "@/components/ui/input";
 import { Loader2, Search, Printer } from "lucide-react";
 import { LINKS_SITE } from "@/lib/canonical";
+import CardDetailDialog from "@/components/admin/CardDetailDialog";
 
 const SITE = LINKS_SITE.replace(/^https?:\/\//, "");
 
@@ -13,6 +14,7 @@ export default function AdminCardsPage() {
   const [cards, setCards] = useState(null);
   const [term, setTerm] = useState("");
   const [onlyAssigned, setOnlyAssigned] = useState(true);
+  const [detail, setDetail] = useState(null);
 
   useEffect(() => {
     base44.entities.NfcCard.filter({}, { sort: "-created_date", limit: 500 })
@@ -68,7 +70,11 @@ export default function AdminCardsPage() {
           <tbody className="divide-y divide-white/5">
             {shown.map((card) => (
               <tr key={card.id} className="hover:bg-white/[0.02]">
-                <td className="px-4 py-2.5 font-mono text-xs text-fuchsia-300">{card.card_code}</td>
+                <td className="px-4 py-2.5">
+                  <button onClick={() => setDetail(card)} className="font-mono text-xs text-fuchsia-300 hover:underline">
+                    {card.card_code}
+                  </button>
+                </td>
                 <td className="px-4 py-2.5">{card.assigned_username ? `@${card.assigned_username}` : <span className="text-white/30">Unassigned</span>}</td>
                 <td className="px-4 py-2.5 text-xs text-white/50">{card.batch_type || "paid"}</td>
                 <td className="px-4 py-2.5 text-xs text-white/50">{card.status}</td>
@@ -84,6 +90,8 @@ export default function AdminCardsPage() {
           </tbody>
         </table>
       </div>
+
+      <CardDetailDialog card={detail} open={Boolean(detail)} onOpenChange={(v) => !v && setDetail(null)} />
     </div>
   );
 }

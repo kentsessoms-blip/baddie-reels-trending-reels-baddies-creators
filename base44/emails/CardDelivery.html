@@ -1,0 +1,58 @@
+<mjml>
+  <mj-head>
+    <mj-title>Your BaddieLink card {{card_code}} is ready</mj-title>
+    <mj-preview>Your print-ready card and activation link</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Poppins, Helvetica, Arial, sans-serif" />
+      <mj-section background-color="#ffffff" padding="0 32px" />
+      <mj-text color="#000000" font-size="15px" line-height="1.6" padding="0" />
+      <mj-button background-color="#f7a8cd" color="#000000" border-radius="0px" font-weight="700" font-size="14px" inner-padding="14px 28px" align="left" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#ffffff">
+    <mj-section background-color="#f7a8cd" padding="20px 32px">
+      <mj-column width="48px">
+        <mj-image src="https://media.base44.com/images/public/6ab041b4a106539f0880807e/e3c48356e3f80aaa152ccf38f2130387_baddiereelslogo.png" alt="BaddieLink" width="40px" padding="0" />
+      </mj-column>
+      <mj-column>
+        <mj-text color="#000000" font-size="16px" font-weight="700" padding="10px 0 0 4px">BaddieLink</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="36px 32px 8px">
+      <mj-column>
+        <mj-text font-family="Playfair Display, Georgia, serif" font-size="30px" line-height="1.15" font-weight="700">Your card is ready, {{recipient_name}}</mj-text>
+        <mj-text color="#6b7280" font-size="15px" padding="12px 0 0">Your print-ready card is attached, and the link below opens it on baddie.id.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="16px 32px 4px">
+      <mj-column background-color="#f7a8cd" padding="20px 20px" border-radius="0px">
+        <mj-group>
+          <mj-column>
+            <mj-text font-size="10px" letter-spacing="2px" font-weight="700" padding="0 0 4px">CARD ID</mj-text>
+            <mj-text font-size="17px" font-weight="700" padding="0">{{card_code}}</mj-text>
+          </mj-column>
+          <mj-column>
+            <mj-text font-size="10px" letter-spacing="2px" font-weight="700" padding="0 0 4px">MEMBER NUMBER</mj-text>
+            <mj-text font-size="17px" font-weight="700" padding="0">{{member_number}}</mj-text>
+          </mj-column>
+        </mj-group>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="24px 32px 4px">
+      <mj-column>
+        <mj-button href="{{activation_url}}">Open your card</mj-button>
+        <mj-text color="#6b7280" font-size="13px" padding="16px 0 0">Tap or scan the card to open this same link. The attached PDF is the card at print size (3.375in by 2.125in).</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="28px 32px 40px">
+      <mj-column>
+        <mj-divider border-color="#e5e7eb" padding="0 0 18px" />
+        <mj-text color="#6b7280" font-size="12px" padding="0">BaddieLink, one card for everything you share. <a href="https://baddie.id" style="color:#000000;text-decoration:underline;">baddie.id</a></mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>
