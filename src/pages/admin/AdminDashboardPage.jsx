@@ -6,6 +6,7 @@ import { Image } from "@/components/ui/image";
 import { reelThumbnailUrl, REEL_PLATFORM_META } from "@/lib/reels";
 
 import AdminLocationBrowser from '@/components/admin/AdminLocationBrowser';
+import { LazyAdminTapTraffic, ChartSuspense } from '@/components/charts/lazyCharts';
 import AdminDashboard from '@/components/admin/AdminDashboard';
 import AdminAssistantPanel from '@/components/admin/AdminAssistantPanel';
 
@@ -79,6 +80,9 @@ export default function AdminDashboardPage() {
         <KPI icon={Video} label="Vibes this week" value={data.vibesWeek} />
         <KPI icon={AlertTriangle} label="Pending moderation" value={data.pendingMod} accent={data.pendingMod > 0 ? "text-fuchsia-400" : ""} />
       </div>
+      <ChartSuspense label="Loading tap traffic">
+        <LazyAdminTapTraffic />
+      </ChartSuspense>
       <div className="grid lg:grid-cols-2 gap-6">
         <div className="rounded-2xl border border-white/10 overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-white/5 bg-white/[0.02]">

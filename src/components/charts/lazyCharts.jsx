@@ -8,6 +8,7 @@ export const LazyAdminAiCosts = lazy(() => import("@/components/admin/AdminAiCos
 export const LazyPerformanceChart = lazy(() => import("@/components/analytics/PerformanceChart"));
 export const LazyDailyPerformancePanel = lazy(() => import("@/components/analytics/DailyPerformancePanel"));
 export const LazyCardTapChart = lazy(() => import("@/components/CardTapChart"));
+export const LazyAdminTapTraffic = lazy(() => import("@/components/admin/AdminTapTrafficPanel"));
 export const LazyVibesGrowthTab = lazy(() => import("@/components/analytics/VibesGrowthTab"));
 
 export function ChartSuspense({ children, label = "Loading chart" }) {
