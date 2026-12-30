@@ -3,13 +3,45 @@ import { cardTapUrl, freeCardUrl } from '../../shared/profileUrls.ts';
 import { qrPngDataUrl } from '../../shared/nfcQr.ts';
 import { pinDigest } from '../../shared/claimPin.ts';
 import { newActivationCode } from '../../shared/activationCode.ts';
+import { nextSequentialCodes } from '../../shared/nfcCodes.ts';
+import { ORG_ID, logCardEvent } from '../../shared/cardActivation.ts';
 
-// Admin-only print data. One member or a whole batch, with that product's real
+// Admin-only print data. A single card — made on the spot for someone new, or
+// found by an existing member's number — or a whole batch, with that product's real
 // QR — the QR always encodes the card's own /t/ tap URL, never a profile link —
 // plus the stable member number. The admin console renders the CR80 PDF and the
 // CSV from this response.
 
 const MAX_CARDS = 500;
+
+// "For someone new": one brand-new card made on the spot for a person who has no
+// account and therefore no member number. It is provisioned exactly like a
+// one-card batch — its own sequential ID, its own QR and, for a paid card, its
+// own one-time activation secret — so nothing about a printed card is special.
+async function createSingleCard(sr: any, body: any, actorId: string) {
+  const batchType = body.batch_type === 'free' ? 'free' : 'paid';
+  const recipientName = String(body.recipient_name || '').trim().slice(0, 80);
+  const [code] = await nextSequentialCodes(sr, 1);
+  const secret = batchType === 'paid' ? newActivationCode() : '';
+  const card = await sr.entities.NfcCard.create({
+    card_code: code,
+    organization_id: ORG_ID,
+    nickname: recipientName || 'Single card',
+    product_type: 'card',
+    batch_type: batchType,
+    status: batchType === 'free' ? 'pending' : 'active',
+    claimed: false,
+    claim_pin: secret ? await pinDigest(code, secret) : null,
+    assignment_source: 'none',
+    registration_source: 'pre_issued',
+    programming_state: 'url_ready',
+    design: 'physical',
+    recipient_email: String(body.recipient_email || '').trim().toLowerCase(),
+    recipient_phone: String(body.recipient_phone || '').trim(),
+  });
+  await logCardEvent(sr, { card, actorId, actorRole: 'admin', action: 'provision', outcome: 'success', detail: 'single:new' });
+  return card;
+}
 
 function asArray(res: any): any[] {
   if (!res) return [];
@@ -56,10 +88,11 @@ export default async function (req: Request): Promise<Response> {
     const user = await base44.auth.me().catch((e: any) => (e?.status === 401 ? null : Promise.reject(e)));
     if (!user || user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
 
-    const cards = await loadCards(base44, body);
+    const sr = base44.asServiceRole;
+    const created = body.create_new === true ? await createSingleCard(sr, body, user.id) : null;
+    const cards = created ? [created] : await loadCards(base44, body);
     if (!cards.length) return Response.json({ error: 'No cards matched that selection.' }, { status: 404 });
 
-    const sr = base44.asServiceRole;
     const recipientEmail = String(body.recipient_email || '').trim().toLowerCase();
     const recipientPhone = String(body.recipient_phone || '').trim();
     // A QR-only sheet reads the same rows but must never issue or rotate an
@@ -141,6 +174,9 @@ export default async function (req: Request): Promise<Response> {
         card_code: card.card_code,
         member_number: identity?.member_number || identity?.member_id || '',
         member_name: profile?.display_name || card.assigned_username || '',
+        // Only a card made for someone new carries a name to print: an existing
+        // card's nickname is a batch label, never a person.
+        recipient_name: created ? String(body.recipient_name || '').trim() : '',
         username: profile?.username || card.assigned_username || '',
         status: card.status || '',
         batch_type: card.batch_type || 'paid',

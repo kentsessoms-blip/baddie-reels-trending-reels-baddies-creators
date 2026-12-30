@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,7 +7,8 @@ import { toast } from "@/components/ui/use-toast";
 import { buildCardsPdf, buildCardsCsv, downloadBlob } from "@/lib/adminPrintCards";
 import CardShareActions from "@/components/admin/CardShareActions";
 
-// Print Card — one member or a whole batch. Data, member numbers and the QR
+// Print Card — a single card (made on the spot for someone new, or found by an
+// existing member's number) or a whole batch. Data, member numbers and the QR
 // payloads come from the admin-only server function, so the printed QR always
 // encodes that card's own tap URL on the canonical domain.
 
@@ -20,6 +21,10 @@ const STATUS_OPTIONS = [
 
 export default function AdminPrintCardPage() {
   const [mode, setMode] = useState("single");
+  // Inside Single card: a brand-new card for someone with no account (the
+  // default), or a card found by an existing member's number.
+  const [singleKind, setSingleKind] = useState("new");
+  const [recipientName, setRecipientName] = useState("");
   const [memberNumber, setMemberNumber] = useState("");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
@@ -46,21 +51,38 @@ export default function AdminPrintCardPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  // One card is real inventory, so a double click must never make two.
+  const busy = useRef(false);
+
   const load = async () => {
+    if (busy.current) return;
+    busy.current = true;
     setLoading(true);
     setRows(null);
     try {
       const payload = mode === "single"
-        ? { member_number: memberNumber.trim(), recipient_email: recipientEmail.trim(), recipient_phone: recipientPhone.trim() }
+        ? singleKind === "new"
+          ? {
+              create_new: true,
+              batch_type: batchType,
+              recipient_name: recipientName.trim(),
+              recipient_email: recipientEmail.trim(),
+              recipient_phone: recipientPhone.trim(),
+            }
+          : { member_number: memberNumber.trim(), recipient_email: recipientEmail.trim(), recipient_phone: recipientPhone.trim() }
         : { status, query: query.trim(), limit, batch_type: batchType };
       const { data } = await base44.functions.invoke("adminPrintCards", payload);
       setRows(data?.cards || []);
       setAssignment(data?.assignment || null);
+      if (payload.create_new && data?.cards?.length) {
+        toast({ title: `${data.cards[0].card_code} created`, description: "Ready to print." });
+      }
     } catch (e) {
       setRows([]);
       setAssignment(null);
       toast({ title: e.response?.data?.error || "Nothing to print", variant: "destructive" });
     } finally {
+      busy.current = false;
       setLoading(false);
     }
   };
@@ -121,7 +143,7 @@ export default function AdminPrintCardPage() {
       </div>
 
       <div className="flex gap-2">
-        {[["single", "One member"], ["batch", "Batch"]].map(([id, label]) => (
+        {[["single", "Single card"], ["batch", "Batch"]].map(([id, label]) => (
           <button key={id} onClick={() => { setMode(id); setRows(null); }}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition ${mode === id ? "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30" : "text-white/50 border-white/10 hover:text-white"}`}>
             {label}
@@ -130,32 +152,95 @@ export default function AdminPrintCardPage() {
       </div>
 
       {mode === "single" ? (
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="flex-1 min-w-[240px]">
-              <label className="text-[10px] uppercase tracking-wider text-white/40">Member number</label>
-              <Input value={memberNumber} onChange={(e) => setMemberNumber(e.target.value)} placeholder="M04578463"
-                className="mt-1 bg-white/5 border-white/10 font-mono" />
-            </div>
-            <Button onClick={load} disabled={loading || !memberNumber.trim()} className="bg-fuchsia-500 hover:bg-fuchsia-400 text-white">
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Find card
-            </Button>
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-4">
+          <div className="grid sm:grid-cols-2 gap-2">
+            {[
+              {
+                id: "new",
+                label: "For someone new",
+                help: "No account needed. You get the card and its slip, and they claim it when they are ready.",
+              },
+              {
+                id: "existing",
+                label: "For an existing member",
+                help: "Find their card by member number, then print it.",
+              },
+            ].map((option) => (
+              <button key={option.id}
+                onClick={() => { setSingleKind(option.id); setRows(null); setAssignment(null); }}
+                className={`rounded-xl border p-3 text-left transition ${singleKind === option.id ? "bg-fuchsia-500/10 border-fuchsia-500/40" : "border-white/10 hover:border-white/25"}`}>
+                <p className={`text-sm font-semibold ${singleKind === option.id ? "text-fuchsia-200" : "text-white"}`}>{option.label}</p>
+                <p className="text-[11px] text-white/45 mt-1 leading-snug">{option.help}</p>
+              </button>
+            ))}
           </div>
-          <div className="grid sm:grid-cols-2 gap-3">
-            <div>
-              <label className="text-[10px] uppercase tracking-wider text-white/40">Recipient email</label>
-              <Input type="email" value={recipientEmail} onChange={(e) => setRecipientEmail(e.target.value)}
-                placeholder="member@email.com" className="mt-1 bg-white/5 border-white/10" />
+
+          {singleKind === "new" ? (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-end gap-3">
+                <div>
+                  <label className="text-[10px] uppercase tracking-wider text-white/40">Card type</label>
+                  <select value={batchType} onChange={(e) => setBatchType(e.target.value)}
+                    className="mt-1 block h-9 rounded-md bg-white/5 border border-white/10 px-3 text-sm">
+                    <option value="paid" className="bg-[#0c0f14]">Paid — card and activation slip</option>
+                    <option value="free" className="bg-[#0c0f14]">Free giveaway — card only</option>
+                  </select>
+                </div>
+                <div className="flex-1 min-w-[160px]">
+                  <label className="text-[10px] uppercase tracking-wider text-white/40">Recipient name</label>
+                  <Input value={recipientName} onChange={(e) => setRecipientName(e.target.value)} placeholder="Optional"
+                    className="mt-1 bg-white/5 border-white/10" />
+                </div>
+                <div className="flex-1 min-w-[160px]">
+                  <label className="text-[10px] uppercase tracking-wider text-white/40">Recipient email</label>
+                  <Input type="email" value={recipientEmail} onChange={(e) => setRecipientEmail(e.target.value)} placeholder="Optional"
+                    className="mt-1 bg-white/5 border-white/10" />
+                </div>
+                <div className="flex-1 min-w-[140px]">
+                  <label className="text-[10px] uppercase tracking-wider text-white/40">Recipient phone</label>
+                  <Input type="tel" value={recipientPhone} onChange={(e) => setRecipientPhone(e.target.value)} placeholder="Optional"
+                    className="mt-1 bg-white/5 border-white/10" />
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button onClick={load} disabled={loading} className="bg-fuchsia-500 hover:bg-fuchsia-400 text-white">
+                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Printer className="h-4 w-4" />} Create &amp; print card
+                </Button>
+                <span className="text-[11px] text-white/40">One new card ID, one QR, one activation code.</span>
+              </div>
+              <p className="text-[11px] text-white/40">
+                All three fields are optional. An email that matches an existing account assigns the card to it. No match prints the card unassigned and sends nothing.
+              </p>
             </div>
-            <div>
-              <label className="text-[10px] uppercase tracking-wider text-white/40">Recipient phone</label>
-              <Input type="tel" value={recipientPhone} onChange={(e) => setRecipientPhone(e.target.value)}
-                placeholder="+1 305 555 0134" className="mt-1 bg-white/5 border-white/10" />
+          ) : (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-end gap-3">
+                <div className="flex-1 min-w-[240px]">
+                  <label className="text-[10px] uppercase tracking-wider text-white/40">Member number</label>
+                  <Input value={memberNumber} onChange={(e) => setMemberNumber(e.target.value)} placeholder="M04578463"
+                    className="mt-1 bg-white/5 border-white/10 font-mono" />
+                </div>
+                <Button onClick={load} disabled={loading || !memberNumber.trim()} className="bg-fuchsia-500 hover:bg-fuchsia-400 text-white">
+                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Find card
+                </Button>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[10px] uppercase tracking-wider text-white/40">Recipient email</label>
+                  <Input type="email" value={recipientEmail} onChange={(e) => setRecipientEmail(e.target.value)}
+                    placeholder="member@email.com" className="mt-1 bg-white/5 border-white/10" />
+                </div>
+                <div>
+                  <label className="text-[10px] uppercase tracking-wider text-white/40">Recipient phone</label>
+                  <Input type="tel" value={recipientPhone} onChange={(e) => setRecipientPhone(e.target.value)}
+                    placeholder="+1 305 555 0134" className="mt-1 bg-white/5 border-white/10" />
+                </div>
+              </div>
+              <p className="text-[11px] text-white/40">
+                An email that matches an existing account assigns the card to it. No match prints the card unassigned and sends nothing.
+              </p>
             </div>
-          </div>
-          <p className="text-[11px] text-white/40">
-            An email that matches an existing account assigns the card to it. No match prints the card unassigned and sends nothing.
-          </p>
+          )}
         </div>
       ) : (
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-4">

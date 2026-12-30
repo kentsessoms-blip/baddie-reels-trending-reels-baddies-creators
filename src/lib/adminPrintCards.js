@@ -38,7 +38,7 @@ function drawCardPage(doc, row) {
   doc.setTextColor(IVORY);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
-  doc.text(String(row.member_name || "Member").slice(0, 30), 0.24, 1.06);
+  doc.text(String(row.member_name || row.recipient_name || "Member").slice(0, 30), 0.24, 1.06);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(6.5);
