@@ -117,6 +117,7 @@ const AdminSectionPage = React.lazy(() => import('@/pages/admin/AdminSectionPage
 const AdminPrintCardPage = React.lazy(() => import('@/pages/admin/AdminPrintCardPage'));
 const AdminLeadsPage = React.lazy(() => import('@/pages/admin/AdminLeadsPage'));
 const AdminCardsPage = React.lazy(() => import('@/pages/admin/AdminCardsPage'));
+const AdminCardActivityPage = React.lazy(() => import('@/pages/admin/AdminCardActivityPage'));
 const AdminOrdersSection = React.lazy(() => import('@/pages/admin/AdminOrdersSection'));
 // Add page imports here
 
@@ -238,6 +239,7 @@ const AuthenticatedApp = () => {
           <Route path="/admin/nfc" element={<AdminSectionPage section="nfc" />} />
           <Route path="/admin/print-card" element={<AdminPrintCardPage />} />
           <Route path="/admin/cards" element={<AdminCardsPage />} />
+          <Route path="/admin/card-activity" element={<AdminCardActivityPage />} />
           <Route path="/admin/fulfillment" element={<AdminSectionPage section="fulfillment" />} />
           <Route path="/admin/digital-tap" element={<AdminSectionPage section="digital-tap" />} />
           <Route path="/admin/memberships" element={<AdminSectionPage section="memberships" />} />
