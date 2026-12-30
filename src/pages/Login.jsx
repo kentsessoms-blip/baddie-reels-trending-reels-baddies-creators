@@ -8,12 +8,16 @@ import { LogIn, Mail, Lock, Loader2 } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
 import GoogleSignIn from "@/components/auth/GoogleSignIn";
 import { safeReturnTo } from "@/lib/authReturnTo";
+import { loginWithMfa } from '@/lib/authMfa';
+import MfaFlow from '@/components/MfaFlow';
+import { MfaScreen } from '@/components/MfaParts';
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [challenge, setChallenge] = useState(null);
   // Post-login destination (e.g. the MCP OAuth consent page sends users here
   // with returnTo so the grant flow can resume). Same-origin paths only.
   const returnTo = safeReturnTo("/dashboard");
@@ -23,9 +27,9 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
-      const result = await base44.auth.loginViaEmailPassword(email.trim(), password);
+      const result = await loginWithMfa(email.trim(), password);
+      if (result?.mfa_required) { setChallenge(result); return; }
       if (!result?.access_token) throw new Error("Sign-in did not return a session. Please try again.");
-      base44.auth.setToken(result.access_token);
       // Confirm the persisted session with the server before navigating away.
       const currentUser = await base44.auth.me();
       if (!currentUser?.id) throw new Error("We could not confirm your session. Please try again.");
@@ -39,6 +43,8 @@ export default function Login() {
       setLoading(false);
     }
   };
+
+  if (challenge) return <MfaScreen><MfaFlow challenge={challenge} returnTo={returnTo} /></MfaScreen>;
 
   return (
     <AuthLayout

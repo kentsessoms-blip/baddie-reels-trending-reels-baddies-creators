@@ -79,7 +79,7 @@ export default function RegisterCard() {
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-500 to-pink-500 grid place-items-center shrink-0"><Nfc className="w-5 h-5 text-white" /></div>
             <div>
               <p className="font-semibold">Tap your card or scan its QR</p>
-              <p className="text-sm text-white/60">It opens activation automatically. Then sign in and choose the username it should open. No extra app, no chip writing.</p>
+              <p className="text-sm text-white/60">It opens activation automatically. New cards can be activated with an email code. Set up account sign-in afterward to manage your card.</p>
             </div>
           </div>
           <form onSubmit={goToCard} className="space-y-2">

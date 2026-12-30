@@ -23,10 +23,9 @@ export default async function(req: Request): Promise<Response> {
       if (!["active", "pending"].includes(card.status)) return Response.json({ error: "inactive" }, { status: 403 });
       return Response.json({ unclaimed: true, activation: "free", card_code: code });
     }
-    if (!card.owner_id && !card.claimed && card.claim_pin && ["active", "pending"].includes(card.status)) return Response.json({ unclaimed: true, activation: "contact", card_code: code });
-    // Activated by phone alone: the card is live but no account owns it yet, so
-    // a tap shows the active card and offers profile setup instead of a dead end.
-    if (card.status === "active" && card.claimed && !card.owner_id) return Response.json({ contact_active: true, card_code: code, card_url: cardTapUrl(code) });
+    if (!card.owner_id && !card.claimed && card.claim_pin && ["active", "pending"].includes(card.status)) return Response.json({ unclaimed: true, activation: "email", card_code: code, requires_slip: Boolean(card.recipient_email || card.recipient_phone) });
+    const emailActivated = card.batch_type !== 'free' && card.assignment_source === 'contact_activation' && Boolean(card.activated_email && card.free_code_email === card.activated_email);
+    if (card.status === "active" && card.claimed && (!card.owner_id || (emailActivated && !card.assigned_profile_id))) return Response.json({ contact_active: true, email_activated: emailActivated, card_code: code, card_url: cardTapUrl(code) });
     // Pre-assigned to a buyer account and awaiting username activation. Nothing
     // about the owner is disclosed; only that owner can activate it.
     if (card.owner_id && card.status === "pending") return Response.json({ activation_required: true, activation: "preassigned", card_code: code });

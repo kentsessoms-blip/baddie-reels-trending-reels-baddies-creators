@@ -35,6 +35,7 @@ export default async function(req: Request): Promise<Response> {
       return Response.json({ error: 'This card cannot be activated with that secret.' }, { status: 403 });
     };
     if (!card || !cardOrgStrict(card) || card.owner_id || card.claimed || !card.claim_pin || !['pending','active'].includes(card.status)) return invalid('not_claimable');
+    if (card.batch_type !== 'free') return Response.json({ error: 'Open the card’s tap link to verify your email and activate it.' }, { status: 409 });
     if (card.pin_locked_until && new Date(card.pin_locked_until).getTime() > Date.now()) {
       await logCardEvent(sr, { card, actorId: user.id, action: 'claim_secret', outcome: 'denied', detail: 'locked' });
       return Response.json({ error: 'Too many attempts. Wait 15 minutes, then try again.' }, { status: 429 });

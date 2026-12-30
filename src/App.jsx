@@ -55,6 +55,7 @@ const Login = React.lazy(() => import('@/pages/Login'));
 const Register = React.lazy(() => import('@/pages/Register'));
 const ForgotPassword = React.lazy(() => import('@/pages/ForgotPassword'));
 const ResetPassword = React.lazy(() => import('@/pages/ResetPassword'));
+const Mfa = React.lazy(() => import('@/pages/Mfa'));
 const Onboarding = React.lazy(() => import('@/pages/Onboarding'));
 const MyTap = React.lazy(() => import('@/pages/MyTap'));
 const PrivacyPolicy = React.lazy(() => import('@/pages/PrivacyPolicy'));
@@ -228,6 +229,7 @@ const AuthenticatedApp = () => {
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/mfa" element={<Mfa />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/creator/earnings" element={<CreatorEarnings />} />

@@ -8,11 +8,9 @@ import { Label } from "@/components/ui/label";
 import { Image } from "@/components/ui/image";
 import { Loader2, Nfc, Check, Upload, Copy, ArrowRight } from "lucide-react";
 import FreeCardActivationForm from "@/components/cards/FreeCardActivationForm";
-import CardPhoneVerify from "@/components/cards/CardPhoneVerify";
+import CardEmailVerify from "@/components/cards/CardEmailVerify";
 
-// The activation page behind /t/<code>. The phone number is verified by a texted
-// code, and only then does the card go active. Profile setup follows, skippable.
-const STEPS = ["Verify", "Profile"];
+const STEPS = ["Verify", "Active"];
 
 const Shell = ({ children, cardCode }) => (
   <main className="min-h-screen bg-[#0b0b12] text-white px-5 py-10 grid place-items-center">
@@ -55,16 +53,14 @@ export default function CardActivationFlow({ code, path = "t" }) {
         if (data?.profile_url) { window.location.href = data.profile_url; return; }
         if (data?.setup_url) { window.location.href = data.setup_url; return; }
         if (data?.unclaimed && data?.activation === "free") { setResolved({ status: "free" }); return; }
-        // Already active from a phone number, with no account behind it yet:
-        // show the confirmation again rather than sending them to a sign-in wall.
         if (data?.contact_active) {
           setResolved({ status: "flow", mode: "contact", cardCode: data.card_code || code });
-          setResult({ card_url: data.card_url });
+          setResult({ card_url: data.card_url, email_activated: data.email_activated });
           setStep(2);
           return;
         }
         if (data?.activation_required) { setResolved({ status: "flow", mode: "preassigned", cardCode: data.card_code || code }); return; }
-        if (data?.unclaimed) { setResolved({ status: "flow", mode: "contact", cardCode: data.card_code || code }); return; }
+        if (data?.unclaimed) { setResolved({ status: "flow", mode: "contact", cardCode: data.card_code || code, requiresSlip: data.requires_slip }); return; }
         setResolved({ status: "error", message: "This isn't a BaddieLink card" });
       })
       .catch((e) => {
@@ -105,6 +101,17 @@ export default function CardActivationFlow({ code, path = "t" }) {
     } finally {
       setBusy(false);
     }
+  };
+
+  const finishAccount = async () => {
+    if (!user || !result?.email_activated) { setStep(3); return; }
+    setBusy(true); setError("");
+    try {
+      const { data } = await base44.functions.invoke("activateCardByEmail", { action: "attach", card_code: cardCode });
+      if (data.profile_url) window.location.href = data.profile_url;
+      else setStep(3);
+    } catch (err) { setError(err.response?.data?.error || "Unable to link your account right now."); }
+    finally { setBusy(false); }
   };
 
   const saveProfile = async (e) => {
@@ -201,8 +208,8 @@ export default function CardActivationFlow({ code, path = "t" }) {
           </div>
         )
       ) : (
-        <CardPhoneVerify
-          cardCode={cardCode}
+        <CardEmailVerify
+          cardCode={cardCode} requiresSlip={resolved.requiresSlip}
           onActivated={(data) => { setResult(data); setStep(2); }}
         />
       ))}
@@ -230,9 +237,15 @@ export default function CardActivationFlow({ code, path = "t" }) {
               <Button className="w-full min-h-[48px] rounded-xl">View my profile</Button>
             </a>
           ) : (
-            <Button onClick={() => setStep(3)} className="w-full min-h-[48px] rounded-xl">
-              Set up my profile <ArrowRight className="h-4 w-4" />
+            <Button onClick={finishAccount} disabled={busy} className="w-full min-h-[48px] rounded-xl">
+              {busy && <Loader2 className="animate-spin" />}{result.email_activated && !user ? "Set up account sign-in" : "Set up my profile"} <ArrowRight className="h-4 w-4" />
             </Button>
+          )}
+          {result.email_activated && result.profile_url && !user && (
+            <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-bl-ivory">
+              <Link className="underline" to={`/login?returnTo=${encodeURIComponent(returnTo)}`}>Sign in</Link>
+              <Link className="underline" to="/forgot-password">Set or reset account password</Link>
+            </div>
           )}
 
           <button type="button" onClick={() => { window.location.href = "/"; }} className="block w-full text-center text-xs text-white/50 underline">
@@ -276,11 +289,13 @@ export default function CardActivationFlow({ code, path = "t" }) {
       ) : (
         <div className="space-y-3">
           <p className="text-sm text-white/60">
-            Your card is active. Add your username, name and photo from a free account — your card stays active either way.
+            {result?.email_activated ? "Use the email you verified to set up your account password or sign in. Your card stays active if you skip." : "Your card stays active while you set up a free account and profile."}
           </p>
-          <Link to={`/register?returnTo=${encodeURIComponent(returnTo)}`}>
-            <Button className="w-full min-h-[48px] rounded-xl">Create a free account</Button>
-          </Link>
+          {result?.attached ? (
+            <Button asChild className="w-full min-h-[48px] rounded-xl"><Link to="/forgot-password">Set or reset account password</Link></Button>
+          ) : (
+            <Button asChild className="w-full min-h-[48px] rounded-xl"><Link to={`/register?returnTo=${encodeURIComponent(returnTo)}`}>{result?.email_activated ? "Create account and password" : "Create a free account"}</Link></Button>
+          )}
           <Link to={`/login?returnTo=${encodeURIComponent(returnTo)}`}>
             <Button variant="outline" className="w-full min-h-[48px] rounded-xl bg-transparent border-white/15 text-white hover:bg-white/10">Sign in</Button>
           </Link>
