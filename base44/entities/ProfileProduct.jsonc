@@ -1,0 +1,100 @@
+{
+  "name": "ProfileProduct",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "title": "BaddieProfile ID"
+    },
+    "owner_id": {
+      "type": "string",
+      "title": "Creator user ID"
+    },
+    "name": {
+      "type": "string",
+      "title": "Product name",
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "title": "Short description",
+      "maxLength": 240
+    },
+    "price_cents": {
+      "type": "number",
+      "title": "Price (cents)",
+      "default": 0
+    },
+    "currency": {
+      "type": "string",
+      "title": "Currency",
+      "maxLength": 3,
+      "default": "USD"
+    },
+    "image_url": {
+      "type": "string",
+      "title": "Product photo"
+    },
+    "buy_url": {
+      "type": "string",
+      "title": "Where the buyer checks out"
+    },
+    "sold_out": {
+      "type": "boolean",
+      "title": "Sold out",
+      "default": false
+    },
+    "visible": {
+      "type": "boolean",
+      "title": "Shown on the profile storefront",
+      "default": true
+    },
+    "order": {
+      "type": "number",
+      "title": "Display order",
+      "default": 0
+    }
+  },
+  "required": [
+    "profile_id",
+    "owner_id",
+    "name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "$and": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.owner_id": "{{user.id}}"
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

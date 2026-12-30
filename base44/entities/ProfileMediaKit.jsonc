@@ -1,0 +1,113 @@
+{
+  "name": "ProfileMediaKit",
+  "type": "object",
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "title": "BaddieProfile ID"
+    },
+    "owner_id": {
+      "type": "string",
+      "title": "Creator user ID"
+    },
+    "headline": {
+      "type": "string",
+      "title": "Headline brands see first",
+      "maxLength": 120
+    },
+    "pitch": {
+      "type": "string",
+      "title": "Who you are and what you make",
+      "maxLength": 1200
+    },
+    "audience_note": {
+      "type": "string",
+      "title": "Audience note",
+      "maxLength": 400
+    },
+    "metrics": {
+      "type": "array",
+      "title": "Key numbers",
+      "description": "The creator's own stated figures, e.g. Followers 48K. Never calculated or invented by the app.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      },
+      "default": []
+    },
+    "deliverables": {
+      "type": "array",
+      "title": "What you offer brands",
+      "items": {
+        "type": "string",
+        "maxLength": 80
+      },
+      "default": []
+    },
+    "rate_note": {
+      "type": "string",
+      "title": "Rates or budget note",
+      "maxLength": 300
+    },
+    "contact_email": {
+      "type": "string",
+      "title": "Business email for brand enquiries",
+      "maxLength": 254
+    },
+    "visible": {
+      "type": "boolean",
+      "title": "Published on the profile",
+      "default": true
+    }
+  },
+  "required": [
+    "profile_id",
+    "owner_id"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "$and": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.owner_id": "{{user.id}}"
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

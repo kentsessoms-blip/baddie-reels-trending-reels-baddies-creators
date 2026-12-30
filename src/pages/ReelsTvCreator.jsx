@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Check, Film, LayoutGrid, Link2, Loader2, Nfc, Pencil, Play, QrCode, SearchX, Share2, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Check, FileText, Film, LayoutGrid, Link2, Loader2, Nfc, Pencil, Play, QrCode, SearchX, Share2, ShoppingBag } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useSeoMeta } from "@/hooks/useSeoMeta";
 import { reelCall, reelDeviceType } from "@/lib/reels";
@@ -17,6 +17,9 @@ import {isBaddieLinkHost} from "@/lib/baddielinkHost";
 import ReelsTvCreatorHeader from "@/components/reelstv/creator/ReelsTvCreatorHeader";
 import ReelsTvCreatorLinks from "@/components/reelstv/creator/ReelsTvCreatorLinks";
 import ReelsTvCreatorPortfolio from "@/components/reelstv/creator/ReelsTvCreatorPortfolio";
+import ProfileStorefront from "@/components/profile/storefront/ProfileStorefront";
+import ProfileMediaKitPanel from "@/components/profile/mediakit/ProfileMediaKitPanel";
+import SmartReplyPanel from "@/components/profile/smartreply/SmartReplyPanel";
 import PublicProfileQr from "@/components/PublicProfileQr";
 import ProfileHubTabs from "@/components/profile/hub/ProfileHubTabs";
 import QuickProfileEdit from "@/components/reelstv/creator/QuickProfileEdit";
@@ -28,6 +31,7 @@ const TABS = [
   { key: "portfolio", label: "Portfolio", icon: LayoutGrid },
   { key: "links", label: "BaddieLink", icon: Link2 },
   { key: "shop", label: "Shop", icon: ShoppingBag },
+  { key: "media-kit", label: "Media kit", icon: FileText },
   { key: "tap", label: "BaddieTap", icon: Nfc },
 ];
 
@@ -52,6 +56,7 @@ export default function ReelsTvCreator() {
   const [editOpen, setEditOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [productCount, setProductCount] = useState(0);
 
   const profileQuery = useQuery({
     queryKey: ["reels-creator", username, user?.id || "guest"],
@@ -243,6 +248,8 @@ export default function ReelsTvCreator() {
               />
             )}
 
+            {isOwner && <SmartReplyPanel profile={profile} />}
+
             <ProfileHubTabs items={TABS} active={tab} onSelect={chooseTab} />
 
             {tab === "reels" && (
@@ -304,8 +311,10 @@ export default function ReelsTvCreator() {
                   </div>
                 </div>
 
+                <ProfileStorefront profile={profile} isOwner={isOwner} onCount={setProductCount} />
+
                 {profile.store_url || promos.length > 0 ? (
-                  <div className="rtv-hub-stack">
+                  <div className="rtv-hub-stack" style={{ marginTop: 12 }}>
                     {profile.store_url && (
                       <a className="rtv-hub-offer" href={profile.store_url} target="_blank" rel="noreferrer">
                         <span className="rtv-hub-offer-title">
@@ -328,14 +337,29 @@ export default function ReelsTvCreator() {
                       </div>
                     ))}
                   </div>
-                ) : (
+                ) : !productCount ? (
                   <div className="rtv-empty">
                     <p className="rtv-empty-title"><ShoppingBag size={14} aria-hidden="true" /> No shop yet</p>
                     <p className="rtv-empty-body">
                       @{profile.username} hasn't added a store or an offer. Nothing is listed here until they do.
                     </p>
                   </div>
-                )}
+                ) : null}
+              </section>
+            )}
+
+            {tab === "media-kit" && (
+              <section className="rtv-section" aria-labelledby="rtv-creator-media-kit">
+                <div className="rtv-section-head">
+                  <div className="rtv-section-heading">
+                    <h2 id="rtv-creator-media-kit" className="rtv-section-title">
+                      <FileText size={17} aria-hidden="true" /> Media kit
+                    </h2>
+                    <p className="rtv-section-sub">Numbers, offers and a way to reach @{profile.username}</p>
+                  </div>
+                </div>
+
+                <ProfileMediaKitPanel profile={profile} isOwner={isOwner} />
               </section>
             )}
 
