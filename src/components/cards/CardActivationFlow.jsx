@@ -51,12 +51,13 @@ export default function CardActivationFlow({ code, path = "t" }) {
       .invoke("resolveCardTap", { code, source: "nfc", referrer: document.referrer || "" })
       .then(({ data }) => {
         if (!active) return;
-        if (data?.profile_url) { window.location.href = data.profile_url; return; }
+        if (data?.profile_url) { window.location.replace(data.profile_url); return; }
+        if (data?.unavailable) { setResolved({ status: 'unavailable' }); return; }
         if (data?.setup_url) { window.location.href = data.setup_url; return; }
         if (data?.unclaimed && data?.activation === "free") { setResolved({ status: "free" }); return; }
         if (data?.contact_active) {
           setResolved({ status: "flow", mode: "contact", cardCode: data.card_code || code });
-          setResult({ card_url: data.card_url, email_activated: data.email_activated });
+          setResult({ card_url: data.card_url, email_activated: data.email_activated, profile_url: data.manage_profile_url, hasProfile: data.has_profile });
           setStep(2);
           return;
         }
@@ -159,6 +160,8 @@ export default function CardActivationFlow({ code, path = "t" }) {
 
   if (resolved.status === "free") return <FreeCardActivationForm code={code} />;
 
+  if (resolved.status === 'unavailable') return <Shell><h1 className="text-center text-xl font-bold">This card’s profile is not available yet</h1></Shell>;
+
   if (resolved.status === "error") {
     return (
       <Shell>
@@ -241,7 +244,9 @@ export default function CardActivationFlow({ code, path = "t" }) {
             </button>
           </div>
 
-          {result.profile_url ? (
+          {result.hasProfile && !result.profile_url ? (
+            <Button asChild className="w-full min-h-[48px] rounded-xl"><Link to="/dashboard">Manage my profile</Link></Button>
+          ) : result.profile_url ? (
             <a href={result.profile_url}>
               <Button className="w-full min-h-[48px] rounded-xl">View my profile</Button>
             </a>
