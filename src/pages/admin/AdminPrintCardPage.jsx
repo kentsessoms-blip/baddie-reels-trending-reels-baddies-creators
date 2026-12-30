@@ -23,6 +23,9 @@ export default function AdminPrintCardPage() {
   const [memberNumber, setMemberNumber] = useState("");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
+  // Paid is the default run: every card printed for handing to someone comes
+  // with its activation slip. Free giveaway cards must be chosen on purpose.
+  const [batchType, setBatchType] = useState("paid");
   const [limit, setLimit] = useState(50);
   const [rows, setRows] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -49,7 +52,7 @@ export default function AdminPrintCardPage() {
     try {
       const payload = mode === "single"
         ? { member_number: memberNumber.trim(), recipient_email: recipientEmail.trim(), recipient_phone: recipientPhone.trim() }
-        : { status, query: query.trim(), limit };
+        : { status, query: query.trim(), limit, batch_type: batchType };
       const { data } = await base44.functions.invoke("adminPrintCards", payload);
       setRows(data?.cards || []);
       setAssignment(data?.assignment || null);
@@ -89,6 +92,24 @@ export default function AdminPrintCardPage() {
       toast({ title: e.response?.data?.error || "Unable to delete that card", variant: "destructive" });
     }
   };
+
+  // Turns an unclaimed giveaway card into a paid one, so it prints with its
+  // slip. Claimed cards are refused by the server and stay as they are.
+  const convertToPaid = async (row) => {
+    if (!window.confirm(`Convert ${row.card_code} to a paid card? It will get an activation code and print with its slip.`)) return;
+    try {
+      await base44.functions.invoke("manageNfcProducts", { action: "convert_to_paid", card_code: row.card_code });
+      const { data } = await base44.functions.invoke("adminPrintCards", { card_codes: [row.card_code] });
+      const fresh = data?.cards?.[0];
+      setRows((prev) => (prev || []).map((r) => (r.card_code === row.card_code ? { ...r, ...(fresh || { batch_type: "paid" }) } : r)));
+      toast({ title: `${row.card_code} is now a paid card`, description: "Its slip code is ready to print." });
+    } catch (e) {
+      toast({ title: e.response?.data?.error || "Unable to convert that card", variant: "destructive" });
+    }
+  };
+
+  const slipCount = omitSlips ? 0 : (rows || []).filter((r) => r.slip_secret && r.batch_type !== "free").length;
+  const pageCount = (rows?.length || 0) + slipCount;
 
   return (
     <div className="space-y-5">
@@ -137,27 +158,45 @@ export default function AdminPrintCardPage() {
           </p>
         </div>
       ) : (
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 flex flex-wrap items-end gap-3">
-          <div className="flex-1 min-w-[200px]">
-            <label className="text-[10px] uppercase tracking-wider text-white/40">Filter</label>
-            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Card code or handle"
-              className="mt-1 bg-white/5 border-white/10" />
-          </div>
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-4">
           <div>
-            <label className="text-[10px] uppercase tracking-wider text-white/40">Status</label>
-            <select value={status} onChange={(e) => setStatus(e.target.value)}
-              className="mt-1 block h-9 rounded-md bg-white/5 border border-white/10 px-3 text-sm">
-              {STATUS_OPTIONS.map((s) => <option key={s.id} value={s.id} className="bg-[#0c0f14]">{s.label}</option>)}
-            </select>
+            <p className="text-3xl font-black tracking-tight">{batchType === "paid" ? "PAID" : "FREE GIVEAWAY"}</p>
+            <p className="text-xs text-white/50 mt-1">
+              {batchType === "paid"
+                ? "Each card prints with its activation slip: card, slip, card, slip."
+                : "Card only. No slip and no activation code."}
+            </p>
           </div>
-          <div>
-            <label className="text-[10px] uppercase tracking-wider text-white/40">How many</label>
-            <Input type="number" min={1} max={500} value={limit} onChange={(e) => setLimit(Number(e.target.value))}
-              className="mt-1 w-24 bg-white/5 border-white/10" />
+          <div className="flex flex-wrap items-end gap-3">
+            <div>
+              <label className="text-[10px] uppercase tracking-wider text-white/40">Card type</label>
+              <select value={batchType} onChange={(e) => setBatchType(e.target.value)}
+                className="mt-1 block h-9 rounded-md bg-white/5 border border-white/10 px-3 text-sm">
+                <option value="paid" className="bg-[#0c0f14]">Paid — card and activation slip</option>
+                <option value="free" className="bg-[#0c0f14]">Free giveaway — card only</option>
+              </select>
+            </div>
+            <div className="flex-1 min-w-[200px]">
+              <label className="text-[10px] uppercase tracking-wider text-white/40">Filter</label>
+              <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Card code or handle"
+                className="mt-1 bg-white/5 border-white/10" />
+            </div>
+            <div>
+              <label className="text-[10px] uppercase tracking-wider text-white/40">Status</label>
+              <select value={status} onChange={(e) => setStatus(e.target.value)}
+                className="mt-1 block h-9 rounded-md bg-white/5 border border-white/10 px-3 text-sm">
+                {STATUS_OPTIONS.map((s) => <option key={s.id} value={s.id} className="bg-[#0c0f14]">{s.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="text-[10px] uppercase tracking-wider text-white/40">How many</label>
+              <Input type="number" min={1} max={500} value={limit} onChange={(e) => setLimit(Number(e.target.value))}
+                className="mt-1 w-24 bg-white/5 border-white/10" />
+            </div>
+            <Button onClick={load} disabled={loading} className="bg-fuchsia-500 hover:bg-fuchsia-400 text-white">
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Load batch
+            </Button>
           </div>
-          <Button onClick={load} disabled={loading} className="bg-fuchsia-500 hover:bg-fuchsia-400 text-white">
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Load batch
-          </Button>
         </div>
       )}
 
@@ -170,7 +209,7 @@ export default function AdminPrintCardPage() {
       {rows && rows.length > 0 && (
         <div className="flex flex-wrap items-center gap-3">
           <Button onClick={downloadPdf} className="bg-white text-black hover:bg-white/90">
-            <Printer className="h-4 w-4" /> Print PDF ({rows.length})
+            <Printer className="h-4 w-4" /> Print PDF ({pageCount} pages)
           </Button>
           <Button onClick={downloadCsv} variant="outline" className="border-white/15 text-white hover:bg-white/5">
             <FileDown className="h-4 w-4" /> Card IDs CSV
@@ -181,7 +220,7 @@ export default function AdminPrintCardPage() {
             Omit activation slips
           </label>
           <span className="text-xs text-white/40">
-            CR80 · 3.375in × 2.125in · 300dpi · {rows.filter((r) => r.slip_secret).length} paid slip(s)
+            CR80 · 3.375in × 2.125in · 300dpi · {rows.length} card(s) · {slipCount} slip(s)
           </span>
         </div>
       )}
@@ -204,6 +243,7 @@ export default function AdminPrintCardPage() {
                 <th className="text-left px-4 py-3">Member</th>
                 <th className="text-left px-4 py-3">Member #</th>
                 <th className="text-left px-4 py-3">Tap URL</th>
+                <th className="text-left px-4 py-3">Type</th>
                 <th className="text-left px-4 py-3">Status</th>
                 <th className="text-left px-4 py-3">Send</th>
                 <th className="text-right px-4 py-3">Remove</th>
@@ -219,6 +259,17 @@ export default function AdminPrintCardPage() {
                   </td>
                   <td className="px-4 py-2.5 font-mono text-xs text-white/60">{row.member_number || "—"}</td>
                   <td className="px-4 py-2.5 text-[11px] text-white/40 break-all">{row.tap_url}</td>
+                  <td className="px-4 py-2.5 text-xs">
+                    <span className={row.batch_type === "free" ? "text-white/50" : "text-fuchsia-300"}>
+                      {row.batch_type === "free" ? "Free" : "Paid"}
+                    </span>
+                    {row.batch_type === "free" && row.status === "pending" && !row.member_name && !row.username && (
+                      <button onClick={() => convertToPaid(row)}
+                        className="mt-1 block text-[11px] text-emerald-300 hover:underline">
+                        Convert to paid
+                      </button>
+                    )}
+                  </td>
                   <td className="px-4 py-2.5 text-xs text-white/50">{row.status}</td>
                   <td className="px-4 py-2.5"><CardShareActions card={row} /></td>
                   <td className="px-4 py-2.5 text-right">

@@ -17,104 +17,112 @@ function formatSlipCode(value) {
   return code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
 }
 
+function drawCardPage(doc, row) {
+  doc.setFillColor(INK);
+  doc.rect(0, 0, CARD_W, CARD_H, "F");
+
+  doc.setDrawColor(201, 144, 166);
+  doc.setLineWidth(0.012);
+  doc.rect(0.09, 0.09, CARD_W - 0.18, CARD_H - 0.18);
+
+  doc.setTextColor(IVORY);
+  doc.setFont("times", "bold");
+  doc.setFontSize(15);
+  doc.text("BaddieLink", 0.24, 0.46);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(5);
+  doc.setTextColor(ROSE);
+  doc.text("BADDIE  CARD", 0.25, 0.62);
+
+  doc.setTextColor(IVORY);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9);
+  doc.text(String(row.member_name || "Member").slice(0, 30), 0.24, 1.06);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(6.5);
+  doc.setTextColor(ROSE);
+  if (row.username) doc.text(`@${String(row.username).slice(0, 24)}`, 0.24, 1.24);
+
+  doc.setFontSize(7);
+  doc.setTextColor(PINK);
+  doc.text(row.member_number ? `MEMBER ${row.member_number}` : "MEMBER NUMBER PENDING", 0.24, 1.46);
+
+  doc.setTextColor("#969196");
+  doc.setFontSize(5);
+  doc.text(String(row.card_code), 0.24, 1.62);
+
+  const qrSize = 1.1;
+  const qrX = CARD_W - qrSize - 0.28;
+  const qrY = (CARD_H - qrSize) / 2;
+  doc.setFillColor(255, 255, 255);
+  doc.rect(qrX - 0.06, qrY - 0.06, qrSize + 0.12, qrSize + 0.12, "F");
+  if (row.qr_png) doc.addImage(row.qr_png, "PNG", qrX, qrY, qrSize, qrSize, undefined, "FAST");
+
+  doc.setTextColor("#787478");
+  doc.setFontSize(4.4);
+  doc.text("TAP OR SCAN", qrX + qrSize / 2, qrY + qrSize + 0.16, { align: "center" });
+}
+
+// The paperwork that ships with every paid card: its ID, the private code the
+// member types in at step 3, and the three plain steps.
+function drawSlipPage(doc, row) {
+  doc.setFillColor(255, 255, 255);
+  doc.rect(0, 0, CARD_W, CARD_H, "F");
+  doc.setDrawColor(201, 144, 166);
+  doc.setLineWidth(0.014);
+  doc.rect(0.09, 0.09, CARD_W - 0.18, CARD_H - 0.18);
+
+  doc.setTextColor(11, 11, 18);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7.5);
+  doc.text("BADDIE CARD ACTIVATION SLIP", 0.24, 0.36);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(4.8);
+  doc.setTextColor(120, 116, 120);
+  doc.text("Keep this slip with the card. The card will not go live without it.", 0.24, 0.5);
+
+  doc.setTextColor(11, 11, 18);
+  doc.setFontSize(5.6);
+  doc.text(`CARD ID   ${row.card_code}`, 0.24, 0.74);
+
+  doc.setTextColor(120, 116, 120);
+  doc.setFontSize(4.6);
+  doc.text("PRIVATE ACTIVATION CODE", 0.24, 0.94);
+
+  doc.setFont("courier", "bold");
+  doc.setFontSize(20);
+  doc.setTextColor(214, 31, 134);
+  doc.text(formatSlipCode(row.slip_secret), 0.24, 1.24);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(5);
+  doc.setTextColor(60, 58, 62);
+  ["Sign in at baddie.id", "Choose your username", "Enter this code"].forEach((text, i) => {
+    doc.text(`${i + 1}   ${text}`, 0.24, 1.46 + i * 0.13);
+  });
+
+  doc.setFontSize(4.6);
+  doc.setTextColor(120, 116, 120);
+  doc.text("The code is never printed on the card or the chip.", 0.24, 1.9);
+}
+
+// One card page, then its slip page, repeated for every card in the run. Free
+// giveaway cards have no slip, so they stay a single page.
 export function buildCardsPdf(rows, { omitSlips = false } = {}) {
   const doc = new jsPDF({ unit: "in", format: [CARD_W, CARD_H], orientation: "landscape", compress: true });
 
   rows.forEach((row, index) => {
     if (index > 0) doc.addPage([CARD_W, CARD_H], "landscape");
+    drawCardPage(doc, row);
 
-    doc.setFillColor(INK);
-    doc.rect(0, 0, CARD_W, CARD_H, "F");
-
-    doc.setDrawColor(201, 144, 166);
-    doc.setLineWidth(0.012);
-    doc.rect(0.09, 0.09, CARD_W - 0.18, CARD_H - 0.18);
-
-    doc.setTextColor(IVORY);
-    doc.setFont("times", "bold");
-    doc.setFontSize(15);
-    doc.text("BaddieLink", 0.24, 0.46);
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(5);
-    doc.setTextColor(ROSE);
-    doc.text("BADDIE  CARD", 0.25, 0.62);
-
-    doc.setTextColor(IVORY);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(9);
-    doc.text(String(row.member_name || "Member").slice(0, 30), 0.24, 1.06);
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(6.5);
-    doc.setTextColor(ROSE);
-    if (row.username) doc.text(`@${String(row.username).slice(0, 24)}`, 0.24, 1.24);
-
-    doc.setFontSize(7);
-    doc.setTextColor(PINK);
-    doc.text(row.member_number ? `MEMBER ${row.member_number}` : "MEMBER NUMBER PENDING", 0.24, 1.46);
-
-    doc.setTextColor("#969196");
-    doc.setFontSize(5);
-    doc.text(String(row.card_code), 0.24, 1.62);
-
-    const qrSize = 1.1;
-    const qrX = CARD_W - qrSize - 0.28;
-    const qrY = (CARD_H - qrSize) / 2;
-    doc.setFillColor(255, 255, 255);
-    doc.rect(qrX - 0.06, qrY - 0.06, qrSize + 0.12, qrSize + 0.12, "F");
-    if (row.qr_png) doc.addImage(row.qr_png, "PNG", qrX, qrY, qrSize, qrSize, undefined, "FAST");
-
-    doc.setTextColor("#787478");
-    doc.setFontSize(4.4);
-    doc.text("TAP OR SCAN", qrX + qrSize / 2, qrY + qrSize + 0.16, { align: "center" });
-  });
-
-  // Activation slips follow the cards, one page each, and only for paid cards
-  // that were still unclaimed when this run issued their secret. Free giveaway
-  // cards never get one: they activate by emailed 6-digit code.
-  if (!omitSlips) {
-    const slips = rows.filter((row) => row.slip_secret && row.batch_type !== "free");
-    slips.forEach((row) => {
+    if (!omitSlips && row.slip_secret && row.batch_type !== "free") {
       doc.addPage([CARD_W, CARD_H], "landscape");
-
-      doc.setFillColor(255, 255, 255);
-      doc.rect(0, 0, CARD_W, CARD_H, "F");
-      doc.setDrawColor(201, 144, 166);
-      doc.setLineWidth(0.014);
-      doc.rect(0.09, 0.09, CARD_W - 0.18, CARD_H - 0.18);
-
-      doc.setTextColor(11, 11, 18);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(7);
-      doc.text("BADDIE CARD ACTIVATION SLIP", 0.24, 0.36);
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(5);
-      doc.setTextColor(120, 116, 120);
-      doc.text("Paid card. Keep this slip with the card.", 0.24, 0.5);
-
-      doc.setTextColor(11, 11, 18);
-      doc.setFontSize(5.4);
-      doc.text(`CARD ID   ${row.card_code}`, 0.24, 0.78);
-      if (row.member_number) doc.text(`MEMBER   ${row.member_number}`, 0.24, 0.94);
-
-      doc.setTextColor(120, 116, 120);
-      doc.setFontSize(4.8);
-      doc.text("ACTIVATION SECRET", 0.24, 1.18);
-
-      doc.setFont("courier", "bold");
-      doc.setFontSize(18);
-      doc.setTextColor(214, 31, 134);
-      doc.text(formatSlipCode(row.slip_secret), 0.24, 1.52);
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(4.6);
-      doc.setTextColor(90, 88, 90);
-      doc.text("Tap or scan the card, then enter this code at baddie.id", 0.24, 1.82);
-      doc.text("to activate it. The code is not printed on the card.", 0.24, 1.92);
-    });
-  }
+      drawSlipPage(doc, row);
+    }
+  });
 
   return doc;
 }

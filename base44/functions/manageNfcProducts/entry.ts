@@ -169,6 +169,36 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ ok: true, card_code: code, owner_email: target.email, status: 'pending' });
     }
 
+    // An unclaimed giveaway card can be turned into a paid product, so a card
+    // handed over with its slip behaves like a sold card. Claimed cards are
+    // never touched: their member keeps the card they activated.
+    if (action === 'convert_to_paid') {
+      if (card.batch_type !== 'free') return Response.json({ error: 'That card is already a paid card.' }, { status: 400 });
+      if (card.claimed || card.owner_id || card.activated_email || card.activated_date) {
+        return Response.json({ error: 'That card is claimed. Only an unclaimed giveaway card can be converted.' }, { status: 409 });
+      }
+      const secret = newActivationCode();
+      await sr.entities.NfcCard.update(card.id, {
+        batch_type: 'paid',
+        status: 'active',
+        claimed: false,
+        claim_pin: await pinDigest(code, secret),
+        assignment_source: 'none',
+        activated_email: null,
+        activated_ip: null,
+        free_code_digest: null,
+        free_code_email: null,
+        free_code_expires_at: null,
+        free_code_attempts: 0,
+        free_code_locked_until: null,
+        free_code_sent_at: null,
+        pin_attempts: 0,
+        pin_locked_until: null,
+      });
+      await logCardEvent(sr, { card, actorId: user.id, actorRole: 'admin', action: 'provision', outcome: 'success', detail: 'convert:free->paid' });
+      return Response.json({ ok: true, card_code: code, batch_type: 'paid', status: 'active', tap_url: cardTapUrl(code) });
+    }
+
     // A free card is bound to its member permanently; only an admin moves it,
     // and the move is written to both audit trails.
     if (action === 'reassign_free_card') {
