@@ -40,8 +40,15 @@
     },
     "activated_email": {
       "type": "string",
-      "title": "Email that activated a free card",
+      "title": "Email captured at activation",
+      "description": "Optional contact the member entered when the card was activated. Never used to create an account and never used to send an invite.",
       "maxLength": 200
+    },
+    "activated_phone": {
+      "type": "string",
+      "title": "Phone number captured at activation",
+      "description": "E.164 number the card was activated with. Identifies the same member on a later card; never a credential and never texted.",
+      "maxLength": 32
     },
     "activated_ip": {
       "type": "string",
@@ -51,7 +58,7 @@
     "recipient_email": {
       "type": "string",
       "title": "Recipient email entered when printing",
-      "description": "Admin-entered contact for a printed card. Never used to create an account and never used to send an invite.",
+      "description": "Admin-entered contact for a printed card. A card printed with a recipient on file was mailed out, so it still needs its slip code to activate.",
       "maxLength": 200
     },
     "recipient_phone": {
@@ -136,14 +143,15 @@
     "assignment_source": {
       "type": "string",
       "title": "How ownership was established",
-      "description": "verified_order = pre-assigned from a paid order's buyer account; admin_account = pre-assigned by an admin to an existing account; secret_claim = claimed with a private one-time secret; self_registered = member registered a blank tag they own; free_activation = claimed on the free activation page with an emailed code.",
+      "description": "verified_order = pre-assigned from a paid order's buyer account; admin_account = pre-assigned by an admin to an existing account; secret_claim = claimed with a private one-time secret; self_registered = member registered a blank tag they own; free_activation = claimed on the free activation page with an emailed code; contact_activation = activated by tapping the card and entering a phone number.",
       "enum": [
         "none",
         "verified_order",
         "admin_account",
         "secret_claim",
         "self_registered",
-        "free_activation"
+        "free_activation",
+        "contact_activation"
       ],
       "default": "none"
     },

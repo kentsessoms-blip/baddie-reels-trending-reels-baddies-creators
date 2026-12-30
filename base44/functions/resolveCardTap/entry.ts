@@ -1,8 +1,10 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { waitUntil } from 'base44:runtime';
-import { canonicalProfileUrl, profileSetupUrl } from '../../shared/profileUrls.ts';
+import { canonicalProfileUrl, profileSetupUrl, cardTapUrl } from '../../shared/profileUrls.ts';
 import { cardOrgOk } from '../../shared/cardActivation.ts';
 
+// Resolves one card tap: unclaimed → activation page, contact-activated → profile
+// setup, owned → the member's current profile.
 export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
@@ -21,7 +23,10 @@ export default async function(req: Request): Promise<Response> {
       if (!["active", "pending"].includes(card.status)) return Response.json({ error: "inactive" }, { status: 403 });
       return Response.json({ unclaimed: true, activation: "free", card_code: code });
     }
-    if (!card.owner_id && !card.claimed && card.claim_pin && ["active", "pending"].includes(card.status)) return Response.json({ unclaimed: true, activation: "secret", card_code: code });
+    if (!card.owner_id && !card.claimed && card.claim_pin && ["active", "pending"].includes(card.status)) return Response.json({ unclaimed: true, activation: "contact", card_code: code });
+    // Activated by phone alone: the card is live but no account owns it yet, so
+    // a tap shows the active card and offers profile setup instead of a dead end.
+    if (card.status === "active" && card.claimed && !card.owner_id) return Response.json({ contact_active: true, card_code: code, card_url: cardTapUrl(code) });
     // Pre-assigned to a buyer account and awaiting username activation. Nothing
     // about the owner is disclosed; only that owner can activate it.
     if (card.owner_id && card.status === "pending") return Response.json({ activation_required: true, activation: "preassigned", card_code: code });
@@ -42,9 +47,9 @@ export default async function(req: Request): Promise<Response> {
       } catch (e) {}
     }
     if (!profile || profile.created_by_id !== card.owner_id || (profile.organization_id && profile.organization_id !== 'baddietap')) {
-      // A free card claimed by a brand-new account has no profile yet: send the
+      // A card claimed by a brand-new account has no profile yet: send the
       // member to profile setup rather than to a dead end.
-      if (card.batch_type === 'free') return Response.json({ setup_required: true, setup_url: profileSetupUrl() });
+      if (card.batch_type === 'free' || !card.assigned_profile_id) return Response.json({ setup_required: true, setup_url: profileSetupUrl() });
       return Response.json({ error: "no_profile" }, { status: 404 });
     }
 
