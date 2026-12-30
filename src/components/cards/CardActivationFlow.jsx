@@ -9,6 +9,7 @@ import { Image } from "@/components/ui/image";
 import { Loader2, Nfc, Check, Upload, Copy, ArrowRight } from "lucide-react";
 import FreeCardActivationForm from "@/components/cards/FreeCardActivationForm";
 import CardEmailVerify from "@/components/cards/CardEmailVerify";
+import Register from "@/pages/Register";
 
 const STEPS = ["Verify", "Active"];
 
@@ -36,7 +37,7 @@ export default function CardActivationFlow({ code, path = "t" }) {
   const [resolved, setResolved] = useState({ status: "loading" });
   const [step, setStep] = useState(1);
   const [result, setResult] = useState(null);
-  const [form, setForm] = useState({ username: "", display_name: "", photo_url: "" });
+  const [form, setForm] = useState(() => ({ username: new URLSearchParams(window.location.search).get('username') || '', display_name: "", photo_url: "" }));
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -166,6 +167,10 @@ export default function CardActivationFlow({ code, path = "t" }) {
         <Link to="/register-card"><Button className="w-full min-h-[48px] rounded-xl">Activate a card</Button></Link>
       </Shell>
     );
+  }
+
+  if (step === 2 && result?.verifiedEmail && !result.attached && !user) {
+    return <Register activatedCard={{ email: result.verifiedEmail, returnTo }} />;
   }
 
   return (

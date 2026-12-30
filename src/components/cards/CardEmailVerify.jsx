@@ -18,7 +18,7 @@ export default function CardEmailVerify({ cardCode, requiresSlip, onActivated })
     try {
       const { data } = await base44.functions.invoke('activateCardByEmail', { action, card_code: cardCode, email, otp, slip_code: slip });
       if (action === 'send') { setSent(true); setOtp(''); }
-      else onActivated(data);
+      else onActivated({ ...data, verifiedEmail: email.trim().toLowerCase() });
     } catch (e) { setError(e.response?.data?.error || 'Unable to continue right now. Please try again.'); }
     finally { setBusy(false); }
   };
