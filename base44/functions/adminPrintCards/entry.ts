@@ -62,6 +62,9 @@ export default async function (req: Request): Promise<Response> {
     const sr = base44.asServiceRole;
     const recipientEmail = String(body.recipient_email || '').trim().toLowerCase();
     const recipientPhone = String(body.recipient_phone || '').trim();
+    // A QR-only sheet reads the same rows but must never issue or rotate an
+    // activation code, so no slip secret is generated for it.
+    const qrOnly = body.qr_only === true;
     const assignment: any = { requested: !!recipientEmail, matched: false, card_code: null, username: null, note: '' };
 
     // An email that matches an existing account assigns the card to it. No match
@@ -127,7 +130,7 @@ export default async function (req: Request): Promise<Response> {
       // printed; the record keeps its SHA-256 digest, which is what claimCard
       // checks. Printing a slip therefore issues a fresh secret for that card.
       let slipSecret = '';
-      if (card.batch_type !== 'free' && !card.owner_id && !card.claimed
+      if (!qrOnly && card.batch_type !== 'free' && !card.owner_id && !card.claimed
           && ['active', 'pending'].includes(card.status)) {
         slipSecret = newActivationCode();
         await sr.entities.NfcCard.update(card.id, { claim_pin: await pinDigest(card.card_code, slipSecret) });

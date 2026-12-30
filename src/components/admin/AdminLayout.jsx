@@ -4,7 +4,7 @@ import { base44 } from "@/api/base44Client";
 import {
   Loader2, LayoutDashboard, Users, ShieldCheck, Flag, Gift, ShoppingBag, Megaphone, Wrench,
   UserCheck, BadgeCheck, Compass, LifeBuoy, AlertTriangle, Nfc, Printer, PackageCheck,
-  Smartphone, Crown, IdCard, Link2, Wallet, BarChart3, ScrollText, CreditCard, Mail, Activity,
+  Smartphone, Crown, IdCard, Link2, Wallet, BarChart3, ScrollText, CreditCard, Mail, Activity, QrCode,
 } from "lucide-react";
 
 // One admin console. Every route below is wrapped by this layout, and the
@@ -31,6 +31,7 @@ const GROUPS = [
       { to: "/admin/orders", label: "All Orders", Icon: ShoppingBag },
       { to: "/admin/fulfillment", label: "Fulfillment Queue", Icon: PackageCheck },
       { to: "/admin/print-card", label: "Print Card", Icon: Printer },
+      { to: "/admin/qr-sheet", label: "QR Sheet", Icon: QrCode },
       { to: "/admin/cards", label: "Cards", Icon: CreditCard },
       { to: "/admin/nfc", label: "NFC Registry", Icon: Nfc },
       { to: "/admin/digital-tap", label: "Digital Tap", Icon: Smartphone },
