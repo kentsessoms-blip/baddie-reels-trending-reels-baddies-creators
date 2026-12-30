@@ -17,6 +17,19 @@ function formatSlipCode(value) {
   return code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
 }
 
+// The public card ID, exactly as printed on the card face and stored in the
+// registry. It is read from its own field and never from the activation secret,
+// so the card and its slip always carry the same ID.
+function cardIdOf(row) {
+  return String(row.card_id || row.card_code || "").trim().toUpperCase();
+}
+
+function drawRule(doc, y) {
+  doc.setDrawColor(201, 144, 166);
+  doc.setLineWidth(0.006);
+  doc.line(0.24, y, CARD_W - 0.24, y);
+}
+
 function drawCardPage(doc, row) {
   doc.setFillColor(INK);
   doc.rect(0, 0, CARD_W, CARD_H, "F");
@@ -51,7 +64,7 @@ function drawCardPage(doc, row) {
 
   doc.setTextColor("#969196");
   doc.setFontSize(5);
-  doc.text(String(row.card_code), 0.24, 1.62);
+  doc.text(cardIdOf(row), 0.24, 1.62);
 
   const qrSize = 1.1;
   const qrX = CARD_W - qrSize - 0.28;
@@ -77,36 +90,52 @@ function drawSlipPage(doc, row) {
   doc.setTextColor(11, 11, 18);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7.5);
-  doc.text("BADDIE CARD ACTIVATION SLIP", 0.24, 0.36);
+  doc.text("BADDIE CARD ACTIVATION SLIP", 0.24, 0.34);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(4.8);
   doc.setTextColor(120, 116, 120);
-  doc.text("Keep this slip with the card. The card will not go live without it.", 0.24, 0.5);
+  doc.text("Keep this slip with the card. The card will not go live without it.", 0.24, 0.48);
+
+  drawRule(doc, 0.58);
+
+  // Block one: the card's own public ID, never the secret.
+  doc.setTextColor(120, 116, 120);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(4.6);
+  doc.text("CARD ID", 0.24, 0.74);
 
   doc.setTextColor(11, 11, 18);
-  doc.setFontSize(5.6);
-  doc.text(`CARD ID   ${row.card_code}`, 0.24, 0.74);
-
-  doc.setTextColor(120, 116, 120);
-  doc.setFontSize(4.6);
-  doc.text("PRIVATE ACTIVATION CODE", 0.24, 0.94);
-
   doc.setFont("courier", "bold");
-  doc.setFontSize(20);
-  doc.setTextColor(214, 31, 134);
-  doc.text(formatSlipCode(row.slip_secret), 0.24, 1.24);
+  doc.setFontSize(10);
+  doc.text(cardIdOf(row) || "—", 0.24, 0.94);
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(5);
-  doc.setTextColor(60, 58, 62);
-  ["Sign in at baddie.id", "Choose your username", "Enter this code"].forEach((text, i) => {
-    doc.text(`${i + 1}   ${text}`, 0.24, 1.46 + i * 0.13);
-  });
-
-  doc.setFontSize(4.6);
+  doc.setFontSize(4.2);
   doc.setTextColor(120, 116, 120);
-  doc.text("The code is never printed on the card or the chip.", 0.24, 1.9);
+  doc.text("The same ID printed on the card. Use it to match this slip to its card.", 0.24, 1.06);
+
+  drawRule(doc, 1.15);
+
+  // Block two: the private activation code, on its own line and clearly named.
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(4.6);
+  doc.text("PRIVATE ACTIVATION CODE", 0.24, 1.30);
+
+  doc.setFont("courier", "bold");
+  doc.setFontSize(18);
+  doc.setTextColor(214, 31, 134);
+  doc.text(formatSlipCode(row.slip_secret), 0.24, 1.58);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(4.4);
+  doc.setTextColor(60, 58, 62);
+  doc.text("Sign in at baddie.id, choose your username, then type this code.", 0.24, 1.73);
+
+  doc.setFontSize(4.2);
+  doc.setTextColor(120, 116, 120);
+  doc.text("Only this code activates the card. The card ID cannot be used as a code.", 0.24, 1.86);
+  doc.text("The code is never printed on the card or the chip. Do not share it.", 0.24, 1.96);
 }
 
 // One card page, then its slip page, repeated for every card in the run. Free

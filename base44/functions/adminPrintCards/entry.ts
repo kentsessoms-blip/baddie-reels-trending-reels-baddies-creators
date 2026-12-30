@@ -2,7 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { cardTapUrl, freeCardUrl } from '../../shared/profileUrls.ts';
 import { qrPngDataUrl } from '../../shared/nfcQr.ts';
 import { pinDigest } from '../../shared/claimPin.ts';
-import { newActivationCode } from '../../shared/activationCode.ts';
+import { newActivationCode, normalizeActivationCode } from '../../shared/activationCode.ts';
 import { nextSequentialCodes } from '../../shared/nfcCodes.ts';
 import { ORG_ID, logCardEvent } from '../../shared/cardActivation.ts';
 
@@ -22,7 +22,10 @@ async function createSingleCard(sr: any, body: any, actorId: string) {
   const batchType = body.batch_type === 'free' ? 'free' : 'paid';
   const recipientName = String(body.recipient_name || '').trim().slice(0, 80);
   const [code] = await nextSequentialCodes(sr, 1);
-  const secret = batchType === 'paid' ? newActivationCode() : '';
+  let secret = batchType === 'paid' ? newActivationCode() : '';
+  // The public card ID and the private activation code are generated apart and
+  // must never come out equal, or the slip would read as a single credential.
+  if (secret && normalizeActivationCode(secret) === normalizeActivationCode(code)) secret = newActivationCode();
   const card = await sr.entities.NfcCard.create({
     card_code: code,
     organization_id: ORG_ID,
@@ -166,12 +169,17 @@ export default async function (req: Request): Promise<Response> {
       if (!qrOnly && card.batch_type !== 'free' && !card.owner_id && !card.claimed
           && ['active', 'pending'].includes(card.status)) {
         slipSecret = newActivationCode();
+        // The printed secret must never match the card ID printed beside it.
+        if (normalizeActivationCode(slipSecret) === normalizeActivationCode(card.card_code)) slipSecret = newActivationCode();
         await sr.entities.NfcCard.update(card.id, { claim_pin: await pinDigest(card.card_code, slipSecret) });
       }
 
       rows.push({
         id: card.id,
         card_code: card.card_code,
+        // The public ID the slip prints. Its own field, so the slip can never be
+        // fed the activation secret in its place.
+        card_id: card.card_code,
         member_number: identity?.member_number || identity?.member_id || '',
         member_name: profile?.display_name || card.assigned_username || '',
         // Only a card made for someone new carries a name to print: an existing
