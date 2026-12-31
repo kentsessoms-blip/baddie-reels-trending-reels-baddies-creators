@@ -3,16 +3,16 @@
    the rest of the app keep their own styles. */
 
 .brl-page {
-  --brl-ink: #fff2f7;
+  --brl-ink: #050505;
   --brl-pink: #fa2d9b;
   --brl-rose: #c990a6;
   /* The old neon accents now resolve to the site's metallic rose tones. */
   --brl-purple: #c990a6;
   --brl-blue: #e9c6d6;
-  --brl-cream: #24161d;
-  --brl-muted: rgba(52, 33, 43, 0.72);
+  --brl-cream: #f7f5f3;
+  --brl-muted: rgba(247, 245, 243, 0.64);
   --brl-glass: rgba(255, 255, 255, 0.06);
-  --brl-line: rgba(123, 49, 83, 0.18);
+  --brl-line: rgba(255, 255, 255, 0.14);
   position: relative;
   overflow-x: hidden;
   background: var(--brl-ink);
@@ -32,7 +32,7 @@
   gap: 12px;
   padding: max(env(safe-area-inset-top), 10px) 16px 10px;
   border-bottom: 1px solid var(--brl-line);
-  background: rgba(255, 242, 247, 0.9);
+  background: rgba(5, 4, 9, 0.86);
   backdrop-filter: blur(16px);
 }
 .brl-brand { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
@@ -61,7 +61,7 @@
   min-height: 36px;
   padding: 0 12px;
   border-radius: 999px;
-  color: rgba(36, 22, 29, 0.72);
+  color: rgba(248, 243, 248, 0.7);
   font-size: 12px;
   font-weight: 700;
   text-decoration: none;
@@ -113,7 +113,6 @@
   border: 1px solid var(--brl-line);
   background: var(--brl-glass);
   backdrop-filter: blur(12px);
-  color: #f7f5f3;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.18em;
@@ -126,11 +125,9 @@
   font-weight: 600;
   line-height: 0.98;
   letter-spacing: -0.03em;
-  color: #f7f5f3;
 }
 .brl-h1 em { font-style: italic; color: var(--brl-rose); }
 .brl-sub { margin: 14px 0 0; max-width: 46ch; font-size: 14px; line-height: 1.65; color: var(--brl-muted); }
-.brl-hero .brl-sub { color: rgba(247, 245, 243, 0.82); }
 .brl-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
 .brl-btn {
   display: inline-flex;
@@ -153,17 +150,16 @@
   box-shadow: 0 16px 36px rgba(255, 45, 156, 0.34);
 }
 .brl-btn-glass { border-color: var(--brl-line); background: var(--brl-glass); backdrop-filter: blur(12px); color: var(--brl-cream); }
-.brl-hero .brl-btn-glass { color: #f7f5f3; }
 .brl-btn-glass:hover { border-color: var(--brl-pink); }
 
 /* ---------- sections ---------- */
-.brl-section { padding: 54px 18px; border-top: 1px solid var(--brl-line); }
+.brl-section { padding: 54px 18px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
 .brl-kicker { margin: 0; font-size: 10px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--brl-pink); }
 .brl-h2 { margin: 10px 0 0; font-family: "Playfair Display", Georgia, serif; font-size: clamp(25px, 7vw, 38px); font-weight: 600; line-height: 1.06; letter-spacing: -0.02em; }
 .brl-lead { margin: 12px 0 0; max-width: 52ch; font-size: 14px; line-height: 1.65; color: var(--brl-muted); }
 
 .brl-cards { display: grid; gap: 12px; margin-top: 24px; }
-.brl-card { padding: 20px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 18px; background: #141414; color: #f7f5f3; backdrop-filter: blur(10px); }
+.brl-card { padding: 20px; border: 1px solid var(--brl-line); border-radius: 18px; background: var(--brl-glass); backdrop-filter: blur(10px); }
 .brl-card-icon {
   display: grid;
   place-items: center;
@@ -175,10 +171,10 @@
   color: var(--brl-pink);
 }
 .brl-card h3 { margin: 14px 0 0; font-size: 16px; font-weight: 800; }
-.brl-card p { margin: 7px 0 0; font-size: 13px; line-height: 1.6; color: rgba(247, 245, 243, 0.64); }
+.brl-card p { margin: 7px 0 0; font-size: 13px; line-height: 1.6; color: var(--brl-muted); }
 
 .brl-steps { display: grid; gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
-.brl-step { display: flex; gap: 14px; padding: 16px 18px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; background: #0c0c0c; color: #f7f5f3; }
+.brl-step { display: flex; gap: 14px; padding: 16px 18px; border: 1px solid var(--brl-line); border-radius: 16px; background: rgba(255, 255, 255, 0.04); }
 .brl-step-num {
   flex: none;
   display: grid;
@@ -192,7 +188,7 @@
   font-weight: 900;
 }
 .brl-step h3 { margin: 2px 0 0; font-size: 15px; font-weight: 800; }
-.brl-step p { margin: 6px 0 0; font-size: 13px; line-height: 1.6; color: rgba(247, 245, 243, 0.64); }
+.brl-step p { margin: 6px 0 0; font-size: 13px; line-height: 1.6; color: var(--brl-muted); }
 .brl-step a { color: var(--brl-cream); font-weight: 700; }
 
 .brl-catblock { margin-top: 28px; }
@@ -202,9 +198,9 @@
   align-items: center;
   min-height: 36px;
   padding: 0 14px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--brl-line);
   border-radius: 999px;
-  background: #141414;
+  background: var(--brl-glass);
   color: rgba(248, 243, 248, 0.85);
   font-size: 12px;
   font-weight: 700;
@@ -216,19 +212,19 @@
 .brl-closing {
   padding: 60px 18px;
   text-align: center;
-  border-top: 1px solid var(--brl-line);
-  background: radial-gradient(60% 50% at 50% 0%, rgba(255, 45, 156, 0.13), transparent 70%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: radial-gradient(60% 50% at 50% 0%, rgba(255, 45, 156, 0.22), transparent 70%);
 }
 .brl-closing .brl-h2 { max-width: 20ch; margin-inline: auto; }
 .brl-closing .brl-lead { margin-inline: auto; }
 .brl-closing .brl-actions { max-width: 420px; margin: 24px auto 0; }
 
-.brl-foot { padding: 30px 18px calc(30px + env(safe-area-inset-bottom)); border-top: 1px solid var(--brl-line); background: var(--brl-ink); }
+.brl-foot { padding: 30px 18px calc(30px + env(safe-area-inset-bottom)); border-top: 1px solid var(--brl-line); background: #030206; }
 .brl-foot-tag { margin: 10px 0 0; font-size: 12px; line-height: 1.6; color: var(--brl-muted); }
 .brl-foot-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 18px; }
-.brl-foot-links a { font-size: 12px; font-weight: 700; color: rgba(36, 22, 29, 0.82); text-decoration: none; }
+.brl-foot-links a { font-size: 12px; font-weight: 700; color: rgba(248, 243, 248, 0.8); text-decoration: none; }
 .brl-foot-links a:hover { color: var(--brl-pink); }
-.brl-foot-fine { margin: 18px 0 0; font-size: 11px; color: rgba(36, 22, 29, 0.62); }
+.brl-foot-fine { margin: 18px 0 0; font-size: 11px; color: rgba(248, 243, 248, 0.42); }
 
 /* ---------- wider screens ---------- */
 @media (min-width: 720px) {

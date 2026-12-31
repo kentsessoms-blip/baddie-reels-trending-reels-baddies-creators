@@ -3,7 +3,7 @@
   --br-ink:#0d0b10; --br-pink:#ff5caf; --br-rose:#f3b8cd; --br-purple:#e6a7c4;
   --br-blue:#f4c8d9; --br-cream:#fff6f6; --br-muted:rgba(255,246,246,.68);
   --br-glass:rgba(253,225,236,.07); --br-glass-line:rgba(253,225,236,.16);
-  background:radial-gradient(ellipse at 56% 12%,#281824 0%,#100d14 42%,#0d0b10 80%);
+  background:#fff2f7;
 }
 .br-shell::before { display:none; }
 .br-shell .br-head { background:rgba(13,11,16,.96); border-bottom:1px solid var(--br-glass-line); backdrop-filter:blur(22px); padding-bottom:8px; }
