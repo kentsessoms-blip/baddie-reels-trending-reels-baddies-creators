@@ -332,7 +332,8 @@ export default function BaddieProfile({ expanded = false }) {
   // A photo/video background always renders behind a dark scrim (getBackgroundStyle),
   // so the whole page must use the on-dark palette there too — otherwise the name,
   // handle, bio and cards are drawn dark-on-dark over the member's photo.
-  const dark = profile.dark_mode !== false || bg.hasMedia;
+  // This layout uses the opaque plum Hyperpop surface, regardless of the member's light-mode preference.
+  const dark = true;
   const verifiedTheme = profile.theme_preset === "verified_baddie";
 
   let pageStyle = bg.style;
@@ -359,7 +360,7 @@ export default function BaddieProfile({ expanded = false }) {
   if (expanded) return <PersonalBaddiePage profile={profile} viewer={viewer} links={links} enabled={enabled} testimonials={testimonials} portfolio={portfolio} assistant={assistant} isOwner={isOwner} url={profileUrl} onOpen={openProtectedLink} onTrack={trackLinkClick} />;
 
   return (
-    <div className={`hyperpop-profile min-h-screen relative ${verifiedTheme ? "vb-page" : dark ? "text-white" : "text-neutral-900"}`} style={{ fontFamily: font, ...pageStyle, ...(verifiedTheme ? { background: "#000" } : {}) }}>
+    <div className={`dark hyperpop-profile min-h-screen relative ${verifiedTheme ? "vb-page" : dark ? "text-white" : "text-neutral-900"}`} style={{ fontFamily: font, ...pageStyle, ...(verifiedTheme ? { background: "#000" } : {}) }}>
       {isOwner && <PausedProfileBanner profile={profile} />}
       <div className="hp-bg" aria-hidden="true" style={{ background: 'linear-gradient(135deg, hsl(var(--bl-pink-deep)), hsl(var(--bl-violet)), var(--hp-plum))' }}>{profile.cover_url && <Image src={profile.cover_url} alt="" className="h-full w-full" fittingType="fill" />}</div>
       {!verifiedTheme && bg.hasMedia && (
@@ -531,7 +532,7 @@ export default function BaddieProfile({ expanded = false }) {
               </a>
             </div>;
           })}
-          {enabled.length === 0 && <div className={`col-span-2 rounded-2xl border py-12 text-center ${dark ? "border-white/8 bg-white/[0.02]" : "border-black/5 bg-black/[0.02]"}`}><p className={`text-sm ${dark ? "text-white/40" : "text-neutral-400"}`}>No links yet.</p></div>}
+          {enabled.length === 0 && <div className={`col-span-2 rounded-2xl border py-12 text-center ${dark ? "border-white/8 bg-white/[0.02]" : "border-black/5 bg-black/[0.02]"}`}><p className={`text-sm text-muted-foreground`}>No links yet.</p></div>}
         </div></section>
 
         {rest18Plus.length > 0 && (

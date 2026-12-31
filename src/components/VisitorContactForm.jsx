@@ -17,7 +17,7 @@ export default function VisitorContactForm({profile,links=[],dark,theme}) {
   }catch(e){setError(e.response?.data?.error||"Couldn't save your details. Please try again.");setStatus("idle");}
   finally{lock.current=false;}
  }
- return <section className={"space-y-4 rounded-2xl border p-5 "+(dark?"border-white/15 bg-white/5":"border-black/10 bg-white/70")}>
+ return <section className={"space-y-4 rounded-2xl border p-5 "+(dark?"border-white/15 bg-bl-panel text-bl-ivory":"border-black/10 bg-white text-bl-ink")}>
   <h2 className="font-bold text-lg">Exchange contact</h2><p className="text-xs opacity-70">Save {profile.display_name}'s card or choose to share your own details. No sign-up needed.</p>
   <button type="button" className="rounded-xl border px-3 py-2 text-sm font-semibold flex items-center gap-2" style={{borderColor:theme}} onClick={()=>downloadVCard(profile,links)}><Download className="h-4 w-4"/> Save contact to phone</button>
   {status==="sent"?<p role="status" className="text-sm font-semibold">Thanks! Your contact details were saved for {profile.display_name}.</p>:<form onSubmit={submit} className="space-y-2">
