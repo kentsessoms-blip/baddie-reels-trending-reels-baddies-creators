@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 import { entitlementFor, PREMIUM_THEME_PRESETS } from '../../shared/premiumTrial.ts';
 import { sha256Hex } from '../../shared/competition.ts';
 import { scheduleProblem } from '../../shared/profileSchedule.ts';
+import { isReservedUsername } from '../../shared/reservedUsernames.ts';
 
 // Single server-side entry point for BaddieProfile UPDATES.
 // - Auth + ownership enforced: caller must own the profile or be admin.
@@ -48,8 +49,7 @@ export default async function(req: Request): Promise<Response> {
     const clean: Record<string, any> = {};
     if (fields.username !== undefined && String(fields.username).trim().toLowerCase() !== profile.username) {
       const name = String(fields.username).trim().toLowerCase();
-      const reserved = new Set(['pricing','dashboard','admin','login','register','forgot-password','reset-password','order','t','api','settings','account','billing','cards','analytics','help','support','about','terms','privacy','contact','blog','search','oauthconsent','home','www','baddie','baddietap','functions']);
-      if (!/^[a-z0-9_]{2,30}$/.test(name) || reserved.has(name)) return Response.json({ error: 'Choose a different username.' }, { status: 400 });
+      if (!/^[a-z0-9_]{2,30}$/.test(name) || isReservedUsername(name)) return Response.json({ error: 'Choose a different username.' }, { status: 400 });
       const taken = await base44.asServiceRole.entities.BaddieProfile.filter({ username: name });
       if (taken.some(p => p.id !== profileId)) return Response.json({ error: 'Username already taken.' }, { status: 409 });
       clean.username = name;

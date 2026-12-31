@@ -35,10 +35,10 @@ function PromoForm({ onSave, onClose }) {
   </form>;
 }
 
-export default function LinkManager({ profileId, profile, entitlement }) {
+export default function LinkManager({ profileId, profile, entitlement, initialAdd = false }) {
   const [links, setLinks] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(initialAdd);
   const [promoOpen, setPromoOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [liveSavingId, setLiveSavingId] = useState(null);

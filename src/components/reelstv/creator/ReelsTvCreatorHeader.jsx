@@ -2,6 +2,8 @@ import React from "react";
 import { BadgeCheck } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import FollowButton from "@/components/FollowButton";
+import SavedCreatorButton from '@/components/profile/SavedCreatorButton';
+import VibesMessageButton from '@/components/vibes/feed/VibesMessageButton';
 import TipButton from "@/components/reelstv/tips/TipButton";
 
 function initials(name, username) {
@@ -50,6 +52,8 @@ export default function ReelsTvCreatorHeader({ profile, viewer }) {
           {meta && <p className="rtv-creator-meta">{meta}</p>}
           <div className="rtv-creator-follow">
             <FollowButton profile={profile} viewer={viewer} />
+            <VibesMessageButton profile={profile} viewer={viewer} className="rtv-btn rtv-btn-ghost" />
+            <SavedCreatorButton profile={profile} viewer={viewer} />
             <TipButton username={profile.username} displayName={profile.display_name} viewer={viewer} />
           </div>
         </div>

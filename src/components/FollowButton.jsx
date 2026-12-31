@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate } from 'react-router-dom';
 import { base44 } from "@/api/base44Client";
 import { UserPlus, UserCheck, Loader2 } from "lucide-react";
 
@@ -7,6 +8,8 @@ import { UserPlus, UserCheck, Loader2 } from "lucide-react";
 // to the button. The profile owner sees only their count (no self-follow).
 export default function FollowButton({ profile, viewer, variant, labels }) {
   const [state, setState] = useState({ following: false, follower_count: 0, loaded: false });
+  const location = useLocation();
+  const navigate = useNavigate();
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -18,23 +21,24 @@ export default function FollowButton({ profile, viewer, variant, labels }) {
         if (cancelled) return;
         setState({
           following: !!res.data?.following,
-          follower_count: res.data?.follower_count || 0,
+          follower_count: res.data?.follower_count ?? null,
           loaded: true,
         });
       })
       .catch(() => {
-        if (!cancelled) setState((s) => ({ ...s, loaded: true }));
+        if (!cancelled) setState((s) => ({ ...s, loaded: true, follower_count: null }));
       });
     return () => {
       cancelled = true;
     };
-  }, [profile.id]);
+  }, [profile.id, viewer?.id]);
 
   const isSelf = viewer?.id && viewer.id === profile.created_by_id;
 
   const onClick = async () => {
     if (!viewer) {
-      base44.auth.redirectToLogin(window.location.href);
+      const destination = profile.username ? `/profile/${encodeURIComponent(profile.username)}?follow=${encodeURIComponent(profile.id)}` : location.pathname + location.search;
+      navigate(`/login?returnTo=${encodeURIComponent(destination)}`);
       return;
     }
     if (isSelf || busy || !state.loaded) return;
@@ -43,7 +47,7 @@ export default function FollowButton({ profile, viewer, variant, labels }) {
     setState({
       ...state,
       following: !state.following,
-      follower_count: Math.max(0, state.follower_count + (state.following ? -1 : 1)),
+      follower_count: state.follower_count == null ? null : Math.max(0, state.follower_count + (state.following ? -1 : 1)),
     });
     setBusy(true);
     try {
@@ -62,7 +66,12 @@ export default function FollowButton({ profile, viewer, variant, labels }) {
     }
   };
 
-  const countLabel = `${state.follower_count} follower${state.follower_count === 1 ? "" : "s"}`;
+  const followIntent = new URLSearchParams(location.search).get('follow');
+  const resume = !!viewer && !isSelf && (followIntent === String(profile.id) || followIntent === '1');
+  useEffect(() => {
+    if (resume && state.loaded) document.getElementById(`follow-${profile.id}`)?.focus();
+  }, [resume, state.loaded, profile.id]);
+  const countLabel = state.loaded && state.follower_count != null ? `${state.follower_count} follower${state.follower_count === 1 ? "" : "s"}` : null;
 
   if (variant === "card") {
     if (isSelf) return <span>{state.loaded ? countLabel : "…"}</span>;
@@ -80,6 +89,7 @@ export default function FollowButton({ profile, viewer, variant, labels }) {
   }
 
   if (isSelf) {
+    if (!countLabel) return null;
     return (
       <span
         className={
@@ -96,7 +106,9 @@ export default function FollowButton({ profile, viewer, variant, labels }) {
   const following = state.following;
   return (
     <div className={variant === "identity" ? "profile-identity-follow" : "flex items-center gap-2"}>
+      {resume && !following && <span className="sr-only" role="status">You're signed in. Confirm below to follow this creator.</span>}
       <button
+        id={resume ? `follow-${profile.id}` : undefined}
         onClick={onClick}
         disabled={busy || !state.loaded}
         aria-pressed={following}
@@ -126,7 +138,7 @@ export default function FollowButton({ profile, viewer, variant, labels }) {
           (following ? <UserCheck className="h-3.5 w-3.5" /> : <UserPlus className="h-3.5 w-3.5" />)}
         {following ? "Following" : "Follow"}
       </button>
-      <span
+      {countLabel && <span
         className={
           variant === "identity"
             ? "profile-identity-follower-count"
@@ -134,7 +146,7 @@ export default function FollowButton({ profile, viewer, variant, labels }) {
         }
       >
         {countLabel}
-      </span>
+      </span>}
     </div>
   );
 }

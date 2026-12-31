@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 import { normalizeMemberLocation } from '../../shared/memberLocation.ts';
 import { getOrCreateMemberIdentity } from '../../shared/memberIdentity.ts';
+import { isReservedUsername } from '../../shared/reservedUsernames.ts';
 
 // Single server-side entry point for BaddieProfile CREATION.
 // - Auth enforced; one profile per user.
@@ -10,12 +11,6 @@ import { getOrCreateMemberIdentity } from '../../shared/memberIdentity.ts';
 //   never awarded by creation.
 const BIO_MAX = 2000;
 const DEFAULT_ORG = "baddietap";
-const RESERVED = new Set([
-  "login", "register", "dashboard", "order", "admin", "t", "u", "api", "functions",
-  "forgotpassword", "resetpassword", "settings", "account", "help", "support",
-  "about", "terms", "privacy", "search", "pricing", "cards", "analytics",
-  "billing", "blog", "contact", "oauthconsent", "home", "www", "baddie", "baddietap",
-]);
 
 function sanitizeBio(v: any): string {
   if (v == null) return "";
@@ -40,7 +35,7 @@ export default async function(req: Request): Promise<Response> {
     const username = String(body?.username || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
     if (username.length < 2) return Response.json({ error: "Username must be at least 2 characters" }, { status: 400 });
     if (username.length > 30) return Response.json({ error: "Username is too long" }, { status: 400 });
-    if (RESERVED.has(username)) return Response.json({ error: "That username is reserved" }, { status: 400 });
+    if (isReservedUsername(username)) return Response.json({ error: "That username is reserved" }, { status: 400 });
 
     const existing = await base44.asServiceRole.entities.BaddieProfile.filter({ username });
     if (existing.length) return Response.json({ error: "That username is taken" }, { status: 409 });

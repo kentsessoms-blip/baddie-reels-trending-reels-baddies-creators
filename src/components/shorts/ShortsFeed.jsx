@@ -138,7 +138,7 @@ export default function ShortsFeed({ access }) {
   );
 
   return (
-    <div className="relative flex h-[100dvh] flex-col bg-black text-white">
+    <div className="shorts-viewport relative flex h-[100dvh] flex-col bg-black text-white">
       <header className="shorts-safe-top z-30 flex items-center justify-between gap-2 border-b border-white/10 bg-black/70 px-3 backdrop-blur">
         <div className="flex min-w-0 flex-1 items-center gap-1.5" role="tablist" aria-label="Feeds">
           {TABS.map((t) => (

@@ -82,7 +82,7 @@ export default function BaddieProfile({ expanded = false }) {
   const [adultsUnlocked, setAdultsUnlocked] = useState(false);
   // The owner can switch their own page between the public profile and the
   // vibes they saved. Visitors never see this control.
-  const [ownerView, setOwnerView] = useState("profile");
+  const [ownerView, setOwnerView] = useState(() => new URLSearchParams(window.location.search).get('view') === 'saved' ? 'saved' : 'profile');
 
   useEffect(() => {
     let cancelled = false;

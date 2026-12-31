@@ -54,10 +54,10 @@ function ShareCard({ url, label }) {
     {message && <p role="status">{message}</p>}
   </div>;
 }
-function PersonCard({ card, following, busy, onFollow, onShare, signedIn }) {
+function PersonCard({ card, following, busy, onFollow, onShare, signedIn, destination }) {
   const handle = card.username;
   return <article className="fp-person">
-    <Link className="fp-person-info" to={`/profile/${encodeURIComponent(handle)}`} aria-label={`View ${card.display_name || handle}'s profile`}>
+    <Link className="fp-person-info" to={`/profile/${encodeURIComponent(handle)}${destination ? `?tab=${destination}` : ''}`} aria-label={`View ${card.display_name || handle}'s ${destination === 'media-kit' ? 'media kit' : destination || 'profile'}`}>
       <Avatar card={card}/>
       <span className="fp-person-copy"><strong>{card.display_name || handle}{card.verified && <BadgeCheck size={16} aria-label="Verified BaddieLink member"/>}</strong><small>@{handle}</small></span>
     </Link>
@@ -66,7 +66,7 @@ function PersonCard({ card, following, busy, onFollow, onShare, signedIn }) {
   </article>;
 }
 
-export default function FindPeople() {
+export default function FindPeople({ destination }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -85,8 +85,8 @@ export default function FindPeople() {
   useSeoMeta({ title: "Find People | BaddieLink", description: "Find approved BaddieLink creators, follow people and share your profile.", path: PEOPLE_PATH, canonicalUrl: PROFILE_BASE_URL + PEOPLE_PATH, robots: "noindex, follow" });
 
   const directory = useQuery({
-    queryKey: ["find-people", user?.id || "guest", activeCollege],
-    queryFn: () => loadPeopleDirectory((name, body) => base44.functions.invoke(name, body), { collegeId: activeCollege }),
+    queryKey: ["find-people", user?.id || "guest", activeCollege, destination],
+    queryFn: () => loadPeopleDirectory((name, body) => base44.functions.invoke(name, body), { collegeId: activeCollege, destination }),
     enabled: mode !== "college" || !!college,
     staleTime: 0,
     refetchOnWindowFocus: true,
@@ -115,7 +115,10 @@ export default function FindPeople() {
   };
   const login = () => navigate(`/login?returnTo=${encodeURIComponent(returnTo)}`);
   const follow = async card => {
-    if (!user) { login(); return; }
+    if (!user) {
+      navigate(`/login?returnTo=${encodeURIComponent(`/profile/${encodeURIComponent(card.username)}?follow=${encodeURIComponent(card.profile_id || '1')}`)}`);
+      return;
+    }
     const key = card.username.toLowerCase();
     if (busy[key]) return;
     setBusy(prev => ({ ...prev, [key]: true })); setError("");
@@ -150,8 +153,9 @@ export default function FindPeople() {
     <header className="fp-head"><Link to="/baddielink" className="fp-back" aria-label="Back to BaddieLink"><ArrowLeft size={20}/></Link><BaddieBrand to="/baddielink" suffix="Link" size="sm"/><div className="fp-head-right"><Link to={user ? "/dashboard" : "/login"}>{user ? "My Studio" : "Log in"}</Link><BaddieMenuTrigger className="fp-menu"/></div></header>
     <main className="fp-main">
       <div className="fp-hero">
-        <div className="fp-kicker"><span/> YOUR COMMUNITY</div><h1>Find <em>people.</em></h1>
-        <p>Make real connections. Discover creators, follow your favorites and find your people across BaddieLink.</p>
+        <div className="fp-kicker"><span/> YOUR COMMUNITY</div><h1>{destination === 'shop' ? 'Creator shops' : destination === 'media-kit' ? 'Creator media kits' : <>Find <em>people.</em></>}</h1>
+        <p>{destination === 'shop' ? 'Browse approved creators with published storefronts.' : destination === 'media-kit' ? 'Find approved creators who have published a kit for brand collaborations.' : 'Make real connections. Discover creators, follow your favorites and find your people across BaddieLink.'}</p>
+        {!destination && <Link to="/baddielink#creator-location" className="underline">Discover by city, state or country</Link>}
         <div className="fp-search" role="search"><Search size={21} aria-hidden="true"/><input ref={inputRef} value={query} onChange={event => setQuery(event.target.value)} placeholder="Search by name or username" aria-label="Search by name or username" maxLength={80}/>{query && <button type="button" aria-label="Clear search" onClick={() => { setQuery(""); inputRef.current?.focus(); }}><X size={18}/></button>}</div>
       </div>
       <div className="fp-layout">
@@ -169,8 +173,8 @@ export default function FindPeople() {
             : mode === "college" && !college ? <div className="fp-empty"><GraduationCap size={30}/><p>Choose your HBCU to find its approved, opted-in creators.</p></div>
             : directory.isPending || directory.isFetching ? <div role="status" className="fp-empty"><Loader2 className="fp-spin" size={27}/><p>Finding creators…</p></div>
             : directory.isError ? <div className="fp-empty" role="alert"><p>We couldn't load the directory right now.</p><button type="button" onClick={() => directory.refetch()}>Try again</button></div>
-            : items.length ? <div className="fp-list">{items.map(card => <PersonCard key={card.username} card={card} following={Boolean(changes[card.username.toLowerCase()]?.following ?? card.viewer_following)} busy={Boolean(busy[card.username.toLowerCase()])} signedIn={!!user} onFollow={follow} onShare={handle => setDialog({ type: "share", handle })}/>)}</div>
-            : <div className="fp-empty"><Search size={30}/><p>{query ? "No matching profiles in the directory." : mode === "following" ? "No followed discoverable creators to show yet." : directory.data?.note || "No approved, opted-in creators to show yet."}</p>{query && <button type="button" onClick={() => setQuery("")}>Clear search</button>}{mode === "following" && <button type="button" onClick={() => choose("all")}>Discover creators</button>}</div>}
+            : items.length ? <div className="fp-list">{items.map(card => <PersonCard key={card.username} card={card} following={Boolean(changes[card.username.toLowerCase()]?.following ?? card.viewer_following)} busy={Boolean(busy[card.username.toLowerCase()])} signedIn={!!user} destination={destination} onFollow={follow} onShare={handle => setDialog({ type: "share", handle })}/>)}</div>
+            : <div className="fp-empty"><Search size={30}/><p>{query ? "No matching profiles in the directory." : mode === "following" ? "No followed discoverable creators to show yet." : destination === 'shop' ? 'No published storefronts to show yet.' : destination === 'media-kit' ? 'No published media kits to show yet.' : directory.data?.note || "No approved, opted-in creators to show yet."}</p>{query && <button type="button" onClick={() => setQuery("")}>Clear search</button>}{mode === "following" && <button type="button" onClick={() => choose("all")}>Discover creators</button>}</div>}
           {directory.data?.limited && <p className="fp-limit">Showing the current discovery collection. The directory is limited; it does not include every BaddieLink profile.</p>}
           {mode === "following" && user && <p className="fp-limit">Following shows discoverable creators you follow. Private profiles do not appear here.</p>}
         </section>

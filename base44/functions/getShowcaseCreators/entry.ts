@@ -102,6 +102,8 @@ export default async function (req: Request): Promise<Response> {
       label = city;
       const code = normalizeCountryCode(body?.country_code);
       if (code) query.country_code = code;
+      const regionKey = String(body?.admin_region || '').trim().toLowerCase().slice(0, 80);
+      if (regionKey) query.admin_region_key = regionKey;
     } else if (scope === 'state') {
       const stateKey = String(body?.admin_region || '').trim().toLowerCase().slice(0, 80);
       if (!stateKey) {
@@ -185,11 +187,18 @@ export default async function (req: Request): Promise<Response> {
     // the pool was empty, everyone failed eligibility, or everyone hid her
     // location: the response must never let a caller infer that a hidden member
     // exists in that place.
-    const eligible = ordered.filter((row: any) =>
+    let eligible = ordered.filter((row: any) =>
       isShowcaseEligible(row, profileById[row.profile_id]).eligible &&
       isGeographicallyEligible(row, scope) &&
       !excludedUserIds.has(String(profileById[row.profile_id]?.created_by_id || ''))
     );
+    const destination = body?.destination;
+    if (eligible.length && (destination === 'shop' || destination === 'media-kit')) {
+      const listing = destination === 'shop' ? base44.asServiceRole.entities.ProfileProduct : base44.asServiceRole.entities.ProfileMediaKit;
+      const published = await listing.aggregate({ query: { visible: { $ne: false }, profile_id: { $in: eligible.map((row: any) => row.profile_id) } }, groupBy: 'profile_id' });
+      const withListing = new Set((published.rows || []).map((row: any) => row.profile_id));
+      eligible = eligible.filter((row: any) => withListing.has(row.profile_id));
+    }
     if (!eligible.length) {
       return Response.json({
         state: 'empty',

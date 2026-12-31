@@ -1,7 +1,7 @@
 export const STUDIO_GROUPS = [
   { id: "overview", label: "Overview", tabs: [["summary", "Overview"]] },
   { id: "profile", label: "My BaddieLink", tabs: [["profile", "Edit profile"], ["identity", "Identity & sharing"], ["links", "Manage links"], ["import", "Import links"], ["templates", "Templates"], ["theme", "Design & theme"]] },
-  { id: "reels", label: "Content & growth", tabs: [["reels", "My Reels"], ["video", "Latest video"], ["featured", "Get featured"], ["analytics", "Profile analytics"], ["growth", "Video analytics"], ["followers", "Followers"]] },
+  { id: "reels", label: "Content & growth", tabs: [["reels", "My Reels"], ["portfolio", "My Portfolio"], ["video", "Latest video"], ["featured", "Get featured"], ["analytics", "Profile analytics"], ["growth", "Video analytics"], ["followers", "Followers"]] },
   { id: "business", label: "Business", tabs: [["contacts", "Contacts"], ["bookings", "Bookings"], ["ai", "AI tools"], ["pro", "Membership & billing"]] },
   { id: "tap", label: "BaddieTap", tabs: [["mytap", "My Tap"], ["get-tap", "Get a Tap card"], ["card", "Connect a device"], ["mycards", "My cards"], ["tools", "QR & NFC tools"], ["orders", "Orders"]] },
 ];

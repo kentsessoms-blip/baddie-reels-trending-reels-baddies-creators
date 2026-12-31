@@ -42,7 +42,7 @@ const scrollToTop = () =>
 export default function BaddieReels() {
   const { user } = useAuth();
   useEffect(() => { document.body.classList.add("br-page-open"); return () => document.body.classList.remove("br-page-open"); }, []);
-  const [tab, setTab] = useState("for_you");
+  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get('tab') === 'trending' ? 'trending' : 'for_you');
   const [theme, setTheme] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");

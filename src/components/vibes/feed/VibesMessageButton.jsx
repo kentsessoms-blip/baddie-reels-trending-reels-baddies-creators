@@ -1,7 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
-import { base44 } from "@/api/base44Client";
 
 // "Message" on a creator's profile. A conversation only exists once the follower
 // rule is met, so this hands the profile to the BaddieVibes inbox, which checks
@@ -13,7 +12,8 @@ export default function VibesMessageButton({ profile, viewer, className }) {
 
   const onClick = () => {
     if (!viewer) {
-      base44.auth.redirectToLogin(window.location.href);
+      const params = new URLSearchParams({ messages: '1', target: profile.id, handle: profile.username || '' });
+      navigate(`/login?returnTo=${encodeURIComponent(`/vibes?${params}`)}`);
       return;
     }
     navigate("/vibes", {

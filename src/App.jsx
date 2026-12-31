@@ -15,7 +15,6 @@ import AdminLayout from '@/components/admin/AdminLayout';
 import { floridaCities } from '@/components/florida/floridaCities';
 import { launchCountries } from '@/components/africa/countryData';
 import JosylnLauncher from '@/components/josyln/JosylnLauncher';
-import FeedPageChrome from '@/components/vibes/feed/FeedPageChrome';
 import CreatorProfileRedirect from '@/components/reelstv/CreatorProfileRedirect';
 import BaddieShell from '@/components/reelstv/shell/BaddieShell';
 import { BaddieMenuProvider, BaddieMenuFloatingTrigger } from '@/components/reelstv/shell/BaddieMenuContext';
@@ -128,6 +127,7 @@ const AdminCardActivityPage = React.lazy(() => import('@/pages/admin/AdminCardAc
 const AdminQrSheetPage = React.lazy(() => import('@/pages/admin/AdminQrSheetPage'));
 const AdminOrdersSection = React.lazy(() => import('@/pages/admin/AdminOrdersSection'));
 // Add page imports here
+const SavedProfiles = React.lazy(() => import('@/pages/SavedProfiles'));
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings } = useAuth();
@@ -171,6 +171,8 @@ const AuthenticatedApp = () => {
       {/* The Links directory is the network's main navigation hub. */}
       <Route path="/links" element={<LinksPage />} />
       <Route path="/people/find" element={<FindPeople />} />
+      <Route path="/shop" element={<FindPeople destination="shop" />} />
+      <Route path="/media-kit" element={<FindPeople destination="media-kit" />} />
       <Route path="/destinations" element={<Navigate to="/links" replace />} />
       {/* /baddie-id duplicated the homepage: it now resolves to it. */}
       <Route path="/baddie-id" element={<Navigate to="/" replace />} />
@@ -234,12 +236,14 @@ const AuthenticatedApp = () => {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/creator/earnings" element={<CreatorEarnings />} />
         <Route path="/messages" element={<VibesInbox />} />
+        <Route path="/saved-profiles" element={<SavedProfiles />} />
         <Route path="/page-designer" element={<PageDesigner />} />
         <Route path="/links-studio" element={<LinksPageStudio />} />
         <Route path="/privacy-center" element={<PrivacyCenter />} />
         <Route path="/nfc-pairing" element={<NfcPairingAssistant />} />
         <Route path="/order" element={<CardStudio />} />
         <Route path="/order/success" element={<OrderSuccess />} />
+      </Route>
         <Route element={<AdminLayout />}>
           <Route path="/admin" element={<AdminDashboardPage />} />
           <Route path="/admin/users" element={<AdminSectionPage section="users" />} />
@@ -249,6 +253,7 @@ const AuthenticatedApp = () => {
           <Route path="/admin/support" element={<AdminSectionPage section="support" />} />
           <Route path="/admin/leads" element={<AdminLeadsPage />} />
           <Route path="/admin/nfc" element={<AdminSectionPage section="nfc" />} />
+          <Route path="/admin/nfc-registry" element={<AdminSectionPage section="nfc" />} />
           <Route path="/admin/print-card" element={<AdminPrintCardPage />} />
           <Route path="/admin/qr-sheet" element={<AdminQrSheetPage />} />
           <Route path="/admin/cards" element={<AdminCardsPage />} />
@@ -269,13 +274,14 @@ const AuthenticatedApp = () => {
           <Route path="/admin/orders" element={<AdminOrdersSection />} />
           <Route path="/admin/segments" element={<AdminSegmentsPage />} />
           <Route path="/admin/tools" element={<AdminToolsPage />} />
+          <Route path="/admin/baddest-baddie" element={<BBAdmin />} />
         </Route>
+      <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route path="/onboarding" element={<Onboarding />} />
         <Route path="/my-tap" element={<MyTap />} />
         <Route path="/trucker/settings" element={<TruckerSettings />} />
         <Route path="/baddest-baddie/enter" element={<BBEnter />} />
         <Route path="/baddest-baddie/vote/:roundId" element={<BBVote />} />
-        <Route path="/admin/baddest-baddie" element={<BBAdmin />} />
         <Route path="/shorts/create" element={<CreateShort />} />
       </Route>
       {/* One canonical creator profile. /:username below stays as the legacy
@@ -311,7 +317,7 @@ function App() {
               <BaddieShell />
               <BaddieMenuFloatingTrigger />
               <MobileAppEnhancements />
-              <FeedPageChrome><JosylnLauncher /></FeedPageChrome>
+              <JosylnLauncher />
               <ConsentBanner />
               <ConsentCustomize />
             </BaddieMenuProvider>

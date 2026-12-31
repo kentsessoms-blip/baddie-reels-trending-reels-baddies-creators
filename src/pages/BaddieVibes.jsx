@@ -96,10 +96,11 @@ export default function BaddieVibes() {
     const incoming = location.state?.messageTarget;
     const params = new URLSearchParams(window.location.search);
     const linked = params.get("messages");
-    if (!incoming && !linked) return;
+    if (!user || (!incoming && !linked)) return;
     messageEntryHandled.current = true;
-    openMessages({ target: incoming, conversationId: linked ? (params.get("thread") || "") : "" });
-  }, [location.state]);
+    const profileId = params.get('target');
+    openMessages({ target: incoming || (profileId ? { profile_id: profileId, username: params.get('handle') || '' } : null), conversationId: linked ? (params.get("thread") || "") : "" });
+  }, [location.state, location.search, user]);
   const feed = useVibesFeed(tab, theme, debouncedSearch, contentTab);
   const failed = feed.isError || !!feed.data?.error;
   useSeoMeta(VIBES_PAGE_META["/vibes"]);

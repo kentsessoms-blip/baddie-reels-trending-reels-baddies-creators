@@ -10,11 +10,11 @@ import { MAX_PROJECTS } from "@/lib/portfolio";
 // Dashboard side of the portfolio template: upload work, edit a caption, hide a
 // project or remove it. Each action saves immediately, so the creator's page is
 // updated the moment they press the button rather than waiting for Save Changes.
-export default function PortfolioManager({ profileId }) {
+export default function PortfolioManager({ profileId, initialAdd = false }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(initialAdd);
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
 
@@ -114,8 +114,8 @@ export default function PortfolioManager({ profileId }) {
         <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-white/40" /></div>
       ) : (
         <>
-          {adding && <PortfolioItemForm saving={busy} onSubmit={create} onCancel={() => setAdding(false)} />}
-          {atLimit && !adding && <p className="text-xs text-white/40">You have reached {MAX_PROJECTS} projects. Remove one to add another.</p>}
+          {adding && !atLimit && <PortfolioItemForm saving={busy} onSubmit={create} onCancel={() => setAdding(false)} />}
+          {atLimit && <p className="text-xs text-white/40">You have reached {MAX_PROJECTS} projects. Remove one to add another.</p>}
 
           {items.length === 0 && !adding ? (
             <div className="rounded-xl border border-dashed border-white/15 p-6 text-center text-sm text-white/50">

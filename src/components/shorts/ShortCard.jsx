@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useAuth } from '@/lib/AuthContext';
 import { Link } from "react-router-dom";
 import { BadgeCheck, UserPlus, UserCheck, ChevronDown } from "lucide-react";
 import ShortVideoPlayer from "@/components/shorts/ShortVideoPlayer";
@@ -25,7 +26,8 @@ export default function ShortCard({
   const [counts, setCounts] = useState(short.counts || {});
   const [viewer, setViewer] = useState(short.viewer || { liked: false, saved: false, following: false });
   const [expanded, setExpanded] = useState(false);
-  const [sheet, setSheet] = useState(null);
+  const { user } = useAuth();
+  const [sheet, setSheet] = useState(() => standalone && new URLSearchParams(window.location.search).get('comment') === '1' ? 'comments' : null);
   const [followBusy, setFollowBusy] = useState(false);
 
   const shouldLoad = standalone || Math.abs(index - activeIndex) <= 1;
@@ -48,6 +50,11 @@ export default function ShortCard({
 
   const follow = async () => {
     if (!short.creator?.profile_id || followBusy) return;
+    if (!user) {
+      const to = `/profile/${encodeURIComponent(short.creator.username)}?follow=${encodeURIComponent(short.creator.profile_id)}`;
+      window.location.assign(`/login?returnTo=${encodeURIComponent(to)}`);
+      return;
+    }
     setFollowBusy(true);
     try {
       const { data: res } = await base44.functions.invoke("toggleFollow", { profile_id: short.creator.profile_id });
@@ -147,7 +154,7 @@ export default function ShortCard({
           short={{ ...short, counts }}
           viewer={viewer}
           onToggle={toggle}
-          onComment={() => setSheet("comments")}
+          onComment={() => user ? setSheet('comments') : window.location.assign(`/login?returnTo=${encodeURIComponent(`/short/${encodeURIComponent(short.short_code)}?comment=1`)}`)}
           onShare={() => setSheet("share")}
           onReport={() => setSheet("report")}
         />

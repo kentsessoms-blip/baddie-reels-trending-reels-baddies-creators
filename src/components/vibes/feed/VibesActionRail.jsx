@@ -9,7 +9,7 @@ import useVibeLike from "@/components/vibes/feed/useVibeLike";
 const count = (value) => value == null ? "—" : new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(value);
 export default function VibesActionRail({ vibe, user, active, onAction }) {
   const creator = vibe.creator || {};
-  const follow = useVibeFollow(creator.profile_id, user, active);
+  const follow = useVibeFollow(creator.profile_id, user, active, creator.username ? `/profile/${encodeURIComponent(creator.username)}?follow=${encodeURIComponent(creator.profile_id || '')}` : `/vibe/${encodeURIComponent(vibe.id)}`);
   const save = useVibeSave(vibe.id, user, active);
   const like = useVibeLike(vibe.id, user, active);
   const path = creator.username ? `/${encodeURIComponent(creator.username)}` : null;

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useAuth } from '@/lib/AuthContext';
+import VibesActionSheet from '@/components/vibes/feed/VibesActionSheet';
 import { ArrowLeft, Loader2, Lock, Sparkles, VideoOff } from "lucide-react";
 import VibeWatchPlayer from "@/components/vibes/feed/VibeWatchPlayer";
 import VibeShareIdentity from "@/components/vibes/feed/VibeShareIdentity";
@@ -23,6 +25,8 @@ const OWNER_STATUS = {
 
 export default function VibeShare() {
   const { id } = useParams();
+  const { user } = useAuth();
+  const [params, setParams] = useSearchParams();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -63,6 +67,7 @@ export default function VibeShare() {
       <Link to="/vibes" className="vf-watch-btn min-h-[36px] px-3 text-[12px]">
         <ArrowLeft className="h-4 w-4" /> Baddie Reels
       </Link>
+      <button type="button" className="vf-watch-btn min-h-11 px-3 text-xs" aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event('open-josyln'))}>Jasmine AI</button>
     </div>
   );
 
@@ -86,7 +91,7 @@ export default function VibeShare() {
         Only you can see this link — this vibe is {OWNER_STATUS[data?.review_status] || "not in the public feed yet"}.
       </p>}
       <VibeShareIdentity vibe={vibe} />
-      {state === "playable" && <VibesShareStrip vibe={vibe} className="vf-share-strip-static mt-5" surface="share_page" />}
+      {state === "playable" && <><VibesShareStrip vibe={vibe} className="vf-share-strip-static mt-5" surface="share_page" /><button type="button" className="vf-watch-btn mt-3" onClick={() => setParams({ comment: '1' }, { replace: true })}>Comments</button><VibesActionSheet user={user} action={params.get('comment') === '1' ? { type: 'comments', vibe } : null} onClose={() => setParams({}, { replace: true })} /></>}
       <Link to="/vibes" className="vf-primary mt-5 w-full">Watch more Baddie Reels</Link>
     </>);
   }

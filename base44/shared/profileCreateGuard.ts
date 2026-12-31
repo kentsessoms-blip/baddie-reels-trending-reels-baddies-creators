@@ -4,6 +4,8 @@
 // a record that has never been modified since creation can only have come
 // from the create payload. Those values are reset. Pure; unit-tested.
 
+import { isReservedUsername } from './reservedUsernames.ts';
+
 export const NEW_PROFILE_WINDOW_MS = 10 * 60 * 1000;
 const PAID_PLANS = ["premium", "basic", "pro", "vip"];
 
@@ -30,8 +32,9 @@ export function createTimePatch(profile: any, opts: { trustedCreator: boolean; d
       if (profile?.[key]) patch[key] = null;
     }
   }
-  if (opts.duplicateHandle && profile?.id) {
-    patch.username = `${String(profile.username || "member").slice(0, 22)}_${String(profile.id).slice(-6)}`;
+  if (profile?.id && (opts.duplicateHandle || (untouched && isReservedUsername(profile.username)))) {
+    const safePrefix = String(profile.username || 'member').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 22);
+    patch.username = `${safePrefix || 'member'}_${String(profile.id).slice(-6)}`;
   }
   return patch;
 }

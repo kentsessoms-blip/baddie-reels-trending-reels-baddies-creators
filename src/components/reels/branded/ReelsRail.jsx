@@ -16,7 +16,7 @@ const compact = (value) => {
 
 export default function ReelsRail({ vibe, user, active, onAction }) {
   const creator = vibe.creator || {};
-  const follow = useVibeFollow(creator.profile_id, user, active, "/reels");
+  const follow = useVibeFollow(creator.profile_id, user, active, creator.username ? `/profile/${encodeURIComponent(creator.username)}?follow=${encodeURIComponent(creator.profile_id || '')}` : `/reels?v=${encodeURIComponent(vibe.id)}`);
   const save = useVibeSave(vibe.id, user, active);
   const like = useVibeLike(vibe.id, user, active);
   const profilePath = creator.username ? `/${encodeURIComponent(creator.username)}` : null;

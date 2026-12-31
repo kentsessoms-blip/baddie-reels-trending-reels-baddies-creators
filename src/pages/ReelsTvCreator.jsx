@@ -19,6 +19,7 @@ import ReelsTvCreatorHeader from "@/components/reelstv/creator/ReelsTvCreatorHea
 import ReelsTvCreatorLinks from "@/components/reelstv/creator/ReelsTvCreatorLinks";
 import ReelsTvCreatorPortfolio from "@/components/reelstv/creator/ReelsTvCreatorPortfolio";
 import ProfileStorefront from "@/components/profile/storefront/ProfileStorefront";
+import MobileCreatorMenu from '@/components/mobile/MobileCreatorMenu';
 import ProfileMediaKitPanel from "@/components/profile/mediakit/ProfileMediaKitPanel";
 import SmartReplyPanel from "@/components/profile/smartreply/SmartReplyPanel";
 import PublicProfileQr from "@/components/PublicProfileQr";
@@ -55,6 +56,7 @@ export default function ReelsTvCreator() {
   const [watching, setWatching] = useState(null);
   const [tab, setTab] = useState(readTab);
   const [editOpen, setEditOpen] = useState(false);
+  const [memberMenu, setMemberMenu] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [productCount, setProductCount] = useState(0);
@@ -225,6 +227,8 @@ export default function ReelsTvCreator() {
 
             {isOwner && (
               <div className="rtv-owner-actions">
+                <button type="button" className="rtv-btn rtv-btn-ghost" aria-haspopup="dialog" onClick={() => setMemberMenu(true)}>Profile menu</button>
+                <MobileCreatorMenu mode={memberMenu ? 'profile' : null} close={() => setMemberMenu(false)} user={user} profile={profile} />
                 <button
                   type="button"
                   className="rtv-btn rtv-btn-primary"

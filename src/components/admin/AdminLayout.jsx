@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Outlet, Link, useLocation, Navigate } from "react-router-dom";
+import { Outlet, Link, useLocation } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import {
   Loader2, LayoutDashboard, Users, ShieldCheck, Flag, Gift, ShoppingBag, Megaphone, Wrench,
@@ -79,12 +79,22 @@ export default function AdminLayout() {
     let active = true;
     base44.functions.invoke("adminConsoleStats", { action: "gate" })
       .then(() => { if (active) setState("admin"); })
-      .catch(() => { if (active) setState("denied"); });
+      .catch((error) => { if (active) setState([401, 403].includes(error?.response?.status ?? error?.status) ? "denied" : "error"); });
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    if (state !== 'denied') return;
+    const status = document.createElement('meta');
+    status.name = 'prerender-status-code';
+    status.content = '403';
+    document.head.appendChild(status);
+    return () => status.remove();
+  }, [state]);
+
   if (state === "checking") return <div className="min-h-screen grid place-items-center bg-[#0c0f14]"><Loader2 className="w-7 h-7 animate-spin text-fuchsia-400" /></div>;
-  if (state === "denied") return <Navigate to="/dashboard" replace />;
+  if (state === "denied") return <main className="min-h-screen grid place-items-center p-6 text-center"><div role="alert"><h1 className="text-2xl font-bold">403 · Access forbidden</h1><p>Only authorized administrators can open this page.</p><Link to="/" className="underline">Back to Home</Link></div></main>;
+  if (state === "error") return <main className="p-6" role="alert">We couldn't verify admin access. Reload to try again.</main>;
 
   return (
     <div className="min-h-screen bg-[#0c0f14] text-white">

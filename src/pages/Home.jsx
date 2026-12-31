@@ -4,6 +4,7 @@ import { trackEvent } from "@/lib/track";
 import PremiumNav from "@/components/home/premium/PremiumNav";
 import PremiumHero from "@/components/home/premium/PremiumHero";
 import PremiumExplore from "@/components/home/premium/PremiumExplore";
+import CreatorDiscovery from "@/components/home/CreatorDiscovery";
 import PremiumFeatures from "@/components/home/premium/PremiumFeatures";
 import PremiumCta from "@/components/home/premium/PremiumCta";
 import PremiumFooter from "@/components/home/premium/PremiumFooter";
@@ -31,6 +32,7 @@ export default function Home() {
         </div>
         <PremiumFeatures />
         <PremiumExplore />
+        <CreatorDiscovery />
         <PremiumCta />
       </main>
       <PremiumFooter />

@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { Plus, Sparkles } from "lucide-react";
 import { BaddieMenuTrigger } from "@/components/reelstv/shell/BaddieMenuContext";
 import FeedPreferencesButton from "@/components/vibes/feed/FeedPreferencesButton";
 import BaddieBrand from "@/components/brand/BaddieBrand";
@@ -16,6 +16,7 @@ export default function VibesMasthead({ user, onCreate }) {
       <a href="https://baddieclubs.com" className="vp-masthead-link" target="_blank" rel="noreferrer">BaddieClubs</a>
     </nav>
     <div className="vp-masthead-actions">
+      <button type="button" className="vp-cta" aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event('open-josyln'))}><Sparkles aria-hidden="true" />Jasmine</button>
       <FeedPreferencesButton user={user} />
       {user ? <button type="button" className="vp-cta vp-masthead-cta" onClick={onCreate}><Plus />Create a vibe</button> : <Link to={account("/dashboard")} className="vp-cta vp-masthead-cta">Sign in</Link>}
     </div>

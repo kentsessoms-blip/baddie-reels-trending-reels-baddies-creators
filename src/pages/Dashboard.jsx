@@ -6,6 +6,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
 import ProfileEditor from "@/components/ProfileEditor";
+import PortfolioManager from "@/components/portfolio/PortfolioManager";
 import TestimonialManager from "@/components/TestimonialManager";
 import LinkManager from "@/components/LinkManager";
 import ThemeStudio from "@/components/ThemeStudio";
@@ -58,6 +59,7 @@ export default function Dashboard() {
     if (next === tab) return;
     const params = new URLSearchParams(searchParams);
     params.set('tab', next);
+    params.delete('add');
     setSearchParams(params);
   };
   useEffect(() => { setDirty(false); setProfileDirty(false); }, [tab]);
@@ -120,7 +122,7 @@ export default function Dashboard() {
   }
 
   if (loadError) return <div role="alert" className="mobile-fullscreen-page min-h-screen grid place-items-center px-6 text-center">{loadError}</div>;
-  if (!profile) return <Navigate to="/onboarding" replace />;
+  if (!profile) return <Navigate to={`/onboarding?returnTo=${encodeURIComponent('/dashboard' + window.location.search)}`} replace />;
 
   // Display-only premium overlay for premium surfaces (Theme Studio + Pro link
   // extras). Wallet-pass gating keeps reading the real stored plan, so an active
@@ -188,7 +190,8 @@ export default function Dashboard() {
               onProfileSaved={setProfile}
             />
           )}
-          {tab === "links" && <LinkManager profileId={profile.id} profile={editorProfile} entitlement={entitlement} />}
+          {tab === "links" && <LinkManager key={searchParams.get('add') || 'manage'} profileId={profile.id} profile={editorProfile} entitlement={entitlement} initialAdd={searchParams.get('add') === '1'} />}
+          {tab === "portfolio" && <PortfolioManager key={searchParams.get('add') || 'manage'} profileId={profile.id} initialAdd={searchParams.get('add') === '1'} />}
           {tab === "import" && <LinkImportPanel profile={profile} onOpenTab={setTab} />}
           {tab === "reels" && <MyReelsManager profile={profile} entitlement={entitlement} />}
           {tab === "video" && <LatestVideoPanel profile={profile} />}

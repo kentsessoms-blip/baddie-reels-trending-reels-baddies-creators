@@ -90,7 +90,7 @@ export default function ShortDetail() {
       duration: data.short.duration,
     };
     return (
-      <div className="relative mx-auto h-[100dvh] max-w-[520px] bg-black">
+      <div className="shorts-viewport relative mx-auto h-[100dvh] max-w-[520px] bg-black">
         {backBar}
         <ShortCard short={short} standalone index={0} activeIndex={0} backgrounded={false} muted={false} onToggleSound={() => {}} />
         <ShareSheet short={short} open={shareOpen} onClose={() => setShareOpen(false)} onShared={() => {

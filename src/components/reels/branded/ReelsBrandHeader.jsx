@@ -41,6 +41,7 @@ export default function ReelsBrandHeader({
         </div>
 
         <div className="br-head-actions">
+          <button type="button" className="br-icon-btn" aria-label="Jasmine AI" aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event('open-josyln'))}><span aria-hidden="true">✦</span></button>
           <button
             type="button"
             className="br-icon-btn"

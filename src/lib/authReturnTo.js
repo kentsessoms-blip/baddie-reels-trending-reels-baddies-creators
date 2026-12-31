@@ -21,7 +21,7 @@ export function safeReturnTo(fallback = "/") {
     for (const p of ["access_token", "clear_access_token", "app_id", "app_base_url", "functions_version", "from_url"]) {
       url.searchParams.delete(p);
     }
-    const path = url.pathname + url.search;
+    const path = url.pathname + url.search + url.hash;
     if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return fallback;
     // A login link can itself be supplied as returnTo; never send a successful login back to an auth form.
     if (["/login", "/register", "/forgot-password", "/reset-password"].includes(url.pathname.replace(/\/$/, ""))) return fallback;

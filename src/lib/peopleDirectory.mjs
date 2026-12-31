@@ -23,13 +23,13 @@ export function publicHandle(input) {
   return HANDLE.test(handle) ? handle : "";
 }
 
-export async function loadPeopleDirectory(invoke, { collegeId } = {}) {
+export async function loadPeopleDirectory(invoke, { collegeId, destination } = {}) {
   const byHandle = new Map();
   const base = collegeId ? { scope: "college", college_id: collegeId } : { scope: "all" };
   let offset = 0;
   let last = {};
   for (let index = 0; index < MAX_PAGES; index += 1) {
-    const result = await invoke("getShowcaseCreators", { ...base, limit: PAGE_SIZE, offset });
+    const result = await invoke("getShowcaseCreators", { ...base, ...(destination ? { destination } : {}), limit: PAGE_SIZE, offset });
     last = result?.data || {};
     if (last.error) throw new Error(last.error);
     for (const card of Array.isArray(last.items) ? last.items : []) {
