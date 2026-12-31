@@ -15,6 +15,7 @@ import ReelsTvReelCard from "@/components/reelstv/ReelsTvReelCard";
 import ReelsTvPlayer from "@/components/reelstv/ReelsTvPlayer";
 import LinksPageView,{usePageDesign} from "@/components/linkspage/LinksPageView";
 import {isBaddieLinkHost} from "@/lib/baddielinkHost";
+import ProfileViewCounter from '@/components/profile/ProfileViewCounter';
 import ReelsTvCreatorHeader from "@/components/reelstv/creator/ReelsTvCreatorHeader";
 import ReelsTvCreatorLinks from "@/components/reelstv/creator/ReelsTvCreatorLinks";
 import ReelsTvCreatorPortfolio from "@/components/reelstv/creator/ReelsTvCreatorPortfolio";
@@ -239,6 +240,7 @@ export default function ReelsTvCreator() {
               </div>
             )}
 
+            <ProfileViewCounter profile={profile} />
             {isOwner && editOpen && (
               <QuickProfileEdit
                 profile={profile}

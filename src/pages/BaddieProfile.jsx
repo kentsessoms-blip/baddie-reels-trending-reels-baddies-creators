@@ -47,6 +47,7 @@ import { useProfileMetadata } from "@/components/profile/useProfileMetadata";
 import "@/components/profile/hyperpop-profile.css";
 import ProfileFooter from "@/components/profile/ProfileFooter";
 import ProfileSocialShareBar from "@/components/profile/ProfileSocialShareBar";
+import ProfileViewCounter from '@/components/profile/ProfileViewCounter';
 import PublicProfileIdentity from "@/components/profile/PublicProfileIdentity";
 import BaddiePageLinkCard from "@/components/profile/BaddiePageLinkCard";
 import BookNowButton from "@/components/profile/BookNowButton";
@@ -376,6 +377,7 @@ export default function BaddieProfile({ expanded = false }) {
         {/* Header / identity */}
         <div className={`hp-header flex flex-col items-center text-center relative z-10 ${verifiedTheme ? "vb-header" : "pt-8"}`}>
           {verifiedTheme ? <VerifiedBaddieIdentity profile={profile} /> : <PublicProfileIdentity profile={profile} viewer={viewer} />}
+          <ProfileViewCounter profile={profile} />
           <ProfileCoverBanner profile={profile} dark={dark} className="hp-cover mt-4" />
           {isOwner && (
             <Link

@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import ProfileViewCounter from '@/components/profile/ProfileViewCounter';
 import PersonalPageHeader from "@/components/baddiepage/PersonalPageHeader";
 import PersonalPageShare from "@/components/baddiepage/PersonalPageShare";
 import PersonalPageLinks from "@/components/baddiepage/PersonalPageLinks";
@@ -17,6 +18,7 @@ import "@/components/baddiepage/personal-page-reference.css";
 export default function PersonalBaddiePage({ profile, viewer, links, enabled, testimonials, portfolio = [], assistant, isOwner, url, onOpen, onTrack }) {
   return <div className="personal-baddiepage dark"><div className="personal-page-shell">
     <PersonalPageHeader profile={profile} viewer={viewer} isOwner={isOwner} />
+    <ProfileViewCounter profile={profile} />
     <PersonalPageShare profile={profile} links={enabled} url={url} />
     <PersonalPageLinks links={enabled} onOpen={onOpen} onTrack={onTrack} />
     <section className="personal-page-panel"><BookingSection profile={profile} dark framed={false} theme="hsl(var(--bl-pink))" /></section>

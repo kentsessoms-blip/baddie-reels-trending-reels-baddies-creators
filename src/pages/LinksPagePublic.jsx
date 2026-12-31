@@ -8,6 +8,8 @@ import { downloadVCard } from "@/lib/vcard";
 import { detectPlatform, detectDevice } from "@/lib/platforms";
 
 // baddielink.me/<username> — public, no sign-in, one request for the page.
+import ProfileViewCounter from '@/components/profile/ProfileViewCounter';
+
 export default function LinksPagePublic() {
   const { username: raw } = useParams();
   const username = (raw || "").replace(/^@/, "").toLowerCase();
@@ -117,13 +119,16 @@ function PublicCard({ username }) {
   if (!state.profile) return <PageNotFound />;
 
   return (
-    <LinksPageView
-      profile={state.profile}
-      links={state.links}
-      settings={settings}
-      portfolio={state.portfolio}
-      onOpen={trackTap}
-      onContactSave={trackSave}
-    />
+    <>
+      <ProfileViewCounter profile={state.profile} />
+      <LinksPageView
+        profile={state.profile}
+        links={state.links}
+        settings={settings}
+        portfolio={state.portfolio}
+        onOpen={trackTap}
+        onContactSave={trackSave}
+      />
+    </>
   );
 }
