@@ -16,6 +16,8 @@ import {
   normalizeRegion,
   publicCompetitionState,
 } from '../../shared/showcase.ts';
+import { publicReelFilter, reelHasRenderableMedia } from '../../shared/reels.ts';
+import { blockedUserIds } from '../../shared/userBlocks.ts';
 
 // Public, sanitized discovery feed for every BaddieLink showcase surface
 // (homepage, region, country, state, city, college collections, future
@@ -166,13 +168,17 @@ export default async function (req: Request): Promise<Response> {
     const excludedUserIds = new Set<string>();
     if (viewer?.id) {
       excludedUserIds.add(String(viewer.id));
-      const [blockedByViewer, blockingViewer] = await Promise.all([
-        asArray(await base44.asServiceRole.entities.UserBlock.filter({ blocker_user_id: viewer.id }, '-created_date', 200).catch(() => [])),
-        asArray(await base44.asServiceRole.entities.UserBlock.filter({ blocked_user_id: viewer.id }, '-created_date', 200).catch(() => [])),
-      ]);
-      for (const block of [...blockedByViewer, ...blockingViewer]) {
-        if (block?.blocker_user_id) excludedUserIds.add(String(block.blocker_user_id));
-        if (block?.blocked_user_id) excludedUserIds.add(String(block.blocked_user_id));
+      if (body?.view === 'avatar_rail') {
+        for (const id of await blockedUserIds(base44, viewer.id)) excludedUserIds.add(id);
+      } else {
+        const [blockedByViewer, blockingViewer] = await Promise.all([
+          asArray(await base44.asServiceRole.entities.UserBlock.filter({ blocker_user_id: viewer.id }, '-created_date', 200).catch(() => [])),
+          asArray(await base44.asServiceRole.entities.UserBlock.filter({ blocked_user_id: viewer.id }, '-created_date', 200).catch(() => [])),
+        ]);
+        for (const block of [...blockedByViewer, ...blockingViewer]) {
+          if (block?.blocker_user_id) excludedUserIds.add(String(block.blocker_user_id));
+          if (block?.blocked_user_id) excludedUserIds.add(String(block.blocked_user_id));
+        }
       }
     }
 
@@ -190,6 +196,28 @@ export default async function (req: Request): Promise<Response> {
       isGeographicallyEligible(row, scope) &&
       !excludedUserIds.has(String(profileById[row.profile_id]?.created_by_id || ''))
     );
+    if (body?.view === 'avatar_rail') {
+      const owners = new Set();
+      const members = eligible.map((row) => profileById[row.profile_id]).filter((profile) => {
+        if (!profile.created_by_id || owners.has(profile.created_by_id)) return false;
+        owners.add(profile.created_by_id);
+        return true;
+      });
+      const page = members.slice(offset, offset + limit);
+      const hasMore = members.length > offset + limit;
+      const since = new Date(Date.now() - 7 * 86400000).toISOString();
+      const reels = page.length ? asArray(await base44.asServiceRole.entities.BaddieLink.filter({
+        ...publicReelFilter(), profile_id: { $in: page.map(({ id }) => id) },
+        $or: [{ reel_reviewed_at: { $gte: since } }, { reel_submitted_at: { $gte: since } }],
+      }, '-created_date', 100)).filter(reelHasRenderableMedia) : [];
+      const audiences = reels.length ? asArray(await base44.asServiceRole.entities.VibeAudience.filter({ vibe_id: { $in: reels.map(({ id }) => id) } }, '-created_date', 100)) : [];
+      const restricted = new Set(audiences.filter(({ audience }) => audience && audience !== 'public').map(({ vibe_id }) => vibe_id));
+      const recent = new Set(reels.filter(({ id }) => !restricted.has(id)).map(({ profile_id }) => profile_id));
+      return Response.json({
+        items: page.map(({ id, username, display_name, photo_url }) => ({ id, username, display_name, photo_url, has_recent_reel: recent.has(id) })),
+        has_more: hasMore, next_cursor: hasMore ? String(offset + limit) : null,
+      });
+    }
     if (!eligible.length) {
       return Response.json({
         state: 'empty',

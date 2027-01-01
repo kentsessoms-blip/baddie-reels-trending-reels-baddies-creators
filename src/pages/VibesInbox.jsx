@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import useVibesMessages from "@/components/vibes/feed/useVibesMessages";
 import VibesInboxListPane from "@/components/vibes/inbox/VibesInboxListPane";
+import MemberAvatarRail from "@/components/profile/rail/MemberAvatarRail";
 import VibesInboxThreadPane from "@/components/vibes/inbox/VibesInboxThreadPane";
 import "@/components/vibes/feed/VibesFeed.css";
 import "@/components/vibes/inbox/vibes-inbox.css";
@@ -46,6 +47,7 @@ export default function VibesInbox() {
           </p>
         </div>
       </header>
+      <MemberAvatarRail />
       <div className="vi-grid">
         <VibesInboxListPane
           inbox={messages.inbox}

@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { trackEvent } from "@/lib/track";
 import PremiumNav from "@/components/home/premium/PremiumNav";
+import MemberAvatarRail from "@/components/profile/rail/MemberAvatarRail";
 import PremiumHero from "@/components/home/premium/PremiumHero";
 import PremiumExplore from "@/components/home/premium/PremiumExplore";
 import PremiumFeatures from "@/components/home/premium/PremiumFeatures";
@@ -20,6 +21,7 @@ export default function Home() {
     <div className="pr-home">
       <PremiumNav />
       <main id="pr-home">
+        <MemberAvatarRail />
         <PremiumHero />
         <div className="pr-strip">
           <div className="pr-wrap">
