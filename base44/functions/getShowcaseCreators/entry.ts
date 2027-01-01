@@ -130,6 +130,11 @@ export default async function (req: Request): Promise<Response> {
       }
     }
 
+    if (body?.view === 'avatar_rail' && Array.isArray(body.showcase_ids)) {
+      const ids = body.showcase_ids.slice(0, 16).filter((id) => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id));
+      if (!ids.length) return Response.json({ items: [], has_more: false, next_cursor: null });
+      query.id = { $in: ids };
+    }
     const pool = asArray(await base44.asServiceRole.entities.ShowcaseProfile.filter(query, '-updated_date', CANDIDATE_POOL));
     if (!pool.length) {
       return Response.json({

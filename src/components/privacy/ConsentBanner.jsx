@@ -39,6 +39,7 @@ export default function ConsentBanner() {
       role="dialog"
       aria-label={t.title}
       aria-live="polite"
+      data-consent-banner
       className="fixed inset-x-0 bottom-0 z-[9999] px-3 pb-3 pt-2 sm:px-4"
     >
       <div className="mx-auto w-full max-w-3xl rounded-2xl border border-white/15 bg-[#0b0b10] px-3 py-3 shadow-[0_18px_60px_rgba(0,0,0,0.65)] sm:px-4">

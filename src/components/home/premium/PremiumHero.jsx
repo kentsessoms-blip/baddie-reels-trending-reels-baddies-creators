@@ -5,7 +5,7 @@ import { normalizeClaimHandle, rememberClaimHandle } from "@/lib/claimHandle";
 // The premium hero: headline, handle claim and the creator phone stage. The
 // Handle field carries a session-only hint into the real sign-up page.
 // It is never reserved or created here.
-export default function PremiumHero() {
+export default function PremiumHero({ showDemo = true }) {
   const [handle, setHandle] = useState("");
   const [handleError, setHandleError] = useState("");
   const navigate = useNavigate();
@@ -51,7 +51,7 @@ export default function PremiumHero() {
           </div>
         </div>
 
-        <div className="pr-stage" aria-label="Example BaddieLink creator profile and short video feed">
+        {showDemo && <div className="pr-stage" aria-label="Example BaddieLink creator profile and short video feed">
           <div className="pr-halo" />
 
           <div className="pr-phone pr-side pr-left">
@@ -110,7 +110,7 @@ export default function PremiumHero() {
             <span>↗</span>
             <div>One link. All you.<small>Build your brand</small></div>
           </div>
-        </div>
+        </div>}
       </div>
     </section>
   );

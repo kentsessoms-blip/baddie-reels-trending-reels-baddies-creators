@@ -1,5 +1,7 @@
 import React, { useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { useLocation } from "react-router-dom";
+import useMobileLayout from "@/hooks/useMobileLayout";
+import BaddieIdHome from "@/components/home/baddieid/BaddieIdHome";
 import { trackEvent } from "@/lib/track";
 import PremiumNav from "@/components/home/premium/PremiumNav";
 import MemberAvatarRail from "@/components/profile/rail/MemberAvatarRail";
@@ -16,13 +18,16 @@ import "@/components/home/premium/premium-home.css";
 // account, profile, Reel, subscription or payment data is touched here.
 export default function Home() {
   useEffect(() => { trackEvent("homepage_viewed"); }, []);
-
+  const { pathname } = useLocation();
+  const phone = useMobileLayout(767);
+  const host = window.location.hostname.toLowerCase().replace(/^www\./, "");
+  const referenceHome = phone && /^\/(home\/?)?$/i.test(pathname) && !["baddielink.me", "baddielink.base44.app"].includes(host);
   return (
     <div className="pr-home">
-      <PremiumNav />
+      {referenceHome ? <BaddieIdHome /> : <PremiumNav />}
       <main id="pr-home">
-        <MemberAvatarRail />
-        <PremiumHero />
+        {!referenceHome && <MemberAvatarRail />}
+        <PremiumHero showDemo={!referenceHome} />
         <div className="pr-strip">
           <div className="pr-wrap">
             <span><b>∞</b> One creator account</span>
