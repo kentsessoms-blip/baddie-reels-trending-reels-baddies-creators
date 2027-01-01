@@ -3,16 +3,11 @@ import { Link } from "react-router-dom";
 import { Plus, Search, X } from "lucide-react";
 import BaddieBrand from "@/components/brand/BaddieBrand";
 import { BaddieMenuTrigger } from "@/components/reelstv/shell/BaddieMenuContext";
-import { REEL_CATEGORIES } from "./reelsCategories";
+import { REEL_CATEGORIES, REEL_FEED_TABS as TABS } from "./reelsCategories";
 import "@/components/brand/brand.css";
 
 // The Baddie Reels wordmark, feed tabs and search. On desktop the five
 // destinations live here; on mobile they move to the bottom navigation.
-const TABS = [
-  { id: "for_you", label: "For You" },
-  { id: "following", label: "Following" },
-  { id: "trending", label: "Trending" },
-];
 
 export default function ReelsBrandHeader({
   tab,

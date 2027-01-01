@@ -13,6 +13,8 @@ import ReelsBottomNav from "@/components/reels/branded/ReelsBottomNav";
 import ReelsDiscoverSheet from "@/components/reels/branded/ReelsDiscoverSheet";
 import ReelsMoreSheet from "@/components/reels/branded/ReelsMoreSheet";
 import ReelsEmpty from "@/components/reels/branded/ReelsEmpty";
+import { REEL_FEED_TABS } from "@/components/reels/branded/reelsCategories";
+import useReelsSectionSwipe from "@/components/reels/branded/useReelsSectionSwipe";
 import "@/components/vibes/feed/VibesFeed.css";
 import "@/components/reels/branded/reels-brand.css";
 import "@/components/reels/branded/reels-mobile.css";
@@ -43,6 +45,12 @@ export default function BaddieReels() {
   const { user } = useAuth();
   useEffect(() => { document.body.classList.add("br-page-open"); return () => document.body.classList.remove("br-page-open"); }, []);
   const [tab, setTab] = useState("for_you");
+  const sectionSwipe = useReelsSectionSwipe((direction) => {
+    const next = REEL_FEED_TABS[REEL_FEED_TABS.findIndex(({ id }) => id === tab) + direction];
+    if (!next) return;
+    setTab(next.id);
+    window.base44NativeBridge?.haptics?.selection();
+  });
   const [theme, setTheme] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -155,7 +163,7 @@ export default function BaddieReels() {
 
       {query && <p className="br-searchnote" role="status">Results for <strong>{query}</strong></p>}
 
-      <div className="br-stage">
+      <div className="br-stage" {...sectionSwipe}>
         <ReelsDesktopPanel side="left" theme={theme} onTheme={chooseTheme} onDiscover={() => setDiscover(true)} />
         {hasFeed ? (
           <ReelsSnapFeed

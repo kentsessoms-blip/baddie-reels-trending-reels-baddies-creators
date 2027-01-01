@@ -55,7 +55,7 @@
   body.br-page-open .mobile-app-tabs { display:none !important; }
   .br-shell .br-bottomnav { background:#100d14; border-top-color:#4d3445; padding-top:5px; }
   .br-shell .br-stage { padding:0; }
-  .br-shell .br-scroll { max-width:none; overscroll-behavior-y:auto; }
+  .br-shell .br-scroll { max-width:none; overscroll-behavior-y:auto; touch-action:pan-y pinch-zoom; }
   .br-shell .br-tabs, .br-shell .br-mobile-categories {
     justify-content:safe center;
     touch-action:pan-y pinch-zoom;
