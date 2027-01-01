@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Link } from "react-router-dom";
 import { Plus, Search, X } from "lucide-react";
 import BaddieBrand from "@/components/brand/BaddieBrand";
@@ -28,6 +28,43 @@ export default function ReelsBrandHeader({
   onReels,
   user,
 }) {
+  const swipe = useRef(null);
+  const suppressClick = useRef(false);
+  const swipeStrip = (items, selected, select) => ({
+    onPointerDown(event) {
+      if (!event.isPrimary) { swipe.current = null; return; }
+      suppressClick.current = false;
+      swipe.current = event.pointerType === "touch" && window.matchMedia("(max-width: 1023px)").matches
+        ? { id: event.pointerId, x: event.clientX, y: event.clientY }
+        : null;
+    },
+    onPointerCancel() { swipe.current = null; },
+    onPointerUp(event) {
+      const start = swipe.current;
+      swipe.current = null;
+      if (!start || start.id !== event.pointerId) return;
+      const dx = event.clientX - start.x;
+      if (Math.abs(dx) < 36 || Math.abs(dx) <= 1.4 * Math.abs(event.clientY - start.y)) return;
+      suppressClick.current = true;
+      const index = items.findIndex(({ id }) => id === selected) + (dx < 0 ? 1 : -1);
+      if (!items[index]) return;
+      const strip = event.currentTarget;
+      const button = strip.children[index];
+      const bounds = strip.getBoundingClientRect();
+      const target = button.getBoundingClientRect();
+      if (target.left < bounds.left) strip.scrollBy({ left: target.left - bounds.left });
+      else if (target.right > bounds.right) strip.scrollBy({ left: target.right - bounds.right });
+      select(items[index].id);
+      window.base44NativeBridge?.haptics?.selection();
+    },
+    onClickCapture(event) {
+      if (!suppressClick.current || event.detail === 0) return;
+      suppressClick.current = false;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+  });
+
   return (
     <header className="br-head">
       <div className="br-head-row">
@@ -70,7 +107,7 @@ export default function ReelsBrandHeader({
         </div>
       )}
 
-      <div className="br-tabs" role="tablist" aria-label="Baddie Reels feeds">
+      <div className="br-tabs" role="tablist" aria-label="Baddie Reels feeds" {...swipeStrip(TABS, tab, onTab)}>
         {TABS.map((item) => (
           <button
             key={item.id}
@@ -84,7 +121,7 @@ export default function ReelsBrandHeader({
           </button>
         ))}
       </div>
-      <div className="br-mobile-categories" aria-label="Reel categories">{REEL_CATEGORIES.map(category => <button type="button" key={category.id || "all"} className={theme === category.id ? "br-mini-category is-selected" : "br-mini-category"} aria-pressed={theme === category.id} onClick={() => onTheme(category.id)}>{category.label}</button>)}</div>
+      <div className="br-mobile-categories" role="group" aria-label="Reel categories" {...swipeStrip(REEL_CATEGORIES, theme, onTheme)}>{REEL_CATEGORIES.map(category => <button type="button" key={category.id || "all"} className={theme === category.id ? "br-mini-category is-selected" : "br-mini-category"} aria-pressed={theme === category.id} onClick={() => onTheme(category.id)}>{category.label}</button>)}</div>
     </header>
   );
 }
