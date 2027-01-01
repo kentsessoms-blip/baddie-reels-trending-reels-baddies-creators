@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Outlet, Link, useLocation, Navigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
+import { BaddieMenuTrigger } from "@/components/reelstv/shell/BaddieMenuContext";
 import {
   Loader2, LayoutDashboard, Users, ShieldCheck, Flag, Gift, ShoppingBag, Megaphone, Wrench,
   UserCheck, BadgeCheck, Compass, LifeBuoy, AlertTriangle, Nfc, Printer, PackageCheck,
@@ -94,7 +95,8 @@ export default function AdminLayout() {
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-fuchsia-500 to-pink-500 grid place-items-center font-black text-sm">B</div>
             <span className="font-bold">Admin</span>
           </Link>
-          <Link to="/dashboard" className="text-xs text-white/50 hover:text-white">← Dashboard</Link>
+          <Link to="/dashboard" className="ml-auto text-xs text-white/50 hover:text-white">← Dashboard</Link>
+          <BaddieMenuTrigger />
         </div>
         <nav className="flex items-center gap-1 overflow-x-auto whitespace-nowrap px-3 pb-2 text-sm">
           {ALL_ITEMS.map(({ to, label, Icon }) => {
@@ -112,7 +114,8 @@ export default function AdminLayout() {
         <aside className="hidden lg:flex lg:flex-col w-60 shrink-0 border-r border-white/5 min-h-screen sticky top-0 max-h-screen overflow-y-auto">
           <div className="px-4 py-4 flex items-center gap-2 border-b border-white/5">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-fuchsia-500 to-pink-500 grid place-items-center font-black text-sm">B</div>
-            <span className="font-bold">Admin</span>
+            <span className="flex-1 font-bold">Admin</span>
+            <BaddieMenuTrigger />
           </div>
           <nav className="p-3 space-y-4 flex-1">
             {GROUPS.map((group) => (

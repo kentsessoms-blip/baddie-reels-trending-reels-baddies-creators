@@ -1,28 +1,45 @@
-import React, { createContext, useCallback, useContext, useLayoutEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Menu } from "lucide-react";
+import { useLocation } from "react-router-dom";
 
 // One menu for the whole Baddie platform. The provider is mounted once inside
 // the router, so every route opens the same drawer with the same links.
 const BaddieMenuContext = createContext(null);
 
 export function BaddieMenuProvider({ children }) {
-  const [open, setOpen] = useState(false);
-  const [inlineTriggers, setInlineTriggers] = useState(0);
+  const { key } = useLocation();
+  const [openAt, setOpenAt] = useState(null);
+  const [visibleCount, setVisibleCount] = useState(0);
+  const returnFocus = useRef(null);
+  const open = openAt === key;
+  const openMenu = useCallback((event) => {
+    returnFocus.current = event.currentTarget;
+    setOpenAt(key);
+  }, [key]);
+  const closeMenu = useCallback(() => setOpenAt(null), []);
+  useLayoutEffect(() => { closeMenu(); }, [key, closeMenu]);
 
-  const openMenu = useCallback(() => setOpen(true), []);
-  const closeMenu = useCallback(() => setOpen(false), []);
-  const toggleMenu = useCallback(() => setOpen((value) => !value), []);
-  // Headers that already show a menu button register here, so the floating
-  // button only appears on routes that have none: one hamburger everywhere.
-  const registerInlineTrigger = useCallback(() => {
-    setInlineTriggers((count) => count + 1);
-    return () => setInlineTriggers((count) => count - 1);
+  const registerInlineTrigger = useCallback((node) => {
+    let wasVisible = false;
+    const update = () => {
+      const visible = !!(node.offsetWidth && node.offsetHeight) && window.getComputedStyle(node).visibility === 'visible';
+      if (visible === wasVisible) return;
+      wasVisible = visible;
+      setVisibleCount((count) => count + (visible ? 1 : -1));
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    window.addEventListener('resize', update);
+    update();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+      if (wasVisible) setVisibleCount((count) => count - 1);
+    };
   }, []);
 
-  const value = useMemo(
-    () => ({ open, openMenu, closeMenu, toggleMenu, registerInlineTrigger, hasInlineTrigger: inlineTriggers > 0 }),
-    [open, openMenu, closeMenu, toggleMenu, registerInlineTrigger, inlineTriggers]
-  );
+  const value = useMemo(() => ({ open, openMenu, closeMenu, returnFocus, registerInlineTrigger, hasInlineTrigger: visibleCount > 0 }),
+    [open, openMenu, closeMenu, registerInlineTrigger, visibleCount]);
 
   return <BaddieMenuContext.Provider value={value}>{children}</BaddieMenuContext.Provider>;
 }
@@ -36,18 +53,18 @@ export function useBaddieMenu() {
 export function BaddieMenuTrigger({ className = "bshell-inline-trigger", size = 19 }) {
   const menu = useBaddieMenu();
   const register = menu?.registerInlineTrigger;
-
-  // Layout effect: the floating button is gone before the first paint, so a
-  // header that has its own button never flashes two hamburgers.
-  useLayoutEffect(() => (register ? register() : undefined), [register]);
+  const button = useRef(null);
+  useLayoutEffect(() => register?.(button.current), [register]);
 
   if (!menu) return null;
   return (
     <button
+      ref={button}
       type="button"
       className={className}
-      onClick={menu.toggleMenu}
-      aria-label={menu.open ? "Close menu" : "Open menu"}
+      onClick={menu.openMenu}
+      aria-label="Open Baddie.id navigation"
+      data-baddie-menu-trigger=""
       aria-haspopup="dialog"
       aria-expanded={menu.open}
     >
@@ -65,8 +82,9 @@ export function BaddieMenuFloatingTrigger() {
     <button
       type="button"
       className="bshell-fab"
-      onClick={menu.toggleMenu}
-      aria-label={menu.open ? "Close menu" : "Open menu"}
+      onClick={menu.openMenu}
+      aria-label="Open Baddie.id navigation"
+      data-baddie-menu-trigger=""
       aria-haspopup="dialog"
       aria-expanded={menu.open}
     >

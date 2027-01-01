@@ -1,26 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import * as Dialog from "@radix-ui/react-dialog";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import {
-  CircleHelp,
-  Film,
-  Home,
-  Link2,
-  LogIn,
-  LogOut,
-  MessagesSquare,
-  Nfc,
-  Play,
-  Plus,
-  Search,
-  Settings,
-  ShieldCheck,
-  Sparkles,
-  User,
-  UsersRound,
-  X,
-} from "lucide-react";
+import { LogIn, LogOut, Play, Plus, Search, Settings, Sparkles, User, X } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
@@ -28,15 +10,15 @@ import { vibesCreateHref } from "@/lib/vibesCreateIntent";
 import { useBaddieMenu } from "./BaddieMenuContext";
 import usePinnedReels from "./usePinnedReels";
 import BaddieBrand from "@/components/brand/BaddieBrand";
+import BaddieMenuGroups from "@/components/reelstv/shell/BaddieMenuGroups";
+import { hidesFeedChrome } from "@/components/vibes/feed/FeedPageChrome";
 import "./baddie-shell.css";
 
-// The one Baddie menu, mounted once for the whole app: Home, Reels, Profile,
-// BaddieLink, BaddieTap, Messages, Settings and Help, in that order, on every
-// route. Home always opens the BaddieReels discovery page, Profile opens the
-// creator's own /profile/:username page, and BaddieVibes opens its welcome
-// landing page rather than dropping straight into the feed.
+// One Baddie.id navigation drawer, shared by every page header.
 export default function BaddieShell() {
-  const { open, closeMenu } = useBaddieMenu();
+  const { open, closeMenu, returnFocus } = useBaddieMenu();
+  const closeButton = useRef(null);
+  const handoffToAssistant = useRef(false);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -49,7 +31,7 @@ export default function BaddieShell() {
   // read is their own profile record, which their RLS already allows.
   const myProfile = useQuery({
     queryKey: ["baddie-menu-profile", user?.id || "guest"],
-    enabled: !!user?.id,
+    enabled: open && !!user?.id,
     staleTime: 300000,
     retry: false,
     queryFn: async () => {
@@ -64,65 +46,9 @@ export default function BaddieShell() {
     setQuery("");
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (event) => {
-      if (event.key === "Escape") closeMenu();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open, closeMenu]);
-
-  if (!open) return null;
-
   const term = query.trim();
   const handle = myProfile.data || "";
-  const path = pathname.toLowerCase().replace(/\/+$/, "") || "/";
-
-  const settingsTo = user ? "/dashboard" : "/login";
-  const profileTo = !user
-    ? "/login?returnTo=%2Fdashboard"
-    : handle
-      ? `/profile/${encodeURIComponent(handle)}`
-      : "/dashboard";
-  const messagesTo = user ? "/messages" : "/login?returnTo=%2Fmessages";
-
-  const links = [
-    { key: "home", label: "Home", note: "Your current Baddie homepage", to: "/", icon: Home },
-    { key: "reels", label: "Watch Reels", note: "Discover creators and videos", to: "/reels", icon: Play },
-    { key: "people", label: "Find People", note: "Search and follow approved creators", to: "/people/find", icon: UsersRound },
-    {
-      key: "profile",
-      label: "My public profile",
-      note: handle ? `@${handle}` : user ? "Set up your page" : "Sign in to see your page",
-      to: profileTo,
-      icon: User,
-    },
-    { key: "baddielink", label: "BaddieLink", note: "Your creator website", to: "/baddielink", icon: Link2 },
-    { key: "studio", label: "Creator Studio", note: "Profile, content, analytics and business", to: user ? "/dashboard" : "/login?returnTo=%2Fdashboard", icon: Settings },
-    { key: "baddietap", label: "BaddieTap", note: "Tap cards and NFC", to: "/tap", icon: Nfc },
-    { key: "messages", label: "Messages", note: "Your conversations", to: messagesTo, icon: MessagesSquare },
-    { key: "communities", label: "Communities", note: "HBCU Baddies, BaddieTrucker and more", to: "/links", icon: Film },
-    { key: "help", label: "Help", note: "Guides and support", to: "/help", icon: CircleHelp },
-    {
-      key: "privacy",
-      label: "Privacy Center",
-      note: "Your data, consent and deletion",
-      to: user ? "/privacy-center" : "/login?returnTo=%2Fprivacy-center",
-      icon: ShieldCheck,
-    },
-  ];
-
-  const isCurrent = (key, to) => {
-    if (key === "home") return path === "/" || path === "/home";
-    if (key === "profile") return path.startsWith("/profile/");
-    return to.startsWith("/") && !to.includes("?") && (path === to || path.startsWith(`${to}/`));
-  };
+  const settingsTo = user ? "/dashboard" : "/login?returnTo=%2Fdashboard";
 
   const submitSearch = (event) => {
     event.preventDefault();
@@ -137,24 +63,45 @@ export default function BaddieShell() {
   // The assistant is one chat surface: the menu only asks the launcher to open
   // it, so the member lands in the same conversation the launcher shows.
   const openAssistant = () => {
-    closeMenu();
-    window.dispatchEvent(new CustomEvent("open-joslyn", { detail: {} }));
+    if (hidesFeedChrome(pathname)) {
+      closeMenu();
+      navigate('/jasmine');
+    } else {
+      handoffToAssistant.current = true;
+      closeMenu();
+    }
   };
 
-  return createPortal(
-    <div className="bshell-root" role="dialog" aria-modal="true" aria-label="Baddie menu">
-      <button type="button" className="bshell-backdrop" onClick={closeMenu} aria-label="Close menu" />
-
-      <aside className="bshell">
+  return (
+    <Dialog.Root open={open} onOpenChange={(next) => { if (!next) closeMenu(); }}>
+      <Dialog.Portal>
+        <div className="bshell-root">
+          <Dialog.Overlay className="bshell-backdrop" />
+          <Dialog.Content
+            className="bshell" aria-modal="true" aria-describedby={undefined}
+            onOpenAutoFocus={(event) => { event.preventDefault(); closeButton.current?.focus(); }}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              if (handoffToAssistant.current) {
+                handoffToAssistant.current = false;
+                window.dispatchEvent(new CustomEvent('open-josyln'));
+                return;
+              }
+              const opener = returnFocus.current;
+              if (opener?.isConnected && opener.offsetWidth) opener.focus({ preventScroll: true });
+              else document.querySelector('.bshell-fab')?.focus({ preventScroll: true });
+            }}
+          >
+        <Dialog.Title className="sr-only">Baddie.id navigation</Dialog.Title>
         <header className="bshell-head">
-          <BaddieBrand to="/" suffix="Reels.tv" size="sm" onClick={closeMenu} />
+          <BaddieBrand to="/" suffix=".id" size="sm" onClick={closeMenu} />
           <span className="bshell-head-actions">
-            <Link to={settingsTo} className="bshell-iconbtn" onClick={closeMenu} aria-label="Settings">
+            <Link to={settingsTo} className="bshell-iconbtn" onClick={closeMenu} aria-label={user ? 'Creator Studio' : 'Sign in to Creator Studio'}>
               <Settings size={17} aria-hidden="true" />
             </Link>
-            <button type="button" className="bshell-iconbtn" onClick={closeMenu} aria-label="Close menu">
+            <Dialog.Close ref={closeButton} type="button" className="bshell-iconbtn" aria-label="Close navigation">
               <X size={17} aria-hidden="true" />
-            </button>
+            </Dialog.Close>
           </span>
         </header>
 
@@ -176,35 +123,7 @@ export default function BaddieShell() {
         </form>
 
         <div className="bshell-scroll">
-          <nav aria-label="Baddie navigation">
-            {links.map(({ key, label, note, to, icon: Icon }) => {
-              const current = isCurrent(key, to);
-              return (
-                <Link
-                  key={key}
-                  to={to}
-                  onClick={closeMenu}
-                  className={current ? "bshell-row is-on" : "bshell-row"}
-                  aria-current={current ? "page" : undefined}
-                >
-                  <span className="bshell-row-mark"><Icon size={15} aria-hidden="true" /></span>
-                  <span className="bshell-row-copy">
-                    <strong>{label}</strong>
-                    <small>{note}</small>
-                  </span>
-                </Link>
-              );
-            })}
-          </nav>
-
-          <p className="bshell-label">Discover</p>
-          <Link to="/vibes/welcome" className="bshell-row" onClick={closeMenu}>
-            <span className="bshell-row-mark"><Film size={15} aria-hidden="true" /></span>
-            <span className="bshell-row-copy">
-              <strong>BaddieVibes</strong>
-              <small>Videos, creators and pictures</small>
-            </span>
-          </Link>
+          <BaddieMenuGroups user={user} handle={handle} pathname={pathname} onSelect={closeMenu} />
           <button type="button" className="bshell-row" onClick={openAssistant}>
             <span className="bshell-row-mark"><Sparkles size={15} aria-hidden="true" /></span>
             <span className="bshell-row-copy">
@@ -225,35 +144,18 @@ export default function BaddieShell() {
             New
           </button>
 
-          {newOpen && (
-            <div className="bshell-new-panel" id="bshell-new-panel">
-              <Link to={vibesCreateHref(!!user)} className="bshell-new-choice" onClick={closeMenu}>
-                <span className="bshell-row-mark"><Play size={14} aria-hidden="true" /></span>
-                <span className="bshell-row-copy">
-                  <strong>Create a reel</strong>
-                  <small>Upload, record or link a BaddieVibe</small>
-                </span>
-              </Link>
-              <Link to={user ? "/dashboard" : "/login"} className="bshell-new-choice" onClick={closeMenu}>
-                <span className="bshell-row-mark"><User size={14} aria-hidden="true" /></span>
-                <span className="bshell-row-copy">
-                  <strong>Update your profile</strong>
-                  <small>Photo, bio and links</small>
-                </span>
-              </Link>
-            </div>
-          )}
+          <div className="bshell-new-panel" id="bshell-new-panel" hidden={!newOpen}>
+            <Link to={vibesCreateHref(!!user)} className="bshell-new-choice" onClick={closeMenu}>
+              <span className="bshell-row-mark"><Play size={14} aria-hidden="true" /></span>
+              <span className="bshell-row-copy"><strong>Create a reel</strong><small>Upload, record or link a BaddieVibe</small></span>
+            </Link>
+            <Link to={settingsTo} className="bshell-new-choice" onClick={closeMenu}>
+              <span className="bshell-row-mark"><User size={14} aria-hidden="true" /></span>
+              <span className="bshell-row-copy"><strong>Update your profile</strong><small>Photo, bio and links</small></span>
+            </Link>
+          </div>
 
-          <p className="bshell-label">Pinned reels</p>
-
-          {!user && (
-            <div className="bshell-empty">
-              <p>Sign in to keep the reels you save.</p>
-              <Link to="/login" className="bshell-empty-cta" onClick={closeMenu}>
-                <LogIn size={14} aria-hidden="true" /> Log in
-              </Link>
-            </div>
-          )}
+          {user && <h2 className="bshell-label">Pinned reels</h2>}
 
           {user && pinned.loading && <p className="bshell-note">Loading your saved reels…</p>}
           {user && !pinned.loading && pinned.error && (
@@ -295,19 +197,23 @@ export default function BaddieShell() {
           )}
         </div>
 
-        <footer className="bshell-foot">
+        <footer className={user ? 'bshell-foot' : 'bshell-foot is-guest'}>
           {user ? (
-            <button type="button" className="bshell-foot-link" onClick={() => logout()}>
+            <button type="button" className="bshell-foot-link" onClick={() => { closeMenu(); logout(); }}>
               <LogOut size={15} aria-hidden="true" /> Sign out
             </button>
           ) : (
-            <Link to="/register" className="bshell-foot-link is-cta" onClick={closeMenu}>
-              <LogIn size={15} aria-hidden="true" /> Create your Baddie account
-            </Link>
+            <>
+              <Link to="/login" className="bshell-foot-link" onClick={closeMenu}>Sign in</Link>
+              <Link to="/register" className="bshell-foot-link is-cta" onClick={closeMenu}>
+                <LogIn size={15} aria-hidden="true" /> Create account
+              </Link>
+            </>
           )}
         </footer>
-      </aside>
-    </div>,
-    document.body
+          </Dialog.Content>
+        </div>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

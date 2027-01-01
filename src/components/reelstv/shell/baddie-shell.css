@@ -1,6 +1,4 @@
-/* BaddieReels app shell — the compact BaddieLink-style menu. Mobile-first,
-   portalled to <body> so no page transform can trap it, and a plain right-hand
-   drawer on desktop so wide layouts keep working unchanged. */
+/* Baddie.id shared drawer, outside page layouts and their stacking contexts. */
 
 .bshell-root {
   --bs-ink: #07070a;
@@ -11,10 +9,11 @@
   --bs-pink-soft: #ff5cb4;
   --bs-blue: #3b6bff;
   --bs-gold: #e8b44a;
-  --bs-muted: rgba(255, 255, 255, 0.55);
+  --bs-muted: hsl(var(--bl-ivory) / .72);
   position: fixed;
   inset: 0;
   z-index: 130;
+  pointer-events: none;
   display: flex;
   justify-content: flex-end;
   font-family: "Poppins", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -44,7 +43,7 @@
   width: min(92vw, 372px);
   height: 100%;
   max-height: 100dvh;
-  padding: max(10px, env(safe-area-inset-top)) 0 calc(8px + env(safe-area-inset-bottom));
+  padding: max(10px, env(safe-area-inset-top)) env(safe-area-inset-right) calc(8px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
   background: var(--bs-ink);
   border-left: 1px solid var(--bs-line);
   box-shadow: -24px 0 60px rgba(0, 0, 0, 0.6);
@@ -76,8 +75,8 @@
 .bshell-iconbtn {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--bs-line);
   border-radius: 12px;
   background: var(--bs-panel);
@@ -117,7 +116,7 @@
   appearance: none;
 }
 .bshell-search input::-webkit-search-cancel-button { display: none; }
-.bshell-search input::placeholder { color: rgba(255, 255, 255, 0.4); }
+.bshell-search input::placeholder { color: var(--bs-muted); }
 .bshell-search-clear {
   flex: none;
   display: grid;
@@ -214,8 +213,8 @@
 }
 .bshell-label {
   margin: 10px 6px 6px;
-  color: rgba(255, 255, 255, 0.42);
-  font-size: 9.5px;
+  color: var(--bs-muted);
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -335,6 +334,8 @@
 .bshell-foot-link svg { flex: none; opacity: 0.8; }
 .bshell-foot-link:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
 .bshell-foot-link.is-cta { color: var(--bs-pink-soft); }
+.bshell-foot.is-guest { grid-template-columns: 1fr 1fr; }
+.bshell-foot.is-guest .bshell-foot-link { justify-content: center; }
 
 /* Wide screens keep the same drawer, just a touch wider and clear of the edge. */
 @media (min-width: 900px) {
@@ -375,3 +376,13 @@
 .bshell-row.is-on { background: rgba(255, 20, 147, 0.12); }
 .bshell-row.is-on .bshell-row-mark { color: #fa2d9b; }
 .bshell-row.is-on .bshell-row-copy strong { color: #fff; }
+.bshell-new-panel[hidden] { display: none; }
+.bshell-backdrop, .bshell { pointer-events: auto; }
+.bshell-inline-trigger { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid hsl(var(--bl-ivory) / .22); border-radius: 12px; }
+.bshell-root :is(a, button, input):focus-visible,
+[data-baddie-menu-trigger]:focus-visible { outline: 2px solid hsl(var(--bl-pink)); outline-offset: -2px; }
+.bshell-root .bshell-foot-link { min-height: 44px; white-space: normal; }
+@media (max-width: 360px) {
+  .bshell { width: 100%; }
+  .bshell-foot { gap: 4px; }
+}

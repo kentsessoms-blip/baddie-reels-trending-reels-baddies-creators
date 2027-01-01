@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
+import { BaddieMenuTrigger } from "@/components/reelstv/shell/BaddieMenuContext";
 import useVibesMessages from "@/components/vibes/feed/useVibesMessages";
 import VibesInboxListPane from "@/components/vibes/inbox/VibesInboxListPane";
 import MemberAvatarRail from "@/components/profile/rail/MemberAvatarRail";
@@ -46,6 +47,7 @@ export default function VibesInbox() {
             {unread > 0 ? `${unread} unread` : "Private messages with your followers"}
           </p>
         </div>
+        <div className="ml-auto shrink-0"><BaddieMenuTrigger /></div>
       </header>
       <MemberAvatarRail />
       <div className="vi-grid">
